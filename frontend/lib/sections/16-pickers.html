@@ -1,0 +1,126 @@
+<section class="lib-sec" data-g="1" data-title="选择器">
+<h2>选择器</h2><p class="lead">从一组现成的值里挑一个：选项少用下拉菜单，日期用月历，时间用滚轮，颜色和数量直接摆出来点。</p>
+
+<article class="demo"><h3>下拉选择</h3><p class="note">点按钮弹出玻璃菜单，当前项打勾。选了就收起，按钮上的字跟着换；点菜单外面也会收起。</p>
+<div class="stage photo tall dq-pk-top"><div class="dq-pk-dw"><button class="glass cap txt press dq-pk-dbtn" aria-haspopup="menu" aria-expanded="false"><span>最新上传</span>{{i:chevron-down}}</button><div class="glass dq-pk-menu" role="menu" hidden><button role="menuitemradio" aria-checked="true">最新上传{{i:check}}</button><button role="menuitemradio" aria-checked="false">最早上传{{i:check}}</button><button role="menuitemradio" aria-checked="false">文件名{{i:check}}</button><button role="menuitemradio" aria-checked="false">文件大小{{i:check}}</button><hr><button role="menuitemradio" aria-checked="false">只看收藏{{i:check}}</button></div></div></div></article>
+
+<article class="demo"><h3>日期选择</h3><p class="note">简化的月历：今天用强调色字，选中的那天是实心圆。左右箭头翻月，过去的日子不能选。</p>
+<div class="stage col"><div class="dq-pk-cal"><div class="dq-pk-ch"><b class="dq-pk-mt"></b><button class="dq-pk-pv" aria-label="上个月">{{i:chevron-left}}</button><button class="dq-pk-nx" aria-label="下个月">{{i:chevron-right}}</button></div><div class="dq-pk-wk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="dq-pk-days" role="grid"></div><p class="dq-pk-sel"></p></div></div></article>
+
+<article class="demo"><h3>时间滚轮</h3><p class="note">上下滑动，停下后吸到最近的一格，中间那条灰带里的就是选中的值。也可以直接点某一格。</p>
+<div class="stage col"><div class="dq-pk-wh"><div class="dq-pk-col" data-n="24" data-st="1" aria-label="小时" tabindex="0"></div><b class="dq-pk-colon">:</b><div class="dq-pk-col" data-n="12" data-st="5" aria-label="分钟" tabindex="0"></div><i class="dq-pk-band"></i></div><p class="dq-pk-tv">闹钟 07:30，明早响</p></div></article>
+
+<article class="demo"><h3>颜色选择</h3><p class="note">把能选的颜色摆成一排色点，选中的外面加一圈。点了立刻能在上面的预览里看到效果。</p>
+<div class="stage photo"><div class="glass dq-pk-cp"><div class="dq-pk-pv2" style="--c:#0a84ff"><i>{{i:folder}}</i><span>工作资料<small>128 个项目</small></span></div><div class="dq-pk-dots" role="radiogroup" aria-label="文件夹颜色"><button role="radio" aria-checked="true" aria-label="蓝色" style="--c:#0a84ff"></button><button role="radio" aria-checked="false" aria-label="绿色" style="--c:#34c759"></button><button role="radio" aria-checked="false" aria-label="橙色" style="--c:#ff9500"></button><button role="radio" aria-checked="false" aria-label="红色" style="--c:#ff3b30"></button><button role="radio" aria-checked="false" aria-label="紫色" style="--c:#af52de"></button><button role="radio" aria-checked="false" aria-label="灰色" style="--c:#8e8e93"></button></div></div></div></article>
+
+<article class="demo"><h3>数量选择</h3><p class="note">常用的几个数直接摆出来点，选中的用强调色；要更多点「更多」，换成可加减的输入。</p>
+<div class="stage col"><div class="dq-pk-qw"><p class="dq-pk-ql">购票张数 · 环球影城一日票 ¥8,900</p><div class="dq-pk-q" role="radiogroup" aria-label="张数"><button role="radio" aria-checked="true">1</button><button role="radio" aria-checked="false">2</button><button role="radio" aria-checked="false">3</button><button role="radio" aria-checked="false">4</button><button role="radio" aria-checked="false">5</button><button class="dq-pk-more" aria-label="更多张数">更多</button></div><div class="dq-pk-big" hidden><button aria-label="减一张">{{i:minus}}</button><input type="number" min="1" max="20" value="6" aria-label="张数"><button aria-label="加一张">{{i:plus}}</button></div><p class="dq-pk-qt">合计 ¥8,900</p></div></div></article>
+
+<style>
+.stage.dq-pk-top{align-items:flex-start}
+.dq-pk-dw{position:relative}
+.dq-pk-dbtn{display:flex;gap:4px;padding:0 14px 0 18px}
+.dq-pk-dbtn .ic{width:18px;height:18px;transition:transform .2s}
+.dq-pk-dbtn[aria-expanded=true] .ic{transform:rotate(180deg)}
+.dq-pk-menu{position:absolute;z-index:3;left:0;top:52px;min-width:210px;border-radius:24px;padding:6px;transform-origin:20px 0;transition:opacity .16s,transform .22s cubic-bezier(.2,1.2,.4,1)}
+.dq-pk-menu[hidden]{display:block;opacity:0;transform:scale(.85);pointer-events:none}
+.dq-pk-menu button{display:flex;width:100%;height:44px;padding:0 14px;align-items:center;justify-content:space-between;border-radius:18px;font-size:17px;text-align:left}
+.dq-pk-menu button:active,.dq-pk-menu button:focus-visible{background:var(--sel);outline:0}
+.dq-pk-menu .ic{width:20px;height:20px;visibility:hidden}
+.dq-pk-menu [aria-checked=true] .ic{visibility:visible}
+.dq-pk-menu hr{border:0;height:.5px;background:rgba(120,120,128,.35);margin:4px 10px}
+.dq-pk-cal{width:min(100%,340px);margin:0 auto;padding:12px;border-radius:24px;background:var(--page);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.dq-pk-ch{display:flex;align-items:center;padding-left:8px}.dq-pk-ch b{flex:1;font-size:17px}
+.dq-pk-ch button{width:44px;height:44px;display:grid;place-items:center;color:var(--accent);border-radius:50%}
+.dq-pk-ch button:disabled{color:var(--ink2);opacity:.4;cursor:default}
+.dq-pk-ch .ic{width:22px;height:22px}
+.dq-pk-wk,.dq-pk-days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.dq-pk-wk span{font-size:12px;font-weight:600;color:var(--ink2);padding:6px 0}
+.dq-pk-days button{height:44px;display:grid;place-items:center;font-size:17px;font-variant-numeric:tabular-nums;position:relative}
+.dq-pk-days button:before{content:"";position:absolute;width:38px;height:38px;border-radius:50%;left:50%;top:50%;margin:-19px 0 0 -19px;transform:scale(0);transition:transform .22s cubic-bezier(.2,1.2,.4,1),background .2s}
+.dq-pk-days button span{position:relative}
+.dq-pk-days .dq-pk-today{color:var(--accent);font-weight:700}
+.dq-pk-days [aria-selected=true]{color:#fff;font-weight:700}
+.dq-pk-days [aria-selected=true]:before{background:var(--accent);transform:none}
+.dq-pk-days button:disabled{color:var(--ink2);opacity:.45;cursor:default}
+.dq-pk-sel{margin:8px 8px 2px;font-size:14px;color:var(--ink2);text-align:center}
+.dq-pk-wh{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;width:min(100%,260px);margin:0 auto;height:220px}
+.dq-pk-col{width:84px;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:88px 0;position:relative;z-index:1;outline:0;
+  -webkit-mask:linear-gradient(180deg,transparent,#000 40%,#000 60%,transparent);mask:linear-gradient(180deg,transparent,#000 40%,#000 60%,transparent)}
+.dq-pk-col::-webkit-scrollbar{display:none}
+.dq-pk-col button{display:block;width:100%;height:44px;scroll-snap-align:center;font-size:22px;font-variant-numeric:tabular-nums;color:var(--ink2);transition:color .15s}
+.dq-pk-col button.dq-pk-on{color:var(--ink);font-weight:600}
+.dq-pk-col:focus-visible{box-shadow:inset 0 0 0 2px var(--accent);border-radius:12px}
+.dq-pk-colon{font-size:22px;position:relative;z-index:1}
+.dq-pk-band{position:absolute;left:0;right:0;top:88px;height:44px;border-radius:12px;background:var(--sel)}
+.dq-pk-tv{text-align:center;margin:10px 0 0;font-size:14px;color:var(--ink2)}
+.dq-pk-cp{width:min(100%,340px);border-radius:28px;padding:16px}
+.dq-pk-pv2{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.dq-pk-pv2 i{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--c);color:#fff;transition:background .25s}
+.dq-pk-pv2 .ic{width:26px;height:26px}
+.dq-pk-pv2 span{display:flex;flex-direction:column;font-weight:600}.dq-pk-pv2 small{font-weight:400;font-size:13px;opacity:.7}
+.dq-pk-dots{display:flex;justify-content:space-between}
+.dq-pk-dots button{width:44px;height:44px;border-radius:50%;position:relative}
+.dq-pk-dots button:before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--c);transition:inset .22s cubic-bezier(.2,1.2,.4,1)}
+.dq-pk-dots button[aria-checked=true]:before{inset:10px}
+.dq-pk-dots button[aria-checked=true]{box-shadow:inset 0 0 0 2.5px var(--c)}
+.dq-pk-qw{width:min(100%,400px);margin:0 auto;text-align:center}
+.dq-pk-ql{margin:0 0 12px;font-size:14px;color:var(--ink2)}
+.dq-pk-q{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dq-pk-q button{min-width:44px;height:44px;padding:0 10px;border-radius:22px;background:var(--sel);font-weight:600;font-variant-numeric:tabular-nums;transition:background .18s,color .18s,transform .2s cubic-bezier(.2,1.2,.4,1)}
+.dq-pk-q button:active{transform:scale(.92)}
+.dq-pk-q [aria-checked=true]{background:var(--accent);color:#fff}
+.dq-pk-q .dq-pk-more{padding:0 14px;color:var(--accent);font-weight:600}
+.dq-pk-big{display:inline-flex;align-items:center;margin-top:12px;height:44px;border-radius:22px;background:rgba(120,120,128,.14)}
+.dq-pk-big[hidden]{display:none}
+.dq-pk-big button{width:48px;height:44px;display:grid;place-items:center;color:var(--accent)}.dq-pk-big .ic{width:20px;height:20px;stroke-width:2.4}
+.dq-pk-big input{width:48px;border:0;outline:0;background:none;text-align:center;font:inherit;font-weight:600;color:inherit;-moz-appearance:textfield}
+.dq-pk-big input::-webkit-inner-spin-button{-webkit-appearance:none}
+.dq-pk-qt{margin:12px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.dq-pk-menu,.dq-pk-days button:before,.dq-pk-dots button:before{transition:none}}
+</style>
+<script>(function(){
+ var S=document.currentScript.closest("section"),Q=function(s){return S.querySelector(s)};
+ /* 下拉 */
+ var db=Q(".dq-pk-dbtn"),mn=Q(".dq-pk-menu");
+ function menu(o){mn.hidden=!o;db.setAttribute("aria-expanded",o);if(o){window.dqLens&&dqLens(mn);window.dqTone&&dqTone();var c=mn.querySelector("[aria-checked=true]");c&&c.focus({preventScroll:true})}}
+ db.addEventListener("click",function(){menu(mn.hidden)});
+ mn.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  if(b.textContent==="只看收藏"){b.setAttribute("aria-checked",b.getAttribute("aria-checked")!=="true")}
+  else{mn.querySelectorAll("button").forEach(function(x){if(x.textContent!=="只看收藏")x.setAttribute("aria-checked",x===b)});db.querySelector("span").textContent=b.textContent}
+  menu(false)});
+ mn.addEventListener("keydown",function(e){var bs=[].slice.call(mn.querySelectorAll("button")),i=bs.indexOf(document.activeElement);
+  if(e.key==="Escape"){menu(false);db.focus()}else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();bs[(i+(e.key==="ArrowDown"?1:-1)+bs.length)%bs.length].focus()}});
+ document.addEventListener("click",function(e){if(!mn.hidden&&!e.target.closest(".dq-pk-dw"))menu(false)});
+ /* 日历 */
+ var now=new Date(),T=new Date(now.getFullYear(),now.getMonth(),now.getDate()),vy=T.getFullYear(),vm=T.getMonth(),sel=new Date(T.getFullYear(),T.getMonth(),T.getDate()+3),WK="日一二三四五六";
+ function cal(){Q(".dq-pk-mt").textContent=vy+"年"+(vm+1)+"月";var f=new Date(vy,vm,1).getDay(),n=new Date(vy,vm+1,0).getDate(),h="";
+  for(var i=0;i<f;i++)h+="<span></span>";
+  for(var d=1;d<=n;d++){var D=new Date(vy,vm,d),past=D<T,isT=+D===+T,isS=+D===+sel;
+   h+='<button role="gridcell" data-d="'+d+'" aria-selected="'+isS+'"'+(past?" disabled":"")+(isT?' class="dq-pk-today" aria-current="date"':"")+' aria-label="'+(vm+1)+"月"+d+"日"+'"><span>'+d+"</span></button>"}
+  Q(".dq-pk-days").innerHTML=h;Q(".dq-pk-pv").disabled=vy===T.getFullYear()&&vm===T.getMonth();
+  Q(".dq-pk-sel").textContent="入住："+(sel.getMonth()+1)+"月"+sel.getDate()+"日 周"+WK[sel.getDay()]+(+sel===+T?"（今天）":"")}
+ Q(".dq-pk-days").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;sel=new Date(vy,vm,+b.dataset.d);cal()});
+ Q(".dq-pk-pv").addEventListener("click",function(){vm--;if(vm<0){vm=11;vy--}cal()});Q(".dq-pk-nx").addEventListener("click",function(){vm++;if(vm>11){vm=0;vy++}cal()});cal();
+ /* 滚轮 */
+ var cols=S.querySelectorAll(".dq-pk-col"),init=[7,6],ready=false;
+ cols.forEach(function(c,ci){var n=+c.dataset.n,st=+c.dataset.st,h="";for(var i=0;i<n;i++)h+='<button tabindex="-1" data-i="'+i+'">'+("0"+i*st).slice(-2)+"</button>";c.innerHTML=h;c._i=init[ci];
+  var t;c.addEventListener("scroll",function(){var i=Math.round(c.scrollTop/44);mark(c,i);clearTimeout(t);t=setTimeout(function(){c._i=i;tv()},120)},{passive:true});
+  c.addEventListener("click",function(e){var b=e.target.closest("button");if(b)c.scrollTo({top:+b.dataset.i*44,behavior:"smooth"})});
+  c.addEventListener("keydown",function(e){var d=e.key==="ArrowDown"?1:e.key==="ArrowUp"?-1:0;if(!d)return;e.preventDefault();c.scrollTo({top:Math.max(0,Math.min(n-1,c._i+d))*44,behavior:"smooth"})})});
+ function mark(c,i){c.querySelectorAll("button").forEach(function(b,j){b.classList.toggle("dq-pk-on",j===i)})}
+ function tv(){var h=cols[0]._i,m=cols[1]._i*5;cols[0].setAttribute("aria-valuetext",h+"点");cols[1].setAttribute("aria-valuetext",m+"分");
+  var nowM=now.getHours()*60+now.getMinutes();Q(".dq-pk-tv").textContent="闹钟 "+("0"+h).slice(-2)+":"+("0"+m).slice(-2)+"，"+(h*60+m>nowM?"今天":"明天")+(h<5?"凌晨":h<12?"早上":h<18?"下午":"晚上")+"响"}
+ new ResizeObserver(function(){if(ready||!cols[0].offsetHeight)return;ready=true;cols.forEach(function(c){c.scrollTop=c._i*44;mark(c,c._i)});tv()}).observe(cols[0]);
+ /* 颜色 */
+ Q(".dq-pk-dots").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-checked",x===b)});Q(".dq-pk-pv2").style.setProperty("--c",b.style.getPropertyValue("--c"))});
+ /* 数量 */
+ var qg=Q(".dq-pk-q"),big=Q(".dq-pk-big"),bi=big.querySelector("input");
+ function qt(n){Q(".dq-pk-qt").textContent=n+" 张，合计 ¥"+(n*8900).toLocaleString("en-US")}
+ qg.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;qg.querySelectorAll("[role=radio]").forEach(function(x){x.setAttribute("aria-checked",x===b)});
+  if(b.classList.contains("dq-pk-more")){b.setAttribute("aria-checked","true");big.hidden=false;bi.focus();qt(+bi.value)}else{big.hidden=true;qg.querySelector(".dq-pk-more").removeAttribute("aria-checked");qt(+b.textContent)}});
+ big.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var bs=big.querySelectorAll("button");bi.value=Math.max(1,Math.min(20,+bi.value+(b===bs[1]?1:-1)));qt(+bi.value)});
+ bi.addEventListener("input",function(){var v=Math.max(1,Math.min(20,parseInt(bi.value)||1));qt(v)});
+ qg.querySelector(".dq-pk-more").setAttribute("aria-checked","false");qt(1);
+})();</script>
+</section>

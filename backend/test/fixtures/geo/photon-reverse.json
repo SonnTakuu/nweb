@@ -1,0 +1,7 @@
+{
+  "_note": "按 Photon api-v1 文档 /reverse 的形状手写的夹具，未对真实服务验证。最近的对象是一栋没有名字的建筑。",
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [135.4961, 34.7026] }, "properties": { "osm_type": "W", "osm_id": 4001, "osm_key": "building", "osm_value": "yes", "type": "house", "housenumber": "1", "street": "例示街", "district": "中央区", "city": "例示市", "state": "例示府", "country": "日本", "countrycode": "JP" } }
+  ]
+}

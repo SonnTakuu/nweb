@@ -1,0 +1,129 @@
+<section class="lib-sec" data-g="3" data-title="操作面板">
+<h2>操作面板</h2><p class="lead">针对一样东西（或选中的一批东西）列出能做的事，从底部升起。和菜单的区别：它更大、更好按，适合手机单手操作；「取消」单独一块放在最下面。</p>
+
+<article class="demo"><h3>底部操作列表</h3><p class="note">点任意一张照片弹出。顶上一行小字说明是对谁操作，危险项用红色放在最后，「取消」单独一块、加粗。点暗处也能取消。</p>
+<div class="stage screen dq-ac-pickst">
+<div class="grid"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c5"></i><i class="c6"></i><i class="c7"></i><i class="c8"></i><i class="c9"></i><i class="c3"></i><i class="c6"></i><i class="c2"></i><i class="c8"></i><i class="c5"></i><i class="c7"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-ac-hint"><span class="glass cap txt">点一张照片</span></div>
+<div class="dq-ac-dim"></div>
+<div class="dq-ac-sheet" role="dialog" aria-modal="true" aria-label="照片操作">
+<div class="glass dq-ac-grp"><p class="dq-ac-ttl">IMG_2041.HEIC，3.2 MB</p>
+<button data-say="打开分享">{{i:share}}分享</button><button data-say="已存到相册">{{i:download}}存到相册</button><button data-say="链接已复制">{{i:link}}复制链接</button><button class="dq-ac-red" data-kill>{{i:trash-2}}删除照片</button></div>
+<div class="glass dq-ac-grp"><button class="dq-ac-cancel" data-x>取消</button></div>
+</div>
+</div></article>
+
+<article class="demo"><h3>分享面板</h3><p class="note">顶上是要分享的东西，下面一排常联系的人（可以左右滑），再一排应用，最后是普通操作的列表。点头像直接发出。</p>
+<div class="stage screen">
+<div class="grid"><i class="c4"></i><i class="c9"></i><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c8"></i><i class="c2"></i><i class="c7"></i><i class="c5"></i><i class="c1"></i><i class="c9"></i><i class="c4"></i><i class="c6"></i><i class="c3"></i><i class="c2"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-ac-bar"><button class="glass round press" data-open aria-label="分享">{{i:share}}</button></div>
+<div class="dq-ac-dim"></div>
+<div class="glass dq-ac-share" role="dialog" aria-modal="true" aria-label="分享 3 张照片">
+<header class="dq-ac-hd"><span class="dq-ac-thumbs"><i class="c1"></i><i class="c6"></i><i class="c9"></i></span><span><b>3 张照片</b><small>选项 ›</small></span><button class="dq-ac-xx" data-x aria-label="关闭">{{i:x}}</button></header>
+<div class="dq-ac-scroll">
+<button data-to="Demo Member B"><i class="dq-ac-av c6">王</i>Demo Member B</button><button data-to="Demo Member L"><i class="dq-ac-av c9">李</i>Demo Member L</button><button data-to="Demo Member I"><i class="dq-ac-av c8">陈</i>Demo Member I</button><button data-to="Demo Member I"><i class="dq-ac-av c5">妈</i>Demo Member I</button><button data-to="Demo Member M"><i class="dq-ac-av c3">张</i>Demo Member M</button><button data-to="Demo group"><i class="dq-ac-av c2">群</i>Demo group</button>
+</div>
+<div class="dq-ac-scroll dq-ac-apps">
+<button data-say="打开信息"><i class="dq-ac-app" style="background:#34c759">{{i:message-circle}}</i>信息</button><button data-say="打开邮件"><i class="dq-ac-app" style="background:#0a84ff">{{i:mail}}</i>邮件</button><button data-say="已存到备忘录"><i class="dq-ac-app" style="background:#ffcc00">{{i:notebook-pen}}</i>备忘录</button><button data-say="已存到文件"><i class="dq-ac-app" style="background:#5ac8fa">{{i:folder}}</i>文件</button><button data-say="打开打印"><i class="dq-ac-app" style="background:#8e8e93">{{i:printer}}</i>打印</button>
+</div>
+<div class="grp dq-ac-list">
+<button class="li" data-say="已拷贝 3 张照片">拷贝{{i:copy}}</button>
+<button class="li" data-say="已添加到共享相簿">添加到共享相簿{{i:images}}</button>
+<button class="li" data-say="已加到收藏">加到收藏{{i:heart}}</button>
+</div>
+</div>
+</div></article>
+
+<article class="demo"><h3>多选后的批量操作</h3><p class="note">点「选择」进入多选，勾几张照片，底部的操作条会显示选了几张；一张没选时按钮是灰的。删除会再弹一个操作面板确认。</p>
+<div class="stage screen dq-ac-multi">
+<div class="grid"><i class="c7"></i><i class="c3"></i><i class="c9"></i><i class="c2"></i><i class="c6"></i><i class="c4"></i><i class="c8"></i><i class="c1"></i><i class="c5"></i><i class="c3"></i><i class="c7"></i><i class="c9"></i><i class="c2"></i><i class="c4"></i><i class="c6"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-ac-top"><span class="glass cap txt dq-ac-cnt">图库</span><span class="dq-ac-grow"></span><button class="glass cap txt press" data-sel>选择</button></div>
+<div class="glass cap dq-ac-tray" role="toolbar" aria-label="批量操作">
+<button data-say="打开分享" aria-label="分享" disabled>{{i:share}}</button><button data-say="已加到收藏" aria-label="加到收藏" disabled>{{i:heart}}</button><button data-say="已移到相簿「Sample City旅行」" aria-label="移到相簿" disabled>{{i:folder-input}}</button><button class="dq-ac-red" data-ask aria-label="删除" disabled>{{i:trash-2}}</button>
+</div>
+<div class="dq-ac-dim"></div>
+<div class="dq-ac-sheet" role="dialog" aria-modal="true" aria-label="确认删除">
+<div class="glass dq-ac-grp"><p class="dq-ac-ttl dq-ac-q">这些照片会从所有设备上删除</p><button class="dq-ac-red dq-ac-c" data-bulk>删除 3 张照片</button></div>
+<div class="glass dq-ac-grp"><button class="dq-ac-cancel" data-x>取消</button></div>
+</div>
+</div></article>
+
+<style>
+.dq-ac-hint,.dq-ac-bar{position:absolute;z-index:4;left:0;right:0;bottom:24px;display:flex;justify-content:center;pointer-events:none}.dq-ac-hint>*,.dq-ac-bar>*{pointer-events:auto}
+.dq-ac-hint{pointer-events:none}.dq-ac-hint>*{pointer-events:none}
+.dq-ac-pickst .grid i{cursor:pointer;transition:transform .2s}.dq-ac-pickst .grid i:active{transform:scale(.96)}
+.dq-ac-pickst .grid i.dq-ac-me{box-shadow:inset 0 0 0 3px #fff}
+.dq-ac-dim{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.28);opacity:0;visibility:hidden;transition:opacity .26s,visibility 0s .26s}
+.dq-ac-open>.dq-ac-dim{opacity:1;visibility:visible;transition:opacity .26s,visibility 0s}
+.dq-ac-sheet{position:absolute;z-index:21;left:8px;right:8px;bottom:8px;max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:8px;
+  transform:translateY(calc(100% + 16px));visibility:hidden;transition:transform .34s cubic-bezier(.3,.9,.3,1),visibility 0s .34s}
+.dq-ac-open>.dq-ac-sheet,.stage.dq-ac-open>.glass.dq-ac-share{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.3,.9,.3,1),visibility 0s}
+.stage .glass.dq-ac-grp{border-radius:26px;overflow:hidden;background:rgba(246,246,248,.86)!important;color:#000}
+@media (prefers-color-scheme:dark){.stage .glass.dq-ac-grp,.stage .glass.dq-ac-share{background:rgba(40,40,44,.86)!important;color:#fff}}
+.dq-ac-ttl{margin:0;padding:14px 16px 10px;text-align:center;font-size:13px;color:var(--ink2)}
+.dq-ac-grp button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;font-size:18px;color:var(--accent)}
+.dq-ac-grp button+button,.dq-ac-ttl+button{box-shadow:inset 0 .5px 0 rgba(120,120,128,.3)}
+.dq-ac-grp button .ic{width:22px;height:22px}
+.dq-ac-grp button:hover,.dq-ac-grp button:focus-visible{background:rgba(120,120,128,.12);outline:0}
+.dq-ac-grp .dq-ac-red,.dq-ac-tray .dq-ac-red{color:#ff3b30}
+.dq-ac-grp .dq-ac-cancel{font-weight:700}
+.stage .glass.dq-ac-share{position:absolute;z-index:21;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;overscroll-behavior:contain;border-radius:30px 30px 0 0;padding-bottom:16px;
+  background:rgba(246,246,248,.86)!important;color:#000;transform:translateY(105%);visibility:hidden;transition:transform .34s cubic-bezier(.3,.9,.3,1),visibility 0s .34s}
+.dq-ac-share button:focus,.dq-ac-sheet button:focus{outline:0}.dq-ac-share button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.dq-ac-hd{display:flex;align-items:center;gap:12px;padding:16px 8px 8px 18px}
+.dq-ac-hd>span:nth-child(2){flex:1;display:flex;flex-direction:column}.dq-ac-hd b{font-size:16px}.dq-ac-hd small{font-size:13px;color:var(--ink2)}
+.dq-ac-thumbs{position:relative;width:52px;height:44px;flex:none}.dq-ac-thumbs i{position:absolute;top:2px;width:38px;height:38px;border-radius:8px;box-shadow:0 0 0 2px rgba(246,246,248,.9)}
+.dq-ac-thumbs i:nth-child(1){left:0;transform:rotate(-8deg)}.dq-ac-thumbs i:nth-child(2){left:7px}.dq-ac-thumbs i:nth-child(3){left:14px;transform:rotate(7deg)}
+.dq-ac-xx{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}.dq-ac-xx .ic{width:18px;height:18px;padding:6px;box-sizing:content-box;border-radius:50%;background:rgba(120,120,128,.16)}
+.dq-ac-scroll{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;scrollbar-width:none;box-shadow:inset 0 -.5px 0 rgba(120,120,128,.3)}
+.dq-ac-scroll::-webkit-scrollbar{display:none}
+.dq-ac-scroll button{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;padding:4px 0;border-radius:14px}
+.dq-ac-scroll button:hover,.dq-ac-scroll button:focus-visible{background:rgba(120,120,128,.12);outline:0}
+.dq-ac-av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:600;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+.dq-ac-app{width:58px;height:58px;border-radius:15px;display:grid;place-items:center;color:#fff}.dq-ac-app .ic{width:28px;height:28px}
+.dq-ac-apps{box-shadow:none}
+.dq-ac-list{margin-top:8px}
+.dq-ac-list .li{width:100%;text-align:left;font-size:17px}.dq-ac-list .li .ic{width:22px;height:22px}
+.dq-ac-top{position:absolute;z-index:6;top:14px;left:16px;right:16px;display:flex;gap:10px;align-items:center}.dq-ac-grow{flex:1}
+.dq-ac-multi .grid i{cursor:default}
+.dq-ac-multi.dq-ac-selm .grid i{cursor:pointer}
+.dq-ac-multi.dq-ac-selm .grid i:after{content:"";position:absolute;right:8px;bottom:8px;width:24px;height:24px;border-radius:50%;border:1.5px solid #fff;background:rgba(0,0,0,.18);box-shadow:0 0 0 .5px rgba(0,0,0,.2)}
+.dq-ac-multi.dq-ac-selm .grid i.dq-on{opacity:.75}
+.dq-ac-multi.dq-ac-selm .grid i.dq-on:after{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/16px no-repeat}
+.dq-ac-multi .grid i.dq-ac-gone{transform:scale(.5);opacity:0;transition:transform .28s,opacity .28s}
+.stage .glass.dq-ac-tray{position:absolute;z-index:6;left:50%;bottom:20px;display:flex;gap:4px;padding:4px;margin-left:-118px;transform:translateY(calc(100% + 30px));transition:transform .34s cubic-bezier(.2,1.2,.4,1)}
+.dq-ac-selm .glass.dq-ac-tray{transform:none}
+.dq-ac-tray button{width:54px;height:50px;border-radius:25px;display:grid;place-items:center}
+.dq-ac-tray button:disabled{opacity:.35;cursor:default}
+.dq-ac-tray button:not(:disabled):hover{background:var(--sel)}
+@media (prefers-reduced-motion:reduce){.dq-ac-sheet,.stage .glass.dq-ac-share,.stage .glass.dq-ac-tray{transition-duration:.01s!important}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentElement,cur=null,back=null;
+function up(){window.DQ&&DQ.glassUp()}
+function say(t){window.DQ&&DQ.toast(t)}
+function open(st,from){if(cur&&cur!==st)close();cur=st;back=from||null;st.classList.add("dq-ac-open");setTimeout(function(){up();var f=st.querySelector(".dq-ac-sheet button,.dq-ac-share button");f&&f.focus({preventScroll:true})},340)}
+function close(){if(!cur)return;var st=cur;st.classList.remove("dq-ac-open");var m=st.querySelector(".dq-ac-me");m&&m.classList.remove("dq-ac-me");cur=null;back&&back.focus&&back.focus({preventScroll:true});back=null}
+function count(st){var n=st.querySelectorAll(".grid i.dq-on").length;st.querySelector(".dq-ac-cnt").textContent=n?"已选 "+n+" 张":"选择照片";
+ [].forEach.call(st.querySelectorAll(".dq-ac-tray button"),function(b){b.disabled=!n});st.querySelector("[data-bulk]").textContent="删除 "+n+" 张照片";return n}
+function selMode(st,on){st.classList.toggle("dq-ac-selm",on);var b=st.querySelector("[data-sel]");b.textContent=on?"完成":"选择";
+ if(!on){[].forEach.call(st.querySelectorAll(".grid i.dq-on"),function(x){x.classList.remove("dq-on")});st.querySelector(".dq-ac-cnt").textContent="图库"}else count(st);up()}
+sec.addEventListener("click",function(e){var st=e.target.closest(".stage");if(!st)return;var b=e.target.closest("button"),t=e.target.closest(".grid i");
+ if(e.target.classList.contains("dq-ac-dim")){close();return}
+ if(t&&st.classList.contains("dq-ac-pickst")&&!cur){t.classList.add("dq-ac-me");open(st);return}
+ if(t&&st.classList.contains("dq-ac-selm")){t.classList.toggle("dq-on");count(st);return}
+ if(!b)return;
+ if(b.hasAttribute("data-open")){open(st,b);return}
+ if(b.hasAttribute("data-x")){close();return}
+ if(b.hasAttribute("data-sel")){selMode(st,!st.classList.contains("dq-ac-selm"));return}
+ if(b.dataset.to){close();say("已发送给"+b.dataset.to);return}
+ if(b.hasAttribute("data-kill")){var me=st.querySelector(".dq-ac-me");close();if(me){me.style.transition="transform .28s,opacity .28s";me.style.transform="scale(.5)";me.style.opacity="0";
+  setTimeout(function(){me.remove();say("已删除，30 天内可以找回")},280)}return}
+ if(b.hasAttribute("data-ask")){open(st,b);return}
+ if(b.hasAttribute("data-bulk")){var on=[].slice.call(st.querySelectorAll(".grid i.dq-on")),n=on.length;close();
+  on.forEach(function(x){x.classList.add("dq-ac-gone")});setTimeout(function(){on.forEach(function(x){x.remove()});selMode(st,false);say("已删除 "+n+" 张照片");
+   var g=st.querySelector(".grid"),C=["c1","c2","c3","c4","c5","c6","c7","c8","c9"];while(g.children.length<9){var i2=document.createElement("i");i2.className=C[(Math.random()*9)|0];g.appendChild(i2)}},300);return}
+ if(b.dataset.say){close();say(b.dataset.say)}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&cur)close()});
+})();</script>
+</section>

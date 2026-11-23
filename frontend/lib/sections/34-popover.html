@@ -1,0 +1,118 @@
+<section class="lib-sec" data-g="3" data-title="气泡">
+<h2>气泡</h2><p class="lead">贴着某个按钮冒出来的小块内容：一句解释、一个按钮的名字、几项随手可调的设置、或者一步一步的新功能引导。带一个小尖角指着它说的东西，点别处就收起。</p>
+
+<article class="demo"><h3>指向按钮的说明</h3><p class="note">点右上角的问号，气泡从按钮下方冒出，尖角对准按钮中心。靠边时气泡自己往里挪，尖角不动。</p>
+<div class="stage screen">
+<div class="grid"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c5"></i><i class="c6"></i><i class="c7"></i><i class="c8"></i><i class="c9"></i><i class="c3"></i><i class="c6"></i><i class="c2"></i><i class="c8"></i><i class="c5"></i><i class="c7"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-po-top"><span class="glass cap txt">最近删除</span><span class="dq-po-grow"></span><button class="glass round press" data-po="p1" aria-label="这是什么" aria-expanded="false">{{i:circle-help}}</button></div>
+<div class="dq-po" role="dialog" data-id="p1" aria-label="说明"><i class="dq-po-arr"></i>
+<b>最近删除</b><p>删掉的照片会在这里放 30 天，到期自动清除。期间随时可以恢复。</p></div>
+</div></article>
+
+<article class="demo"><h3>悬停或点按出现的名字</h3><p class="note">只有图标的按钮，鼠标停一下（0.5 秒）或手指点一下，就在上方显示它叫什么。触摸时 1.5 秒后自己消失。</p>
+<div class="stage photo">
+<div class="glass cap dq-po-tools"><button class="press" data-tip="收藏" aria-label="收藏">{{i:heart}}</button><button class="press" data-tip="分享" aria-label="分享">{{i:share}}</button><button class="press" data-tip="调整" aria-label="调整">{{i:sliders-horizontal}}</button><button class="press" data-tip="删除" aria-label="删除">{{i:trash-2}}</button></div>
+</div></article>
+
+<article class="demo"><h3>带内容的气泡卡片</h3><p class="note">几项随手调的设置放在气泡里，改了马上生效、不用确认。这里调「每行几张」，背后的照片格立刻跟着变。</p>
+<div class="stage screen dq-po-cols">
+<div class="grid"><i class="c4"></i><i class="c9"></i><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c8"></i><i class="c2"></i><i class="c7"></i><i class="c5"></i><i class="c1"></i><i class="c9"></i><i class="c4"></i><i class="c6"></i><i class="c3"></i><i class="c2"></i><i class="c8"></i><i class="c5"></i><i class="c7"></i><i class="c1"></i><i class="c6"></i><i class="c9"></i><i class="c3"></i><i class="c4"></i><i class="c2"></i><i class="c8"></i></div>
+<div class="dq-po-top"><span class="dq-po-grow"></span><button class="glass round press" data-po="p3" aria-label="显示选项" aria-expanded="false">{{i:layout-grid}}</button></div>
+<div class="dq-po dq-po-card" role="dialog" data-id="p3" aria-label="显示选项"><i class="dq-po-arr"></i>
+<div class="dq-po-row">每行几张<span class="dq-po-step"><button data-n="-1" aria-label="少一张">−</button><output>3</output><button data-n="1" aria-label="多一张">+</button></span></div>
+<div class="dq-po-row">照片间距<button class="sw" role="switch" aria-checked="true" aria-label="照片间距" data-gap></button></div>
+<div class="dq-po-row">圆角<button class="sw" role="switch" aria-checked="false" aria-label="圆角" data-rad></button></div>
+</div>
+</div></article>
+
+<article class="demo"><h3>新功能引导</h3><p class="note">一次指一个地方，四周压暗把目标露出来。写明第几步，「下一步」往前走，最后一步变成「知道了」，随时可以跳过。</p>
+<div class="stage screen dq-po-tour">
+<div class="grid"><i class="c7"></i><i class="c3"></i><i class="c9"></i><i class="c2"></i><i class="c6"></i><i class="c4"></i><i class="c8"></i><i class="c1"></i><i class="c5"></i><i class="c3"></i><i class="c7"></i><i class="c9"></i><i class="c2"></i><i class="c4"></i><i class="c6"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-po-top"><button class="glass round press" data-t="0" aria-label="添加">{{i:plus}}</button><span class="dq-po-grow"></span><button class="glass cap txt press" data-t="1">选择</button><button class="glass round press" data-t="2" aria-label="搜索">{{i:search}}</button></div>
+<div class="dq-po-bot"><button class="glass cap txt press" data-tour>看看新功能</button></div>
+<div class="dq-po dq-po-guide" role="dialog" data-id="tour" aria-label="新功能引导"><i class="dq-po-arr"></i>
+<small class="dq-po-k">第 1 步，共 3 步</small><b class="dq-po-h"></b><p class="dq-po-p"></p>
+<div class="dq-po-acts"><button data-skip>跳过</button><button class="dq-po-go" data-next>下一步</button></div></div>
+</div></article>
+
+<style>
+.dq-po-top{position:absolute;z-index:6;top:14px;left:16px;right:16px;display:flex;gap:10px;align-items:center}
+.dq-po-grow{flex:1}
+.dq-po-bot{position:absolute;z-index:4;left:0;right:0;bottom:24px;display:flex;justify-content:center;pointer-events:none}.dq-po-bot>*{pointer-events:auto}
+.stage .dq-po{--pb:rgba(246,246,248,.92);position:absolute;z-index:22;left:16px;top:70px;width:min(260px,calc(100% - 24px));padding:14px 16px;border-radius:20px;background:var(--pb);color:#000;
+  -webkit-backdrop-filter:blur(20px) saturate(190%);backdrop-filter:blur(20px) saturate(190%);box-shadow:0 8px 30px rgba(0,0,0,.22),inset 0 0 0 .5px rgba(255,255,255,.5);
+  opacity:0;visibility:hidden;transform:scale(.6);transition:opacity .18s,transform .3s cubic-bezier(.2,1.2,.4,1),visibility 0s .3s}
+@media (prefers-color-scheme:dark){.stage .dq-po{--pb:rgba(44,44,48,.92);color:#fff}}
+.stage .dq-po.dq-on{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .3s cubic-bezier(.2,1.2,.4,1),visibility 0s}
+.dq-po-arr{position:absolute;top:-9px;left:var(--ax,30px);width:20px;height:10px;margin-left:-10px;background:var(--pb);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.dq-po.dq-po-up .dq-po-arr{top:auto;bottom:-9px;clip-path:polygon(0 0,100% 0,50% 100%)}
+.dq-po b{display:block;font-size:16px;margin-bottom:4px}.dq-po p{margin:0;font-size:14px;line-height:1.5;color:var(--ink2)}
+.dq-po-tools{display:flex;padding:4px;gap:2px}
+.dq-po-tools button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.dq-po-tools button:hover{background:var(--sel)}
+.dq-po-tip{position:absolute;z-index:30;padding:6px 10px;border-radius:10px;background:rgba(28,28,30,.88);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;
+  transform:translate(-50%,-100%);animation:dq-po-tip .18s cubic-bezier(.3,.9,.3,1)}
+.dq-po-tip:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-6px;width:12px;height:6px;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
+@keyframes dq-po-tip{from{opacity:0;margin-top:6px}to{opacity:1;margin-top:0}}
+.stage .dq-po-card{width:250px;padding:6px 6px 6px 16px}
+.dq-po-row{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:16px;gap:10px}
+.dq-po-row+.dq-po-row{box-shadow:inset 0 .5px 0 rgba(120,120,128,.3)}
+.dq-po-step{display:flex;align-items:center;border-radius:12px;background:rgba(120,120,128,.14)}
+.dq-po-step button{width:40px;height:36px;font-size:20px;border-radius:12px}.dq-po-step button:disabled{opacity:.3;cursor:default}
+.dq-po-step output{min-width:22px;text-align:center;font-weight:600}
+.dq-po-cols .grid{transition:gap .2s}.dq-po-cols .grid i{transition:border-radius .2s}
+.dq-po-cols.dq-po-r .grid i{border-radius:10px}
+.stage .dq-po-guide{width:min(270px,calc(100% - 24px))}
+.dq-po-k{display:block;font-size:12px;font-weight:600;color:var(--accent);margin-bottom:4px}
+.dq-po-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.dq-po-acts button{height:40px;padding:0 16px;border-radius:20px;font-weight:600;font-size:15px;color:var(--ink2)}
+.dq-po-acts .dq-po-go{background:var(--accent);color:#fff}
+.dq-po-tour .dq-po-top{z-index:auto}
+.stage .dq-po-lit{z-index:21;box-shadow:0 0 0 3px #fff,0 0 0 2000px rgba(0,0,0,.45)!important;transition:box-shadow .3s}
+.dq-po button:focus{outline:0}.dq-po button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.stage .dq-po,.stage .dq-po.dq-on{transform:none;transition:opacity .15s,visibility 0s}.dq-po-tip{animation:none}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentElement,open=null,opener=null,tipEl=null,tipT=0,hov=0,
+ TOUR=[["新建都在这里","拍照、导入、新建相簿，都从加号开始。"],["一次选好多张","点「选择」后可以连续勾选，再一起分享或删除。"],["按内容搜照片","试试搜「海边」「生日蛋糕」，不用记得拍摄日期。"]];
+function up(){window.DQ&&DQ.glassUp()}
+/* 把气泡放到目标下方（放不下就放上方），尖角对准目标中心 */
+function place(p,t,st){var s=st.getBoundingClientRect(),r=t.getBoundingClientRect(),W=s.width,H=s.height,pw=p.offsetWidth,ph=p.offsetHeight,cx=r.left+r.width/2-s.left,
+ x=Math.max(12,Math.min(W-pw-12,cx-pw/2)),y=r.bottom-s.top+14,upw=false;
+ if(y+ph>H-12){y=r.top-s.top-14-ph;upw=true}
+ p.classList.toggle("dq-po-up",upw);p.style.left=x+"px";p.style.top=y+"px";var ax=Math.max(22,Math.min(pw-22,cx-x));p.style.setProperty("--ax",ax+"px");
+ p.style.transformOrigin=ax+"px "+(upw?ph+10:-10)+"px"}
+function shut(){if(!open)return;open.classList.remove("dq-on");if(opener)opener.setAttribute("aria-expanded","false");var st=open.closest(".stage");
+ [].forEach.call(st.querySelectorAll(".dq-po-lit"),function(x){x.classList.remove("dq-po-lit")});open=opener=null}
+function show(p,t,st){shut();place(p,t,st);p.offsetWidth;p.classList.add("dq-on");open=p;up()}
+/* 引导 */
+function step(st,i){var p=st.querySelector(".dq-po-guide"),t=st.querySelector('[data-t="'+i+'"]');p.dataset.i=i;
+ p.querySelector(".dq-po-k").textContent="第 "+(i+1)+" 步，共 3 步";p.querySelector(".dq-po-h").textContent=TOUR[i][0];p.querySelector(".dq-po-p").textContent=TOUR[i][1];
+ p.querySelector("[data-next]").textContent=i===2?"知道了":"下一步";p.querySelector("[data-skip]").style.visibility=i===2?"hidden":"";
+ show(p,t,st);t.classList.add("dq-po-lit");p.querySelector("[data-next]").focus({preventScroll:true})}
+function cols(st,d){var o=st.querySelector(".dq-po-step output"),n=Math.max(2,Math.min(6,(+o.textContent)+d));o.textContent=n;
+ st.querySelector(".grid").style.gridTemplateColumns="repeat("+n+",1fr)";var bs=st.querySelectorAll(".dq-po-step button");bs[0].disabled=n<=2;bs[1].disabled=n>=6;setTimeout(up,220)}
+sec.addEventListener("click",function(e){var st=e.target.closest(".stage");if(!st)return;var b=e.target.closest("button");
+ if(b&&b.dataset.tip){tip(b,1500);return}
+ if(b&&b.dataset.po){var p=st.querySelector('.dq-po[data-id="'+b.dataset.po+'"]');if(open===p){shut();return}show(p,b,st);opener=b;b.setAttribute("aria-expanded","true");return}
+ if(b&&b.hasAttribute("data-tour")){step(st,0);return}
+ if(b&&open&&open.contains(b)){
+  if(b.hasAttribute("data-next")){var i=+open.dataset.i;if(i<2)step(st,i+1);else{shut();window.DQ&&DQ.toast("引导完成")}return}
+  if(b.hasAttribute("data-skip")){shut();return}
+  if(b.dataset.n){cols(st,+b.dataset.n);return}
+  if(b.classList.contains("sw")){var on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on);
+   if(b.hasAttribute("data-gap"))st.querySelector(".grid").style.gap=on?"":"0px";if(b.hasAttribute("data-rad"))st.classList.toggle("dq-po-r",on);return}
+  return}
+ if(open&&!open.contains(e.target)&&!open.classList.contains("dq-po-guide"))shut()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&open){var o=opener;shut();o&&o.focus()}});
+/* 按钮名字小提示 */
+function tip(b,ms){clearTimeout(tipT);if(tipEl)tipEl.remove();var st=b.closest(".stage"),s=st.getBoundingClientRect(),r=b.getBoundingClientRect();
+ tipEl=document.createElement("div");tipEl.className="dq-po-tip";tipEl.setAttribute("role","tooltip");tipEl.textContent=b.dataset.tip;
+ tipEl.style.left=(r.left+r.width/2-s.left)+"px";tipEl.style.top=(r.top-s.top-8)+"px";st.appendChild(tipEl);if(ms)tipT=setTimeout(untip,ms)}
+function untip(){clearTimeout(tipT);clearTimeout(hov);if(tipEl){tipEl.remove();tipEl=null}}
+sec.addEventListener("pointerover",function(e){var b=e.target.closest("[data-tip]");if(!b||e.pointerType!=="mouse")return;clearTimeout(hov);hov=setTimeout(function(){tip(b,0)},500)});
+sec.addEventListener("pointerout",function(e){var b=e.target.closest("[data-tip]");if(!b||e.pointerType!=="mouse"||b.contains(e.relatedTarget))return;untip()});
+sec.addEventListener("focusin",function(e){var b=e.target.closest("[data-tip]");if(b&&b.matches(":focus-visible"))tip(b,0)});
+sec.addEventListener("focusout",function(e){if(e.target.closest("[data-tip]"))untip()});
+})();</script>
+</section>

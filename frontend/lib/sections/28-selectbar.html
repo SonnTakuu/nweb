@@ -1,0 +1,101 @@
+<section class="lib-sec" data-g="2" data-title="选择模式">
+<h2>选择模式</h2><p class="lead">要对好几项一起做事时进入选择模式：每项出现勾选圈，标题改成「已选 N 项」，底部的导航换成一条操作玻璃条，「选择」变成「完成」。删除这种收不回来的操作先问一句。</p>
+
+<article class="demo"><h3>照片多选</h3><p class="note">点右上角「选择」进入，再点照片勾选。一项没选时底部按钮是灰的；选了以后可以分享、收藏、删除。删除会在舞台里弹出确认框。</p>
+<div class="stage screen dq-sl"><div class="dq-sl-v"><div class="grid" data-n="24"></div></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="top"><span class="tone dq-sl-ttl" data-t0="最近项目">最近项目</span><span class="grow"></span><button class="glass cap txt press" data-sl="sel">选择</button></div>
+<div class="bar"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:images}}照片</button><button role="tab" aria-selected="false">{{i:folder}}相簿</button><button role="tab" aria-selected="false">{{i:star}}为你推荐</button></div></div>
+<div class="glass cap selbar"><button data-sl="share" disabled>{{i:share}}分享</button><button data-sl="fav" disabled>{{i:heart}}收藏</button><button class="red" data-sl="del" disabled>{{i:trash-2}}删除</button></div></div></article>
+
+<article class="demo"><h3>列表多选和全选</h3><p class="note">列表里勾选圈从左边滑进来，整行都能点。进入选择后左上角多一个「全选」，全选了就变成「全不选」。</p>
+<div class="stage screen dq-sl"><div class="dq-sl-v dq-sl-list" data-files="1"></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
+<div class="top"><button class="glass cap txt press dq-sl-all" data-sl="all">全选</button><span class="tone dq-sl-ttl" data-t0="下载">下载</span><span class="grow"></span><button class="glass cap txt press" data-sl="sel">选择</button></div>
+<div class="glass cap selbar"><button data-sl="move" disabled>{{i:folder}}移动</button><button data-sl="share" disabled>{{i:share}}分享</button><button class="red" data-sl="del" disabled>{{i:trash-2}}删除</button></div></div></article>
+
+<article class="demo"><h3>在上方胶囊栏布局里</h3><p class="note">宽屏用上方胶囊栏时，进入选择模式胶囊栏先收起，操作条照样从底部出现，手指和鼠标都够得着。按「完成」或者做完一次操作就回到原样。</p>
+<div class="stage screen wide dq-sl dq-sl-wide"><div class="dq-sl-v dq-sl-padtop"><div class="grid" data-n="30"></div></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
+<div class="glass cap tbar" role="tablist"><button class="sb" data-sl="toast" data-t="边栏的开合见「边栏」一节" aria-label="显示边栏">{{i:panel-left}}</button><button role="tab" aria-selected="true">照片</button><button role="tab" aria-selected="false">视频</button><button role="tab" aria-selected="false">动态</button></div>
+<div class="top"><span class="tone dq-sl-ttl dq-sl-wt" data-t0=""></span><span class="grow"></span><button class="glass cap txt press" data-sl="sel">选择</button></div>
+<div class="glass cap selbar"><button data-sl="share" disabled>{{i:share}}分享</button><button data-sl="fav" disabled>{{i:heart}}收藏</button><button class="red" data-sl="del" disabled>{{i:trash-2}}删除</button></div></div></article>
+
+<style>
+.dq-sl{container-type:inline-size}
+.dq-sl-v{position:absolute;inset:0;overflow-y:auto;padding:var(--hd) 0 104px;scrollbar-width:none}.dq-sl-v::-webkit-scrollbar{display:none}
+.dq-sl-v .grid{grid-template-columns:repeat(3,1fr)}
+@container (min-width:560px){.dq-sl-v .grid{grid-template-columns:repeat(5,1fr)}}
+.dq-sl-v.dq-sl-padtop{padding-bottom:24px}
+.dq-sl-ttl{font-size:20px;font-weight:700;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lib-sec .stage.dq-sl .top{opacity:1}.lib-sec .stage.dq-sl .top *{pointer-events:auto}
+.lib-sec .stage.dq-sl .bar{display:flex;opacity:1}.lib-sec .stage.dq-sl .bar *{pointer-events:auto}
+.lib-sec .stage.dq-sl .edge.bot{display:block}
+.lib-sec .stage.dq-sl.dq-sl-on .bar{display:none}
+.lib-sec .stage.dq-sl .selbar{display:flex;position:absolute;z-index:12;left:50%;bottom:14px;padding:4px;gap:2px;transform:translate(-50%,24px) scale(.9);opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .3s cubic-bezier(.2,1.2,.4,1),color .2s}
+.lib-sec .stage.dq-sl.dq-sl-on .selbar{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.lib-sec .stage.dq-sl .tbar{display:flex;position:absolute;z-index:10;top:var(--top);left:50%;transform:translateX(-50%);height:var(--ctl);padding:4px;gap:2px;align-items:center;opacity:1;pointer-events:auto;transition:opacity .2s,transform .3s cubic-bezier(.3,.9,.3,1),color .2s}
+.lib-sec .stage.dq-sl.dq-sl-on .tbar{opacity:0;pointer-events:none;transform:translateX(-50%) scale(.94)}
+@container (max-width:520px){.lib-sec .stage.dq-sl .tbar button{padding:0 10px}.lib-sec .stage.dq-sl .tbar button.sb{padding:0}.lib-sec .stage.dq-sl-wide .tbar{left:16px;transform:none}.lib-sec .stage.dq-sl-wide.dq-sl-on .tbar{transform:scale(.94)}}
+.dq-sl-wt{opacity:0;transition:opacity .2s}.dq-sl-on .dq-sl-wt{opacity:1}
+.dq-sl .grid i{position:relative;transition:opacity .2s,transform .25s}
+.dq-sl .grid i.gone{opacity:0;transform:scale(.8)}
+.dq-sl-on .grid i{cursor:pointer}
+.dq-sl-on .grid i:after{content:"";position:absolute;right:7px;bottom:7px;width:24px;height:24px;border-radius:50%;border:1.5px solid #fff;background:rgba(0,0,0,.18);box-shadow:0 0 0 .5px rgba(0,0,0,.2);animation:dq-sl-pop .22s cubic-bezier(.2,1.2,.4,1)}
+.dq-sl-on .grid i.on{opacity:.72}
+.dq-sl-on .grid i.on:after,.dq-sl-on .dq-sl-row.on .dq-sl-ck{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/16px no-repeat;border-color:#fff}
+.dq-sl .grid i.fav:before{content:"";position:absolute;left:7px;bottom:7px;width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 5 6.5 5c2 0 3.6 1.1 5.5 3 1.9-1.9 3.5-3 5.5-3C21 5 23 8.4 21.6 11.7 19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center/contain no-repeat}
+@keyframes dq-sl-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.dq-sl .selbar button:disabled{cursor:default}
+.dq-sl .sheetwrap{z-index:30}
+/* 列表 */
+.dq-sl-list{padding-bottom:96px}
+.dq-sl-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 16px;position:relative;transition:background .15s}
+.dq-sl-row+.dq-sl-row:before{content:"";position:absolute;top:0;right:0;left:80px;border-top:.5px solid rgba(120,120,128,.3)}
+.dq-sl-on .dq-sl-row{cursor:pointer}.dq-sl-on .dq-sl-row.on{background:rgba(10,132,255,.08)}
+.dq-sl-ck{flex:none;width:0;height:24px;margin-right:-12px;border-radius:50%;border:0 solid rgba(120,120,128,.6);overflow:hidden;transition:width .26s cubic-bezier(.3,.9,.3,1),margin .26s cubic-bezier(.3,.9,.3,1)}
+.dq-sl-on .dq-sl-ck{width:24px;margin-right:0;border-width:1.5px}
+.dq-sl-row i{flex:none;width:44px;height:44px;border-radius:10px}
+.dq-sl-row b{display:block;font-size:16px;font-weight:600}.dq-sl-row small{color:var(--ink2);font-size:13px}
+.dq-sl-all{opacity:0;pointer-events:none;width:0;padding:0 !important;overflow:hidden;transition:opacity .2s}
+.lib-sec .stage.dq-sl.dq-sl-on .dq-sl-all{opacity:1;pointer-events:auto;width:auto;padding:0 18px !important}
+@media (prefers-reduced-motion:reduce){.lib-sec .stage.dq-sl .selbar,.lib-sec .stage.dq-sl .tbar,.dq-sl-ck,.dq-sl .grid i{transition:none;animation:none}.dq-sl-on .grid i:after{animation:none}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode,
+ FILES=[["2026 年度预算.xlsx","1.2 MB · 今天 09:14","c8"],["Sample City行程.pdf","860 KB · 昨天","c1"],["合同扫描件.pdf","3.4 MB · 周一","c3"],["猫的体检报告.jpg","2.1 MB · 11月3日","c6"],["会议录音.m4a","18.6 MB · 10月28日","c7"],["报销单.pdf","240 KB · 10月20日","c4"],["家庭相册备份.zip","1.8 GB · 10月12日","c5"],["简历_林晓.docx","96 KB · 9月30日","c9"]];
+function c(i){return"c"+(1+((i*7+Math.floor(i/3))%9+9)%9)}
+function up(){setTimeout(function(){window.DQ&&DQ.glassUp()},40);setTimeout(function(){window.dqTone&&dqTone()},340)}
+[].forEach.call(sec.querySelectorAll(".grid[data-n]"),function(g){var h="";for(var i=0;i<+g.dataset.n;i++)h+='<i class="'+c(i)+'" data-it="'+i+'"></i>';g.innerHTML=h});
+[].forEach.call(sec.querySelectorAll("[data-files]"),function(v){v.innerHTML=FILES.map(function(f,i){return'<div class="dq-sl-row" data-it="'+i+'"><span class="dq-sl-ck"></span><i class="'+f[2]+'"></i><div><b>'+f[0]+"</b><small>"+f[1]+"</small></div></div>"}).join("")});
+function items(st){return[].slice.call(st.querySelectorAll("[data-it]:not(.gone)"))}
+function sync(st){var on=st.classList.contains("dq-sl-on"),n=st.querySelectorAll("[data-it].on").length,t=st.querySelector(".dq-sl-ttl");
+ t.textContent=on?(n?"已选 "+n+" 项":"选择项目"):t.dataset.t0;
+ [].forEach.call(st.querySelectorAll(".selbar button"),function(b){b.disabled=!n});
+ var all=st.querySelector(".dq-sl-all");if(all)all.textContent=n&&n===items(st).length?"全不选":"全选"}
+function mode(st,on){st.classList.toggle("dq-sl-on",on);st.querySelector("[data-sl=sel]").textContent=on?"完成":"选择";
+ [].forEach.call(st.querySelectorAll("[data-it].on"),function(x){x.classList.remove("on")});sync(st);up()}
+function ask(st,n){var w=document.createElement("div");w.className="sheetwrap";
+ w.innerHTML='<section class="glass alert" role="alertdialog" aria-modal="true" aria-label="确认删除"><b>删除 '+n+' 项？</b><p>删除后可以在「最近删除」里找回，30 天后彻底清除。</p><div><button data-sl="no">取消</button><button class="red" data-sl="yes">删除</button></div></section>';
+ st.appendChild(w);up();setTimeout(function(){var b=w.querySelector("[data-sl=no]");b&&b.focus({preventScroll:true})},60)}
+sec.addEventListener("click",function(e){var st=e.target.closest(".stage");if(!st)return;var b=e.target.closest("button"),it=e.target.closest("[data-it]"),on=st.classList.contains("dq-sl-on");
+ if(it&&!b){if(on){it.classList.toggle("on");sync(st)}else DQ.toast(it.tagName==="I"?"打开大图":"打开文件");return}
+ if(!b)return;var a=b.dataset.sl;
+ if(a==="sel"){mode(st,!on);return}
+ if(a==="toast"){DQ.toast(b.dataset.t);return}
+ if(a==="all"){var I=items(st),every=I.every(function(x){return x.classList.contains("on")});I.forEach(function(x){x.classList.toggle("on",!every)});sync(st);return}
+ var sel=[].slice.call(st.querySelectorAll("[data-it].on")),n=sel.length;
+ if(a==="share"&&n){DQ.toast("分享 "+n+" 项：分享面板由系统提供");mode(st,false);return}
+ if(a==="move"&&n){DQ.toast("已移到「文档」："+n+" 项");mode(st,false);return}
+ if(a==="fav"&&n){sel.forEach(function(x){x.classList.add("fav")});DQ.toast("已收藏 "+n+" 项");mode(st,false);return}
+ if(a==="del"&&n){ask(st,n);return}
+ if(a==="no"){b.closest(".sheetwrap").remove();up();return}
+ if(a==="yes"){b.closest(".sheetwrap").remove();sel.forEach(function(x){x.classList.add("gone");x.classList.remove("on")});
+  setTimeout(function(){sel.forEach(function(x){x.remove()})},260);DQ.toast("已删除 "+n+" 项");mode(st,false);return}
+ if(b.getAttribute("role")==="tab"){var tb=b.parentNode,bs=[].slice.call(tb.querySelectorAll("[role=tab]")),i=bs.indexOf(b);if(tb.classList.contains("tabs"))tb.style.setProperty("--i",i);
+  bs.forEach(function(x){x.setAttribute("aria-selected",x===b)});[].forEach.call(st.querySelectorAll(".grid i"),function(x,j){x.className=c(j+i*2)+(x.classList.contains("fav")?" fav":"")});up();return}
+});
+})();</script>
+</section>

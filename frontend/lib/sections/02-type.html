@@ -1,0 +1,95 @@
+<section class="lib-sec" data-g="0" data-title="文字">
+<h2>文字</h2><p class="lead">字体跟系统走（苹方、冬青黑体、思源黑体依次回退），只用六档字号。层级靠字号和字重拉开，不靠颜色。</p>
+
+<article class="demo"><h3>字号层级</h3><p class="note">大标题 34、行内标题 20、正文 17、说明 15、脚注 13、角标 11。在框里打字，六档一起换。</p>
+<div class="stage col"><input class="dq-t-in" type="text" value="Sample City周末去哪儿" maxlength="24" aria-label="预览文字">
+<div class="dq-t-scale">
+<div><small>大标题 34 · 粗</small><p style="font-size:34px;font-weight:700;letter-spacing:-.01em;line-height:1.1">Sample City周末去哪儿</p></div>
+<div><small>行内标题 20 · 粗</small><p style="font-size:20px;font-weight:700">Sample City周末去哪儿</p></div>
+<div><small>正文 17</small><p style="font-size:17px">Sample City周末去哪儿</p></div>
+<div><small>说明 15</small><p style="font-size:15px;color:var(--ink2)">Sample City周末去哪儿</p></div>
+<div><small>脚注 13</small><p style="font-size:13px;color:var(--ink2)">Sample City周末去哪儿</p></div>
+<div><small>角标 11 · 半粗</small><p style="font-size:11px;font-weight:600">Sample City周末去哪儿</p></div>
+</div></div></article>
+
+<article class="demo"><h3>字重</h3><p class="note">常用四档：常规 400 写正文，中等 500 少用，半粗 600 写按钮和小标题，粗 700 写大标题和行内标题。点一档换上面那句。</p>
+<div class="stage col"><p class="dq-t-wt" style="font-weight:600">心斎桥的咖啡店 Lilo Coffee</p>
+<div class="seg dq-t-seg" role="group" aria-label="字重" data-set="fw"><button aria-pressed="false" data-v="400">400</button><button aria-pressed="false" data-v="500">500</button><button aria-pressed="true" data-v="600">600</button><button aria-pressed="false" data-v="700">700</button></div></div></article>
+
+<article class="demo"><h3>行高</h3><p class="note">单行控件 1.3（套件默认），多行正文放到 1.45 读起来最舒服，太松了段落会散。</p>
+<div class="stage col"><div class="seg dq-t-seg" role="group" aria-label="行高" data-set="lh"><button aria-pressed="false" data-v="1.2">1.2</button><button aria-pressed="false" data-v="1.3">1.3</button><button aria-pressed="true" data-v="1.45">1.45</button><button aria-pressed="false" data-v="1.7">1.7</button></div>
+<p class="dq-t-para" style="line-height:1.45">从Sample District走到Sample Park只要十五分钟。沿着河边有一排老银行改成的咖啡馆，下午三点以后人少，靠窗的位置能看到对岸的公会堂。回程可以绕去天满桥，那边的章鱼烧一盒八个只要五百日元。</p></div></article>
+
+<article class="demo"><h3>中英日混排</h3><p class="note">同一行里中文、英文、日文、数字混着写，不用手动换字体，也不用在中英文之间加空格（系统字体会自己留好间距）。</p>
+<div class="stage col"><div class="seg dq-t-seg" role="group" aria-label="示例" data-set="mix"><button aria-pressed="true" data-v="0">日程</button><button aria-pressed="false" data-v="1">消息</button><button aria-pressed="false" data-v="2">商品</button></div>
+<div class="dq-t-mix"><b>周五 19:30 在Sample District HEP FIVE 集合</b><p>王浩然：先去「一蘭」吃拉面，然后坐 Osaka Metro 御堂筋線回难波。</p></div></div></article>
+
+<article class="demo"><h3>数字用等宽数字</h3><p class="note">会跳动的数字（计时、价格、进度、表格）加 <code>font-variant-numeric:tabular-nums</code>，每个数字一样宽，跳的时候不会左右晃。关掉对比一下。</p>
+<div class="stage col"><div class="dq-t-nums"><div><small>等宽</small><b class="dq-t-tn" data-n>00:00.00</b><span class="dq-t-tn">¥1,111.11</span></div><div><small>不等宽</small><b class="dq-t-pn" data-n>00:00.00</b><span class="dq-t-pn">¥1,111.11</span></div></div>
+<button class="dq-t-btn" data-dq-run aria-pressed="true">暂停</button></div></article>
+
+<article class="demo"><h3>截断省略</h3><p class="note">标题一行放不下就在末尾省略，正文最多两行。拖滑块改宽度看截断位置。</p>
+<div class="stage col"><input class="dq-t-range" type="range" min="140" max="360" value="260" aria-label="卡片宽度">
+<div class="dq-t-cut" style="width:260px"><i class="c6"></i><div><b>关西机场到难波最快的走法，南海特急 Rapi:t 和普通急行比一比</b><p>坐 Rapi:t 要 38 分钟，票价 1,490 日元；普通急行 45 分钟，920 日元。行李多选前者，赶时间也选前者，别的情况都选后者。</p><small class="dq-t-w">宽 260</small></div></div></div></article>
+
+<article class="demo"><h3>压在照片上的字</h3><p class="note">不在玻璃里、直接压在照片上的字加 <code>.tone</code>，脚本按下面的明暗自动给白字或黑字。点下面换一张照片。</p>
+<div class="stage dq-t-ph"><div class="dq-t-bg dq-t-night"></div>
+<div class="dq-t-cap"><b class="tone">Sample Park公园</b><small class="tone">2026 年 11 月 3 日 · 32 张</small></div>
+<div class="dq-t-sw"><button class="glass round press" data-ph="dq-t-night" aria-label="夜景照片"><i class="dq-t-night"></i></button><button class="glass round press" data-ph="c1" aria-label="暖色照片"><i class="c1"></i></button><button class="glass round press" data-ph="c3" aria-label="浅色照片"><i class="c3"></i></button><button class="glass round press" data-ph="c6" aria-label="粉色照片"><i class="c6"></i></button></div></div></article>
+
+<style>
+.dq-t-in{align-self:center;width:min(100%,320px);height:44px;border:0;border-radius:14px;background:var(--page);color:var(--ink);padding:0 14px;font:inherit;outline:0;box-shadow:inset 0 0 0 .5px rgba(120,120,128,.4)}
+.dq-t-in:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+.dq-t-scale{display:grid;gap:2px}
+.dq-t-scale div{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:baseline;gap:12px;padding:8px 4px;border-bottom:.5px solid rgba(120,120,128,.3)}
+.dq-t-scale small{font-size:12px;color:var(--ink2);white-space:nowrap}
+.dq-t-scale p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:500px){.dq-t-scale div{grid-template-columns:1fr;gap:2px}}
+.dq-t-wt{margin:8px 0;text-align:center;font-size:24px;transition:font-weight .2s}
+.dq-t-seg{align-self:center}
+.dq-t-para{align-self:center;max-width:460px;margin:4px 0 0;font-size:17px;transition:line-height .26s cubic-bezier(.3,.9,.3,1)}
+.dq-t-mix{align-self:center;max-width:460px;padding:16px 18px;border-radius:20px;background:var(--page)}
+.dq-t-mix b{display:block;font-size:20px;line-height:1.3}.dq-t-mix p{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--ink2)}
+.dq-t-nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,420px);align-self:center}
+.dq-t-nums div{display:grid;justify-items:start;gap:4px;padding:14px 16px;border-radius:20px;background:var(--page)}
+.dq-t-nums small{font-size:13px;color:var(--ink2)}.dq-t-nums b{font-size:30px;font-weight:700}.dq-t-nums span{font-size:17px}
+.dq-t-tn{font-variant-numeric:tabular-nums}.dq-t-pn{font-variant-numeric:proportional-nums}
+.dq-t-btn{align-self:center;height:44px;padding:0 22px;border-radius:22px;background:var(--sel);color:var(--accent);font-weight:600}
+.dq-t-range{align-self:center;width:min(100%,300px);accent-color:var(--accent);height:44px}
+.dq-t-cut{align-self:center;display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:20px;background:var(--page);max-width:100%;transition:width .18s cubic-bezier(.3,.9,.3,1)}
+.dq-t-cut i{flex:none;width:56px;height:56px;border-radius:12px;display:block}
+.dq-t-cut div{min-width:0;flex:1}
+.dq-t-cut b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dq-t-cut p{margin:2px 0 4px;font-size:15px;line-height:1.35;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dq-t-cut small{font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.stage.dq-t-ph{min-height:280px;align-items:flex-end;justify-content:space-between}
+.dq-t-bg{position:absolute;inset:0;transition:opacity .26s}
+.dq-t-cap{position:relative;display:grid;gap:2px;align-self:flex-start}
+.dq-t-cap b{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.01em}.dq-t-cap small{font-size:15px;font-weight:600}
+.dq-t-sw{position:relative;display:flex;gap:10px;width:100%;justify-content:flex-end}
+.dq-t-night{background:linear-gradient(160deg,#000,#04060c 50%,#1e293b)}
+.dq-t-sw i{display:block;width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+</style>
+<script>(function(){
+ var sec=document.currentScript.closest(".lib-sec"),MIX=[["周五 19:30 在Sample District HEP FIVE 集合","王浩然：先去「一蘭」吃拉面，然后坐 Osaka Metro 御堂筋線回难波。"],
+  ["佐藤さん 回复了你的帖子","「ありがとう！」下次一起去 Universal Studios Japan，门票 8,600 円起，记得提前买 Express Pass。"],
+  ["AirPods Pro 第三代 · 限时 ¥1,699","京东自营 · 支持 MagSafe · 运费 0 元 · 预计 11 月 14 日（金）送达Sample City北区"]];
+ var inp=sec.querySelector(".dq-t-in");inp.addEventListener("input",function(){var v=inp.value||"Sample City周末去哪儿";[].forEach.call(sec.querySelectorAll(".dq-t-scale p"),function(p){p.textContent=v})});
+ var rg=sec.querySelector(".dq-t-range");rg.addEventListener("input",function(){var c=sec.querySelector(".dq-t-cut");c.style.width=rg.value+"px";c.querySelector(".dq-t-w").textContent="宽 "+rg.value});
+ /* 计时器：只在这一节显示时跑 */
+ var t0=performance.now(),run=true,acc=0,raf=0;
+ function f2(n){return(n<10?"0":"")+n}
+ function tick(){raf=0;if(!run||!sec.classList.contains("on")){return}var ms=acc+performance.now()-t0,s=Math.floor(ms/1000),txt=f2(Math.floor(s/60)%60)+":"+f2(s%60)+"."+f2(Math.floor(ms/10)%100);
+  [].forEach.call(sec.querySelectorAll("[data-n]"),function(b){b.textContent=txt});var pr="¥"+(1000+Math.floor(ms/37)%9000).toLocaleString("en-US")+"."+f2(Math.floor(ms/10)%100);
+  [].forEach.call(sec.querySelectorAll(".dq-t-nums span"),function(sp){sp.textContent=pr});raf=requestAnimationFrame(tick)}
+ function go(){if(run&&!raf&&sec.classList.contains("on"))raf=requestAnimationFrame(tick)}
+ new MutationObserver(go).observe(sec,{attributes:true,attributeFilter:["class"]});
+ sec.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  if(b.hasAttribute("data-dq-run")){if(run){acc+=performance.now()-t0;run=false;b.textContent="继续"}else{t0=performance.now();run=true;b.textContent="暂停";go()}b.setAttribute("aria-pressed",run);return}
+  var sg=b.closest(".dq-t-seg");if(sg){[].forEach.call(sg.children,function(x){x.setAttribute("aria-pressed",x===b)});var st=b.closest(".stage"),v=b.dataset.v;
+   if(sg.dataset.set==="fw")st.querySelector(".dq-t-wt").style.fontWeight=v;
+   if(sg.dataset.set==="lh")st.querySelector(".dq-t-para").style.lineHeight=v;
+   if(sg.dataset.set==="mix"){var m=st.querySelector(".dq-t-mix");m.firstChild.textContent=MIX[v][0];m.lastChild.textContent=MIX[v][1]}return}
+  if(b.dataset.ph){var bg=sec.querySelector(".dq-t-bg");bg.className="dq-t-bg "+b.dataset.ph;window.dqTone&&dqTone()}});
+})();</script>
+</section>

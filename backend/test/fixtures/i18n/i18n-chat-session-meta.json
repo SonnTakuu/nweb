@@ -1,0 +1,39 @@
+{
+  "_comment": "NWEB 0.6.9 助手会话标题与图标（08-助手会话标题与图标.md；实现见05 §28）。供前端编辑页使用；服务端错误仍按稳定 error.code 处理。",
+  "en": {
+    "chat.sessionMeta.edit": "Edit conversation",
+    "chat.sessionMeta.title": "Title",
+    "chat.sessionMeta.icon": "Icon",
+    "chat.sessionMeta.color": "Icon color",
+    "chat.sessionMeta.generateTitle": "Let the assistant generate a title",
+    "chat.sessionMeta.chooseIcon": "Let the assistant choose an icon",
+    "chat.sessionMeta.generating": "Generating…",
+    "chat.sessionMeta.offline": "The assistant is offline. You can generate a title or icon when it is back online.",
+    "chat.sessionMeta.timeout": "The assistant did not respond in time.",
+    "chat.sessionMeta.clearIcon": "Remove icon"
+  },
+  "zh": {
+    "chat.sessionMeta.edit": "编辑会话",
+    "chat.sessionMeta.title": "标题",
+    "chat.sessionMeta.icon": "图标",
+    "chat.sessionMeta.color": "图标颜色",
+    "chat.sessionMeta.generateTitle": "让助手生成标题",
+    "chat.sessionMeta.chooseIcon": "让助手选图标",
+    "chat.sessionMeta.generating": "生成中…",
+    "chat.sessionMeta.offline": "助手离线，上线后才能生成标题或图标。",
+    "chat.sessionMeta.timeout": "助手暂时没有回应，请稍后再试。",
+    "chat.sessionMeta.clearIcon": "清除图标"
+  },
+  "ja": {
+    "chat.sessionMeta.edit": "会話を編集",
+    "chat.sessionMeta.title": "タイトル",
+    "chat.sessionMeta.icon": "アイコン",
+    "chat.sessionMeta.color": "アイコンの色",
+    "chat.sessionMeta.generateTitle": "アシスタントにタイトルをつけてもらう",
+    "chat.sessionMeta.chooseIcon": "アシスタントにアイコンを選んでもらう",
+    "chat.sessionMeta.generating": "生成中…",
+    "chat.sessionMeta.offline": "アシスタントはオフラインです。オンラインになるとタイトルやアイコンを生成できます。",
+    "chat.sessionMeta.timeout": "アシスタントから時間内に応答がありませんでした。",
+    "chat.sessionMeta.clearIcon": "アイコンを削除"
+  }
+}

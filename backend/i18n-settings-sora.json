@@ -1,0 +1,26 @@
+{
+  "zh": {
+    "settings.instance.reco.soraAutoDrafts.label": "Sora 自动整理动态草稿",
+    "settings.instance.reco.soraAutoDrafts.help": "从家人的照片中整理出游和旅行草稿，由参与者决定是否发布。",
+    "settings.instance.reco.soraWritingEnabled.label": "让 Sora 写推荐动态",
+    "settings.instance.reco.soraWritingEnabled.help": "Sora 会写卡片标题、说明和草稿正文。关闭后，新卡使用本地模板。",
+    "settings.instance.reco.soraWritingDailyLimit.label": "全家每日写作次数上限",
+    "settings.instance.reco.soraWritingDailyLimit.help": "首稿和换说法共用次数。填 0 时，上限为启用的家人人数 × 2。"
+  },
+  "en": {
+    "settings.instance.reco.soraAutoDrafts.label": "Let Sora prepare post drafts",
+    "settings.instance.reco.soraAutoDrafts.help": "Group family photos from outings and trips into drafts. Participants decide whether to publish them.",
+    "settings.instance.reco.soraWritingEnabled.label": "Let Sora write suggested posts",
+    "settings.instance.reco.soraWritingEnabled.help": "Sora writes card titles, descriptions and drafts. Turn this off to use the local wording for new cards.",
+    "settings.instance.reco.soraWritingDailyLimit.label": "Daily Sora writing requests",
+    "settings.instance.reco.soraWritingDailyLimit.help": "First drafts and rephrases share this limit. Set 0 for two requests per active family member."
+  },
+  "ja": {
+    "settings.instance.reco.soraAutoDrafts.label": "Soraが投稿の下書きを作成",
+    "settings.instance.reco.soraAutoDrafts.help": "家族の写真からお出かけや旅行の下書きを作ります。投稿するかどうかは参加者が決めます。",
+    "settings.instance.reco.soraWritingEnabled.label": "おすすめ投稿の文章を Sora に頼む",
+    "settings.instance.reco.soraWritingEnabled.help": "Sora がカードのタイトル、説明、下書き本文を書きます。オフにすると、新しいカードには定型文を使います。",
+    "settings.instance.reco.soraWritingDailyLimit.label": "家族全体の1日の文章作成回数",
+    "settings.instance.reco.soraWritingDailyLimit.help": "下書きと言い換えは同じ上限を使います。0にすると、有効な家族の人数 × 2 回です。"
+  }
+}

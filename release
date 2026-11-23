@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# 用法：./release <新版本>     例：./release 0.6.49
+# 只认 git：工作区必须干净、当前在 main、tag 不能已存在、版本只能比 VERSION 升 patch 位（x.y.z → x.y.z+1）。
+# 通过后：改版本号、提交、打 tag v<版本>，再从该 tag 的干净检出构建两个镜像：
+#   nweb-oss:<版本>（本机架构 arm64，Mac 用）  和  nweb-oss:<版本>-amd64 → 存成 dist/nweb-oss-<版本>-amd64.tar（DXP 用）
+# 不 push，不碰线上实例。设 RELEASE_OUT=目录 可改 tar 输出位置；RELEASE_BRANCH=名 可改允许的分支（测试用）。
+set -euo pipefail
+new="${1:-}"; [[ "$new" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "用法：release <x.y.z>" >&2; exit 2; }
+cd "$(git rev-parse --show-toplevel)"
+die() { echo "拒绝：$*" >&2; exit 1; }
+
+[[ "$(git branch --show-current)" == "${RELEASE_BRANCH:-main}" ]] || die "当前不在 ${RELEASE_BRANCH:-main} 分支（在 $(git branch --show-current)）"
+[[ -z "$(git status --porcelain --untracked-files=all)" ]] || die "工作区不干净（有未提交或未跟踪的改动）：$(git status --porcelain | head -5 | tr '\n' ';')"
+git rev-parse -q --verify "refs/tags/v$new" >/dev/null && die "tag v$new 已存在"
+old="$(tr -d '[:space:]' < VERSION)"
+IFS=. read -r a b c <<<"$old"; [[ "$new" == "$a.$b.$((c+1))" ]] || die "版本只能从 $old 升 patch 位，即 $a.$b.$((c+1))（收到 ${new}）"
+
+# 1. 改版本号：只替换文本里的旧版本串（跟上一次 Release 提交改的同一批文件），package-lock 只改自身两处
+files=$(git grep -lF "$old" -- . ':!*package-lock.json' ':!ios' ':!docs' ':!frontend/out' || true)
+for f in $files; do sed -i.bak "s/${old//./\\.}/$new/g" "$f" && rm -f "$f.bak"; done
+node -e '
+const fs=require("fs"),f="backend/package-lock.json",j=JSON.parse(fs.readFileSync(f));
+j.version=process.argv[1]; if(j.packages&&j.packages[""]) j.packages[""].version=process.argv[1];
+fs.writeFileSync(f,JSON.stringify(j,null,2)+"\n")' "$new"
+[[ "$(tr -d '[:space:]' < VERSION)" == "$new" && "$(tr -d '[:space:]' < frontend/VERSION)" == "$new" ]] || die "VERSION 没改成功"
+git add -A && git commit -q -m "Release $new" && git tag -a "v$new" -m "NWEB $new"
+commit=$(git rev-parse --short=12 "v$new^{commit}")
+echo "已提交并打 tag：v$new → $commit"
+
+# 2. 从 tag 的干净检出构建（不用工作区）
+work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+git archive "v$new" | tar -x -C "$work"
+out="${RELEASE_OUT:-$PWD/dist}"; mkdir -p "$out"
+docker build --platform linux/arm64 --build-arg GIT_COMMIT="$commit" -t "nweb-oss:$new" "$work"
+docker build --platform linux/amd64 --build-arg GIT_COMMIT="$commit" -t "nweb-oss:$new-amd64" "$work"
+tar_file="$out/nweb-oss-$new-amd64.tar"
+docker save "nweb-oss:$new-amd64" -o "$tar_file"; (cd "$out" && shasum -a 256 "$(basename "$tar_file")" > "$(basename "$tar_file").sha256")
+echo "完成 v${new}（提交 ${commit}）：镜像 nweb-oss:${new}（arm64）；amd64 包 ${tar_file}（载入后镜像名 nweb-oss:$new-amd64，部署时改标签为 nweb-oss:${new}）"
+echo "还没 push；需要时手动 git push origin main v$new"

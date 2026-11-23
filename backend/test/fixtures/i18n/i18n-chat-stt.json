@@ -1,0 +1,33 @@
+{
+  "_comment": "NWEB 0.6.2 聊天语音转文字的三语文案（05-聊天.md §23.3）。语音条下方那一行按消息的 transcript.state 选键；按钮调 POST /api/chat/messages/:id/transcribe。合入字典时放在聊天的键旁边。",
+  "en": {
+    "chat.voice.transcript.pending": "Transcribing…",
+    "chat.voice.transcript.empty": "No speech recognized",
+    "chat.voice.transcript.failed": "Couldn't transcribe",
+    "chat.voice.transcript.skipped": "Long message, not transcribed automatically",
+    "chat.voice.transcript.retry": "Retry",
+    "chat.voice.transcript.transcribe": "Transcribe",
+    "chat.voice.transcript.copy": "Copy text",
+    "chat.voice.transcript.rateLimited": "Too many requests. Try again in a moment."
+  },
+  "zh": {
+    "chat.voice.transcript.pending": "正在转文字…",
+    "chat.voice.transcript.empty": "没有识别出内容",
+    "chat.voice.transcript.failed": "转文字失败",
+    "chat.voice.transcript.skipped": "语音较长，未自动转文字",
+    "chat.voice.transcript.retry": "重试",
+    "chat.voice.transcript.transcribe": "转文字",
+    "chat.voice.transcript.copy": "拷贝文字",
+    "chat.voice.transcript.rateLimited": "操作太频繁了，请稍后再试"
+  },
+  "ja": {
+    "chat.voice.transcript.pending": "文字に変換中…",
+    "chat.voice.transcript.empty": "音声を認識できませんでした",
+    "chat.voice.transcript.failed": "文字に変換できませんでした",
+    "chat.voice.transcript.skipped": "長い音声のため自動では変換していません",
+    "chat.voice.transcript.retry": "再試行",
+    "chat.voice.transcript.transcribe": "文字に変換",
+    "chat.voice.transcript.copy": "テキストをコピー",
+    "chat.voice.transcript.rateLimited": "操作が多すぎます。しばらくしてからもう一度お試しください"
+  }
+}

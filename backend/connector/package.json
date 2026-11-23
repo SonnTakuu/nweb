@@ -1,0 +1,15 @@
+{
+  "name": "nweb-work-connector",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "NWEB 聊天里的「项目」：Mac 上的只读看板连接器（不用模型；只跑 hermes kanban 的只读命令，把整理好的快照推给 NWEB）",
+  "engines": { "node": ">=22" },
+  "bin": { "nweb-work-connector": "bin/nweb-work-connector.mjs" },
+  "scripts": {
+    "start": "node bin/nweb-work-connector.mjs",
+    "once": "node bin/nweb-work-connector.mjs --once --dry-run",
+    "test": "node --test \"test/**/*.test.mjs\""
+  }
+}

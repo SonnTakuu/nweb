@@ -1,0 +1,153 @@
+<section class="lib-sec" data-g="3" data-title="空状态">
+<h2>空状态</h2><p class="lead">页面上暂时没有东西可看时，不要留一片空白：用一个图标、一句话说清为什么是空的，再给一个能让它不空的按钮。</p>
+
+<article class="demo"><h3>还没有内容</h3><p class="note">第一次打开、什么都没有时，告诉人这里会放什么，并给出唯一的下一步。点「导入照片」看看有内容后的样子。</p>
+<div class="stage screen dq-em-fill">
+<div class="grid dq-em-g" hidden></div>
+<div class="dq-em-top"><span class="glass cap txt">图库</span><span class="dq-em-grow"></span><button class="glass cap txt press" data-clear hidden>清空</button></div>
+<div class="dq-em-v dq-em-mid">
+<span class="dq-em-ic">{{i:images}}</span><b>还没有照片</b><span>用相机拍的照片和从电脑导入的照片，都会出现在这里。</span>
+<button class="dq-em-btn" data-import>{{i:download}}导入照片</button>
+</div>
+</div></article>
+
+<article class="demo"><h3>没有搜索结果</h3><p class="note">把搜的词原样写出来，让人确认没打错；再给几个能搜到东西的词，点一下就换。可以自己改搜索词试试。</p>
+<div class="stage col tall dq-em-find">
+<label class="dq-em-q">{{i:search}}<input type="search" value="富士山 雪景" aria-label="搜索照片" autocomplete="off"></label>
+<div class="dq-em-res" aria-live="polite"></div>
+</div></article>
+
+<article class="demo"><h3>没有网络</h3><p class="note">说清楚是网络的问题，不是东西没了。「重试」按下后在按钮里转圈，失败了在下方写上最后一次试的时间。</p>
+<div class="stage col tall">
+<div class="dq-em-v">
+<span class="dq-em-ic">{{i:wifi-off}}</span><b>连不上网络</b><span>看看 Wi‑Fi 或蜂窝数据是不是开着，然后再试一次。</span>
+<button class="dq-em-btn" data-retry="net"><span>重试</span></button><small class="dq-em-when" aria-live="polite"></small>
+</div>
+</div></article>
+
+<article class="demo"><h3>出错了</h3><p class="note">用平常话说发生了什么、是不是用户的错，附上错误代码方便反馈。这个示例点「重试」会成功，内容随之出现。</p>
+<div class="stage col tall dq-em-err">
+<div class="dq-em-v">
+<span class="dq-em-ic dq-em-red">{{i:triangle-alert}}</span><b>相簿没加载出来</b><span>服务器暂时出了点问题，不是你操作错了。错误代码 503。</span>
+<button class="dq-em-btn" data-retry="ok"><span>重试</span></button>
+</div>
+<div class="dq-em-list" hidden>
+<div class="dq-em-al"><i class="c1"></i><b>Sample City旅行<small>86 张</small></b></div>
+<div class="dq-em-al"><i class="c9"></i><b>周末野餐<small>24 张</small></b></div>
+<div class="dq-em-al"><i class="c6"></i><b>家人<small>312 张</small></b></div>
+<button class="dq-em-link" data-reset>再看一次出错的样子</button>
+</div>
+</div></article>
+
+<article class="demo"><h3>没有权限</h3><p class="note">先说要这个权限拿来做什么，主按钮去开，再给一条退路。点「允许访问」后内容出现。</p>
+<div class="stage screen dq-em-perm">
+<div class="grid dq-em-g" hidden><i class="c2"></i><i class="c6"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c7"></i><i class="c8"></i><i class="c3"></i><i class="c5"></i><i class="c6"></i><i class="c2"></i><i class="c9"></i><i class="c7"></i><i class="c4"></i><i class="c1"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-em-top" hidden><span class="glass cap txt">已允许访问全部照片</span><span class="dq-em-grow"></span><button class="glass cap txt press" data-revoke>撤销</button></div>
+<div class="dq-em-v dq-em-mid">
+<span class="dq-em-ic">{{i:lock}}</span><b>需要访问照片的权限</b><span>允许后才能挑选要上传的照片。照片只在你点上传时才会离开手机。</span>
+<button class="dq-em-btn" data-allow>允许访问</button><button class="dq-em-link" data-some>只选几张照片</button>
+</div>
+</div></article>
+
+<article class="demo"><h3>第一次使用的引导卡</h3><p class="note">玻璃卡片压在照片上，最多三页，每页一件事。圆点显示进度，随时可以关掉；关掉后不再出现。</p>
+<div class="stage photo tall dq-em-tour">
+<div class="glass dq-em-card" role="region" aria-label="新手引导">
+<button class="dq-em-x" data-close aria-label="关闭引导">{{i:x}}</button>
+<div class="dq-em-pages">
+<div class="dq-em-page"><span class="dq-em-ic dq-em-acc">{{i:sparkles}}</span><b>欢迎使用相册</b><span>所有照片按日期排好，往下滑就能回到更早的日子。</span></div>
+<div class="dq-em-page"><span class="dq-em-ic dq-em-acc">{{i:search}}</span><b>按内容找照片</b><span>搜「海边」「生日蛋糕」「小狗」，不用记得哪天拍的。</span></div>
+<div class="dq-em-page"><span class="dq-em-ic dq-em-acc">{{i:heart}}</span><b>把喜欢的收起来</b><span>点心形加到收藏，「收藏」相簿里一眼就能找到。</span></div>
+</div>
+<div class="dq-em-dots" aria-hidden="true"><i class="dq-on"></i><i></i><i></i></div>
+<button class="dq-em-btn" data-step>下一步</button>
+</div>
+<button class="glass cap txt press dq-em-again" data-again hidden>再看一次引导</button>
+</div></article>
+
+<style>
+.dq-em-top [hidden],.stage .grid.dq-em-g[hidden],.stage .dq-em-again[hidden],.stage .dq-em-card[hidden]{display:none!important}
+.dq-em-top{position:absolute;z-index:6;top:14px;left:16px;right:16px;display:flex;gap:10px;align-items:center}.dq-em-top[hidden]{display:none}
+.dq-em-grow{flex:1}
+.dq-em-v{display:grid;justify-items:center;gap:8px;text-align:center;max-width:300px;margin:auto;padding:16px 0}
+.dq-em-v[hidden]{display:none}
+.dq-em-mid{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 24px}
+.dq-em-ic{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--sel);color:var(--ink2);margin-bottom:6px}
+.dq-em-ic .ic{width:32px;height:32px;stroke-width:1.6}
+.dq-em-ic.dq-em-red{background:rgba(255,59,48,.12);color:#ff3b30}
+.dq-em-ic.dq-em-acc{background:rgba(10,132,255,.14);color:var(--accent)}
+.dq-em-v b,.dq-em-page b{font-size:20px;line-height:1.25}
+.dq-em-v>span:not(.dq-em-ic),.dq-em-page>span:not(.dq-em-ic){font-size:15px;line-height:1.5;color:var(--ink2)}
+.dq-em-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:140px;height:46px;margin-top:10px;padding:0 22px;border-radius:23px;background:var(--accent);color:#fff;font-weight:600}
+.dq-em-btn .ic{width:20px;height:20px}
+.dq-em-btn:disabled{cursor:default;opacity:.85}
+.dq-em-btn:focus{outline:0}.dq-em-btn:focus-visible,.dq-em-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.dq-em-link{height:44px;padding:0 12px;color:var(--accent);font-weight:600;font-size:15px}
+.dq-em-when{min-height:18px;font-size:13px;color:var(--ink2)}
+.dq-em-spin{width:20px;height:20px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:dq-em-rot .8s linear infinite}
+@keyframes dq-em-rot{to{transform:rotate(360deg)}}
+.dq-em-fill .grid i{animation:dq-em-pop .4s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes dq-em-pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.dq-em-q{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:22px;background:rgba(120,120,128,.14);color:var(--ink2);flex:none}
+.dq-em-q .ic{width:20px;height:20px}.dq-em-q input{flex:1;min-width:0;border:0;background:none;font:inherit;color:var(--ink);outline:0}
+.dq-em-res{flex:1;display:flex;flex-direction:column}
+.dq-em-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+.dq-em-chips button{height:36px;padding:0 14px;border-radius:18px;background:var(--sel);font-size:15px}
+.dq-em-row{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 4px}.dq-em-row+.dq-em-row{box-shadow:inset 0 .5px 0 rgba(120,120,128,.3)}
+.dq-em-row i{width:44px;height:44px;border-radius:10px;flex:none}.dq-em-row small{display:block;color:var(--ink2);font-size:13px}
+.dq-em-list{display:flex;flex-direction:column;gap:12px}.dq-em-list[hidden]{display:none}
+.dq-em-al{display:flex;align-items:center;gap:14px;animation:dq-em-pop .4s cubic-bezier(.2,1.2,.4,1) both}.dq-em-al:nth-child(2){animation-delay:.06s}.dq-em-al:nth-child(3){animation-delay:.12s}
+.dq-em-al i{width:72px;height:72px;border-radius:16px;flex:none}.dq-em-al b{font-size:17px}.dq-em-al small{display:block;font-weight:400;color:var(--ink2);font-size:14px}
+.dq-em-list .dq-em-link{align-self:center}
+.stage .glass.dq-em-card{width:min(320px,100%);border-radius:30px;padding:28px 22px 22px;text-align:center;background:rgba(255,255,255,.55)!important;color:#000;display:flex;flex-direction:column;align-items:center}
+@media (prefers-color-scheme:dark){.stage .glass.dq-em-card{background:rgba(30,30,32,.6)!important;color:#fff}}
+.dq-em-x{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.dq-em-x .ic{width:20px;height:20px;opacity:.6}
+.dq-em-pages{display:grid;width:100%;overflow:hidden}
+.dq-em-page{grid-area:1/1;display:grid;justify-items:center;gap:8px;transition:transform .34s cubic-bezier(.3,.9,.3,1),opacity .25s}
+.dq-em-page[data-at=next]{transform:translateX(60%);opacity:0;visibility:hidden}.dq-em-page[data-at=prev]{transform:translateX(-60%);opacity:0;visibility:hidden}
+.dq-em-dots{display:flex;gap:7px;margin:16px 0 2px}.dq-em-dots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.25;transition:opacity .2s,width .25s}
+.dq-em-dots i.dq-on{opacity:.9;width:18px;border-radius:4px}
+.dq-em-card .dq-em-btn{width:100%}
+.dq-em-card.dq-em-bye{animation:dq-em-bye .28s cubic-bezier(.3,.9,.3,1) forwards}
+@keyframes dq-em-bye{to{opacity:0;transform:scale(.9)}}
+@media (prefers-reduced-motion:reduce){.dq-em-fill .grid i,.dq-em-al,.dq-em-card.dq-em-bye{animation-duration:.01s}.dq-em-page{transition:none}.dq-em-spin{animation-duration:2s}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentElement,C=["c1","c2","c3","c4","c5","c6","c7","c8","c9"],
+ DATA=[["Sample City 红叶","2025年11月","c1"],["Sample Temple的红叶","2025年11月","c2"],["Sample Castle 樱花","2026年4月","c6"],["Sample City 夜景","2026年8月","c7"],["Sample Coast 海边","2026年7月","c3"],["海边 日落","2026年7月","c8"],["生日蛋糕","2026年5月","c4"],["小狗 豆豆","2026年9月","c5"],["Sample City 小鹿","2026年3月","c9"]];
+function up(){window.DQ&&DQ.glassUp()}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var SP='<span class="dq-em-spin" role="progressbar" aria-label="正在加载"></span>';
+/* 搜索 */
+function find(st){var q=st.querySelector("input").value.trim(),r=st.querySelector(".dq-em-res"),ws=q.split(/\s+/).filter(Boolean);
+ if(!ws.length){r.innerHTML='<div class="dq-em-v"><span class="dq-em-ic">'+{{I:search}}+'</span><b>搜索照片</b><span>可以搜地点、东西、或者人名。</span></div>';return}
+ var hit=DATA.filter(function(d){return ws.every(function(w){return d[0].indexOf(w)>=0})});
+ if(hit.length){r.innerHTML=hit.map(function(d){return'<div class="dq-em-row"><i class="'+d[2]+'"></i><span>'+esc(d[0])+"<small>"+d[1]+"</small></span></div>"}).join("");return}
+ r.innerHTML='<div class="dq-em-v"><span class="dq-em-ic">'+{{I:search}}+'</span><b>没有找到「'+esc(q)+'」</b><span>检查一下有没有错别字，或者换个说法。可以试试：</span><div class="dq-em-chips"><button data-try>红叶</button><button data-try>Sample City</button><button data-try>海边</button></div></div>'}
+[].forEach.call(sec.querySelectorAll(".dq-em-find"),find);
+sec.addEventListener("input",function(e){var st=e.target.closest(".dq-em-find");if(st)find(st)});
+/* 引导卡 */
+function page(card,i){var ps=card.querySelectorAll(".dq-em-page");card.dataset.i=i;
+ [].forEach.call(ps,function(p,k){p.dataset.at=k<i?"prev":k>i?"next":"cur";p.setAttribute("aria-hidden",k!==i)});
+ [].forEach.call(card.querySelectorAll(".dq-em-dots i"),function(d,k){d.classList.toggle("dq-on",k===i)});
+ card.querySelector("[data-step]").textContent=i===ps.length-1?"开始使用":"下一步"}
+[].forEach.call(sec.querySelectorAll(".dq-em-card"),function(c){page(c,0)});
+function bye(card){var st=card.closest(".stage");card.classList.add("dq-em-bye");setTimeout(function(){card.hidden=true;card.classList.remove("dq-em-bye");st.querySelector("[data-again]").hidden=false;up()},280)}
+sec.addEventListener("click",function(e){var b=e.target.closest("button"),st=e.target.closest(".stage");if(!b||!st)return;
+ if(b.hasAttribute("data-import")){var g=st.querySelector(".grid");g.innerHTML="";for(var i=0;i<20;i++){var t=document.createElement("i");t.className=C[(i*4+1)%9];t.style.animationDelay=(i*.03)+"s";g.appendChild(t)}
+  g.hidden=false;st.querySelector(".dq-em-v").hidden=true;st.querySelector("[data-clear]").hidden=false;up();return}
+ if(b.hasAttribute("data-clear")){st.querySelector(".grid").hidden=true;st.querySelector(".dq-em-v").hidden=false;b.hidden=true;up();return}
+ if(b.hasAttribute("data-try")){var inp=st.querySelector("input");inp.value=b.textContent;find(st);return}
+ if(b.dataset.retry){if(b.disabled)return;b.disabled=true;var lab=b.innerHTML;b.innerHTML=SP;
+  setTimeout(function(){b.disabled=false;b.innerHTML=lab;
+   if(b.dataset.retry==="net"){var d=new Date();st.querySelector(".dq-em-when").textContent="还是连不上，"+d.getHours()+":"+("0"+d.getMinutes()).slice(-2)+" 试过"}
+   else{st.querySelector(".dq-em-v").hidden=true;st.querySelector(".dq-em-list").hidden=false}},1300);return}
+ if(b.hasAttribute("data-reset")){st.querySelector(".dq-em-list").hidden=true;st.querySelector(".dq-em-v").hidden=false;return}
+ if(b.hasAttribute("data-allow")||b.hasAttribute("data-some")){var some=b.hasAttribute("data-some");st.querySelector(".grid").hidden=false;
+  [].forEach.call(st.querySelectorAll(".grid i"),function(x,k){x.style.display=some&&k>3?"none":""});
+  st.querySelector(".dq-em-top span").textContent=some?"只能看到你选的 4 张":"已允许访问全部照片";st.querySelector(".dq-em-top").hidden=false;st.querySelector(".dq-em-v").hidden=true;up();return}
+ if(b.hasAttribute("data-revoke")){st.querySelector(".grid").hidden=true;st.querySelector(".dq-em-top").hidden=true;st.querySelector(".dq-em-v").hidden=false;return}
+ if(b.hasAttribute("data-step")){var c=b.closest(".dq-em-card"),n=+c.dataset.i+1;if(n>=3)bye(c);else page(c,n);return}
+ if(b.hasAttribute("data-close")){bye(b.closest(".dq-em-card"));return}
+ if(b.hasAttribute("data-again")){var c2=st.querySelector(".dq-em-card");page(c2,0);c2.hidden=false;b.hidden=true;up()}});
+})();</script>
+</section>

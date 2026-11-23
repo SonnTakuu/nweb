@@ -1,0 +1,552 @@
+{
+ "source": "memos v0.26.2 store/migration/sqlite/LATEST.sql（由 test/fixtures/memos-0.26.2-LATEST.sql 生成）",
+ "tables": {
+  "activity": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 1
+    },
+    {
+     "name": "creator_id",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "created_ts",
+     "type": "BIGINT",
+     "notnull": 1,
+     "dflt": "strftime('%s', 'now')",
+     "pk": 0
+    },
+    {
+     "name": "type",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "''",
+     "pk": 0
+    },
+    {
+     "name": "level",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "'INFO'",
+     "pk": 0
+    },
+    {
+     "name": "payload",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "'{}'",
+     "pk": 0
+    }
+   ],
+   "unique": [],
+   "checks": [
+    "level IN ('INFO', 'WARN', 'ERROR')"
+   ],
+   "autoincrement": true
+  },
+  "attachment": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 1
+    },
+    {
+     "name": "uid",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "creator_id",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "created_ts",
+     "type": "BIGINT",
+     "notnull": 1,
+     "dflt": "strftime('%s', 'now')",
+     "pk": 0
+    },
+    {
+     "name": "updated_ts",
+     "type": "BIGINT",
+     "notnull": 1,
+     "dflt": "strftime('%s', 'now')",
+     "pk": 0
+    },
+    {
+     "name": "filename",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "''",
+     "pk": 0
+    },
+    {
+     "name": "blob",
+     "type": "BLOB",
+     "notnull": 0,
+     "dflt": "NULL",
+     "pk": 0
+    },
+    {
+     "name": "type",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "''",
+     "pk": 0
+    },
+    {
+     "name": "size",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": "0",
+     "pk": 0
+    },
+    {
+     "name": "memo_id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "storage_type",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "''",
+     "pk": 0
+    },
+    {
+     "name": "reference",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "''",
+     "pk": 0
+    },
+    {
+     "name": "payload",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "'{}'",
+     "pk": 0
+    }
+   ],
+   "unique": [
+    "uid"
+   ],
+   "checks": [],
+   "autoincrement": true
+  },
+  "idp": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 1
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "type",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "identifier_filter",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "''",
+     "pk": 0
+    },
+    {
+     "name": "config",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "'{}'",
+     "pk": 0
+    }
+   ],
+   "unique": [],
+   "checks": [],
+   "autoincrement": true
+  },
+  "inbox": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 1
+    },
+    {
+     "name": "created_ts",
+     "type": "BIGINT",
+     "notnull": 1,
+     "dflt": "strftime('%s', 'now')",
+     "pk": 0
+    },
+    {
+     "name": "sender_id",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "receiver_id",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "status",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "message",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "'{}'",
+     "pk": 0
+    }
+   ],
+   "unique": [],
+   "checks": [],
+   "autoincrement": true
+  },
+  "memo": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 1
+    },
+    {
+     "name": "uid",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "creator_id",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "created_ts",
+     "type": "BIGINT",
+     "notnull": 1,
+     "dflt": "strftime('%s', 'now')",
+     "pk": 0
+    },
+    {
+     "name": "updated_ts",
+     "type": "BIGINT",
+     "notnull": 1,
+     "dflt": "strftime('%s', 'now')",
+     "pk": 0
+    },
+    {
+     "name": "row_status",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "'NORMAL'",
+     "pk": 0
+    },
+    {
+     "name": "content",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "''",
+     "pk": 0
+    },
+    {
+     "name": "visibility",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "'PRIVATE'",
+     "pk": 0
+    },
+    {
+     "name": "pinned",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": "0",
+     "pk": 0
+    },
+    {
+     "name": "payload",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "'{}'",
+     "pk": 0
+    }
+   ],
+   "unique": [
+    "uid"
+   ],
+   "checks": [
+    "row_status IN ('NORMAL', 'ARCHIVED')",
+    "visibility IN ('PUBLIC', 'PROTECTED', 'PRIVATE')",
+    "pinned IN (0, 1)"
+   ],
+   "autoincrement": true
+  },
+  "memo_relation": {
+   "columns": [
+    {
+     "name": "memo_id",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "related_memo_id",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "type",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    }
+   ],
+   "unique": [
+    "memo_id,related_memo_id,type"
+   ],
+   "checks": [],
+   "autoincrement": false
+  },
+  "reaction": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 1
+    },
+    {
+     "name": "created_ts",
+     "type": "BIGINT",
+     "notnull": 1,
+     "dflt": "strftime('%s', 'now')",
+     "pk": 0
+    },
+    {
+     "name": "creator_id",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "content_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "reaction_type",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    }
+   ],
+   "unique": [
+    "creator_id,content_id,reaction_type"
+   ],
+   "checks": [],
+   "autoincrement": true
+  },
+  "system_setting": {
+   "columns": [
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "value",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "description",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "''",
+     "pk": 0
+    }
+   ],
+   "unique": [
+    "name"
+   ],
+   "checks": [],
+   "autoincrement": false
+  },
+  "user": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 1
+    },
+    {
+     "name": "created_ts",
+     "type": "BIGINT",
+     "notnull": 1,
+     "dflt": "strftime('%s', 'now')",
+     "pk": 0
+    },
+    {
+     "name": "updated_ts",
+     "type": "BIGINT",
+     "notnull": 1,
+     "dflt": "strftime('%s', 'now')",
+     "pk": 0
+    },
+    {
+     "name": "row_status",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "'NORMAL'",
+     "pk": 0
+    },
+    {
+     "name": "username",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "role",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "'USER'",
+     "pk": 0
+    },
+    {
+     "name": "email",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "''",
+     "pk": 0
+    },
+    {
+     "name": "nickname",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "''",
+     "pk": 0
+    },
+    {
+     "name": "password_hash",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "avatar_url",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "''",
+     "pk": 0
+    },
+    {
+     "name": "description",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "''",
+     "pk": 0
+    }
+   ],
+   "unique": [
+    "username"
+   ],
+   "checks": [
+    "row_status IN ('NORMAL', 'ARCHIVED')"
+   ],
+   "autoincrement": true
+  },
+  "user_setting": {
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "key",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "value",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    }
+   ],
+   "unique": [
+    "user_id,key"
+   ],
+   "checks": [],
+   "autoincrement": false
+  }
+ }
+}

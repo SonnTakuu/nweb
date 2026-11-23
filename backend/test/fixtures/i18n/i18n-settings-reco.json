@@ -1,0 +1,42 @@
+{
+  "_comment": "NWEB R1：实例设置 reco 组（视频推荐）。合并到前端三语字典，字典键沿用 settings.instance.<group>.<key> 规则。每个成员自己的开关不在这里（/api/videos/reco/prefs，文案在 i18n-video-reco.json）。",
+  "en": {
+    "settings.instance.reco.title": "Video recommendations",
+    "settings.instance.reco.recoEnabled.label": "Recommend videos",
+    "settings.instance.reco.recoEnabled.help": "Shows rows such as \"For you\" and \"Right now\" in Videos, based on each member's own viewing and the film data in Emby (genres, keywords, cast, collections). Turning it off hides the rows and stops recording viewing for recommendations.",
+    "settings.instance.reco.recoRetentionDays.label": "Keep viewing history for (days)",
+    "settings.instance.reco.recoRetentionDays.help": "How long NWEB keeps each member's viewing records used for recommendations. Older records are deleted automatically. Members can also clear their own history at any time.",
+    "settings.instance.reco.recoTimeZone.label": "Time zone for viewing times",
+    "settings.instance.reco.recoTimeZone.help": "Used to learn what each member likes to watch in the morning, during the day, in the evening and late at night. Leave empty to use the server's time zone.",
+    "settings.instance.reco.recoTimeZone.hint": "An IANA time zone name such as Asia/Tokyo; leave empty for the server's time zone",
+    "settings.instance.reco.recoSoraAccess.label": "Let the assistant use recommendations",
+    "settings.instance.reco.recoSoraAccess.help": "Allows the assistant to read a member's viewing profile and to suggest videos for them. Each member must also turn this on for themselves; it is off by default. Every access is logged and visible to that member.",
+    "settings.instance.reco.recoSoraAccess.danger": "The assistant will be able to read the viewing profile of members who allow it. Continue?"
+  },
+  "zh": {
+    "settings.instance.reco.title": "视频推荐",
+    "settings.instance.reco.recoEnabled.label": "推荐视频",
+    "settings.instance.reco.recoEnabled.help": "在视频页显示「为你推荐」「猜你现在想看」等行，依据是每个成员自己的观看和 Emby 里的影片资料（类型、关键词、演职员、系列）。关掉后这些行不再出现，也不再为推荐记录观看。",
+    "settings.instance.reco.recoRetentionDays.label": "观看记录保留天数",
+    "settings.instance.reco.recoRetentionDays.help": "NWEB 为推荐记下的每个成员的观看记录保留多久，过期自动删除。成员也可以随时清空自己的记录。",
+    "settings.instance.reco.recoTimeZone.label": "计算观看时间用的时区",
+    "settings.instance.reco.recoTimeZone.help": "用来了解每个成员早上、白天、晚上、深夜分别爱看什么。留空 = 服务器的时区。",
+    "settings.instance.reco.recoTimeZone.hint": "IANA 时区名，例如 Asia/Tokyo；留空 = 服务器本地时区",
+    "settings.instance.reco.recoSoraAccess.label": "允许助手使用推荐",
+    "settings.instance.reco.recoSoraAccess.help": "允许助手读取成员的观看概况、替成员挑片。还要成员本人在自己的设置里打开（默认关）。每次读写都有记录，本人看得到。",
+    "settings.instance.reco.recoSoraAccess.danger": "允许后，助手可以读取打开了这项的成员的观看概况。确定吗？"
+  },
+  "ja": {
+    "settings.instance.reco.title": "動画のおすすめ",
+    "settings.instance.reco.recoEnabled.label": "動画をおすすめする",
+    "settings.instance.reco.recoEnabled.help": "動画ページに「あなたへのおすすめ」「今見たいかも」などの行を表示します。各メンバー自身の視聴と、Emby にある作品情報（ジャンル、キーワード、出演・スタッフ、シリーズ）に基づきます。オフにすると行が表示されなくなり、おすすめ用の視聴記録も止まります。",
+    "settings.instance.reco.recoRetentionDays.label": "視聴記録の保存日数",
+    "settings.instance.reco.recoRetentionDays.help": "おすすめのために NWEB が記録する各メンバーの視聴記録を保存する期間です。古いものは自動で削除されます。メンバーはいつでも自分の記録を消去できます。",
+    "settings.instance.reco.recoTimeZone.label": "視聴時刻のタイムゾーン",
+    "settings.instance.reco.recoTimeZone.help": "朝・昼・夜・深夜にそれぞれ何を見るのが好きかを知るために使います。空欄ならサーバーのタイムゾーンです。",
+    "settings.instance.reco.recoTimeZone.hint": "Asia/Tokyo のような IANA タイムゾーン名。空欄ならサーバーのタイムゾーン",
+    "settings.instance.reco.recoSoraAccess.label": "アシスタントにおすすめの利用を許可",
+    "settings.instance.reco.recoSoraAccess.help": "アシスタントがメンバーの視聴傾向を読み、メンバーのために作品を選べるようにします。メンバー本人も自分の設定でオンにする必要があります（初期値はオフ）。読み書きはすべて記録され、本人が確認できます。",
+    "settings.instance.reco.recoSoraAccess.danger": "許可したメンバーの視聴傾向をアシスタントが読めるようになります。続けますか？"
+  }
+}

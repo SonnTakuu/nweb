@@ -1,0 +1,4 @@
+#include "../brands/current.xcconfig"
+// Private, uncommitted signing overlay (DEVELOPMENT_TEAM etc.); see Local.xcconfig.example.
+#include? "Local.xcconfig"
+NWEB_SHARE_IN_GROUP = group.$(NWEB_BUNDLE_ID).share-in

@@ -1,0 +1,87 @@
+<section class="lib-sec" data-g="0" data-title="玻璃效果">
+<h2>玻璃效果</h2><p class="lead">玻璃会自己适应底下的内容：字的黑白跟着明暗切换，边缘有一圈折射，有内容压在控件下面时上下边缘渐变模糊。这些都是套件自动做的，这里拆开给你看。</p>
+
+<article class="demo"><h3>黑白自动切换</h3><p class="note">把玻璃胶囊左右拖动。压在暗处时字和图标是白的，拖到亮处自动换成黑的。脚本看的是玻璃正下方的颜色。</p>
+<div class="stage tall dq-g-tonest"><div class="dq-g-ramp"></div>
+<div class="glass cap dq-g-drag" style="left:24px" role="slider" aria-label="拖动玻璃" tabindex="0">{{i:grip-vertical}}<span>拖我</span>{{i:sun}}</div>
+<p class="dq-g-hint"><span class="dq-g-hl">暗</span><span class="dq-g-hr">亮</span></p></div></article>
+
+<article class="demo"><h3>顶部渐变模糊</h3><p class="note">照片滚到顶部控件下面时，上缘一层从强到弱的模糊（<code>.edge</code>），按钮和标题始终看得清。往上滑照片，再把开关关掉对比。</p>
+<div class="stage screen wide dq-g-scr"><div class="dq-g-scroll"><div class="grid"><i class="c1"></i><i class="c8"></i><i class="c7"></i><i class="c8"></i><i class="c7"></i><i class="c3"></i><i class="c7"></i><i class="c3"></i><i class="c5"></i><i class="c3"></i><i class="c5"></i><i class="c6"></i><i class="c5"></i><i class="c6"></i><i class="c2"></i><i class="c6"></i><i class="c2"></i><i class="c4"></i><i class="c2"></i><i class="c4"></i><i class="c9"></i><i class="c4"></i><i class="c9"></i><i class="c1"></i><i class="c9"></i><i class="c1"></i><i class="c8"></i><i class="c1"></i><i class="c8"></i><i class="c7"></i></div></div>
+<div class="edge" style="height:84px"><i></i><i></i><i></i><i></i></div>
+<div class="dq-g-tophd"><b class="tone">最近项目</b><span class="dq-g-grow"></span><div class="glass cap txt press dq-g-sw"><span>模糊</span><button class="sw" role="switch" aria-checked="true" aria-label="渐变模糊" data-dq-edge></button></div><button class="glass round press" aria-label="搜索">{{i:search}}</button></div></div></article>
+
+<article class="demo"><h3>底部渐变模糊</h3><p class="note">底部有标签栏时，下缘用同一套模糊上下颠倒着做。往下滑照片，看它们从标签栏后面穿过去。</p>
+<div class="stage screen wide dq-g-scr"><div class="dq-g-scroll dq-g-pb"><div class="grid"><i class="c1"></i><i class="c8"></i><i class="c7"></i><i class="c8"></i><i class="c7"></i><i class="c3"></i><i class="c7"></i><i class="c3"></i><i class="c5"></i><i class="c3"></i><i class="c5"></i><i class="c6"></i><i class="c5"></i><i class="c6"></i><i class="c2"></i><i class="c6"></i><i class="c2"></i><i class="c4"></i><i class="c2"></i><i class="c4"></i><i class="c9"></i><i class="c4"></i><i class="c9"></i><i class="c1"></i><i class="c9"></i><i class="c1"></i><i class="c8"></i><i class="c1"></i><i class="c8"></i><i class="c7"></i></div></div>
+<div class="edge dq-g-bot" style="height:110px"><i></i><i></i><i></i><i></i></div>
+<div class="dq-g-hd2"><div class="glass cap txt press dq-g-sw"><span>模糊</span><button class="sw" role="switch" aria-checked="true" aria-label="渐变模糊" data-dq-edge></button></div></div>
+<div class="dq-g-tabw"><div class="glass cap tabs dq-g-tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:images}}图库</button><button role="tab" aria-selected="false">{{i:users}}人物</button><button role="tab" aria-selected="false">{{i:map}}地图</button></div><button class="glass round press" aria-label="搜索">{{i:search}}</button></div></div></article>
+
+<article class="demo"><h3>折射开和关</h3><p class="note">左边是套件的玻璃，边缘约 12 点把背后的线条往里折；右边把折射关掉，只剩模糊和饱和。拖滑块移动背景，看边缘的线怎么弯。只有 Chromium 内核的浏览器有折射。</p>
+<div class="stage photo col dq-g-rf"><div class="dq-g-pair"><div><div class="glass dq-g-pane">{{i:sparkles}}<b>折射开</b></div></div><div><div class="glass dq-g-pane dq-g-norefr">{{i:circle}}<b>折射关</b></div></div></div>
+<label class="glass cap dq-g-rg"><span>移动背景</span><input type="range" min="0" max="200" value="0" aria-label="移动背景"></label></div></article>
+
+<article class="demo"><h3>填充浓度对比</h3><p class="note">控件统一 16%，背后的照片看得最清楚；42% 适合压在很花的底上的小提示；82% 是边栏和面板，几乎不透，保证长列表好读。</p>
+<div class="stage photo col"><div class="dq-g-fills">
+<div class="glass dq-g-fp" style="--fill:.16"><b>16%</b><small>按钮和栏</small></div>
+<div class="glass dq-g-fp" style="--fill:.42"><b>42%</b><small>花底上的提示</small></div>
+<div class="glass dq-g-fp dq-g-side"><b>82%</b><small>边栏、面板</small></div></div>
+<label class="glass cap dq-g-rg"><span>自己试 <b class="dq-g-fv">16%</b></span><input type="range" min="0" max="90" value="16" aria-label="填充浓度"></label></div></article>
+
+<style>
+.stage.dq-g-tonest{display:block;padding:0;min-height:260px}
+.dq-g-ramp{position:absolute;inset:0;background:linear-gradient(90deg,rgb(0,0,0) 0%,rgb(10,12,18) 40%,rgb(255,255,255) 100%)}
+.dq-g-drag{position:absolute !important;top:50%;margin-top:-22px;height:44px;display:flex;align-items:center;gap:8px;padding:0 16px 0 10px;font-weight:600;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.dq-g-drag:active{cursor:grabbing}.dq-g-drag .ic{width:20px;height:20px}
+.dq-g-hint{position:absolute;left:16px;right:16px;bottom:10px;margin:0;display:flex;justify-content:space-between;font-size:13px;pointer-events:none}
+.dq-g-hl{color:rgba(255,255,255,.6)}.dq-g-hr{color:rgba(0,0,0,.5)}
+.dq-g-scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain}
+.dq-g-scroll.dq-g-pb{padding-top:0;padding-bottom:90px}
+.dq-g-tophd{position:absolute;z-index:6;top:14px;left:16px;right:16px;display:flex;align-items:center;gap:10px}
+.dq-g-tophd b{font-size:20px;font-weight:700}
+.dq-g-grow{flex:1}
+.dq-g-sw{display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;font-size:15px}
+.dq-g-sw .sw{transform:scale(.86)}
+.dq-g-hd2{position:absolute;z-index:6;top:14px;right:16px}
+.stage .edge.dq-g-bot{top:auto;bottom:0;transform:scaleY(-1)}
+.dq-g-off .edge{display:none}
+.dq-g-tabw{position:absolute;z-index:10;left:16px;right:16px;bottom:14px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.dq-g-tabw>*{pointer-events:auto}
+.dq-g-tabs button{width:76px}
+.dq-g-tabw .round{position:absolute;right:0;width:56px;height:56px}
+@media (max-width:420px){.dq-g-tabw{justify-content:flex-start}}
+.dq-g-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(100%,460px);align-self:center}
+.dq-g-pair>div{display:grid;place-items:center}
+.dq-g-pane{width:100%;max-width:200px;height:150px;border-radius:28px;display:grid;place-items:center;align-content:center;gap:6px;font-size:17px}
+.dq-g-pane .ic{width:24px;height:24px}
+/* 折射关：只留模糊和饱和，用 !important 压过 core.js 写在元素上的折射滤镜；模糊量和开的那块一样 */
+.glass.dq-g-norefr{-webkit-backdrop-filter:blur(calc(var(--blur)*.35)) saturate(190%) !important;backdrop-filter:blur(calc(var(--blur)*.35)) saturate(190%) !important}
+.dq-g-rg{align-self:center;display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;font-size:15px;font-weight:600}
+.dq-g-rg input{width:min(180px,40vw);accent-color:var(--accent)}
+.dq-g-rg b{font-variant-numeric:tabular-nums}
+.dq-g-fills{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(100%,560px);align-self:center}
+.dq-g-fp{height:140px;border-radius:22px;display:grid;place-items:center;align-content:center;gap:4px;padding:8px;text-align:center}
+.dq-g-fp b{font-size:22px;font-variant-numeric:tabular-nums}.dq-g-fp small{font-size:12px}
+.glass.dq-g-side{background:rgba(233,237,243,.82) !important;color:#000}
+@media (prefers-color-scheme:dark){.glass.dq-g-side{background:rgba(38,38,42,.82) !important;color:#fff}}
+</style>
+<script>(function(){
+ var sec=document.currentScript.closest(".lib-sec");
+ /* 拖动玻璃胶囊 */
+ var d=sec.querySelector(".dq-g-drag"),st=d.parentNode,ox=0,on=false;
+ function place(x){var mx=st.clientWidth-d.offsetWidth-12;x=Math.max(12,Math.min(mx,x));d.style.left=x+"px";window.dqTone&&dqTone()}
+ d.addEventListener("pointerdown",function(e){on=true;d.setPointerCapture(e.pointerId);ox=e.clientX-d.offsetLeft});
+ d.addEventListener("pointermove",function(e){if(on)place(e.clientX-ox)});
+ function up(){on=false}d.addEventListener("pointerup",up);d.addEventListener("pointercancel",up);
+ d.addEventListener("keydown",function(e){if(e.key==="ArrowRight"){place(d.offsetLeft+24);e.preventDefault()}if(e.key==="ArrowLeft"){place(d.offsetLeft-24);e.preventDefault()}});
+ /* 折射：移动背景 */
+ var rf=sec.querySelector(".dq-g-rf"),rr=rf.querySelector("input");rr.addEventListener("input",function(){rf.style.backgroundPosition=rr.value+"px 0,0 "+(rr.value/2)+"px,"+rr.value+"px 0"});
+ /* 填充浓度 */
+ var fr=sec.querySelectorAll(".dq-g-rg input")[1],fp=sec.querySelector(".dq-g-fp");
+ fr.addEventListener("input",function(){fp.style.setProperty("--fill",fr.value/100);fp.querySelector("b").textContent=fr.value+"%";sec.querySelector(".dq-g-fv").textContent=fr.value+"%"});
+ sec.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  if(b.hasAttribute("data-dq-edge")){var v=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",v);b.closest(".stage").classList.toggle("dq-g-off",!v);return}
+  if(b.getAttribute("role")==="tab"){var t=b.parentNode,bs=[].slice.call(t.querySelectorAll("button"));bs.forEach(function(x){x.setAttribute("aria-selected",x===b)});t.style.setProperty("--i",bs.indexOf(b));return}
+  if(b.classList.contains("round")&&b.closest(".dq-g-scr"))window.DQ&&DQ.toast("搜索要先展开成胶囊，见「动效」一节")});
+})();</script>
+</section>

@@ -1,0 +1,92 @@
+<section class="lib-sec" data-g="3" data-title="提示条">
+<h2>提示条</h2><p class="lead">操作完成后的轻提示：从顶部滑下来，几秒后自己消失，不挡操作也不用点掉。需要人做决定时别用它，用确认框。</p>
+
+<article class="demo"><h3>纯文字</h3><p class="note">一句话，不超过 15 个字，停 1.6 秒。连续点只会刷新时间，不会叠出好几条。</p>
+<div class="stage screen">
+<div class="grid"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c5"></i><i class="c6"></i><i class="c7"></i><i class="c8"></i><i class="c9"></i><i class="c3"></i><i class="c6"></i><i class="c2"></i><i class="c8"></i><i class="c5"></i><i class="c7"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-ts-box" aria-live="polite"></div>
+<div class="dq-ts-bar"><button class="glass cap txt press" data-ts="链接已复制">复制链接</button><button class="glass cap txt press" data-ts="已加到收藏">收藏</button></div>
+</div></article>
+
+<article class="demo"><h3>带图标：成功和出错</h3><p class="note">图标让人不用读字就知道结果：绿色对勾是成功，红色感叹号是失败。出错的提示停得久一点（3 秒）。</p>
+<div class="stage screen">
+<div class="grid"><i class="c4"></i><i class="c9"></i><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c8"></i><i class="c2"></i><i class="c7"></i><i class="c5"></i><i class="c1"></i><i class="c9"></i><i class="c4"></i><i class="c6"></i><i class="c3"></i><i class="c2"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-ts-box" aria-live="polite"></div>
+<div class="dq-ts-bar"><button class="glass cap txt press" data-ts="已存到相册" data-k="ok">保存成功</button><button class="glass cap txt press" data-ts="没能保存，网络断了" data-k="bad">保存失败</button></div>
+</div></article>
+
+<article class="demo"><h3>带「撤销」</h3><p class="note">删除这类操作先直接做掉，再给 4 秒的「撤销」。点删除，左上角的照片会消失；点撤销，它回到原处。</p>
+<div class="stage screen dq-ts-undo">
+<div class="grid"><i class="c7"></i><i class="c3"></i><i class="c9"></i><i class="c2"></i><i class="c6"></i><i class="c4"></i><i class="c8"></i><i class="c1"></i><i class="c5"></i><i class="c3"></i><i class="c7"></i><i class="c9"></i><i class="c2"></i><i class="c4"></i><i class="c6"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-ts-box" aria-live="polite"></div>
+<div class="dq-ts-bar"><button class="glass cap txt press dq-ts-del" data-del>{{i:trash-2}}删除第一张</button></div>
+</div></article>
+
+<article class="demo"><h3>带进度</h3><p class="note">花几秒的事情（上传、导出）在提示条里放一条细进度，完成后原地变成成功，再自己收起。</p>
+<div class="stage screen">
+<div class="grid"><i class="c5"></i><i class="c8"></i><i class="c6"></i><i class="c1"></i><i class="c9"></i><i class="c7"></i><i class="c3"></i><i class="c2"></i><i class="c4"></i><i class="c8"></i><i class="c5"></i><i class="c1"></i><i class="c9"></i><i class="c6"></i><i class="c3"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-ts-box" aria-live="polite"></div>
+<div class="dq-ts-bar"><button class="glass cap txt press" data-up>上传 3 张照片</button></div>
+</div></article>
+
+<article class="demo"><h3>连续多条排队</h3><p class="note">同时冒出好几条时排队一条一条出，右边的小数字告诉你还剩几条，不会叠在一起挡住内容。</p>
+<div class="stage screen">
+<div class="grid"><i class="c9"></i><i class="c1"></i><i class="c5"></i><i class="c3"></i><i class="c8"></i><i class="c6"></i><i class="c4"></i><i class="c2"></i><i class="c7"></i><i class="c1"></i><i class="c3"></i><i class="c5"></i><i class="c8"></i><i class="c9"></i><i class="c6"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-ts-box" aria-live="polite"></div>
+<div class="dq-ts-bar"><button class="glass cap txt press" data-q>同步完成后连发三条</button></div>
+</div></article>
+
+<style>
+.dq-ts-box{position:absolute;z-index:20;top:14px;left:12px;right:12px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.dq-ts-bar{position:absolute;z-index:4;left:12px;right:12px;bottom:24px;display:flex;justify-content:center;flex-wrap:wrap;gap:10px;pointer-events:none}
+.dq-ts-bar>*{pointer-events:auto}
+.dq-ts-bar .dq-ts-del{display:flex;align-items:center;gap:6px;color:#ff3b30}.dq-ts-bar .dq-ts-del.on-dark{color:#ff6961}.dq-ts-del .ic{width:20px;height:20px}
+.stage .glass.dq-ts{display:flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:0 18px;border-radius:22px;font-weight:600;font-size:15px;pointer-events:auto;
+  animation:dq-ts-in .34s cubic-bezier(.2,1.2,.4,1)}
+.stage .glass.dq-ts.dq-ts-out{position:absolute;top:0;pointer-events:none;animation:dq-ts-out .22s cubic-bezier(.3,.9,.3,1) forwards}
+@keyframes dq-ts-in{from{opacity:0;transform:translateY(-24px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes dq-ts-out{to{opacity:0;transform:translateY(-16px) scale(.94)}}
+.dq-ts .ic{width:20px;height:20px;flex:none;stroke-width:2.2}
+.dq-ts .dq-ts-ok{color:#34c759}.dq-ts .dq-ts-bad{color:#ff3b30}
+.dq-ts button{height:32px;margin-right:-10px;padding:0 12px;border-radius:16px;background:var(--sel);font-weight:700;color:var(--accent)}
+.glass.on-dark.dq-ts button{color:#6cb6ff;background:rgba(255,255,255,.18)}
+.dq-ts-pg{display:flex;flex-direction:column;gap:6px;padding:8px 0;min-width:200px}
+.dq-ts-pg u{display:block;height:4px;border-radius:2px;background:rgba(120,120,128,.3);overflow:hidden;text-decoration:none}
+.dq-ts-pg u i{display:block;height:100%;width:0;border-radius:2px;background:var(--accent);transition:width .25s linear}
+.dq-ts-n{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--sel);font-size:12px;display:grid;place-items:center;margin-right:-8px}
+.dq-ts-undo .grid i{transition:transform .3s cubic-bezier(.2,1.2,.4,1),opacity .25s}
+.dq-ts-undo .grid i.dq-ts-gone{transform:scale(.5);opacity:0}
+@media (prefers-reduced-motion:reduce){.stage .glass.dq-ts,.stage .glass.dq-ts.dq-ts-out{position:absolute;top:0;pointer-events:none;animation-name:dq-ts-fade}.dq-ts-undo .grid i{transition:opacity .2s}}
+@keyframes dq-ts-fade{from{opacity:0}to{opacity:1}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentElement,OK={{I:circle-check}},BAD={{I:circle-alert}},UP={{I:cloud-upload}};
+function up(){window.DQ&&DQ.glassUp()}
+/* 每个舞台同一时间只显示一条；新来的排队 */
+function Q(st){if(!st._q)st._q={list:[],el:null,t:0};return st._q}
+function hide(st,cb){var q=Q(st),el=q.el;clearTimeout(q.t);if(!el){cb&&cb();return}q.el=null;el.classList.add("dq-ts-out");setTimeout(function(){el.remove();cb&&cb()},220)}
+function show(st,html,ms){var q=Q(st),box=st.querySelector(".dq-ts-box");clearTimeout(q.t);
+ if(q.el){var o=q.el;o.classList.add("dq-ts-out");setTimeout(function(){o.remove()},220)}
+ var d=document.createElement("div");d.className="glass dq-ts";d.setAttribute("role","status");d.innerHTML=html;box.appendChild(d);q.el=d;up();
+ if(ms)q.t=setTimeout(function(){hide(st)},ms);return d}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+sec.addEventListener("click",function(e){var b=e.target.closest("button"),st=e.target.closest(".stage");if(!b||!st)return;var q=Q(st);
+ if(b.dataset.ts){var k=b.dataset.k,ic=k==="ok"?'<span class="dq-ts-ok">'+OK+"</span>":k==="bad"?'<span class="dq-ts-bad">'+BAD+"</span>":"";
+  if(q.el&&q.el.dataset.t===b.dataset.ts){clearTimeout(q.t);q.t=setTimeout(function(){hide(st)},1600);return}
+  show(st,ic+esc(b.dataset.ts),k==="bad"?3000:1600);q.el.dataset.t=b.dataset.ts;return}
+ if(b.hasAttribute("data-del")){var g=st.querySelector(".grid"),t=g.querySelector("i:not(.dq-ts-gone)");if(!t)return;
+  st._gone=st._gone||[];t.classList.add("dq-ts-gone");var rec={el:t,next:t.nextSibling};st._gone.push(rec);setTimeout(function(){if(t.classList.contains("dq-ts-gone"))t.remove()},300);
+  var n=st._gone.length;show(st,"已删除 "+n+" 张照片<button data-undo>撤销</button>",4000);q.t2&&clearTimeout(q.t2);q.t2=setTimeout(function(){st._gone=[]},4000);return}
+ if(b.hasAttribute("data-undo")){var gs=st._gone||[],g2=st.querySelector(".grid");gs.reverse().forEach(function(r){r.el.classList.add("dq-ts-gone");g2.insertBefore(r.el,g2.firstChild);r.el.offsetWidth;r.el.classList.remove("dq-ts-gone")});
+  st._gone=[];hide(st,function(){show(st,'<span class="dq-ts-ok">'+OK+"</span>已恢复",1400)});return}
+ if(b.hasAttribute("data-up")){if(b.disabled)return;b.disabled=true;
+  show(st,'<span>'+UP+'</span><div class="dq-ts-pg"><span>正在上传 <em class="dq-ts-k">1</em>/3</span><u><i></i></u></div>',0);
+  var el=q.el,p=0,bar=el.querySelector("u i"),k2=el.querySelector(".dq-ts-k"),tm=setInterval(function(){p+=4+Math.random()*9;if(p>=100)p=100;bar.style.width=p+"%";k2.textContent=Math.min(3,1+Math.floor(p/34));
+   if(p>=100){clearInterval(tm);setTimeout(function(){el.innerHTML='<span class="dq-ts-ok">'+OK+"</span>3 张照片已上传";up();q.t=setTimeout(function(){hide(st);b.disabled=false},1600)},250)}},160);return}
+ if(b.hasAttribute("data-q")){var msgs=[[OK,"ok","相册已同步"],[OK,"ok","8 张新照片已下载"],[BAD,"bad","1 段视频太大，没同步"]];
+  q.list=q.list.concat(msgs);if(!q.run)run(st)}});
+function run(st){var q=Q(st);if(!q.list.length){q.run=false;return}q.run=true;var m=q.list.shift(),left=q.list.length;
+ show(st,'<span class="dq-ts-'+m[1]+'">'+m[0]+"</span>"+m[2]+(left?'<span class="dq-ts-n" aria-label="还有 '+left+' 条">'+left+"</span>":""),0);
+ q.t=setTimeout(function(){hide(st,function(){run(st)})},1500)}
+})();</script>
+</section>

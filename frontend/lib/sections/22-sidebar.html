@@ -1,0 +1,87 @@
+<section class="lib-sec" data-g="2" data-title="边栏">
+<h2>边栏</h2><p class="lead">一级、二级项目多到胶囊放不下时，用边栏把整棵导航摊开。边栏贴着左边、通高，材质比小控件实，字更好读。</p>
+
+<article class="demo"><h3>悬浮边栏</h3><p class="note">宽 644 到 890 之间、或竖着拿的时候用。按胶囊最左的边栏按钮，边栏从左边滑出盖住内容，其余变暗；点暗处或选一项就收起。</p>
+<div class="stage screen wide dq-sd" data-tree="a"><div class="dq-sd-v"><div class="dq-sd-h">全部照片</div><div class="grid" data-n="30"></div></div>
+<div class="glass cap tbar" role="tablist"><button class="sb" data-sd="open" aria-label="显示边栏">{{i:panel-left}}</button><button role="tab" aria-selected="true">照片</button><button role="tab" aria-selected="false">视频</button><button role="tab" aria-selected="false">动态</button></div>
+<div class="dq-sd-shade" data-sd="close"></div>
+<aside class="glass side" aria-label="导航"><div class="hb"><button class="glass round press" data-sd="toast" data-t="更多操作" aria-label="更多">{{i:ellipsis}}</button><button class="glass round press" data-sd="close" aria-label="收起边栏">{{i:panel-left}}</button></div><nav></nav><button class="foot" data-sd="set">{{i:settings}}设置</button></aside></div></article>
+
+<article class="demo"><h3>固定边栏</h3><p class="note">横向且宽 890 以上时，边栏默认展开、和内容并排，选了一项也不收。按边栏里的按钮收起，变回上方胶囊栏；再按胶囊里的边栏按钮又固定回来。</p>
+<div class="stage screen wide dq-sd dq-sd-pin dq-sd-open" data-tree="a"><div class="dq-sd-v"><div class="dq-sd-h">全部照片</div><div class="grid" data-n="30"></div></div>
+<div class="glass cap tbar" role="tablist"><button class="sb" data-sd="open" aria-label="固定边栏">{{i:panel-left}}</button><button role="tab" aria-selected="true">照片</button><button role="tab" aria-selected="false">视频</button><button role="tab" aria-selected="false">动态</button></div>
+<aside class="glass side" aria-label="导航"><div class="hb"><button class="glass round press" data-sd="close" aria-label="收起边栏">{{i:panel-left}}</button></div><nav></nav><button class="foot" data-sd="set">{{i:settings}}设置</button></aside></div></article>
+
+<article class="demo"><h3>小节折叠和选中行</h3><p class="note">小节标题是灰色小字，点它把下面的行收起或展开，箭头跟着转。当前所在的那一行是浅灰底加粗；行多了边栏自己滚动。</p>
+<div class="stage screen wide dq-sd dq-sd-pin dq-sd-open" data-tree="b"><div class="dq-sd-v"><div class="dq-sd-h">全部照片</div><div class="dq-sd-path">照片</div><div class="grid" data-n="30"></div></div>
+<aside class="glass side" aria-label="导航"><div class="hb"><button class="glass round press" data-sd="all" aria-label="全部收起或展开">{{i:arrow-up-down}}</button></div><nav></nav></aside></div></article>
+
+<article class="demo"><h3>底部的设置行</h3><p class="note">「设置」不算导航项目，固定在边栏最底下，不跟着上面的行滚动。点它在舞台里弹出设置面板。</p>
+<div class="stage screen wide dq-sd dq-sd-pin dq-sd-open" data-tree="a"><div class="dq-sd-v"><div class="dq-sd-h">全部照片</div><div class="grid" data-n="30"></div></div>
+<aside class="glass side" aria-label="导航"><nav></nav><button class="foot" data-sd="set">{{i:settings}}设置</button></aside></div></article>
+
+<style>
+.dq-sd{container-type:inline-size;--sdw:min(300px,38%)}
+.dq-sd-v{position:absolute;inset:0;overflow-y:auto;padding:70px 0 24px;scrollbar-width:none;transition:padding-left .3s cubic-bezier(.3,.9,.3,1)}.dq-sd-v::-webkit-scrollbar{display:none}
+.dq-sd-pin.dq-sd-open .dq-sd-v{padding-left:var(--sdw);padding-top:14px}
+.dq-sd-v .grid{grid-template-columns:repeat(4,1fr)}
+.dq-sd-h{font-size:22px;font-weight:700;padding:6px 16px 2px}
+.dq-sd-path{font-size:13px;color:var(--ink2);padding:0 16px 10px}
+.dq-sd-h+.grid{margin-top:8px}
+.lib-sec .stage.dq-sd .tbar{display:flex;position:absolute;z-index:10;top:var(--top);left:50%;transform:translateX(-50%);height:var(--ctl);padding:4px;gap:2px;align-items:center;opacity:1;pointer-events:auto;transition:opacity .2s,transform .3s cubic-bezier(.3,.9,.3,1),color .2s}
+.lib-sec .stage.dq-sd.dq-sd-open .tbar{opacity:0;pointer-events:none;transform:translateX(-50%) scale(.94)}
+.lib-sec .stage.dq-sd .side{display:flex;flex-direction:column;position:absolute;z-index:16;left:0;top:0;bottom:0;width:min(300px,80%);border-radius:0;padding:62px 12px 12px;transform:translateX(-102%);pointer-events:none;transition:transform .34s cubic-bezier(.3,.9,.3,1)}
+.lib-sec .stage.dq-sd.dq-sd-pin .side{width:var(--sdw);z-index:11}
+.lib-sec .stage.dq-sd.dq-sd-open .side{transform:none;pointer-events:auto}
+.lib-sec .stage.dq-sd .side:not(:has(.hb)){padding-top:12px}
+.dq-sd .side .hb{top:10px}
+.dq-sd .side .foot{flex:none;margin-top:6px}
+.dq-sd-shade{position:absolute;inset:0;z-index:15;background:rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .3s}
+.dq-sd-open:not(.dq-sd-pin) .dq-sd-shade{opacity:1;pointer-events:auto}
+.dq-sd .rows{overflow:hidden}
+.dq-sd .rows button{white-space:nowrap}
+.dq-sd .sheetwrap{z-index:30}
+@container (max-width:560px){.dq-sd-v .grid{grid-template-columns:repeat(3,1fr)}
+ .dq-sd-pin .side .rows button,.dq-sd-pin .side .foot{font-size:15px;gap:8px;padding:0 8px}.dq-sd-pin .side .rows .ic,.dq-sd-pin .side .foot .ic{width:20px;height:20px}
+ .lib-sec .stage.dq-sd.dq-sd-pin .side{padding-left:6px;padding-right:6px}.dq-sd-pin .side .sec{padding:0 8px;font-size:13px}
+ .dq-sd-pin .dq-sd-v .grid{grid-template-columns:repeat(2,1fr)}.dq-sd-h{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.dq-sd-v,.lib-sec .stage.dq-sd .side,.lib-sec .stage.dq-sd .tbar,.dq-sd-shade{transition:none}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode,CHD={{I:chevron-down}},
+ IC={img:{{I:images}},heart:{{I:heart}},trash:{{I:trash-2}},map:{{I:map-pin}},user:{{I:user}},phone:{{I:smartphone}},folder:{{I:folder}},msg:{{I:message-circle}},film:{{I:film}},star:{{I:star}},clock:{{I:clock}},news:{{I:newspaper}}},
+ TREE={a:[["照片",[["全部照片","img"],["收藏","heart"],["最近删除","trash"]]],["视频",[["推荐","star"],["电影","film"],["稍后再看","clock"]]],["动态",[["关注的人","news"],["私信","msg"]]]],
+       b:[["照片",[["全部照片","img"],["收藏","heart"],["最近删除","trash"]]],["相簿",[["2025 夏 Sample City","map"],["家人","user"],["截图","phone"],["收据","folder"]]],["共享",[["家庭相册","folder"],["与演示成员丁共享","msg"],["周末徒步","map"]]]]};
+function tint(g,off){var n=+g.dataset.n,h="";for(var i=0;i<n;i++)h+='<i class="c'+(1+((i*7+Math.floor(i/3)+off)%9))+'"></i>';g.innerHTML=h}
+function up(){setTimeout(function(){window.DQ&&DQ.glassUp()},40);setTimeout(function(){window.dqTone&&dqTone()},380)}
+[].forEach.call(sec.querySelectorAll(".stage[data-tree]"),function(st){var T=TREE[st.dataset.tree],n=0;
+ st.querySelector("nav").innerHTML=T.map(function(s,i){return'<button class="sec" aria-expanded="true">'+s[0]+CHD+'</button><div class="rows">'+s[1].map(function(r){var k=n++;return'<button data-k="'+k+'" data-p="'+s[0]+'" aria-current="'+(k===0?"page":"false")+'">'+IC[r[1]]+r[0]+"</button>"}).join("")+"</div>"}).join("");
+ tint(st.querySelector(".grid"),0)});
+function open(st,on){st.classList.toggle("dq-sd-open",on);up()}
+function sheet(st){var w=document.createElement("div");w.className="sheetwrap";w.dataset.sd="shut";
+ w.innerHTML='<section class="glass sheet" role="dialog" aria-modal="true" aria-label="设置"><header><b>设置</b><button data-sd="shut">完成</button></header>'+
+  '<div class="gt">显示</div><div class="grp"><div class="li">显示照片数量<button class="sw" role="switch" aria-checked="true" aria-label="显示照片数量"></button></div><div class="li">边栏里显示共享相簿<button class="sw" role="switch" aria-checked="false" aria-label="边栏里显示共享相簿"></button></div></div>'+
+  '<div class="gt">存储</div><div class="grp"><div class="li">已用空间<small>38.2 GB</small></div><div class="li">优化存储<button class="sw" role="switch" aria-checked="true" aria-label="优化存储"></button></div></div></section>';
+ st.appendChild(w);up()}
+sec.addEventListener("click",function(e){var st=e.target.closest(".stage");if(!st)return;var b=e.target.closest("button"),a=(b||e.target).dataset.sd;
+ if(a==="shut"){var w=st.querySelector(".sheetwrap");if(w)w.remove();up();return}
+ if(a==="close"){open(st,false);return}
+ if(!b)return;
+ if(b.classList.contains("sw")){b.setAttribute("aria-checked",b.getAttribute("aria-checked")!=="true");return}
+ if(a==="open"){open(st,true);return}
+ if(a==="toast"){DQ.toast(b.dataset.t);return}
+ if(a==="set"){if(!st.classList.contains("dq-sd-pin"))open(st,false);sheet(st);return}
+ if(a==="all"){var S=st.querySelectorAll(".sec"),any=[].some.call(S,function(x){return x.getAttribute("aria-expanded")==="true"});
+  [].forEach.call(S,function(x){x.setAttribute("aria-expanded",!any);x.nextElementSibling.hidden=any});return}
+ if(b.classList.contains("sec")){var op=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",op);b.nextElementSibling.hidden=!op;return}
+ if(b.closest(".rows")){[].forEach.call(st.querySelectorAll(".rows button"),function(x){x.setAttribute("aria-current",x===b?"page":"false")});
+  var name=b.textContent;st.querySelector(".dq-sd-h").textContent=name;var p=st.querySelector(".dq-sd-path");if(p)p.textContent=b.dataset.p+" › "+name;
+  tint(st.querySelector(".grid"),+b.dataset.k*2);st.querySelector(".dq-sd-v").scrollTop=0;
+  if(!st.classList.contains("dq-sd-pin"))open(st,false);return}
+ if(b.getAttribute("role")==="tab"){[].forEach.call(b.parentNode.querySelectorAll("[role=tab]"),function(x){x.setAttribute("aria-selected",x===b)});
+  var i=[].indexOf.call(b.parentNode.querySelectorAll("[role=tab]"),b),first=st.querySelectorAll(".rows")[i].querySelector("button");
+  [].forEach.call(st.querySelectorAll(".rows button"),function(x){x.setAttribute("aria-current",x===first?"page":"false")});
+  st.querySelector(".dq-sd-h").textContent=first.textContent;tint(st.querySelector(".grid"),+first.dataset.k*2);up();return}
+});
+})();</script>
+</section>

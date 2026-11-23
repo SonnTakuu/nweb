@@ -1,0 +1,143 @@
+<section class="lib-sec" data-g="3" data-title="加载">
+<h2>加载</h2><p class="lead">等待时要让人知道「在动、没卡住」。能显示占位的就别整屏遮住；超过 1 秒才出现转圈，避免一闪而过。</p>
+
+<article class="demo"><h3>整屏加载遮罩</h3><p class="note">只在整页内容都要换掉时用：背后模糊压暗，中间一张玻璃小卡转圈。加载完遮罩淡出，内容换新。</p>
+<div class="stage screen dq-ld-full">
+<div class="grid"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c5"></i><i class="c6"></i><i class="c7"></i><i class="c8"></i><i class="c9"></i><i class="c3"></i><i class="c6"></i><i class="c2"></i><i class="c8"></i><i class="c5"></i><i class="c7"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-ld-bar"><button class="glass cap txt press" data-full>切换到「Sample City旅行」</button></div>
+<div class="dq-ld-mask" role="status" aria-live="polite"><div class="glass dq-ld-box"><span class="dq-ld-spin"></span><span>正在加载</span></div></div>
+</div></article>
+
+<article class="demo"><h3>下拉刷新</h3><p class="note">在列表最顶上往下拉：圈随拉动转起来，拉过线松手就一直转，刷新完弹回去，最上面多出新消息。拉不够就直接弹回。</p>
+<div class="stage screen dq-ld-ptr">
+<div class="dq-ld-ind" aria-hidden="true"><span class="dq-ld-spin dq-ld-pull"></span></div>
+<div class="dq-ld-sc" tabindex="0" aria-label="消息列表">
+<div class="dq-ld-list">
+<div class="dq-ld-row"><i class="c6"></i><span><b>Demo Member B<small>10:24</small></b>周六的野餐我带水果，你带饮料？</span></div>
+<div class="dq-ld-row"><i class="c9"></i><span><b>Demo Member L<small>09:51</small></b>照片我传到共享相簿了</span></div>
+<div class="dq-ld-row"><i class="c8"></i><span><b>Demo Member I<small>昨天</small></b>Sample City那家抹茶店叫什么来着？</span></div>
+<div class="dq-ld-row"><i class="c3"></i><span><b>物业通知<small>昨天</small></b>本周六上午停水两小时</span></div>
+<div class="dq-ld-row"><i class="c1"></i><span><b>Demo Member M<small>周二</small></b>下周的会改到周四下午</span></div>
+<div class="dq-ld-row"><i class="c5"></i><span><b>Demo Member I<small>周一</small></b>天冷了记得多穿点</span></div>
+<div class="dq-ld-row"><i class="c7"></i><span><b>赵一鸣<small>周日</small></b>那本书看完借我看看</span></div>
+<div class="dq-ld-row"><i class="c2"></i><span><b>刘欣<small>上周</small></b>收到啦，谢谢！</span></div>
+</div></div>
+<button class="glass cap txt press dq-ld-kb" data-ptr>用按钮刷新</button>
+</div></article>
+
+<article class="demo"><h3>列表底部加载更多</h3><p class="note">滚到快见底时自动加载下一页，底部显示一行小转圈；全部加载完写「没有更多了」，不再转。</p>
+<div class="stage screen dq-ld-more">
+<div class="dq-ld-sc" tabindex="0" aria-label="照片列表"><div class="grid"></div><div class="dq-ld-foot" role="status" aria-live="polite"><span class="dq-ld-spin"></span><span>正在加载更多</span></div></div>
+</div></article>
+
+<article class="demo"><h3>按钮内加载</h3><p class="note">提交类按钮按下后在原地转圈，宽度不变、不能重复点；完成后先显示结果，再恢复原样。</p>
+<div class="stage photo">
+<button class="dq-ld-btn" data-sub><span>提交订单</span></button>
+<button class="glass cap txt press dq-ld-gbtn" data-sub2><span>保存草稿</span></button>
+<button class="glass round press dq-ld-ring" data-dl aria-label="下载">{{i:download}}<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/></svg></button>
+</div></article>
+
+<article class="demo"><h3>图片渐显占位</h3><p class="note">图片还没到时先放灰色占位，带一道慢慢扫过的亮光；每张图到了以后从模糊淡入，不会突然跳出来。</p>
+<div class="stage screen dq-ld-img">
+<div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="dq-ld-bar"><button class="glass cap txt press" data-img>重新加载</button></div>
+</div></article>
+
+<style>
+.dq-ld-bar{position:absolute;z-index:4;left:0;right:0;bottom:24px;display:flex;justify-content:center;pointer-events:none}.dq-ld-bar>*{pointer-events:auto}
+.dq-ld-spin{display:inline-block;flex:none;width:22px;height:22px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:dq-ld-rot .8s linear infinite}
+@keyframes dq-ld-rot{to{transform:rotate(360deg)}}
+.dq-ld-mask{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(0,0,0,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}
+.dq-ld-mask.dq-on{opacity:1;visibility:visible;transition:opacity .2s,visibility 0s}
+.stage .glass.dq-ld-box{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 26px;border-radius:24px;font-weight:600;font-size:15px;background:rgba(246,246,248,.7)!important;color:#000}
+@media (prefers-color-scheme:dark){.stage .glass.dq-ld-box{background:rgba(40,40,44,.7)!important;color:#fff}}
+.dq-ld-box .dq-ld-spin{width:30px;height:30px;border-width:3px}
+.dq-ld-full .grid i{transition:background .3s}
+.dq-ld-sc{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;outline:0}
+.dq-ld-ptr .dq-ld-sc{background:var(--page)}
+.dq-ld-list{background:var(--page);transition:transform .38s cubic-bezier(.2,1.2,.4,1);position:relative;z-index:1}
+.dq-ld-list.dq-ld-hold{transition:none}
+.dq-ld-ind{position:absolute;top:0;left:0;right:0;height:64px;display:grid;place-items:center;color:var(--ink2);z-index:0}
+.dq-ld-ptr .dq-ld-sc{background:transparent}
+.dq-ld-pull{animation:none;border-right-color:transparent;opacity:0}
+.dq-ld-ptr.dq-ld-busy .dq-ld-pull{animation:dq-ld-rot .8s linear infinite;opacity:1}
+.dq-ld-row{display:flex;gap:12px;align-items:center;padding:10px 16px;min-height:68px}
+.dq-ld-row+.dq-ld-row{box-shadow:inset 76px 0 0 var(--page),inset 0 .5px 0 rgba(120,120,128,.3)}
+.dq-ld-row i{width:48px;height:48px;border-radius:50%;flex:none}
+.dq-ld-row>span{flex:1;min-width:0;font-size:15px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dq-ld-row b{display:flex;justify-content:space-between;color:var(--ink);font-size:17px;margin-bottom:2px}.dq-ld-row small{font-weight:400;font-size:13px;color:var(--ink2)}
+.dq-ld-row.dq-ld-new{animation:dq-ld-in .4s cubic-bezier(.3,.9,.3,1)}
+@keyframes dq-ld-in{from{background:rgba(10,132,255,.18)}to{background:transparent}}
+.dq-ld-kb{position:absolute;z-index:4;right:16px;bottom:20px}
+.dq-ld-foot{display:flex;align-items:center;justify-content:center;gap:10px;height:64px;color:var(--ink2);font-size:14px}
+.dq-ld-foot .dq-ld-spin{width:18px;height:18px;border-width:2px}
+.dq-ld-foot.dq-ld-end .dq-ld-spin{display:none}
+.dq-ld-more .grid i{animation:dq-ld-fade .4s ease both}
+@keyframes dq-ld-fade{from{opacity:0}to{opacity:1}}
+.dq-ld-btn{position:relative;min-width:180px;height:50px;padding:0 24px;border-radius:25px;background:var(--accent);color:#fff;font-weight:600;display:grid;place-items:center}
+.dq-ld-btn:disabled,.dq-ld-gbtn:disabled{cursor:default}
+.dq-ld-btn .dq-ld-spin{width:20px;height:20px}
+.dq-ld-btn.dq-ld-done{background:#34c759}
+.stage .dq-ld-gbtn{min-width:130px}
+.dq-ld-gbtn .dq-ld-spin{width:18px;height:18px;border-width:2px}
+.dq-ld-ring{position:relative}
+.dq-ld-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}
+.dq-ld-ring circle{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:119.4;opacity:0;transition:stroke-dashoffset .2s linear,opacity .2s}
+.dq-ld-ring.dq-ld-go circle{opacity:1}
+.dq-ld-img .grid i{position:relative;overflow:hidden;background:rgba(120,120,128,.18)}
+.dq-ld-img .grid i:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-100%);animation:dq-ld-shine 1.4s ease-in-out infinite}
+.dq-ld-img .grid i:after{content:"";position:absolute;inset:0;background:inherit;opacity:0}
+.dq-ld-img .grid i b{position:absolute;inset:0;opacity:0;filter:blur(14px);transform:scale(1.08);transition:opacity .5s,filter .6s,transform .6s cubic-bezier(.3,.9,.3,1)}
+.dq-ld-img .grid i.dq-ld-ok:before{display:none}
+.dq-ld-img .grid i.dq-ld-ok b{opacity:1;filter:none;transform:none}
+@keyframes dq-ld-shine{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.dq-ld-spin,.dq-ld-ptr.dq-ld-busy .dq-ld-pull{animation-duration:2s}.dq-ld-img .grid i:before{animation:none}.dq-ld-img .grid i b{transition:opacity .2s;filter:none;transform:none}.dq-ld-list{transition-duration:.01s}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentElement,C=["c1","c2","c3","c4","c5","c6","c7","c8","c9"],SP='<span class="dq-ld-spin" role="progressbar" aria-label="正在处理"></span>',CK={{I:check}};
+function up(){window.DQ&&DQ.glassUp()}
+function shuffle(){return C.slice().sort(function(){return Math.random()-.5})}
+/* 整屏遮罩 */
+function full(st,b){var m=st.querySelector(".dq-ld-mask");m.classList.add("dq-on");up();b.disabled=true;
+ setTimeout(function(){var s=shuffle();[].forEach.call(st.querySelectorAll(".grid i"),function(t,i){t.className=s[i%9]});m.classList.remove("dq-on");b.disabled=false;
+  b.textContent=b.textContent.indexOf("Sample City")>0?"切换到「家人」":"切换到「Sample City旅行」";setTimeout(up,300)},1600)}
+/* 下拉刷新 */
+var NEW=[["c4","Demo Member L","刚刚","晚上一起吃饭吗？"],["c2","Demo Member B","刚刚","野餐垫我借到了"],["c9","Demo Member I","刚刚","抹茶店叫「Example tea shop」"],["c6","Demo Member M","刚刚","会议纪要发你邮箱了"]],ni=0,TH=64;
+function refresh(st){var L=st.querySelector(".dq-ld-list");if(st.classList.contains("dq-ld-busy"))return;st.classList.add("dq-ld-busy");L.classList.remove("dq-ld-hold");L.style.transform="translateY(56px)";
+ setTimeout(function(){var d=NEW[ni++%NEW.length],r=document.createElement("div");r.className="dq-ld-row dq-ld-new";
+  r.innerHTML='<i class="'+d[0]+'"></i><span><b>'+d[1]+"<small>"+d[2]+"</small></b>"+d[3]+"</span>";L.insertBefore(r,L.firstChild);
+  L.style.transform="";st.classList.remove("dq-ld-busy");window.DQ&&DQ.toast("收到 1 条新消息")},1300)}
+var pd=null;
+function pstart(st,y){var sc=st.querySelector(".dq-ld-sc");if(sc.scrollTop>0||st.classList.contains("dq-ld-busy"))return;pd={st:st,y:y,d:0}}
+function pmove(y,ev){if(!pd)return;var d=y-pd.y;if(d<=0){pd.d=0;pd.st.querySelector(".dq-ld-list").style.transform="";return}
+ if(ev&&ev.cancelable)ev.preventDefault();var L=pd.st.querySelector(".dq-ld-list"),k=Math.min(110,d*.5);pd.d=k;L.classList.add("dq-ld-hold");L.style.transform="translateY("+k+"px)";
+ var sp=pd.st.querySelector(".dq-ld-pull");sp.style.opacity=Math.min(1,k/TH);sp.style.transform="rotate("+(k*5)+"deg)"}
+function pend(){if(!pd)return;var st=pd.st,k=pd.d,L=st.querySelector(".dq-ld-list"),sp=st.querySelector(".dq-ld-pull");pd=null;sp.style.opacity="";sp.style.transform="";
+ if(k>=TH)refresh(st);else{L.classList.remove("dq-ld-hold");L.style.transform=""}}
+sec.addEventListener("touchstart",function(e){var st=e.target.closest(".dq-ld-ptr");if(st)pstart(st,e.touches[0].clientY)},{passive:true});
+sec.addEventListener("touchmove",function(e){if(pd)pmove(e.touches[0].clientY,e)},{passive:false});
+sec.addEventListener("touchend",pend);sec.addEventListener("touchcancel",pend);
+sec.addEventListener("mousedown",function(e){var st=e.target.closest(".dq-ld-ptr .dq-ld-sc");if(st&&e.button===0){e.preventDefault();pstart(st.closest(".stage"),e.clientY)}});
+document.addEventListener("mousemove",function(e){if(pd)pmove(e.clientY)});document.addEventListener("mouseup",pend);
+/* 加载更多 */
+[].forEach.call(sec.querySelectorAll(".dq-ld-more"),function(st){var sc=st.querySelector(".dq-ld-sc"),g=sc.querySelector(".grid"),f=sc.querySelector(".dq-ld-foot"),page=0,busy=false;
+ function add(n){for(var i=0;i<n;i++){var t=document.createElement("i");t.className=C[(g.children.length*7+3)%9];g.appendChild(t)}}
+ add(15);
+ sc.addEventListener("scroll",function(){if(busy||page>=3)return;if(sc.scrollTop+sc.clientHeight<sc.scrollHeight-80)return;busy=true;
+  setTimeout(function(){add(12);page++;busy=false;if(page>=3){f.classList.add("dq-ld-end");f.lastChild.textContent="没有更多了，共 51 张"}},900)},{passive:true})});
+/* 图片渐显 */
+function imgs(st){[].forEach.call(st.querySelectorAll(".grid i"),function(t,i){t.classList.remove("dq-ld-ok");t.innerHTML="<b></b>";var c=C[(i*5+2)%9];
+  setTimeout(function(){t.firstChild.className=c;t.classList.add("dq-ld-ok")},500+Math.random()*2200)})}
+[].forEach.call(sec.querySelectorAll(".dq-ld-img"),imgs);
+sec.addEventListener("click",function(e){var b=e.target.closest("button"),st=e.target.closest(".stage");if(!b||!st||b.disabled)return;
+ if(b.hasAttribute("data-full")){full(st,b);return}
+ if(b.hasAttribute("data-ptr")){st.querySelector(".dq-ld-sc").scrollTop=0;refresh(st);return}
+ if(b.hasAttribute("data-img")){imgs(st);return}
+ if(b.hasAttribute("data-sub")||b.hasAttribute("data-sub2")){var lab=b.innerHTML,w=b.offsetWidth;b.style.width=w+"px";b.disabled=true;b.innerHTML=SP;
+  setTimeout(function(){b.innerHTML=b.hasAttribute("data-sub")?"已提交":"已保存";b.classList.add("dq-ld-done");
+   setTimeout(function(){b.innerHTML=lab;b.classList.remove("dq-ld-done");b.disabled=false;b.style.width=""},1400)},1500);return}
+ if(b.hasAttribute("data-dl")){var c=b.querySelector("circle"),p=0,ic=b.querySelector(".ic");b.disabled=true;b.classList.add("dq-ld-go");b.setAttribute("aria-label","正在下载");
+  var tm=setInterval(function(){p=Math.min(1,p+.06+Math.random()*.08);c.style.strokeDashoffset=119.4*(1-p);
+   if(p>=1){clearInterval(tm);var old=ic.outerHTML;ic.outerHTML=CK;setTimeout(function(){b.classList.remove("dq-ld-go");c.style.strokeDashoffset="";b.querySelector(".ic").outerHTML=old;b.disabled=false;b.setAttribute("aria-label","下载")},1400)}},150)}});
+})();</script>
+</section>

@@ -1,0 +1,39 @@
+{
+  "_comment": "NWEB 0.6.11：实例设置 video 组（快速截取怎么编码）。合并到前端三语字典，字典键沿用 settings.instance.<group>.<key> 规则。可上传的库、片段文件夹不在这里（跟着 Emby 的库走，接口 /api/admin/media/upload，见 10-视频与嵌入-接口契约.md §1.4）。",
+  "en": {
+    "settings.instance.video.title": "Video clips",
+    "settings.instance.video.clipMode.label": "How clips are cut",
+    "settings.instance.video.clipMode.help": "Automatic re-encodes each clip on the graphics hardware so it starts and ends on the exact frame; if the hardware is unavailable or the encode fails, the clip is cut without re-encoding instead. Without re-encoding, a clip can start up to a few seconds earlier than requested.",
+    "settings.instance.video.clipMode.option.auto": "Automatic (re-encode, exact to the frame)",
+    "settings.instance.video.clipMode.option.copy": "Never re-encode (fast, start may be slightly early)",
+    "settings.instance.video.clipCodec.label": "Clip video format",
+    "settings.instance.video.clipCodec.help": "Automatic keeps HEVC or 10-bit sources as HEVC and uses H.264 for everything else. H.264 plays on more devices; HEVC keeps 10-bit colour.",
+    "settings.instance.video.clipCodec.option.auto": "Automatic",
+    "settings.instance.video.clipCodec.option.hevc": "Always HEVC",
+    "settings.instance.video.clipCodec.option.h264": "Always H.264"
+  },
+  "zh": {
+    "settings.instance.video.title": "视频截取",
+    "settings.instance.video.clipMode.label": "截取方式",
+    "settings.instance.video.clipMode.help": "「自动」会用显卡把片段重新编码，起止精确到帧；显卡不可用或编码失败时，自动改成不重新编码的直接截取。直接截取时，片段的起点可能比你选的早零点几秒到几秒。",
+    "settings.instance.video.clipMode.option.auto": "自动（重新编码，精确到帧）",
+    "settings.instance.video.clipMode.option.copy": "一律不重新编码（快，起点可能略早）",
+    "settings.instance.video.clipCodec.label": "片段的视频格式",
+    "settings.instance.video.clipCodec.help": "「自动」：原片是 HEVC 或 10-bit 的仍出 HEVC，其余出 H.264。H.264 能播的设备更多；HEVC 能保留 10-bit 色彩。",
+    "settings.instance.video.clipCodec.option.auto": "自动",
+    "settings.instance.video.clipCodec.option.hevc": "一律 HEVC",
+    "settings.instance.video.clipCodec.option.h264": "一律 H.264"
+  },
+  "ja": {
+    "settings.instance.video.title": "動画クリップ",
+    "settings.instance.video.clipMode.label": "クリップの切り出し方法",
+    "settings.instance.video.clipMode.help": "「自動」ではグラフィックスハードウェアで再エンコードし、開始と終了をフレーム単位で正確にします。ハードウェアが使えない場合やエンコードに失敗した場合は、再エンコードなしの切り出しに自動で切り替わります。再エンコードなしでは、開始位置が指定より最大数秒早くなることがあります。",
+    "settings.instance.video.clipMode.option.auto": "自動（再エンコード、フレーム単位で正確）",
+    "settings.instance.video.clipMode.option.copy": "常に再エンコードしない（高速、開始が少し早まることあり）",
+    "settings.instance.video.clipCodec.label": "クリップの動画形式",
+    "settings.instance.video.clipCodec.help": "「自動」：元が HEVC または 10-bit の場合は HEVC のまま、それ以外は H.264 で出力します。H.264 は対応端末が多く、HEVC は 10-bit の色を保てます。",
+    "settings.instance.video.clipCodec.option.auto": "自動",
+    "settings.instance.video.clipCodec.option.hevc": "常に HEVC",
+    "settings.instance.video.clipCodec.option.h264": "常に H.264"
+  }
+}

@@ -1,0 +1,47 @@
+[
+ {
+  "task_id": "t_a0000001",
+  "platform": "nweb",
+  "chat_id": "P1",
+  "thread_id": "",
+  "user_id": "4",
+  "user_id_alt": null,
+  "chat_type": "dm",
+  "notifier_profile": "default",
+  "delivery_mode": "notify+wake",
+  "delivery_metadata": {},
+  "created_at": 1794227200,
+  "last_event_id": 0,
+  "last_ping_event_id": 0
+ },
+ {
+  "task_id": "t_a0000003",
+  "platform": "nweb",
+  "chat_id": "conv:P1",
+  "thread_id": "",
+  "user_id": "4",
+  "user_id_alt": null,
+  "chat_type": "dm",
+  "notifier_profile": "default",
+  "delivery_mode": "notify+wake",
+  "delivery_metadata": {},
+  "created_at": 1794382000,
+  "last_event_id": 0,
+  "last_ping_event_id": 0
+ },
+ {
+  "task_id": "t_a0000011",
+  "platform": "telegram",
+  "chat_id": "12345",
+  "thread_id": "",
+  "user_id": "1",
+  "user_id_alt": null,
+  "chat_type": "dm",
+  "notifier_profile": "default",
+  "delivery_mode": "wake",
+  "delivery_metadata": {},
+  "created_at": 1794313600,
+  "last_event_id": 0,
+  "last_ping_event_id": 0
+ }
+]

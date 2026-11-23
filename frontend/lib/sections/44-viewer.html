@@ -1,0 +1,14 @@
+<section class="lib-sec" data-g="4" data-title="看图与刷图">
+<h2>看图与刷图</h2><p class="lead">交互照 NWEB 原型的源码整理后重做。下面三块都是真的页面，可以直接上手滑。</p>
+<article class="demo"><h3>看图页</h3><p class="note">白底、整屏、不裁切、尽量大。左右滑翻页：新照片在下层不动，旧照片像一张纸跟手滑走，滑过 55 点松手就翻。上滑或点底部拉条拉出信息卡（过屏高 14% 松手展开）。下滑超过屏高 20% 退出。点一下收起或显示控件。看图时不显示标签栏。键盘可用方向键和 Esc。</p>
+<div class="stage screen dq-live"><iframe src="nweb.html?go=viewer" title="看图页" loading="lazy"></iframe></div></article>
+<article class="demo"><h3>刷图</h3><p class="note">纵向一张一屏，滚动自动吸附到下一张，不裁切。每张下面是序号、作者和收藏、删除。点照片进入看图页。</p>
+<div class="stage screen dq-live"><iframe src="nweb.html?go=swipe" title="刷图" loading="lazy"></iframe></div></article>
+<article class="demo"><h3>Duo 外屏整屏</h3><p class="note">Duo 外屏网页只拿到左边 382 点，右侧 84 点能画不能点。看图页和刷图页把画面铺到整屏，按钮全部留在左边。这里用 466 宽模拟：右边 84 点是那一列。</p>
+<div class="stage screen dq-live dq-duo"><iframe src="nweb.html?go=viewer&dqgap=84" title="Duo 外屏看图" loading="lazy"></iframe></div></article>
+<style>
+.dq-live{height:720px;max-width:402px;margin:0 auto;background:#fff}.dq-live iframe{display:block;width:100%;height:100%;border:0}
+.dq-live.dq-duo{max-width:466px;height:678px}
+.dq-live.dq-wide{max-width:none;height:600px}
+</style>
+</section>

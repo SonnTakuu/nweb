@@ -1,0 +1,14 @@
+{
+  "en": {
+    "settings.user.push.collab.card.label": "Collaboration cards",
+    "settings.user.push.collab.card.help": "Notify me when the PM issues cards requiring my attention."
+  },
+  "zh": {
+    "settings.user.push.collab.card.label": "协作卡片",
+    "settings.user.push.collab.card.help": "PM 发出需要我处理的卡片时通知我。"
+  },
+  "ja": {
+    "settings.user.push.collab.card.label": "協作カード",
+    "settings.user.push.collab.card.help": "PM が対応を求めるカードを発行したときに通知します。"
+  }
+}

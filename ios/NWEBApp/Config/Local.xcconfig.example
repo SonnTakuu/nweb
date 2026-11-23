@@ -1,0 +1,6 @@
+// Copy this file to Config/Local.xcconfig (ignored by git) and fill in your own values.
+// Without it, simulator builds stay unsigned; device builds need a team.
+DEVELOPMENT_TEAM = REPLACE_WITH_YOUR_TEAM_ID
+// Optional: derive the direct upload host <label>6.<domain> for origins <label>.<domain>.
+// Leave unset to never derive it (a server-provided directBase is still honoured).
+// NWEB_DIRECT_DOMAIN = example.org

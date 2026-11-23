@@ -1,0 +1,14 @@
+{
+  "en": {
+    "settings.instance.nweb.photos.phoneSync.largeBatchThreshold.label": "Phone sync large-batch threshold",
+    "settings.instance.nweb.photos.phoneSync.largeBatchThreshold.help": "Number of items that marks a phone sync batch as large. Set between 1 and 1000; default 100."
+  },
+  "zh": {
+    "settings.instance.nweb.photos.phoneSync.largeBatchThreshold.label": "手机同步大批次阈值",
+    "settings.instance.nweb.photos.phoneSync.largeBatchThreshold.help": "手机同步批次达到此项目数时视为大批次。可设 1–1000，默认 100。"
+  },
+  "ja": {
+    "settings.instance.nweb.photos.phoneSync.largeBatchThreshold.label": "スマートフォン同期の大規模バッチ閾値",
+    "settings.instance.nweb.photos.phoneSync.largeBatchThreshold.help": "スマートフォン同期のバッチを大規模とみなす項目数。1〜1000、既定値は 100。"
+  }
+}

@@ -1,0 +1,1502 @@
+[
+  {
+    "id": "synthetic-ja2-001",
+    "city": "Tokyo",
+    "category": "ramen",
+    "name": "試作店 あい 渋谷店",
+    "aliases": [
+      "あい",
+      "アイー",
+      "Sample Shop 01"
+    ],
+    "branchAliases": [
+      "渋谷店",
+      "しぶやてん",
+      "Tokyo Branch 1"
+    ],
+    "lat": 35.677,
+    "lng": 139.763,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 あい 渋谷店",
+      "hiragana": "あい しぶやてん",
+      "katakana": "アイー シブヤテン",
+      "romaji": "Sample Shop 01 Tokyo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-002",
+    "city": "Kyoto",
+    "category": "ramen",
+    "name": "試作店 かい 新宿店",
+    "aliases": [
+      "かい",
+      "カイー",
+      "Sample Shop 02"
+    ],
+    "branchAliases": [
+      "新宿店",
+      "しんじゅくてん",
+      "Kyoto Branch 2"
+    ],
+    "lat": 34.984,
+    "lng": 135.756,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 かい 新宿店",
+      "hiragana": "かい しんじゅくてん",
+      "katakana": "カイー シンジュクテン",
+      "romaji": "Sample Shop 02 Kyoto"
+    }
+  },
+  {
+    "id": "synthetic-ja2-003",
+    "city": "Osaka",
+    "category": "ramen",
+    "name": "試作店 さい 河原町店",
+    "aliases": [
+      "さい",
+      "サイー",
+      "Sample Shop 03"
+    ],
+    "branchAliases": [
+      "河原町店",
+      "かわらまちてん",
+      "Osaka Branch 3"
+    ],
+    "lat": 34.703,
+    "lng": 135.495,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 さい 河原町店",
+      "hiragana": "さい かわらまちてん",
+      "katakana": "サイー カワラマチテン",
+      "romaji": "Sample Shop 03 Osaka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-004",
+    "city": "Fukuoka",
+    "category": "ramen",
+    "name": "試作店 たい 駅前店",
+    "aliases": [
+      "たい",
+      "タイー",
+      "Sample Shop 04"
+    ],
+    "branchAliases": [
+      "駅前店",
+      "えきまえてん",
+      "Fukuoka Branch 4"
+    ],
+    "lat": 33.592,
+    "lng": 130.422,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 たい 駅前店",
+      "hiragana": "たい えきまえてん",
+      "katakana": "タイー エキマエテン",
+      "romaji": "Sample Shop 04 Fukuoka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-005",
+    "city": "Sapporo",
+    "category": "ramen",
+    "name": "試作店 ない 中央店",
+    "aliases": [
+      "ない",
+      "ナイー",
+      "Sample Shop 05"
+    ],
+    "branchAliases": [
+      "中央店",
+      "ちゅうおうてん",
+      "Sapporo Branch 5"
+    ],
+    "lat": 43.072,
+    "lng": 141.355,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 ない 中央店",
+      "hiragana": "ない ちゅうおうてん",
+      "katakana": "ナイー チュウオウテン",
+      "romaji": "Sample Shop 05 Sapporo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-006",
+    "city": "Nagoya",
+    "category": "ramen",
+    "name": "試作店 はい 本町店",
+    "aliases": [
+      "はい",
+      "ハイー",
+      "Sample Shop 06"
+    ],
+    "branchAliases": [
+      "本町店",
+      "ほんまちてん",
+      "Nagoya Branch 6"
+    ],
+    "lat": 35.167,
+    "lng": 136.878,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 はい 本町店",
+      "hiragana": "はい ほんまちてん",
+      "katakana": "ハイー ホンマチテン",
+      "romaji": "Sample Shop 06 Nagoya"
+    }
+  },
+  {
+    "id": "synthetic-ja2-007",
+    "city": "Kobe",
+    "category": "ramen",
+    "name": "試作店 まい 港店",
+    "aliases": [
+      "まい",
+      "マイー",
+      "Sample Shop 07"
+    ],
+    "branchAliases": [
+      "港店",
+      "みなとてん",
+      "Kobe Branch 7"
+    ],
+    "lat": 34.692,
+    "lng": 135.193,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 まい 港店",
+      "hiragana": "まい みなとてん",
+      "katakana": "マイー ミナトテン",
+      "romaji": "Sample Shop 07 Kobe"
+    }
+  },
+  {
+    "id": "synthetic-ja2-008",
+    "city": "Yokohama",
+    "category": "ramen",
+    "name": "試作店 やい 北口店",
+    "aliases": [
+      "やい",
+      "ヤイー",
+      "Sample Shop 08"
+    ],
+    "branchAliases": [
+      "北口店",
+      "きたぐちてん",
+      "Yokohama Branch 8"
+    ],
+    "lat": 35.466,
+    "lng": 139.622,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 やい 北口店",
+      "hiragana": "やい きたぐちてん",
+      "katakana": "ヤイー キタグチテン",
+      "romaji": "Sample Shop 08 Yokohama"
+    }
+  },
+  {
+    "id": "synthetic-ja2-009",
+    "city": "Tokyo",
+    "category": "ramen",
+    "name": "試作店 らい 渋谷店",
+    "aliases": [
+      "らい",
+      "ライー",
+      "Sample Shop 09"
+    ],
+    "branchAliases": [
+      "渋谷店",
+      "しぶやてん",
+      "Tokyo Branch 9"
+    ],
+    "lat": 35.683,
+    "lng": 139.769,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 らい 渋谷店",
+      "hiragana": "らい しぶやてん",
+      "katakana": "ライー シブヤテン",
+      "romaji": "Sample Shop 09 Tokyo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-010",
+    "city": "Kyoto",
+    "category": "ramen",
+    "name": "試作店 わい 新宿店",
+    "aliases": [
+      "わい",
+      "ワイー",
+      "Sample Shop 10"
+    ],
+    "branchAliases": [
+      "新宿店",
+      "しんじゅくてん",
+      "Kyoto Branch 10"
+    ],
+    "lat": 34.99,
+    "lng": 135.762,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 わい 新宿店",
+      "hiragana": "わい しんじゅくてん",
+      "katakana": "ワイー シンジュクテン",
+      "romaji": "Sample Shop 10 Kyoto"
+    }
+  },
+  {
+    "id": "synthetic-ja2-011",
+    "city": "Osaka",
+    "category": "izakaya",
+    "name": "試作店 あう 河原町店",
+    "aliases": [
+      "あう",
+      "アウー",
+      "Sample Shop 11"
+    ],
+    "branchAliases": [
+      "河原町店",
+      "かわらまちてん",
+      "Osaka Branch 11"
+    ],
+    "lat": 34.699,
+    "lng": 135.491,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 あう 河原町店",
+      "hiragana": "あう かわらまちてん",
+      "katakana": "アウー カワラマチテン",
+      "romaji": "Sample Shop 11 Osaka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-012",
+    "city": "Fukuoka",
+    "category": "izakaya",
+    "name": "試作店 かう 駅前店",
+    "aliases": [
+      "かう",
+      "カウー",
+      "Sample Shop 12"
+    ],
+    "branchAliases": [
+      "駅前店",
+      "えきまえてん",
+      "Fukuoka Branch 12"
+    ],
+    "lat": 33.588,
+    "lng": 130.418,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 かう 駅前店",
+      "hiragana": "かう えきまえてん",
+      "katakana": "カウー エキマエテン",
+      "romaji": "Sample Shop 12 Fukuoka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-013",
+    "city": "Sapporo",
+    "category": "izakaya",
+    "name": "試作店 さう 中央店",
+    "aliases": [
+      "さう",
+      "サウー",
+      "Sample Shop 13"
+    ],
+    "branchAliases": [
+      "中央店",
+      "ちゅうおうてん",
+      "Sapporo Branch 13"
+    ],
+    "lat": 43.068,
+    "lng": 141.351,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 さう 中央店",
+      "hiragana": "さう ちゅうおうてん",
+      "katakana": "サウー チュウオウテン",
+      "romaji": "Sample Shop 13 Sapporo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-014",
+    "city": "Nagoya",
+    "category": "izakaya",
+    "name": "試作店 たう 本町店",
+    "aliases": [
+      "たう",
+      "タウー",
+      "Sample Shop 14"
+    ],
+    "branchAliases": [
+      "本町店",
+      "ほんまちてん",
+      "Nagoya Branch 14"
+    ],
+    "lat": 35.173,
+    "lng": 136.884,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 たう 本町店",
+      "hiragana": "たう ほんまちてん",
+      "katakana": "タウー ホンマチテン",
+      "romaji": "Sample Shop 14 Nagoya"
+    }
+  },
+  {
+    "id": "synthetic-ja2-015",
+    "city": "Kobe",
+    "category": "izakaya",
+    "name": "試作店 なう 港店",
+    "aliases": [
+      "なう",
+      "ナウー",
+      "Sample Shop 15"
+    ],
+    "branchAliases": [
+      "港店",
+      "みなとてん",
+      "Kobe Branch 15"
+    ],
+    "lat": 34.698,
+    "lng": 135.199,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 なう 港店",
+      "hiragana": "なう みなとてん",
+      "katakana": "ナウー ミナトテン",
+      "romaji": "Sample Shop 15 Kobe"
+    }
+  },
+  {
+    "id": "synthetic-ja2-016",
+    "city": "Yokohama",
+    "category": "izakaya",
+    "name": "試作店 はう 北口店",
+    "aliases": [
+      "はう",
+      "ハウー",
+      "Sample Shop 16"
+    ],
+    "branchAliases": [
+      "北口店",
+      "きたぐちてん",
+      "Yokohama Branch 16"
+    ],
+    "lat": 35.462,
+    "lng": 139.618,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 はう 北口店",
+      "hiragana": "はう きたぐちてん",
+      "katakana": "ハウー キタグチテン",
+      "romaji": "Sample Shop 16 Yokohama"
+    }
+  },
+  {
+    "id": "synthetic-ja2-017",
+    "city": "Tokyo",
+    "category": "izakaya",
+    "name": "試作店 まう 渋谷店",
+    "aliases": [
+      "まう",
+      "マウー",
+      "Sample Shop 17"
+    ],
+    "branchAliases": [
+      "渋谷店",
+      "しぶやてん",
+      "Tokyo Branch 17"
+    ],
+    "lat": 35.679,
+    "lng": 139.765,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 まう 渋谷店",
+      "hiragana": "まう しぶやてん",
+      "katakana": "マウー シブヤテン",
+      "romaji": "Sample Shop 17 Tokyo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-018",
+    "city": "Kyoto",
+    "category": "izakaya",
+    "name": "試作店 やう 新宿店",
+    "aliases": [
+      "やう",
+      "ヤウー",
+      "Sample Shop 18"
+    ],
+    "branchAliases": [
+      "新宿店",
+      "しんじゅくてん",
+      "Kyoto Branch 18"
+    ],
+    "lat": 34.986,
+    "lng": 135.758,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 やう 新宿店",
+      "hiragana": "やう しんじゅくてん",
+      "katakana": "ヤウー シンジュクテン",
+      "romaji": "Sample Shop 18 Kyoto"
+    }
+  },
+  {
+    "id": "synthetic-ja2-019",
+    "city": "Osaka",
+    "category": "izakaya",
+    "name": "試作店 らう 河原町店",
+    "aliases": [
+      "らう",
+      "ラウー",
+      "Sample Shop 19"
+    ],
+    "branchAliases": [
+      "河原町店",
+      "かわらまちてん",
+      "Osaka Branch 19"
+    ],
+    "lat": 34.705,
+    "lng": 135.497,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 らう 河原町店",
+      "hiragana": "らう かわらまちてん",
+      "katakana": "ラウー カワラマチテン",
+      "romaji": "Sample Shop 19 Osaka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-020",
+    "city": "Fukuoka",
+    "category": "izakaya",
+    "name": "試作店 わう 駅前店",
+    "aliases": [
+      "わう",
+      "ワウー",
+      "Sample Shop 20"
+    ],
+    "branchAliases": [
+      "駅前店",
+      "えきまえてん",
+      "Fukuoka Branch 20"
+    ],
+    "lat": 33.594,
+    "lng": 130.424,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 わう 駅前店",
+      "hiragana": "わう えきまえてん",
+      "katakana": "ワウー エキマエテン",
+      "romaji": "Sample Shop 20 Fukuoka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-021",
+    "city": "Sapporo",
+    "category": "cafe",
+    "name": "試作店 あえ 中央店",
+    "aliases": [
+      "あえ",
+      "アエー",
+      "Sample Shop 21"
+    ],
+    "branchAliases": [
+      "中央店",
+      "ちゅうおうてん",
+      "Sapporo Branch 21"
+    ],
+    "lat": 43.064,
+    "lng": 141.347,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 あえ 中央店",
+      "hiragana": "あえ ちゅうおうてん",
+      "katakana": "アエー チュウオウテン",
+      "romaji": "Sample Shop 21 Sapporo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-022",
+    "city": "Nagoya",
+    "category": "cafe",
+    "name": "試作店 かえ 本町店",
+    "aliases": [
+      "かえ",
+      "カエー",
+      "Sample Shop 22"
+    ],
+    "branchAliases": [
+      "本町店",
+      "ほんまちてん",
+      "Nagoya Branch 22"
+    ],
+    "lat": 35.169,
+    "lng": 136.88,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 かえ 本町店",
+      "hiragana": "かえ ほんまちてん",
+      "katakana": "カエー ホンマチテン",
+      "romaji": "Sample Shop 22 Nagoya"
+    }
+  },
+  {
+    "id": "synthetic-ja2-023",
+    "city": "Kobe",
+    "category": "cafe",
+    "name": "試作店 さえ 港店",
+    "aliases": [
+      "さえ",
+      "サエー",
+      "Sample Shop 23"
+    ],
+    "branchAliases": [
+      "港店",
+      "みなとてん",
+      "Kobe Branch 23"
+    ],
+    "lat": 34.694,
+    "lng": 135.195,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 さえ 港店",
+      "hiragana": "さえ みなとてん",
+      "katakana": "サエー ミナトテン",
+      "romaji": "Sample Shop 23 Kobe"
+    }
+  },
+  {
+    "id": "synthetic-ja2-024",
+    "city": "Yokohama",
+    "category": "cafe",
+    "name": "試作店 たえ 北口店",
+    "aliases": [
+      "たえ",
+      "タエー",
+      "Sample Shop 24"
+    ],
+    "branchAliases": [
+      "北口店",
+      "きたぐちてん",
+      "Yokohama Branch 24"
+    ],
+    "lat": 35.468,
+    "lng": 139.624,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 たえ 北口店",
+      "hiragana": "たえ きたぐちてん",
+      "katakana": "タエー キタグチテン",
+      "romaji": "Sample Shop 24 Yokohama"
+    }
+  },
+  {
+    "id": "synthetic-ja2-025",
+    "city": "Tokyo",
+    "category": "cafe",
+    "name": "試作店 なえ 渋谷店",
+    "aliases": [
+      "なえ",
+      "ナエー",
+      "Sample Shop 25"
+    ],
+    "branchAliases": [
+      "渋谷店",
+      "しぶやてん",
+      "Tokyo Branch 25"
+    ],
+    "lat": 35.685,
+    "lng": 139.771,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 なえ 渋谷店",
+      "hiragana": "なえ しぶやてん",
+      "katakana": "ナエー シブヤテン",
+      "romaji": "Sample Shop 25 Tokyo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-026",
+    "city": "Kyoto",
+    "category": "cafe",
+    "name": "試作店 はえ 新宿店",
+    "aliases": [
+      "はえ",
+      "ハエー",
+      "Sample Shop 26"
+    ],
+    "branchAliases": [
+      "新宿店",
+      "しんじゅくてん",
+      "Kyoto Branch 26"
+    ],
+    "lat": 34.982,
+    "lng": 135.754,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 はえ 新宿店",
+      "hiragana": "はえ しんじゅくてん",
+      "katakana": "ハエー シンジュクテン",
+      "romaji": "Sample Shop 26 Kyoto"
+    }
+  },
+  {
+    "id": "synthetic-ja2-027",
+    "city": "Osaka",
+    "category": "cafe",
+    "name": "試作店 まえ 河原町店",
+    "aliases": [
+      "まえ",
+      "マエー",
+      "Sample Shop 27"
+    ],
+    "branchAliases": [
+      "河原町店",
+      "かわらまちてん",
+      "Osaka Branch 27"
+    ],
+    "lat": 34.701,
+    "lng": 135.493,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 まえ 河原町店",
+      "hiragana": "まえ かわらまちてん",
+      "katakana": "マエー カワラマチテン",
+      "romaji": "Sample Shop 27 Osaka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-028",
+    "city": "Fukuoka",
+    "category": "cafe",
+    "name": "試作店 やえ 駅前店",
+    "aliases": [
+      "やえ",
+      "ヤエー",
+      "Sample Shop 28"
+    ],
+    "branchAliases": [
+      "駅前店",
+      "えきまえてん",
+      "Fukuoka Branch 28"
+    ],
+    "lat": 33.59,
+    "lng": 130.42,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 やえ 駅前店",
+      "hiragana": "やえ えきまえてん",
+      "katakana": "ヤエー エキマエテン",
+      "romaji": "Sample Shop 28 Fukuoka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-029",
+    "city": "Sapporo",
+    "category": "cafe",
+    "name": "試作店 らえ 中央店",
+    "aliases": [
+      "らえ",
+      "ラエー",
+      "Sample Shop 29"
+    ],
+    "branchAliases": [
+      "中央店",
+      "ちゅうおうてん",
+      "Sapporo Branch 29"
+    ],
+    "lat": 43.07,
+    "lng": 141.353,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 らえ 中央店",
+      "hiragana": "らえ ちゅうおうてん",
+      "katakana": "ラエー チュウオウテン",
+      "romaji": "Sample Shop 29 Sapporo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-030",
+    "city": "Nagoya",
+    "category": "cafe",
+    "name": "試作店 わえ 本町店",
+    "aliases": [
+      "わえ",
+      "ワエー",
+      "Sample Shop 30"
+    ],
+    "branchAliases": [
+      "本町店",
+      "ほんまちてん",
+      "Nagoya Branch 30"
+    ],
+    "lat": 35.175,
+    "lng": 136.886,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 わえ 本町店",
+      "hiragana": "わえ ほんまちてん",
+      "katakana": "ワエー ホンマチテン",
+      "romaji": "Sample Shop 30 Nagoya"
+    }
+  },
+  {
+    "id": "synthetic-ja2-031",
+    "city": "Kobe",
+    "category": "bakery",
+    "name": "試作店 あお 港店",
+    "aliases": [
+      "あお",
+      "アオー",
+      "Sample Shop 31"
+    ],
+    "branchAliases": [
+      "港店",
+      "みなとてん",
+      "Kobe Branch 31"
+    ],
+    "lat": 34.69,
+    "lng": 135.191,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 あお 港店",
+      "hiragana": "あお みなとてん",
+      "katakana": "アオー ミナトテン",
+      "romaji": "Sample Shop 31 Kobe"
+    }
+  },
+  {
+    "id": "synthetic-ja2-032",
+    "city": "Yokohama",
+    "category": "bakery",
+    "name": "試作店 かお 北口店",
+    "aliases": [
+      "かお",
+      "カオー",
+      "Sample Shop 32"
+    ],
+    "branchAliases": [
+      "北口店",
+      "きたぐちてん",
+      "Yokohama Branch 32"
+    ],
+    "lat": 35.464,
+    "lng": 139.62,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 かお 北口店",
+      "hiragana": "かお きたぐちてん",
+      "katakana": "カオー キタグチテン",
+      "romaji": "Sample Shop 32 Yokohama"
+    }
+  },
+  {
+    "id": "synthetic-ja2-033",
+    "city": "Tokyo",
+    "category": "bakery",
+    "name": "試作店 さお 渋谷店",
+    "aliases": [
+      "さお",
+      "サオー",
+      "Sample Shop 33"
+    ],
+    "branchAliases": [
+      "渋谷店",
+      "しぶやてん",
+      "Tokyo Branch 33"
+    ],
+    "lat": 35.681,
+    "lng": 139.767,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 さお 渋谷店",
+      "hiragana": "さお しぶやてん",
+      "katakana": "サオー シブヤテン",
+      "romaji": "Sample Shop 33 Tokyo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-034",
+    "city": "Kyoto",
+    "category": "bakery",
+    "name": "試作店 たお 新宿店",
+    "aliases": [
+      "たお",
+      "タオー",
+      "Sample Shop 34"
+    ],
+    "branchAliases": [
+      "新宿店",
+      "しんじゅくてん",
+      "Kyoto Branch 34"
+    ],
+    "lat": 34.988,
+    "lng": 135.76,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 たお 新宿店",
+      "hiragana": "たお しんじゅくてん",
+      "katakana": "タオー シンジュクテン",
+      "romaji": "Sample Shop 34 Kyoto"
+    }
+  },
+  {
+    "id": "synthetic-ja2-035",
+    "city": "Osaka",
+    "category": "bakery",
+    "name": "試作店 なお 河原町店",
+    "aliases": [
+      "なお",
+      "ナオー",
+      "Sample Shop 35"
+    ],
+    "branchAliases": [
+      "河原町店",
+      "かわらまちてん",
+      "Osaka Branch 35"
+    ],
+    "lat": 34.707,
+    "lng": 135.499,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 なお 河原町店",
+      "hiragana": "なお かわらまちてん",
+      "katakana": "ナオー カワラマチテン",
+      "romaji": "Sample Shop 35 Osaka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-036",
+    "city": "Fukuoka",
+    "category": "bakery",
+    "name": "試作店 はお 駅前店",
+    "aliases": [
+      "はお",
+      "ハオー",
+      "Sample Shop 36"
+    ],
+    "branchAliases": [
+      "駅前店",
+      "えきまえてん",
+      "Fukuoka Branch 36"
+    ],
+    "lat": 33.586,
+    "lng": 130.416,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 はお 駅前店",
+      "hiragana": "はお えきまえてん",
+      "katakana": "ハオー エキマエテン",
+      "romaji": "Sample Shop 36 Fukuoka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-037",
+    "city": "Sapporo",
+    "category": "bakery",
+    "name": "試作店 まお 中央店",
+    "aliases": [
+      "まお",
+      "マオー",
+      "Sample Shop 37"
+    ],
+    "branchAliases": [
+      "中央店",
+      "ちゅうおうてん",
+      "Sapporo Branch 37"
+    ],
+    "lat": 43.066,
+    "lng": 141.349,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 まお 中央店",
+      "hiragana": "まお ちゅうおうてん",
+      "katakana": "マオー チュウオウテン",
+      "romaji": "Sample Shop 37 Sapporo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-038",
+    "city": "Nagoya",
+    "category": "bakery",
+    "name": "試作店 やお 本町店",
+    "aliases": [
+      "やお",
+      "ヤオー",
+      "Sample Shop 38"
+    ],
+    "branchAliases": [
+      "本町店",
+      "ほんまちてん",
+      "Nagoya Branch 38"
+    ],
+    "lat": 35.171,
+    "lng": 136.882,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 やお 本町店",
+      "hiragana": "やお ほんまちてん",
+      "katakana": "ヤオー ホンマチテン",
+      "romaji": "Sample Shop 38 Nagoya"
+    }
+  },
+  {
+    "id": "synthetic-ja2-039",
+    "city": "Kobe",
+    "category": "bakery",
+    "name": "試作店 らお 港店",
+    "aliases": [
+      "らお",
+      "ラオー",
+      "Sample Shop 39"
+    ],
+    "branchAliases": [
+      "港店",
+      "みなとてん",
+      "Kobe Branch 39"
+    ],
+    "lat": 34.696,
+    "lng": 135.197,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 らお 港店",
+      "hiragana": "らお みなとてん",
+      "katakana": "ラオー ミナトテン",
+      "romaji": "Sample Shop 39 Kobe"
+    }
+  },
+  {
+    "id": "synthetic-ja2-040",
+    "city": "Yokohama",
+    "category": "bakery",
+    "name": "試作店 わお 北口店",
+    "aliases": [
+      "わお",
+      "ワオー",
+      "Sample Shop 40"
+    ],
+    "branchAliases": [
+      "北口店",
+      "きたぐちてん",
+      "Yokohama Branch 40"
+    ],
+    "lat": 35.47,
+    "lng": 139.626,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 わお 北口店",
+      "hiragana": "わお きたぐちてん",
+      "katakana": "ワオー キタグチテン",
+      "romaji": "Sample Shop 40 Yokohama"
+    }
+  },
+  {
+    "id": "synthetic-ja2-041",
+    "city": "Tokyo",
+    "category": "hair",
+    "name": "試作店 あん 渋谷店",
+    "aliases": [
+      "あん",
+      "アンー",
+      "Sample Shop 41"
+    ],
+    "branchAliases": [
+      "渋谷店",
+      "しぶやてん",
+      "Tokyo Branch 41"
+    ],
+    "lat": 35.677,
+    "lng": 139.763,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 あん 渋谷店",
+      "hiragana": "あん しぶやてん",
+      "katakana": "アンー シブヤテン",
+      "romaji": "Sample Shop 41 Tokyo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-042",
+    "city": "Kyoto",
+    "category": "hair",
+    "name": "試作店 かん 新宿店",
+    "aliases": [
+      "かん",
+      "カンー",
+      "Sample Shop 42"
+    ],
+    "branchAliases": [
+      "新宿店",
+      "しんじゅくてん",
+      "Kyoto Branch 42"
+    ],
+    "lat": 34.984,
+    "lng": 135.756,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 かん 新宿店",
+      "hiragana": "かん しんじゅくてん",
+      "katakana": "カンー シンジュクテン",
+      "romaji": "Sample Shop 42 Kyoto"
+    }
+  },
+  {
+    "id": "synthetic-ja2-043",
+    "city": "Osaka",
+    "category": "hair",
+    "name": "試作店 さん 河原町店",
+    "aliases": [
+      "さん",
+      "サンー",
+      "Sample Shop 43"
+    ],
+    "branchAliases": [
+      "河原町店",
+      "かわらまちてん",
+      "Osaka Branch 43"
+    ],
+    "lat": 34.703,
+    "lng": 135.495,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 さん 河原町店",
+      "hiragana": "さん かわらまちてん",
+      "katakana": "サンー カワラマチテン",
+      "romaji": "Sample Shop 43 Osaka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-044",
+    "city": "Fukuoka",
+    "category": "hair",
+    "name": "試作店 たん 駅前店",
+    "aliases": [
+      "たん",
+      "タンー",
+      "Sample Shop 44"
+    ],
+    "branchAliases": [
+      "駅前店",
+      "えきまえてん",
+      "Fukuoka Branch 44"
+    ],
+    "lat": 33.592,
+    "lng": 130.422,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 たん 駅前店",
+      "hiragana": "たん えきまえてん",
+      "katakana": "タンー エキマエテン",
+      "romaji": "Sample Shop 44 Fukuoka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-045",
+    "city": "Sapporo",
+    "category": "hair",
+    "name": "試作店 なん 中央店",
+    "aliases": [
+      "なん",
+      "ナンー",
+      "Sample Shop 45"
+    ],
+    "branchAliases": [
+      "中央店",
+      "ちゅうおうてん",
+      "Sapporo Branch 45"
+    ],
+    "lat": 43.072,
+    "lng": 141.355,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 なん 中央店",
+      "hiragana": "なん ちゅうおうてん",
+      "katakana": "ナンー チュウオウテン",
+      "romaji": "Sample Shop 45 Sapporo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-046",
+    "city": "Nagoya",
+    "category": "hair",
+    "name": "試作店 はん 本町店",
+    "aliases": [
+      "はん",
+      "ハンー",
+      "Sample Shop 46"
+    ],
+    "branchAliases": [
+      "本町店",
+      "ほんまちてん",
+      "Nagoya Branch 46"
+    ],
+    "lat": 35.167,
+    "lng": 136.878,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 はん 本町店",
+      "hiragana": "はん ほんまちてん",
+      "katakana": "ハンー ホンマチテン",
+      "romaji": "Sample Shop 46 Nagoya"
+    }
+  },
+  {
+    "id": "synthetic-ja2-047",
+    "city": "Kobe",
+    "category": "hair",
+    "name": "試作店 まん 港店",
+    "aliases": [
+      "まん",
+      "マンー",
+      "Sample Shop 47"
+    ],
+    "branchAliases": [
+      "港店",
+      "みなとてん",
+      "Kobe Branch 47"
+    ],
+    "lat": 34.692,
+    "lng": 135.193,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 まん 港店",
+      "hiragana": "まん みなとてん",
+      "katakana": "マンー ミナトテン",
+      "romaji": "Sample Shop 47 Kobe"
+    }
+  },
+  {
+    "id": "synthetic-ja2-048",
+    "city": "Yokohama",
+    "category": "hair",
+    "name": "試作店 やん 北口店",
+    "aliases": [
+      "やん",
+      "ヤンー",
+      "Sample Shop 48"
+    ],
+    "branchAliases": [
+      "北口店",
+      "きたぐちてん",
+      "Yokohama Branch 48"
+    ],
+    "lat": 35.466,
+    "lng": 139.622,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 やん 北口店",
+      "hiragana": "やん きたぐちてん",
+      "katakana": "ヤンー キタグチテン",
+      "romaji": "Sample Shop 48 Yokohama"
+    }
+  },
+  {
+    "id": "synthetic-ja2-049",
+    "city": "Tokyo",
+    "category": "hair",
+    "name": "試作店 らん 渋谷店",
+    "aliases": [
+      "らん",
+      "ランー",
+      "Sample Shop 49"
+    ],
+    "branchAliases": [
+      "渋谷店",
+      "しぶやてん",
+      "Tokyo Branch 49"
+    ],
+    "lat": 35.683,
+    "lng": 139.769,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 らん 渋谷店",
+      "hiragana": "らん しぶやてん",
+      "katakana": "ランー シブヤテン",
+      "romaji": "Sample Shop 49 Tokyo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-050",
+    "city": "Kyoto",
+    "category": "hair",
+    "name": "試作店 わん 新宿店",
+    "aliases": [
+      "わん",
+      "ワンー",
+      "Sample Shop 50"
+    ],
+    "branchAliases": [
+      "新宿店",
+      "しんじゅくてん",
+      "Kyoto Branch 50"
+    ],
+    "lat": 34.99,
+    "lng": 135.762,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 わん 新宿店",
+      "hiragana": "わん しんじゅくてん",
+      "katakana": "ワンー シンジュクテン",
+      "romaji": "Sample Shop 50 Kyoto"
+    }
+  },
+  {
+    "id": "synthetic-ja2-051",
+    "city": "Osaka",
+    "category": "convenience",
+    "name": "試作店 あき 河原町店",
+    "aliases": [
+      "あき",
+      "アキー",
+      "Sample Shop 51"
+    ],
+    "branchAliases": [
+      "河原町店",
+      "かわらまちてん",
+      "Osaka Branch 51"
+    ],
+    "lat": 34.699,
+    "lng": 135.491,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 あき 河原町店",
+      "hiragana": "あき かわらまちてん",
+      "katakana": "アキー カワラマチテン",
+      "romaji": "Sample Shop 51 Osaka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-052",
+    "city": "Fukuoka",
+    "category": "convenience",
+    "name": "試作店 かき 駅前店",
+    "aliases": [
+      "かき",
+      "カキー",
+      "Sample Shop 52"
+    ],
+    "branchAliases": [
+      "駅前店",
+      "えきまえてん",
+      "Fukuoka Branch 52"
+    ],
+    "lat": 33.588,
+    "lng": 130.418,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 かき 駅前店",
+      "hiragana": "かき えきまえてん",
+      "katakana": "カキー エキマエテン",
+      "romaji": "Sample Shop 52 Fukuoka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-053",
+    "city": "Sapporo",
+    "category": "convenience",
+    "name": "試作店 さき 中央店",
+    "aliases": [
+      "さき",
+      "サキー",
+      "Sample Shop 53"
+    ],
+    "branchAliases": [
+      "中央店",
+      "ちゅうおうてん",
+      "Sapporo Branch 53"
+    ],
+    "lat": 43.068,
+    "lng": 141.351,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 さき 中央店",
+      "hiragana": "さき ちゅうおうてん",
+      "katakana": "サキー チュウオウテン",
+      "romaji": "Sample Shop 53 Sapporo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-054",
+    "city": "Nagoya",
+    "category": "convenience",
+    "name": "試作店 たき 本町店",
+    "aliases": [
+      "たき",
+      "タキー",
+      "Sample Shop 54"
+    ],
+    "branchAliases": [
+      "本町店",
+      "ほんまちてん",
+      "Nagoya Branch 54"
+    ],
+    "lat": 35.173,
+    "lng": 136.884,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 たき 本町店",
+      "hiragana": "たき ほんまちてん",
+      "katakana": "タキー ホンマチテン",
+      "romaji": "Sample Shop 54 Nagoya"
+    }
+  },
+  {
+    "id": "synthetic-ja2-055",
+    "city": "Kobe",
+    "category": "convenience",
+    "name": "試作店 なき 港店",
+    "aliases": [
+      "なき",
+      "ナキー",
+      "Sample Shop 55"
+    ],
+    "branchAliases": [
+      "港店",
+      "みなとてん",
+      "Kobe Branch 55"
+    ],
+    "lat": 34.698,
+    "lng": 135.199,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 なき 港店",
+      "hiragana": "なき みなとてん",
+      "katakana": "ナキー ミナトテン",
+      "romaji": "Sample Shop 55 Kobe"
+    }
+  },
+  {
+    "id": "synthetic-ja2-056",
+    "city": "Yokohama",
+    "category": "convenience",
+    "name": "試作店 はき 北口店",
+    "aliases": [
+      "はき",
+      "ハキー",
+      "Sample Shop 56"
+    ],
+    "branchAliases": [
+      "北口店",
+      "きたぐちてん",
+      "Yokohama Branch 56"
+    ],
+    "lat": 35.462,
+    "lng": 139.618,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 はき 北口店",
+      "hiragana": "はき きたぐちてん",
+      "katakana": "ハキー キタグチテン",
+      "romaji": "Sample Shop 56 Yokohama"
+    }
+  },
+  {
+    "id": "synthetic-ja2-057",
+    "city": "Tokyo",
+    "category": "convenience",
+    "name": "試作店 まき 渋谷店",
+    "aliases": [
+      "まき",
+      "マキー",
+      "Sample Shop 57"
+    ],
+    "branchAliases": [
+      "渋谷店",
+      "しぶやてん",
+      "Tokyo Branch 57"
+    ],
+    "lat": 35.679,
+    "lng": 139.765,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 まき 渋谷店",
+      "hiragana": "まき しぶやてん",
+      "katakana": "マキー シブヤテン",
+      "romaji": "Sample Shop 57 Tokyo"
+    }
+  },
+  {
+    "id": "synthetic-ja2-058",
+    "city": "Kyoto",
+    "category": "convenience",
+    "name": "試作店 やき 新宿店",
+    "aliases": [
+      "やき",
+      "ヤキー",
+      "Sample Shop 58"
+    ],
+    "branchAliases": [
+      "新宿店",
+      "しんじゅくてん",
+      "Kyoto Branch 58"
+    ],
+    "lat": 34.986,
+    "lng": 135.758,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 やき 新宿店",
+      "hiragana": "やき しんじゅくてん",
+      "katakana": "ヤキー シンジュクテン",
+      "romaji": "Sample Shop 58 Kyoto"
+    }
+  },
+  {
+    "id": "synthetic-ja2-059",
+    "city": "Osaka",
+    "category": "convenience",
+    "name": "試作店 らき 河原町店",
+    "aliases": [
+      "らき",
+      "ラキー",
+      "Sample Shop 59"
+    ],
+    "branchAliases": [
+      "河原町店",
+      "かわらまちてん",
+      "Osaka Branch 59"
+    ],
+    "lat": 34.705,
+    "lng": 135.497,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 らき 河原町店",
+      "hiragana": "らき かわらまちてん",
+      "katakana": "ラキー カワラマチテン",
+      "romaji": "Sample Shop 59 Osaka"
+    }
+  },
+  {
+    "id": "synthetic-ja2-060",
+    "city": "Fukuoka",
+    "category": "convenience",
+    "name": "試作店 わき 駅前店",
+    "aliases": [
+      "わき",
+      "ワキー",
+      "Sample Shop 60"
+    ],
+    "branchAliases": [
+      "駅前店",
+      "えきまえてん",
+      "Fukuoka Branch 60"
+    ],
+    "lat": 33.594,
+    "lng": 130.424,
+    "radiusM": 500,
+    "queries": {
+      "kanji": "試作店 わき 駅前店",
+      "hiragana": "わき えきまえてん",
+      "katakana": "ワキー エキマエテン",
+      "romaji": "Sample Shop 60 Fukuoka"
+    }
+  }
+]

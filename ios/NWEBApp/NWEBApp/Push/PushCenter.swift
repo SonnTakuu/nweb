@@ -1,0 +1,32 @@
+// The generic APNs push center lives in DigitaqShellKit. This wrapper keeps the NWEB call sites unchanged
+// and installs the NWEB-only foreground rule: health-candidate local notifications are not shown while the App is open.
+import UIKit
+import UserNotifications
+import DigitaqShellKit
+
+@MainActor
+final class PushCenter {
+    static let shared = PushCenter()
+    private let core = DigitaqShellKit.PushCenter.shared
+
+    private init() {
+        core.suppressForeground = { $0.request.identifier.hasPrefix("health.candidate.") }
+    }
+
+    var onEvent: ((String, [String: Any]) -> Void)? {
+        get { core.onEvent }
+        set { core.onEvent = newValue }
+    }
+    var onOpen: ((String) -> Bool)? {
+        get { core.onOpen }
+        set { core.onOpen = newValue }
+    }
+    var tokenHex: String? { core.tokenHex }
+
+    func start() { core.start() }
+    func didRegister(deviceToken: Data) { core.didRegister(deviceToken: deviceToken) }
+    func didFailToRegister(error: Error) { core.didFailToRegister(error: error) }
+    func tokenPayload(_ hex: String) -> [String: Any] { core.tokenPayload(hex) }
+    func debugInfo() async -> [String: Any] { await core.debugInfo() }
+    func takePendingOpen() -> String? { core.takePendingOpen() }
+}

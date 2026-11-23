@@ -1,0 +1,123 @@
+<section class="lib-sec" data-g="4" data-title="消息">
+<h2>消息</h2><p class="lead">一对一或群聊。自己的气泡在右、用强调色；对方的在左、用浅灰。同一个人连着发的几条挨紧，挨着的那一侧圆角收小，看起来是一串。</p>
+
+<article class="demo"><h3>对话气泡</h3><p class="note">连着发的消息间距 2 点、相接的角收成 6 点，换人说话间距 10 点。点一下气泡，在它下面显示发送时间。</p>
+<div class="stage col" data-dq="ch-bub"><div class="dq-ch-w dq-ch-list"></div></div></article>
+
+<article class="demo"><h3>带图片的消息</h3><p class="note">图片消息没有气泡底色，直接圆角；多张拼成格子；带文字时文字另起一个气泡。点图片在舞台里看大图。</p>
+<div class="stage col dq-ch-rel" data-dq="ch-img"><div class="dq-ch-w dq-ch-list"></div></div></article>
+
+<article class="demo"><h3>正在输入</h3><p class="note">对方在打字时显示三个跳动的点，消息到了就换成真正的气泡。点下面的按钮让对方回一条。</p>
+<div class="stage col" data-dq="ch-typ"><div class="dq-ch-w dq-ch-list"></div><button class="dq-ch-act" data-go>{{i:message-circle}}让对方回复</button></div></article>
+
+<article class="demo"><h3>日期分隔和已读状态</h3><p class="note">隔天的消息之间插一行居中的日期。自己最后一条下面写状态：已送达，对方看过后变成「已读」加时间。</p>
+<div class="stage col" data-dq="ch-read"><div class="dq-ch-w dq-ch-list"></div><button class="dq-ch-act" data-go>{{i:eye}}模拟对方打开对话</button></div></article>
+
+<article class="demo"><h3>底部输入条</h3><p class="note">顶部名字和底部输入条都是玻璃，消息从它们下面滑过。输入后点发送或按回车，新气泡出现在最后并滚到底；左边加号发一张图。对方会读、会回。</p>
+<div class="stage col dq-ch-stg" data-dq="ch-full"><div class="dq-ch-box">
+<div class="dq-ch-sc"><div class="dq-ch-list"></div></div>
+<div class="dq-ch-ft"></div><div class="dq-ch-fb"></div>
+<div class="glass cap dq-ch-hd"><i class="c6"></i><span><b>林晓雯</b><small data-on>在线</small></span></div>
+<form class="dq-ch-in"><button type="button" class="glass round press" data-pic aria-label="发送图片">{{i:plus}}</button><label class="glass cap dq-ch-ip"><input type="text" placeholder="发消息" aria-label="发消息" maxlength="500" autocomplete="off"><button class="send" type="submit" aria-label="发送" disabled>{{i:arrow-up}}</button></label></form>
+</div></div></article>
+
+<style>
+.dq-ch-w{width:100%;max-width:440px;margin:0 auto}
+.dq-ch-list{display:flex;flex-direction:column}
+.dq-ch-b{max-width:78%;padding:8px 13px;border-radius:20px;font-size:16px;line-height:1.4;word-break:break-word;cursor:pointer;margin-top:2px;align-self:flex-start;background:rgba(120,120,128,.16);animation:dq-ch-in .28s cubic-bezier(.2,1.2,.4,1) both;transform-origin:0 100%}
+.dq-ch-b.me{align-self:flex-end;background:var(--accent);color:#fff;transform-origin:100% 100%}
+.dq-ch-b.gap{margin-top:10px}
+.dq-ch-b:not(.me):not(.tail){border-bottom-left-radius:6px}.dq-ch-b:not(.me):not(.gap){border-top-left-radius:6px}
+.dq-ch-b.me:not(.tail){border-bottom-right-radius:6px}.dq-ch-b.me:not(.gap){border-top-right-radius:6px}
+@keyframes dq-ch-in{from{opacity:0;transform:scale(.6) translateY(8px)}to{opacity:1;transform:none}}
+.dq-ch-tm{font-size:11px;color:var(--ink2);margin:3px 6px 0;align-self:flex-start;animation:dq-ch-f .2s}.dq-ch-tm.me{align-self:flex-end}
+@keyframes dq-ch-f{from{opacity:0}to{opacity:1}}
+.dq-ch-nm{font-size:12px;color:var(--ink2);margin:10px 0 0 12px}
+.dq-ch-pic{align-self:flex-start;max-width:70%;margin-top:10px;display:grid;gap:3px;border-radius:18px;overflow:hidden;cursor:pointer;animation:dq-ch-in .3s cubic-bezier(.2,1.2,.4,1) both;transform-origin:0 100%}
+.dq-ch-pic.me{align-self:flex-end;transform-origin:100% 100%}
+.dq-ch-pic i{display:block;aspect-ratio:4/3;width:220px;max-width:100%}.dq-ch-pic.two{grid-template-columns:1fr 1fr}.dq-ch-pic.two i{aspect-ratio:1;width:120px}
+.dq-ch-pic.tall i{aspect-ratio:3/4;width:160px}
+.dq-ch-pic+.dq-ch-b{margin-top:2px}
+.dq-ch-rel{position:relative}
+.dq-ch-vw{position:absolute;inset:0;z-index:5;background:#000;display:grid;place-items:center;animation:dq-ch-f .2s}
+.dq-ch-vw>i{display:block;width:calc(100% - 32px);max-width:560px;border-radius:4px}
+.dq-ch-vw button{position:absolute;top:14px;left:14px}
+.dq-ch-typ{align-self:flex-start;display:flex;gap:4px;padding:12px 14px;border-radius:20px;border-bottom-left-radius:6px;background:rgba(120,120,128,.16);margin-top:10px;animation:dq-ch-in .24s cubic-bezier(.2,1.2,.4,1)}
+.dq-ch-typ i{width:8px;height:8px;border-radius:50%;background:var(--ink2);animation:dq-ch-dot 1.2s infinite}
+.dq-ch-typ i:nth-child(2){animation-delay:.15s}.dq-ch-typ i:nth-child(3){animation-delay:.3s}
+@keyframes dq-ch-dot{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+.dq-ch-act{display:flex;align-items:center;gap:6px;height:44px;padding:0 18px;border-radius:22px;background:var(--sel);font-weight:600;font-size:15px;color:var(--accent);margin:16px auto 0}.dq-ch-act .ic{width:18px;height:18px}.dq-ch-act:disabled{opacity:.4}
+.dq-ch-day{align-self:center;font-size:12px;font-weight:600;color:var(--ink2);margin:16px 0 6px}
+.dq-ch-st{font-size:11px;color:var(--ink2);align-self:flex-end;margin:3px 6px 0;display:flex;align-items:center;gap:3px}.dq-ch-st .ic{width:13px;height:13px;stroke-width:2.4}
+.dq-ch-st.read{color:var(--accent)}
+.stage.dq-ch-stg{padding:0;display:block;min-height:0;font-size:inherit;margin:0}
+.dq-ch-box{position:relative;height:480px;overflow:hidden}
+.dq-ch-sc{position:absolute;inset:0;overflow-y:auto;padding:76px 14px 82px;scroll-behavior:smooth;scrollbar-width:none}.dq-ch-sc::-webkit-scrollbar{display:none}
+.dq-ch-sc .dq-ch-list{max-width:560px;margin:0 auto}
+.dq-ch-ft,.dq-ch-fb{position:absolute;left:0;right:0;pointer-events:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.dq-ch-ft{top:0;height:76px;-webkit-mask:linear-gradient(180deg,#000 40%,transparent);mask:linear-gradient(180deg,#000 40%,transparent)}
+.dq-ch-fb{bottom:0;height:80px;-webkit-mask:linear-gradient(0deg,#000 40%,transparent);mask:linear-gradient(0deg,#000 40%,transparent)}
+.dq-ch-hd{position:absolute;z-index:2;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 6px;white-space:nowrap}
+.dq-ch-hd i{width:36px;height:36px;border-radius:50%}.dq-ch-hd b{display:block;font-size:15px;line-height:1.2}.dq-ch-hd small{display:block;font-size:11px;opacity:.65}
+.dq-ch-in{position:absolute;z-index:2;left:12px;right:12px;bottom:12px;display:flex;gap:8px;align-items:center;margin:0}
+.lib-sec .stage .dq-ch-ip,.dq-ch-ip{flex:1 1 0;min-width:0;height:48px;display:flex;align-items:center;gap:6px;padding:0 5px 0 16px}
+.dq-ch-ip input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;color:inherit}.dq-ch-ip input::placeholder{color:inherit;opacity:.55}
+.dq-ch-ip .send{transition:opacity .2s}.dq-ch-ip .send:disabled{opacity:.3}
+@media (prefers-reduced-motion:reduce){.dq-ch-b,.dq-ch-pic,.dq-ch-typ{animation:none}.dq-ch-typ i{animation:none;opacity:.6}.dq-ch-sc{scroll-behavior:auto}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode,q=function(s){return sec.querySelector('[data-dq="'+s+'"]')},X={{I:x}},CK={{I:check}},CC={{I:check-check}};
+function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML}
+/* 把一串消息排成气泡：[谁(1=自己), 文字, 时间] */
+function msgs(list,arr){var h="",prev=null;arr.forEach(function(m,j){var me=m[0]===1,next=arr[j+1],last=!next||next[0]!==m[0]||next.day;
+ if(m.day){h+='<div class="dq-ch-day">'+m.day+"</div>";prev=null;return}
+ h+='<div class="dq-ch-b'+(me?" me":"")+(prev!==m[0]?" gap":"")+(last?" tail":"")+'" data-t="'+(m[2]||"")+'">'+esc(m[1])+"</div>";prev=m[0]});list.innerHTML=h}
+/* 新加一条：处理和上一条的连接 */
+function push(list,me,text,time){var lastB=[].slice.call(list.querySelectorAll(".dq-ch-b,.dq-ch-pic,.dq-ch-day,.dq-ch-typ")).pop(),same=lastB&&lastB.classList.contains("dq-ch-b")&&lastB.classList.contains("me")===me;
+ if(same)lastB.classList.remove("tail");var b=document.createElement("div");b.className="dq-ch-b tail"+(me?" me":"")+(same?"":" gap");b.dataset.t=time||"";b.textContent=text;list.appendChild(b);return b}
+function now(){var d=new Date();return d.getHours()+":"+("0"+d.getMinutes()).slice(-2)}
+/* 点气泡显示时间（整节通用） */
+sec.addEventListener("click",function(e){var b=e.target.closest(".dq-ch-b");if(!b||!b.dataset.t)return;var n=b.nextElementSibling;
+ if(n&&n.classList.contains("dq-ch-tm")){n.remove();return}var t=document.createElement("div");t.className="dq-ch-tm"+(b.classList.contains("me")?" me":"");t.textContent=b.dataset.t;b.after(t)});
+/* 1 */
+msgs(q("ch-bub").querySelector(".dq-ch-list"),[[0,"周六几点出发？","20:31"],[0,"我想早点去，鹿还没吃饱的时候比较乖 😂","20:31"],[1,"八点半难波站见？","20:33"],[1,"坐近铁，四十分钟就到","20:33"],[0,"好！我带相机","20:34"],[1,"记得带零钱，鹿饼干 200 日元一包","20:35"]]);
+/* 2 图片消息 */
+var im=q("ch-img"),il=im.querySelector(".dq-ch-list");
+il.innerHTML='<div class="dq-ch-pic" data-t="18:02"><i class="c9"></i></div><div class="dq-ch-b tail" data-t="18:02">若草山顶上看到的，太值了</div>'+
+ '<div class="dq-ch-pic me two"><i class="c1"></i><i class="c8"></i><i class="c2"></i><i class="c4"></i></div><div class="dq-ch-b me tail" data-t="18:10">我这边是Sample City烧四连拍</div>'+
+ '<div class="dq-ch-pic tall"><i class="c6"></i></div>';
+il.addEventListener("click",function(e){var i=e.target.closest(".dq-ch-pic i");if(!i)return;var v=document.createElement("div");v.className="dq-ch-vw";
+ v.innerHTML='<i class="'+i.className+'" style="aspect-ratio:'+getComputedStyle(i).aspectRatio+'"></i><button class="glass round press on-dark" aria-label="关闭">'+X+"</button>";
+ v.querySelector("i").style.width=getComputedStyle(i).aspectRatio.indexOf("3 / 4")===0?"auto":"";if(v.querySelector("i").style.width==="auto")v.querySelector("i").style.height="calc(100% - 100px)";
+ v.addEventListener("click",function(ev){if(ev.target.closest("button"))v.remove()});im.appendChild(v);DQ.glassUp()});
+/* 3 正在输入 */
+var ty=q("ch-typ"),tl=ty.querySelector(".dq-ch-list"),gb=ty.querySelector("[data-go]"),RP=["刚开完会，等我五分钟","晚饭想吃什么？我请","那家拉面店周三休息哦","收到，我马上看"],ri=0;
+msgs(tl,[[1,"你今天几点下班？","17:48"]]);
+gb.addEventListener("click",function(){gb.disabled=true;var t=document.createElement("div");t.className="dq-ch-typ";t.setAttribute("aria-label","对方正在输入");t.innerHTML="<i></i><i></i><i></i>";tl.appendChild(t);
+ setTimeout(function(){t.remove();push(tl,false,RP[ri++%RP.length],now());gb.disabled=false;
+  var all=tl.querySelectorAll(".dq-ch-b,.dq-ch-tm");if(all.length>6)for(var k=0;k<all.length-6;k++)all[k].remove()},1600)});
+/* 4 日期和已读 */
+var rd=q("ch-read"),rl=rd.querySelector(".dq-ch-list"),rb=rd.querySelector("[data-go]");
+var R=[{day:"11月10日 星期一"},[0,"下周的组会改到周三下午三点","14:02"],[1,"好的收到","14:05"],{day:"昨天"},[1,"会议纪要我整理好了，发你邮箱了","21:40"],[0,"谢谢！","21:52"],{day:"今天"},[1,"Demo Member J说汇报要控制在 15 分钟以内","09:12"],[1,"我们是不是要删掉两页？","09:12"]];
+function rdraw(read){msgs(rl,R);rl.insertAdjacentHTML("beforeend",'<div class="dq-ch-st'+(read?" read":"")+'">'+(read?CC+"已读 "+now():CK+"已送达")+"</div>")}
+rdraw(false);var isRead=false;
+rb.addEventListener("click",function(){isRead=!isRead;rdraw(isRead);rb.lastChild.textContent=isRead?"恢复成未读":"模拟对方打开对话"});
+/* 5 完整对话 */
+var fu=q("ch-full"),sc=fu.querySelector(".dq-ch-sc"),fl=fu.querySelector(".dq-ch-list"),fm=fu.querySelector("form"),inp=fm.querySelector("input"),sd=fm.querySelector(".send"),on=fu.querySelector("[data-on]"),
+ AR=["哈哈好","真的假的？","等我回家细说","这个可以有 👍","周末一起吃饭吧","收到～"],ai=0;
+msgs(fl,[{day:"昨天"},[0,"红叶照片修好了吗？","22:10"],[1,"还差三张，明天发你","22:14"],{day:"今天"},[0,"早！今天Sample City会下雨吗","08:02"],[1,"下午有小雨，带伞","08:05"],[0,"好的谢谢","08:05"],[0,"对了，周六的车票你订了吗？","08:06"],[1,"订好了，八点半难波","08:20"]]);
+function bottom(){sc.scrollTop=sc.scrollHeight}
+setTimeout(function(){sc.style.scrollBehavior="auto";bottom();sc.style.scrollBehavior=""},0);
+function clearSt(){var s=fl.querySelector(".dq-ch-st");if(s)s.remove()}
+function status(read){clearSt();fl.insertAdjacentHTML("beforeend",'<div class="dq-ch-st'+(read?" read":"")+'">'+(read?CC+"已读":CK+"已送达")+"</div>")}
+var tmr=[];function later(f,ms){tmr.push(setTimeout(f,ms))}
+function sent(){tmr.forEach(clearTimeout);tmr=[];status(false);bottom();
+ later(function(){status(true)},900);
+ later(function(){on.textContent="正在输入…";var t=document.createElement("div");t.className="dq-ch-typ";t.innerHTML="<i></i><i></i><i></i>";fl.appendChild(t);bottom();
+  later(function(){t.remove();clearSt();push(fl,false,AR[ai++%AR.length],now());on.textContent="在线";bottom()},1500)},1600)}
+inp.addEventListener("input",function(){sd.disabled=!inp.value.trim()});
+fm.addEventListener("submit",function(e){e.preventDefault();var t=inp.value.trim();if(!t)return;var ty0=fl.querySelector(".dq-ch-typ");if(ty0)ty0.remove();clearSt();push(fl,true,t,now());inp.value="";sd.disabled=true;sent()});
+var pk=1;fm.querySelector("[data-pic]").addEventListener("click",function(){var ty0=fl.querySelector(".dq-ch-typ");if(ty0)ty0.remove();clearSt();var last=[].slice.call(fl.children).pop();if(last&&last.classList.contains("tail")&&last.classList.contains("me"))last.classList.remove("tail");
+ var p=document.createElement("div");p.className="dq-ch-pic me";p.innerHTML='<i class="c'+(pk++%9+1)+'"></i>';fl.appendChild(p);sent()});
+})();</script>
+</section>

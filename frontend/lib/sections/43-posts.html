@@ -1,0 +1,123 @@
+<section class="lib-sec" data-g="4" data-title="动态">
+<h2>动态</h2><p class="lead">朋友圈、社区帖子这类内容：头像、名字、时间在上，正文和图片在中间，点赞评论收藏在最下面一排。</p>
+
+<article class="demo"><h3>帖子卡</h3><p class="note">用 <code>.post</code>。一张图按 4:3 放，两张图并排方形。底部按钮点了就变色、数字跟着变；双击图片也算点赞。</p>
+<div class="stage col" data-dq="po-card"><div class="dq-po-w">
+<div class="post"><header><i class="c6"></i><div><b>林晓雯</b><small>12 分钟前 · Sample City</small></div></header><p>今天终于见到了传说中会鞠躬的小鹿，买了一包鹿饼干三秒就被抢光了。</p><div class="ph"><i class="c9"></i></div><footer data-like="128" data-cm="23"></footer></div>
+<div class="post"><header><i class="c2"></i><div><b>陈嘉禾</b><small>1 小时前</small></div></header><p>周末在阳台种的番茄熟了两颗，左边是第一颗，右边是第二颗，味道比超市的浓很多。</p><div class="ph two"><i class="c1"></i><i class="c8"></i></div><footer data-like="56" data-cm="9"></footer></div>
+</div></div></article>
+
+<article class="demo"><h3>宽屏自动分列</h3><p class="note">用 <code>.feed</code>，每列至少 300 点宽，屏幕够宽就自动排成两列、三列，帖子不会从中间断开。</p>
+<div class="stage col" data-dq="po-feed"><div class="feed dq-po-feed"></div></div></article>
+
+<article class="demo"><h3>评论列表和底部输入条</h3><p class="note">输入条是一条玻璃胶囊，压在评论上面；评论滚到它下面时底部有渐隐。输入后点发送或按回车，新评论出现在最后并滚到底。</p>
+<div class="stage col dq-po-st" data-dq="po-cmt"><div class="dq-po-box"><div class="dq-po-sc"><div class="dq-po-hd">全部评论 <span data-n>5</span></div></div><div class="dq-po-fade"></div>
+<form class="glass cap dq-po-in"><input type="text" placeholder="说点什么…" aria-label="写评论" maxlength="140"><button class="send" type="submit" aria-label="发送" disabled>{{i:arrow-up}}</button></form></div></div></article>
+
+<article class="demo"><h3>引用和转发</h3><p class="note">转发时原帖缩成一张带边框的小卡片嵌在里面，点小卡片打开原帖。试试点下面那条的「转发」。</p>
+<div class="stage col" data-dq="po-quote"><div class="dq-po-w" data-list>
+<div class="post"><header><i class="c7"></i><div><b>王一鸣</b><small>昨天 21:40</small></div></header><p>这个说得很到位，独立开发最难的不是写代码，是坚持每周发版。</p>
+<button class="dq-po-q"><header><i class="c3"></i><b>刘洋</b><small>· 2 天前</small></header><p>做了三年独立开发，最大的体会：小步快跑，每周五固定发一个版本，哪怕只改了一个按钮。</p><div class="ph"><i class="c3"></i></div></button>
+<footer data-like="342" data-cm="41" data-rt="87"></footer></div>
+<div class="post" data-src><header><i class="c4"></i><div><b>佐藤美咲</b><small>3 小时前 · Sample City</small></div></header><p>Sample District的圣诞灯饰今天开始点灯了，比去年多了一棵三层楼高的树。</p><div class="ph"><i class="c8"></i></div><footer data-like="89" data-cm="12" data-rt="6"></footer></div>
+</div></div></article>
+
+<article class="demo"><h3>长文折叠展开</h3><p class="note">正文超过 4 行先折叠，末尾给「展开全文」。展开后变成「收起」，收起时回到帖子开头。</p>
+<div class="stage col" data-dq="po-long"><div class="dq-po-w"><div class="post"><header><i class="c5"></i><div><b>孙悦</b><small>11月10日 · Sample City</small></div></header>
+<p class="dq-po-clamp">这次Sample City三天两晚的行程终于整理好了，分享给要去看红叶的朋友。第一天早上七点前到Sample Shrine，人很少，可以慢慢走到山顶，大概一个半小时；中午在稻荷站附近吃了一碗鲭鱼荞麦面。下午去东福寺看通天桥，红叶最好的时候人会排到门外，建议工作日去。第二天去Sample Hills，坐早上第一班嵯峨野小火车，靠右边坐风景更好；竹林小径九点以后就很挤了。晚上回到祇园，花见小路走一走，找了一家町屋改的居酒屋，老板娘会说一点中文。第三天睡到自然醒，去Sample Market边逛边吃，最后在Sample City站买了伴手礼。整趟下来交通费大约八千日元，比想象中便宜，ICOCA 卡一张就够了。</p>
+<button class="dq-po-more" aria-expanded="false">展开全文</button>
+<div class="ph two"><i class="c2"></i><i class="c5"></i></div><footer data-like="1024" data-cm="96"></footer></div></div></div></article>
+
+<style>
+.dq-po-w{width:100%;max-width:520px;margin:0 auto}
+.stage .post{background:var(--page);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.dq-po-feed{width:100%;padding:0}
+.post footer .dq-po-a{display:flex;align-items:center;gap:5px;min-width:44px;height:36px;margin:-4px 0;color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums}
+.post footer .dq-po-a .ic{width:20px;height:20px;stroke-width:1.7;transition:transform .26s cubic-bezier(.2,1.2,.4,1)}
+.post footer .dq-po-a[aria-pressed=true] .ic{fill:currentColor;transform:scale(1.12)}
+.post footer .dq-po-a[data-a=like][aria-pressed=true]{color:#ff375f}.post footer .dq-po-a[data-a=save][aria-pressed=true]{color:#ff9500}.post footer .dq-po-a[data-a=rt][aria-pressed=true]{color:#34c759}
+.post footer .dq-po-a[data-a=rt][aria-pressed=true] .ic{fill:none}
+.post footer .dq-po-sp{flex:1}
+.post .ph{position:relative}
+.dq-po-pop{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;color:#fff;pointer-events:none;animation:dq-po-pop .7s cubic-bezier(.2,1.2,.4,1) forwards;filter:drop-shadow(0 2px 8px rgba(0,0,0,.3))}
+.dq-po-pop .ic{width:100%;height:100%;fill:currentColor}
+@keyframes dq-po-pop{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}
+.stage.dq-po-st{padding:0;display:block;min-height:0}
+.dq-po-box{position:relative;height:440px}
+.dq-po-sc{position:absolute;inset:0;overflow-y:auto;padding:16px 16px 84px;scroll-behavior:smooth}
+.dq-po-hd{font-size:15px;font-weight:600;color:var(--ink2);margin-bottom:12px}
+.dq-po-sc .cm{animation:dq-po-in .3s cubic-bezier(.3,.9,.3,1) both}
+.dq-po-sc .cm b small{font-weight:400}
+.dq-po-lk{margin-left:auto;align-self:center;width:44px;height:44px;display:grid;place-items:center;color:var(--ink2);flex:none;font-size:11px}.dq-po-lk .ic{width:18px;height:18px;stroke-width:1.7}
+.dq-po-lk[aria-pressed=true]{color:#ff375f}.dq-po-lk[aria-pressed=true] .ic{fill:currentColor}
+.dq-po-fade{position:absolute;left:0;right:0;bottom:0;height:96px;pointer-events:none;background:linear-gradient(0deg,rgba(242,242,246,.95),rgba(242,242,246,0));-webkit-mask:linear-gradient(0deg,#000 40%,transparent);mask:linear-gradient(0deg,#000 40%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+@media (prefers-color-scheme:dark){.dq-po-fade{background:linear-gradient(0deg,rgba(20,20,22,.95),rgba(20,20,22,0))}}
+.dq-po-in{position:absolute;left:12px;right:12px;bottom:12px;height:52px;display:flex;align-items:center;gap:8px;padding:0 7px 0 18px;margin:0}
+.dq-po-in input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;color:inherit}.dq-po-in input::placeholder{color:inherit;opacity:.55}
+.dq-po-in .send{width:40px;height:40px;transition:opacity .2s,transform .2s}.dq-po-in .send:disabled{opacity:.3}
+.dq-po-in .send:before{content:"";position:absolute;width:44px;height:44px}
+@keyframes dq-po-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.dq-po-q{display:block;width:100%;text-align:left;border-radius:16px;padding:12px;margin:0 0 10px;box-shadow:inset 0 0 0 1px rgba(120,120,128,.28);transition:background .2s}
+.dq-po-q:active{background:var(--sel)}
+.dq-po-q header{display:flex;align-items:center;gap:6px;margin-bottom:6px}.dq-po-q header i{width:22px;height:22px;border-radius:50%}.dq-po-q header b{font-size:14px}.dq-po-q header small{color:var(--ink2);font-size:13px}
+.post .dq-po-q p{font-size:15px;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dq-po-q .ph{margin:0}.dq-po-q .ph i{aspect-ratio:2.4}
+.dq-po-new{animation:dq-po-in .34s cubic-bezier(.3,.9,.3,1) both}
+.dq-po-tag{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--ink2);margin:-2px 0 8px}.dq-po-tag .ic{width:15px;height:15px}
+.post p.dq-po-clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px}
+.post p.dq-po-clamp.dq-po-open{-webkit-line-clamp:unset;display:block}
+.dq-po-more{height:36px;color:var(--accent);font-weight:600;font-size:15px;margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){.dq-po-sc .cm,.dq-po-new,.dq-po-pop{animation:none}.dq-po-sc{scroll-behavior:auto}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode,q=function(s){return sec.querySelector('[data-dq="'+s+'"]')},
+ HT={{I:heart}},CM={{I:message-circle}},RT={{I:repeat-2}},BK={{I:bookmark}},SH={{I:share}};
+function fmt(n){return n>=10000?(n/10000).toFixed(1)+" 万":String(n)}
+function foot(f){var h='<button class="dq-po-a" data-a="like" aria-pressed="false" aria-label="点赞">'+HT+"<span>"+fmt(+f.dataset.like)+"</span></button>"+
+ '<button class="dq-po-a" data-a="cm" aria-label="评论">'+CM+"<span>"+fmt(+f.dataset.cm)+"</span></button>"+
+ (f.dataset.rt?'<button class="dq-po-a" data-a="rt" aria-pressed="false" aria-label="转发">'+RT+"<span>"+fmt(+f.dataset.rt)+"</span></button>":"")+
+ '<span class="dq-po-sp"></span><button class="dq-po-a" data-a="save" aria-pressed="false" aria-label="收藏">'+BK+"</button>";f.innerHTML=h}
+/* 宽屏分列：示例帖子 */
+var FD=[["c1","王一鸣","5 分钟前","组会改到周三下午三点，记得带上周的实验数据。",0],["c6","林晓雯","20 分钟前","第一次自己做了Sample City烧，翻面的时候差点全散了，好在味道还行。",1],["c9","陈嘉禾","1 小时前","今天跑了十公里，配速五分半，比上个月快了二十秒。",0],["c3","刘洋","2 小时前","新版本的图标稿发群里了，这次把圆角统一成了 26 点，大家看看哪里还不顺眼。",2],["c4","佐藤美咲","昨天","明天Sample City下雨，红叶之行改到周六。",0],["c8","孙悦","昨天","整理了一下今年去过的城市：Sample City、Sample City、Sample City、Sample City、广岛、福冈、Sample City，还差一个Sample Region。",1]];
+q("po-feed").querySelector(".feed").innerHTML=FD.map(function(p,j){var ph=p[4]===2?'<div class="ph two"><i class="'+p[0]+'"></i><i class="c'+(j%9+1)+'"></i></div>':p[4]===1?'<div class="ph"><i class="c'+((j+4)%9+1)+'"></i></div>':"";
+ return'<div class="post"><header><i class="'+p[0]+'"></i><div><b>'+p[1]+"</b><small>"+p[2]+"</small></div></header><p>"+p[3]+"</p>"+ph+'<footer data-like="'+(17+j*23)+'" data-cm="'+(2+j*3)+'"></footer></div>'}).join("");
+[].forEach.call(sec.querySelectorAll(".post footer"),foot);
+/* 整节的点赞、评论、收藏、转发 */
+function like(post,force){var b=post.querySelector('[data-a=like]'),on=force||b.getAttribute("aria-pressed")!=="true";if(force&&b.getAttribute("aria-pressed")==="true")return;
+ var f=b.parentNode;f.dataset.like=+f.dataset.like+(on?1:-1);b.setAttribute("aria-pressed",on);b.querySelector("span").textContent=fmt(+f.dataset.like)}
+sec.addEventListener("click",function(e){var a=e.target.closest(".dq-po-a");if(!a)return;var post=a.closest(".post"),k=a.dataset.a;
+ if(k==="like")like(post);
+ else if(k==="save"){var on=a.getAttribute("aria-pressed")!=="true";a.setAttribute("aria-pressed",on);DQ.toast(on?"已收藏":"已取消收藏")}
+ else if(k==="cm")DQ.toast("打开评论");
+ else if(k==="rt")repost(post,a)});
+sec.addEventListener("dblclick",function(e){var ph=e.target.closest(".post .ph");if(!ph||ph.closest(".dq-po-q"))return;like(ph.closest(".post"),true);
+ var s=document.createElement("span");s.className="dq-po-pop";s.innerHTML=HT;ph.appendChild(s);setTimeout(function(){s.remove()},720)});
+/* 评论 */
+var cb=q("po-cmt"),sc=cb.querySelector(".dq-po-sc"),fm=cb.querySelector("form"),inp=fm.querySelector("input"),sd=fm.querySelector(".send"),n=5,
+ CMS=[["c1","演示成员丁","2 小时前","鹿真的会鞠躬吗？我去的时候它们只会撞人。",12],["c4","演示成员乙","1 小时前","求鹿饼干在哪里买！",3],["c7","演示成员戊","50 分钟前","下次叫上我，我请吃柿叶寿司。",8],["c9","王一鸣","20 分钟前","第二张照片的光线好绝。",1],["c3","刘洋","刚刚","周末我也想去，人多吗？",0]];
+function cm(c,me){return'<div class="cm"><i class="'+c[0]+'"></i><div><b>'+c[1]+"<small>"+c[2]+"</small></b><p></p></div>"+'<button class="dq-po-lk" aria-pressed="false" aria-label="赞这条评论">'+HT+"</button></div>"}
+sc.insertAdjacentHTML("beforeend",CMS.map(function(c){return cm(c)}).join(""));
+[].forEach.call(sc.querySelectorAll(".cm p"),function(p,j){p.textContent=CMS[j][3]});
+inp.addEventListener("input",function(){sd.disabled=!inp.value.trim()});
+fm.addEventListener("submit",function(e){e.preventDefault();var t=inp.value.trim();if(!t)return;
+ sc.insertAdjacentHTML("beforeend",cm(["c5","我","刚刚"]));sc.lastElementChild.querySelector("p").textContent=t;
+ cb.querySelector("[data-n]").textContent=++n;inp.value="";sd.disabled=true;sc.scrollTop=sc.scrollHeight});
+sc.addEventListener("click",function(e){var b=e.target.closest(".dq-po-lk");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")});
+/* 转发 */
+var ql=q("po-quote").querySelector("[data-list]");
+ql.addEventListener("click",function(e){if(e.target.closest(".dq-po-q"))DQ.toast("打开刘洋的原帖")});
+function repost(post,a){var on=a.getAttribute("aria-pressed")!=="true",f=a.parentNode;f.dataset.rt=+f.dataset.rt+(on?1:-1);a.setAttribute("aria-pressed",on);a.querySelector("span").textContent=fmt(+f.dataset.rt);
+ if(!post.hasAttribute("data-src"))return;var old=ql.querySelector(".dq-po-new");
+ if(!on){if(old)old.remove();DQ.toast("已撤销转发");return}
+ var hd=post.querySelector("header"),nm=hd.querySelector("b").textContent,av=hd.querySelector("i").className,tx=post.querySelector("p").textContent,im=post.querySelector(".ph i").className;
+ var d=document.createElement("div");d.className="post dq-po-new";
+ d.innerHTML='<div class="dq-po-tag">'+RT+'你转发了</div><header><i class="c5"></i><div><b>我</b><small>刚刚</small></div></header><p>今晚就去看！</p><button class="dq-po-q"><header><i class="'+av+'"></i><b>'+nm+'</b><small>· 3 小时前</small></header><p></p><div class="ph"><i class="'+im+'"></i></div></button><footer data-like="0" data-cm="0"></footer>';
+ d.querySelector(".dq-po-q p").textContent=tx;foot(d.querySelector("footer"));ql.insertBefore(d,ql.firstChild);DQ.toast("已转发")}
+/* 长文 */
+var lg=q("po-long"),pc=lg.querySelector(".dq-po-clamp"),mb=lg.querySelector(".dq-po-more");
+function need(){if(pc.classList.contains("dq-po-open"))return;mb.hidden=pc.scrollHeight<=pc.clientHeight+2}
+new ResizeObserver(need).observe(pc);
+mb.addEventListener("click",function(){var on=!pc.classList.contains("dq-po-open");pc.classList.toggle("dq-po-open",on);mb.textContent=on?"收起":"展开全文";mb.setAttribute("aria-expanded",on);
+ if(!on){var p=pc.closest(".post");var m=document.querySelector("main");if(m&&p.getBoundingClientRect().top<0)p.scrollIntoView({block:"start",behavior:"smooth"})}});
+})();</script>
+</section>

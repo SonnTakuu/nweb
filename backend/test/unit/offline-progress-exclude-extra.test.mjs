@@ -1,0 +1,37 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { makeNweb, browser } from './helpers.mjs';
+import { createNetGuard } from '../../src/media/net-guard.mjs';
+import { startEmbyDouble } from './emby-double.mjs';
+import { seedRecoLibrary } from './reco-fixtures.mjs';
+import { parseProgress } from '../../src/media/playback.mjs';
+
+test('excluding the first episode keeps later episodes in the bundle', async (t) => {
+  const emby = await startEmbyDouble();
+  seedRecoLibrary(emby, { now: Date.now() });
+  emby.addUser({ name: 'admin', pw: 'fake-admin-password', admin: true });
+  emby.addUser({ name: 'alice', pw: 'fake-alice-password', libs: ['lib-movies', 'lib-tv'] });
+  const app = makeNweb({ media: { embyUrlDefault: null, readState: 'emby' }, mediaGuard: createNetGuard({ allowLoopback: true }) });
+  t.after(async () => { await app.app.reco.flush(); app.app.hub.stop(); app.cleanup(); await emby.close(); });
+  await app.addUser({ username: 'boss', password: 'boss-password', role: 'admin' });
+  await app.addUser({ username: 'alice', password: 'alice-password' });
+  const boss = browser(app), alice = browser(app);
+  await boss.req('POST', '/api/auth/signin', { json: { username: 'boss', password: 'boss-password' } });
+  await alice.req('POST', '/api/auth/signin', { json: { username: 'alice', password: 'alice-password' } });
+  await boss.req('PUT', '/api/admin/media/emby', { json: { url: emby.url, username: 'admin', password: 'fake-admin-password' } });
+  await boss.req('PUT', '/api/admin/media/videos', { json: { libraries: ['lib-movies', 'lib-tv'].map((id) => ({ id })) } });
+  await alice.req('PUT', '/api/emby/binding', { json: { username: 'alice', password: 'fake-alice-password' } });
+  emby.ud('eu-alice', 'rs-1-s1e1').Played = true;
+  const res = await alice.req('GET', '/api/videos/reco/offline?budgetMb=65536&exclude=rs-1-s1e2');
+  assert.equal(res.status, 200);
+  assert.ok(!res.body.entries.some((e) => e.id === 'rs-1-s1e2'));
+  assert.ok(res.body.entries.some((e) => e.id === 'rs-1-s1e3'));
+  const limited = await alice.req('GET', '/api/videos/reco/offline?budgetMb=65536&limit=1&exclude=rs-1-s1e2');
+  assert.equal(limited.status, 200);
+  assert.equal(limited.body.entries.length, 1);
+  assert.ok(!limited.body.entries.some((e) => e.id === 'rs-1-s1e2'));
+  const tooMany = await alice.req('GET', `/api/videos/reco/offline?exclude=${Array(501).fill('x').join(',')}`);
+  assert.equal(tooMany.status, 400);
+  assert.throws(() => parseProgress({ positionSec: 1, offline: 'true' }));
+  for (const playedAt of [-1, 1.5, '123', 8640000000000001]) assert.throws(() => parseProgress({ positionSec: 1, offline: true, playedAt }));
+});

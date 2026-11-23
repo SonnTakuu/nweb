@@ -1,0 +1,103 @@
+<section class="lib-sec" data-g="0" data-title="形状与间距">
+<h2>形状与间距</h2><p class="lead">圆角、间距、投影都只用几个固定档位。部件越大圆角越大，套在里面的部件圆角要减去内边距，看起来才是同心的。</p>
+
+<article class="demo"><h3>圆角档位</h3><p class="note">胶囊给按钮和栏，28 给确认框和大面板，22 给卡片和列表组，16 给缩略图和小卡，12 给图标底和小块。点一块复制它的写法。</p>
+<div class="stage"><div class="dq-s-rad">
+<button data-cp="border-radius:999px"><i style="border-radius:999px"></i><b>胶囊</b><small>999px</small></button>
+<button data-cp="border-radius:28px"><i style="border-radius:28px"></i><b>28</b><small>确认框、面板</small></button>
+<button data-cp="border-radius:22px"><i style="border-radius:22px"></i><b>22</b><small>卡片、列表组</small></button>
+<button data-cp="border-radius:16px"><i style="border-radius:16px"></i><b>16</b><small>缩略图、小卡</small></button>
+<button data-cp="border-radius:12px"><i style="border-radius:12px"></i><b>12</b><small>图标底、小块</small></button>
+</div></div></article>
+
+<article class="demo"><h3>间距档位</h3><p class="note">4 是图标和角标，8 是标签之间，10 是顶行按钮之间，14 是卡片之间，16 是页面左右边距，24 是分组之间。点一档，下面一排标签就用这个间距。</p>
+<div class="stage col"><div class="dq-s-gaps" role="group" aria-label="间距">
+<button aria-pressed="false" data-g="4"><i style="width:4px"></i>4</button><button aria-pressed="true" data-g="8"><i style="width:8px"></i>8</button><button aria-pressed="false" data-g="10"><i style="width:10px"></i>10</button><button aria-pressed="false" data-g="14"><i style="width:14px"></i>14</button><button aria-pressed="false" data-g="16"><i style="width:16px"></i>16</button><button aria-pressed="false" data-g="24"><i style="width:24px"></i>24</button></div>
+<div class="dq-s-row" style="gap:8px"><span>全部</span><span>人物</span><span>美食</span><span>旅行</span><span>宠物</span></div></div></article>
+
+<article class="demo"><h3>触摸目标 44</h3><p class="note">图标看起来只有 20 点，能点的范围也要做到 44×44。打开热区看看，再试着点边缘。</p>
+<div class="stage col"><div class="dq-s-row2"><span>显示热区</span><button class="sw" role="switch" aria-checked="true" aria-label="显示热区" data-dq-hit></button></div>
+<div class="dq-s-hits dq-s-show">
+<div class="dq-s-bar"><button aria-label="返回">{{i:chevron-left}}</button><b>编辑资料</b><button aria-label="更多">{{i:ellipsis}}</button></div>
+<div class="dq-s-cmp"><div><button class="dq-s-ok" aria-label="收藏">{{i:heart}}</button><small>热区 44，好点</small></div><div><button class="dq-s-bad" aria-label="收藏">{{i:heart}}</button><small>热区 24，容易点空</small></div></div>
+<p class="dq-s-log" aria-live="polite">点中 0 次</p></div></div></article>
+
+<article class="demo"><h3>投影层级</h3><p class="note">平铺的内容不加投影；玻璃控件一层柔和投影；弹出来的面板和菜单投影更深更散，表示浮得更高。点一张卡让它升起来。</p>
+<div class="stage"><div class="dq-s-sh">
+<button data-l="0"><b>平铺</b><small>列表、卡片</small></button>
+<button data-l="1"><b>控件</b><small>0 2 12 14%</small></button>
+<button data-l="2"><b>弹层</b><small>0 12 40 22%</small></button>
+</div></div></article>
+
+<article class="demo"><h3>细亮边</h3><p class="note">玻璃外沿一圈 0.5 点的半透明白边，顶上再多一道高光，让玻璃在浅底上也有轮廓。关掉对比一下。</p>
+<div class="stage photo col"><div class="glass cap dq-s-edge"><div class="dq-s-row2"><span>细亮边</span><button class="sw" role="switch" aria-checked="true" aria-label="细亮边" data-dq-edge></button></div></div>
+<div class="dq-s-edges"><button class="glass round press" aria-label="搜索">{{i:search}}</button><div class="glass cap txt">选择</div><div class="glass dq-s-card">相册 · 1,286 张</div></div></div></article>
+
+<article class="demo"><h3>同心圆角</h3><p class="note">外框圆角 = 里面部件的圆角 + 内边距，两条弧线才平行。拖滑块改内边距，里面的圆角跟着算；关掉同心看看不对齐的样子。</p>
+<div class="stage col"><div class="dq-s-ctl"><label>内边距 <b class="dq-s-pv">8</b><input type="range" min="2" max="18" value="8" aria-label="内边距"></label><div class="dq-s-row2"><span>同心</span><button class="sw" role="switch" aria-checked="true" aria-label="同心" data-dq-con></button></div></div>
+<div class="dq-s-con" style="--p:8px;--ri:20px"><div class="dq-s-outer"><div class="dq-s-in1">{{i:image}}<span>照片</span></div><div class="dq-s-in2">{{i:video}}<span>视频</span></div></div><p class="dq-s-fm">外 28 = 里 20 + 边距 8</p></div></div></article>
+
+<style>
+.dq-s-rad{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.dq-s-rad button{display:grid;justify-items:center;gap:4px;padding:10px;border-radius:16px;min-width:96px}
+.dq-s-rad button:active{background:var(--sel)}
+.dq-s-rad i{display:block;width:76px;height:76px;background:linear-gradient(150deg,#0a84ff,#5ac8fa);margin-bottom:4px}
+.dq-s-rad b{font-size:15px}.dq-s-rad small{font-size:12px;color:var(--ink2)}
+.dq-s-gaps{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.dq-s-gaps button{height:44px;min-width:52px;padding:0 12px;border-radius:14px;display:flex;align-items:center;gap:8px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--page)}
+.dq-s-gaps i{display:block;height:20px;background:#ff2d55;opacity:.7;border-radius:2px}
+.dq-s-gaps button[aria-pressed=true]{background:var(--sel);color:var(--accent)}
+.dq-s-row{align-self:center;display:flex;flex-wrap:wrap;justify-content:center;padding:12px;border-radius:18px;background:repeating-linear-gradient(90deg,rgba(255,45,85,.15) 0 2px,transparent 2px 4px);transition:gap .26s cubic-bezier(.3,.9,.3,1)}
+.dq-s-row span{height:34px;padding:0 14px;border-radius:17px;background:var(--page);display:grid;place-items:center;font-size:15px}
+.dq-s-row2{align-self:center;display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px}
+.dq-s-hits{display:grid;gap:14px;justify-items:center}
+.dq-s-bar{display:flex;align-items:center;justify-content:space-between;width:min(100%,340px);padding:0 4px;height:52px;border-radius:18px;background:var(--page)}
+.dq-s-bar b{font-size:17px}
+.dq-s-bar button,.dq-s-ok{width:44px;height:44px;display:grid;place-items:center;color:var(--accent);position:relative;border-radius:12px}
+.dq-s-bar .ic,.dq-s-ok .ic,.dq-s-bad .ic{width:20px;height:20px}
+.dq-s-cmp{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}.dq-s-cmp>div{display:grid;justify-items:center;gap:6px;padding:12px;border-radius:18px;background:var(--page);min-width:150px}
+.dq-s-cmp small{font-size:13px;color:var(--ink2)}
+.dq-s-bad{width:24px;height:24px;display:grid;place-items:center;color:var(--accent);margin:10px;position:relative;border-radius:6px}
+.dq-s-show .dq-s-bar button,.dq-s-show .dq-s-ok,.dq-s-show .dq-s-bad{background:rgba(255,45,85,.16);box-shadow:inset 0 0 0 1px rgba(255,45,85,.6)}
+.dq-s-hits button:active{transform:scale(.92)}
+.dq-s-log{margin:0;font-size:15px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.dq-s-sh{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;padding:10px}
+.dq-s-sh button{width:130px;height:110px;border-radius:22px;background:var(--page);display:grid;align-content:center;justify-items:center;gap:4px;transition:transform .26s cubic-bezier(.2,1.2,.4,1),box-shadow .26s cubic-bezier(.3,.9,.3,1)}
+.dq-s-sh b{font-size:17px}.dq-s-sh small{font-size:12px;color:var(--ink2)}
+.dq-s-sh [data-l="0"]{box-shadow:inset 0 0 0 .5px rgba(120,120,128,.3)}
+.dq-s-sh [data-l="1"]{box-shadow:0 2px 12px rgba(0,0,0,.14)}
+.dq-s-sh [data-l="2"]{box-shadow:0 12px 40px rgba(0,0,0,.22)}
+.dq-s-sh button.dq-s-up{transform:translateY(-8px);box-shadow:0 12px 40px rgba(0,0,0,.22)}
+.dq-s-edge{align-self:center;padding:0 6px 0 18px}
+.dq-s-edges{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
+.dq-s-card{width:180px;height:90px;border-radius:22px;display:grid;place-items:center;font-weight:600}
+.dq-s-noedge .glass{box-shadow:var(--shadow) !important}
+.dq-s-ctl{align-self:center;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:center}
+.dq-s-ctl label{display:flex;align-items:center;gap:8px;font-size:15px}.dq-s-ctl b{min-width:20px;font-variant-numeric:tabular-nums}.dq-s-ctl input{width:160px;height:44px;accent-color:var(--accent)}
+.dq-s-con{display:grid;justify-items:center;gap:8px}
+.dq-s-outer{display:flex;gap:var(--p);padding:var(--p);border-radius:calc(var(--ri) + var(--p));background:var(--page);box-shadow:0 2px 12px rgba(0,0,0,.1);transition:padding .18s,border-radius .18s,gap .18s}
+.dq-s-outer>div{width:110px;height:110px;border-radius:var(--ri);display:grid;place-items:center;align-content:center;gap:4px;color:#fff;font-weight:600;transition:border-radius .18s}
+.dq-s-in1{background:linear-gradient(150deg,#ff8a00,#ffd54a)}.dq-s-in2{background:linear-gradient(150deg,#455a64,#90a4ae)}
+.dq-s-fm{margin:0;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+</style>
+<script>(function(){
+ var sec=document.currentScript.closest(".lib-sec");
+ function cp(t){function ok(){window.DQ&&DQ.toast("已复制 "+t)}function fb(){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;left:-999px;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove();ok()}
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(_){fb()}}
+ var hits=0,OUT=28,con=true,rg=sec.querySelector(".dq-s-ctl input"),cw=sec.querySelector(".dq-s-con");
+ function conc(){var p=+rg.value,ri=Math.max(OUT-p,4);sec.querySelector(".dq-s-pv").textContent=p;cw.style.setProperty("--p",p+"px");
+  if(con){cw.style.setProperty("--ri",ri+"px");sec.querySelector(".dq-s-fm").textContent="外 "+OUT+" = 里 "+ri+" + 边距 "+p}
+  else{cw.style.setProperty("--ri",(OUT-p)+"px");cw.querySelector(".dq-s-outer").style.borderRadius=OUT+"px";[].forEach.call(cw.querySelectorAll(".dq-s-outer>div"),function(d){d.style.borderRadius=OUT+"px"});sec.querySelector(".dq-s-fm").textContent="外 "+OUT+"，里也是 "+OUT+"：弧线挤在一起"}}
+ rg.addEventListener("input",conc);
+ sec.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.cp){cp(b.dataset.cp);return}
+  if(b.dataset.g){[].forEach.call(b.parentNode.children,function(x){x.setAttribute("aria-pressed",x===b)});b.closest(".stage").querySelector(".dq-s-row").style.gap=b.dataset.g+"px";return}
+  if(b.hasAttribute("data-dq-hit")){var on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on);sec.querySelector(".dq-s-hits").classList.toggle("dq-s-show",on);return}
+  if(b.closest(".dq-s-hits")){hits++;sec.querySelector(".dq-s-log").textContent="点中 "+hits+" 次（"+b.getAttribute("aria-label")+"）";return}
+  if(b.dataset.l!=null){var up=!b.classList.contains("dq-s-up");[].forEach.call(b.parentNode.children,function(x){x.classList.remove("dq-s-up")});b.classList.toggle("dq-s-up",up);return}
+  if(b.hasAttribute("data-dq-edge")){var on2=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on2);b.closest(".stage").classList.toggle("dq-s-noedge",!on2);return}
+  if(b.hasAttribute("data-dq-con")){con=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",con);
+   if(con){cw.querySelector(".dq-s-outer").style.borderRadius="";[].forEach.call(cw.querySelectorAll(".dq-s-outer>div"),function(d){d.style.borderRadius=""})}conc()}});
+ var hz=sec.querySelector(".dq-s-hits");hz.addEventListener("pointerdown",function(e){if(!e.target.closest("button")&&e.target.closest(".dq-s-cmp>div")){sec.querySelector(".dq-s-log").textContent="点空了，没碰到按钮"}});
+})();</script>
+</section>

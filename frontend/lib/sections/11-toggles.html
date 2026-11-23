@@ -1,0 +1,83 @@
+<section class="lib-sec" data-g="1" data-title="开关与勾选">
+<h2>开关与勾选</h2><p class="lead">开关管的是「马上生效」的设置；勾选和单选用在要先选好、再一起提交的地方。</p>
+
+<article class="demo"><h3>开关</h3><p class="note">点一下立刻生效，绿色是开。整行都能点，不必瞄准那个小滑块。</p>
+<div class="stage"><div class="dq-tg-sw">Wi-Fi<button class="sw" role="switch" aria-checked="true" aria-label="Wi-Fi"></button></div><div class="dq-tg-sw">蓝牙<button class="sw" role="switch" aria-checked="false" aria-label="蓝牙"></button></div><div class="dq-tg-sw dq-tg-off">定位（家长已锁定）<button class="sw" role="switch" aria-checked="true" aria-label="定位" aria-disabled="true"></button></div></div></article>
+
+<article class="demo"><h3>玻璃面板上的开关</h3><p class="note">压在照片上的快捷设置：图标圆块点一下就切换，开着用强调色填满。</p>
+<div class="stage photo"><div class="glass dq-tg-cc"><button class="dq-tg-tile" aria-pressed="false" aria-label="飞行模式">{{i:plane}}</button><button class="dq-tg-tile" aria-pressed="true" aria-label="Wi-Fi">{{i:wifi}}</button><button class="dq-tg-tile" aria-pressed="true" aria-label="蓝牙">{{i:bluetooth}}</button><button class="dq-tg-tile" aria-pressed="false" aria-label="勿扰模式">{{i:moon}}</button><span class="dq-tg-cap">Wi-Fi、蓝牙已打开</span></div></div></article>
+
+<article class="demo"><h3>勾选圈</h3><p class="note">待办这种一项一项打勾的列表，用圆形勾选，勾上后文字变淡划掉。</p>
+<div class="stage col"><div class="grp dq-tg-w" role="list"><div class="li dq-tg-todo" role="listitem"><button class="dq-tg-ck" role="checkbox" aria-checked="true" aria-label="买牛奶和鸡蛋">{{i:check}}</button><span class="dq-tg-tx">买牛奶和鸡蛋</span></div><div class="li dq-tg-todo" role="listitem"><button class="dq-tg-ck" role="checkbox" aria-checked="false" aria-label="给Demo Member I打电话">{{i:check}}</button><span class="dq-tg-tx">给Demo Member I打电话</span></div><div class="li dq-tg-todo" role="listitem"><button class="dq-tg-ck" role="checkbox" aria-checked="false" aria-label="周五前交季度报告">{{i:check}}</button><span class="dq-tg-tx">周五前交季度报告</span></div></div><p class="dq-tg-sum">还剩 2 项</p></div></article>
+
+<article class="demo"><h3>单选</h3><p class="note">几项里只能选一项。选中的打勾，右边写清楚差别（这里是运费）。也可以用上下方向键换。</p>
+<div class="stage col"><div class="grp dq-tg-w" role="radiogroup" aria-label="配送方式"><button class="li dq-tg-ra" role="radio" aria-checked="true" tabindex="0"><span>标准配送<small class="dq-tg-d">3 到 5 天送达</small></span><b>免运费</b></button><button class="li dq-tg-ra" role="radio" aria-checked="false" tabindex="-1"><span>次日达<small class="dq-tg-d">今天 18 点前下单</small></span><b>¥12</b></button><button class="li dq-tg-ra" role="radio" aria-checked="false" tabindex="-1"><span>到店自提<small class="dq-tg-d">Sample District店，营业到 21 点</small></span><b>免运费</b></button></div><p class="dq-tg-sum">合计 ¥268</p></div></article>
+
+<article class="demo"><h3>带说明的开关行</h3><p class="note">设置项的名字不够说明白时，在下面加一行灰色小字。关掉总开关，下面跟着它的项变灰不能点。</p>
+<div class="stage col"><div class="grp dq-tg-w"><div class="li dq-tg-row"><span class="dq-tg-tx">接收通知<small>新消息、评论和点赞</small></span><button class="sw dq-tg-main" role="switch" aria-checked="true" aria-label="接收通知"></button></div><div class="li dq-tg-row dq-tg-dep"><span class="dq-tg-tx">声音<small>收到消息时响一声</small></span><button class="sw" role="switch" aria-checked="true" aria-label="声音"></button></div><div class="li dq-tg-row dq-tg-dep"><span class="dq-tg-tx">锁屏时显示内容<small>关掉后只显示「你有一条新消息」</small></span><button class="sw" role="switch" aria-checked="false" aria-label="锁屏时显示内容"></button></div></div></div></article>
+
+<article class="demo"><h3>三态勾选</h3><p class="note">「全选」管着下面几项：全勾是勾，全不勾是空，勾了一部分显示一条横线。点横线状态的全选会全部勾上。</p>
+<div class="stage col"><div class="grp dq-tg-w"><div class="li dq-tg-row"><button class="dq-tg-ck dq-tg-sq dq-tg-all" role="checkbox" aria-checked="mixed" aria-label="全选">{{i:check}}{{i:minus}}</button><span class="dq-tg-tx"><b>全选</b></span><small class="dq-tg-n">已选 2 项，3.1 GB</small></div><div class="li dq-tg-row dq-tg-sub"><button class="dq-tg-ck dq-tg-sq" role="checkbox" aria-checked="true" aria-label="照片" data-gb="2.4">{{i:check}}</button><span class="dq-tg-tx">照片<small>1,286 张</small></span><small>2.4 GB</small></div><div class="li dq-tg-row dq-tg-sub"><button class="dq-tg-ck dq-tg-sq" role="checkbox" aria-checked="false" aria-label="视频" data-gb="5.8">{{i:check}}</button><span class="dq-tg-tx">视频<small>42 个</small></span><small>5.8 GB</small></div><div class="li dq-tg-row dq-tg-sub"><button class="dq-tg-ck dq-tg-sq" role="checkbox" aria-checked="true" aria-label="文稿" data-gb="0.7">{{i:check}}</button><span class="dq-tg-tx">文稿<small>318 个</small></span><small>0.7 GB</small></div></div></div></article>
+
+<style>
+.dq-tg-sw{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 6px 0 16px;border-radius:22px;background:rgba(120,120,128,.12);font-size:16px;cursor:pointer}
+.dq-tg-sw .sw{margin:6px 0}
+.dq-tg-off{cursor:default}.dq-tg-off .sw{opacity:.45}
+.dq-tg-w{width:min(100%,440px);margin:0 auto}
+.dq-tg-sum{margin:12px auto 0;font-size:14px;color:var(--ink2);text-align:center}
+.dq-tg-cc{display:grid;grid-template-columns:repeat(4,56px);gap:12px;padding:14px;border-radius:30px;justify-items:center}
+.dq-tg-tile{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:rgba(120,120,128,.24);transition:background .2s,color .2s,transform .26s cubic-bezier(.2,1.2,.4,1)}
+.dq-tg-tile:active{transform:scale(.92)}
+.dq-tg-tile[aria-pressed=true]{background:var(--accent);color:#fff}
+.dq-tg-cap{grid-column:1/-1;font-size:13px;font-weight:600;opacity:.8}
+.dq-tg-ck{width:44px;height:44px;margin-left:-10px;display:grid;place-items:center;flex:none;position:relative}
+.dq-tg-ck .ic{position:absolute;width:24px;height:24px;padding:4px;border-radius:50%;stroke-width:3;stroke:transparent;box-shadow:inset 0 0 0 1.5px rgba(120,120,128,.55);transition:background .2s,box-shadow .2s,transform .26s cubic-bezier(.2,1.2,.4,1)}
+.dq-tg-sq .ic{border-radius:7px}
+.dq-tg-ck[aria-checked=true] .ic:first-child,.dq-tg-ck[aria-checked=mixed] .ic:nth-child(2){background:var(--accent);box-shadow:none;stroke:#fff}
+.dq-tg-ck[aria-checked=true] .ic:first-child{animation:dq-tg-pop .3s cubic-bezier(.2,1.2,.4,1)}
+.dq-tg-ck .ic:nth-child(2){opacity:0}.dq-tg-ck[aria-checked=mixed] .ic:nth-child(2){opacity:1}
+@keyframes dq-tg-pop{50%{transform:scale(1.14)}}
+.dq-tg-todo{justify-content:flex-start}
+.dq-tg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:9px 0;transition:opacity .2s}
+.dq-tg-tx small,.dq-tg-d{font-size:13px !important;color:var(--ink2)}
+.dq-tg-todo .dq-tg-ck[aria-checked=true]+.dq-tg-tx{opacity:.45;text-decoration:line-through}
+.dq-tg-ra{width:100%;text-align:left;cursor:pointer;padding-left:44px;position:relative}
+.dq-tg-ra span{display:flex;flex-direction:column;gap:2px;padding:9px 0}
+.dq-tg-ra b{font-size:15px;font-weight:600}
+.dq-tg-ra:before{content:"";position:absolute;left:14px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(120,120,128,.55);transition:box-shadow .2s cubic-bezier(.2,1.2,.4,1)}
+.dq-tg-ra[aria-checked=true]:before{box-shadow:inset 0 0 0 7px var(--accent)}
+.dq-tg-ra:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.dq-tg-dep{transition:opacity .2s}.dq-tg-dep.dq-tg-dis{opacity:.4}.dq-tg-dep.dq-tg-dis .sw{pointer-events:none}
+.dq-tg-sub{padding-left:44px}
+.dq-tg-n{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.dq-tg-ck .ic,.dq-tg-tile,.dq-tg-ra:before{transition:none;animation:none !important}}
+</style>
+<script>(function(){
+ var S=document.currentScript.closest("section");
+ function sw(b){if(b.getAttribute("aria-disabled")==="true")return false;var v=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",v);return v}
+ S.addEventListener("click",function(e){var b=e.target.closest("button"),lab=e.target.closest(".dq-tg-sw");
+  if(lab&&!b){b=lab.querySelector(".sw")}
+  if(!b)return;
+  if(b.classList.contains("sw")){
+   if(b.getAttribute("aria-disabled")==="true"){DQ.toast("这项由家长控制，不能更改");return}
+   var v=sw(b);
+   if(b.classList.contains("dq-tg-main"))[].forEach.call(S.querySelectorAll(".dq-tg-dep"),function(r){r.classList.toggle("dq-tg-dis",!v);r.querySelector(".sw").disabled=!v});
+   return}
+  if(b.classList.contains("dq-tg-tile")){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");
+   var on=[].filter.call(S.querySelectorAll(".dq-tg-tile"),function(t){return t.getAttribute("aria-pressed")==="true"}).map(function(t){return t.getAttribute("aria-label")});
+   S.querySelector(".dq-tg-cap").textContent=on.length?on.join("、")+"已打开":"全部关闭";return}
+  if(b.classList.contains("dq-tg-ra")){pick(b);return}
+  if(b.classList.contains("dq-tg-all")){var to=b.getAttribute("aria-checked")!=="true";S.querySelectorAll(".dq-tg-sub .dq-tg-ck").forEach(function(c){c.setAttribute("aria-checked",to)});tri();return}
+  if(b.classList.contains("dq-tg-ck")){b.setAttribute("aria-checked",b.getAttribute("aria-checked")!=="true");
+   if(b.closest(".dq-tg-sub"))tri();
+   else{var left=[].filter.call(S.querySelectorAll(".dq-tg-todo .dq-tg-ck"),function(c){return c.getAttribute("aria-checked")!=="true"}).length;b.closest(".demo").querySelector(".dq-tg-sum").textContent=left?"还剩 "+left+" 项":"全部完成，干得漂亮"}}
+ });
+ function pick(b){var g=b.parentNode;g.querySelectorAll(".dq-tg-ra").forEach(function(r){var on=r===b;r.setAttribute("aria-checked",on);r.tabIndex=on?0:-1});
+  var fee=b.querySelector("b").textContent,n=268+(fee.indexOf("¥")===0?+fee.slice(1):0);g.parentNode.querySelector(".dq-tg-sum").textContent="合计 ¥"+n}
+ S.querySelector(".dq-tg-ra").parentNode.addEventListener("keydown",function(e){var rs=[].slice.call(this.querySelectorAll(".dq-tg-ra")),i=rs.indexOf(document.activeElement);if(i<0)return;
+  var d=e.key==="ArrowDown"||e.key==="ArrowRight"?1:e.key==="ArrowUp"||e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();var n=rs[(i+d+rs.length)%rs.length];pick(n);n.focus()});
+ function tri(){var cs=[].slice.call(S.querySelectorAll(".dq-tg-sub .dq-tg-ck")),on=cs.filter(function(c){return c.getAttribute("aria-checked")==="true"}),gb=on.reduce(function(a,c){return a+ +c.dataset.gb},0);
+  S.querySelector(".dq-tg-all").setAttribute("aria-checked",on.length===cs.length?"true":on.length?"mixed":"false");
+  S.querySelector(".dq-tg-n").textContent=on.length?"已选 "+on.length+" 项，"+gb.toFixed(1)+" GB":"未选"}
+})();</script>
+</section>

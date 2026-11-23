@@ -1,0 +1,137 @@
+<section class="lib-sec" data-g="4" data-title="视频卡片">
+<h2>视频卡片</h2><p class="lead">视频用 16:9 封面卡，右下角写时长，下面两行字：标题和来源。推荐位、海报、继续观看是同一张卡的变体。</p>
+
+<article class="demo"><h3>16:9 封面卡</h3><p class="note">用 <code>.cards</code> 和 <code>.vc</code>，宽度够就自动多列。点封面就地播放，再点暂停，下方细条是进度。</p>
+<div class="stage col" data-dq="vd-cards"><div class="cards dq-vd-cards">
+<div class="vc" data-it><i class="c1"><b>12:40</b></i><h3>Sample Park的秋天 4K 漫步</h3><p>演示成员丁看世界 · 3.2 万次观看 · 2 天前</p></div>
+<div class="vc" data-it><i class="c4"><b>10:05</b></i><h3>十分钟学会手冲咖啡</h3><p>阿杰的咖啡馆 · 8,416 次观看 · 5 天前</p></div>
+<div class="vc" data-it><i class="c7"><b>23:18</b></i><h3>Sample CitySample Shrine 清晨无人版</h3><p>旅行的佐藤 · 12 万次观看 · 1 个月前</p></div>
+<div class="vc" data-it><i class="c8"><b>6:52</b></i><h3>家常番茄炒蛋的三个窍门</h3><p>王阿姨的厨房 · 45 万次观看 · 1 年前</p></div>
+</div></div></article>
+
+<article class="demo"><h3>横向滚动的一行</h3><p class="note">一行放不下时横着滑，卡片按格对齐停住。宽屏两边有玻璃箭头，滑到头那边的箭头就变淡。</p>
+<div class="stage col dq-vd-st" data-dq="vd-row"><div class="dq-vd-hd"><b>本周热门</b><small>8 个视频</small></div><div class="dq-vd-wrap"><div class="dq-vd-row"></div>
+<button class="glass round press dq-vd-ar l" data-d="-1" aria-label="向左">{{i:chevron-left}}</button><button class="glass round press dq-vd-ar r" data-d="1" aria-label="向右">{{i:chevron-right}}</button></div></div></article>
+
+<article class="demo"><h3>继续观看</h3><p class="note">封面底部的进度条告诉人看到哪了。点一下模拟再看一段，看完会标「已看完」；右上角的叉把它从这一行拿掉。</p>
+<div class="stage col dq-vd-st" data-dq="vd-cont"><div class="dq-vd-hd"><b>继续观看</b><button class="dq-vd-lk" data-reset hidden>恢复</button></div><div class="dq-vd-row dq-vd-cw"></div></div></article>
+
+<article class="demo"><h3>大图推荐位</h3><p class="note">首屏放一张大封面，标题直接写在图上，底部压暗保证看得清。每 5 秒换一张，可以左右拖，也可以点下面的小圆点。</p>
+<div class="stage col dq-vd-st" data-dq="vd-hero"><div class="dq-vd-hero" tabindex="0" aria-roledescription="轮播" aria-label="今日推荐"><div class="dq-vd-tr"></div>
+<div class="dq-vd-hb"><button class="glass cap txt press dq-vd-play" data-play>{{i:play}}播放</button><button class="glass round press" data-add aria-pressed="false" aria-label="加入片单">{{i:plus}}</button></div>
+<div class="dq-vd-dots" role="tablist" aria-label="切换推荐"></div></div></div></article>
+
+<article class="demo"><h3>竖版海报卡</h3><p class="note">电影、剧集用 2:3 竖版海报，右上角是评分。点海报标记「想看」，左上角出现书签。</p>
+<div class="stage col" data-dq="vd-post"><div class="dq-vd-hd"><b>新上映</b><small data-n>想看 0 部</small></div><div class="dq-vd-ps"></div></div></article>
+
+<article class="demo"><h3>带筛选标签的列表</h3><p class="note">标签放在列表上面，一次选一个，列表就地刷新。左边小封面，右边标题和来源。</p>
+<div class="stage col" data-dq="vd-filter"><div class="chips dq-vd-chips" role="group" aria-label="分类"></div><div class="rec dq-vd-list"></div></div></article>
+
+<style>
+.dq-vd-st.stage{padding:16px 0;display:block;min-height:0}.dq-vd-st .dq-vd-hd{padding:0 16px}
+.dq-vd-cards{padding:0;width:100%}
+.dq-vd-cards .vc{cursor:pointer}
+.dq-vd-pg{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.35);display:block;border-radius:0 0 16px 16px;overflow:hidden}
+.dq-vd-pg s{display:block;height:100%;background:#ff3b30;width:0;transition:width .3s linear}
+.dq-vd-st .vc i,.dq-vd-cards .vc i{overflow:hidden}
+.dq-vd-pp{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(0,0,0,.4);color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .2s;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.dq-vd-pp .ic{fill:currentColor}
+.vc:hover .dq-vd-pp,.vc.dq-vd-on .dq-vd-pp{opacity:1}
+.dq-vd-hd{display:flex;align-items:baseline;justify-content:space-between;width:100%;margin-bottom:10px}.dq-vd-hd b{font-size:20px}.dq-vd-hd small{color:var(--ink2);font-size:14px}
+.dq-vd-lk{color:var(--accent);font-weight:600;font-size:15px;height:32px}
+.dq-vd-wrap{position:relative}
+.dq-vd-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;padding:0 16px 4px;scrollbar-width:none;scroll-behavior:smooth}
+.dq-vd-row::-webkit-scrollbar{display:none}
+.dq-vd-row .vc{flex:none;width:220px;scroll-snap-align:start;cursor:pointer}
+.dq-vd-ar{position:absolute;top:calc(220px*9/16/2 - 22px);transition:opacity .2s,transform .26s cubic-bezier(.2,1.3,.4,1)}.dq-vd-ar.l{left:10px}.dq-vd-ar.r{right:10px}
+.dq-vd-ar:disabled{opacity:0;pointer-events:none}
+@media (hover:none),(max-width:600px){.dq-vd-ar{display:none}}
+.dq-vd-cw .vc{position:relative}
+.dq-vd-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;z-index:2}.dq-vd-x .ic{width:16px;height:16px;stroke-width:2.4}
+.dq-vd-x:before{content:"";position:absolute;inset:-6px}
+.dq-vd-cw .dq-vd-pg s{transition:width .4s cubic-bezier(.3,.9,.3,1)}
+.dq-vd-done{position:absolute;left:8px;bottom:12px;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#fff;background:rgba(52,199,89,.9);padding:2px 8px;border-radius:8px}.dq-vd-done .ic{width:14px;height:14px;stroke-width:2.6}
+.dq-vd-cw .vc.dq-vd-out{opacity:0;transform:scale(.8);transition:opacity .22s,transform .22s}
+.dq-vd-hero{position:relative;margin:0 16px;border-radius:24px;overflow:hidden;aspect-ratio:4/3;touch-action:pan-y;outline:0}
+@media (min-width:600px){.dq-vd-hero{aspect-ratio:21/9}}
+.dq-vd-tr{display:flex;height:100%;transition:transform .5s cubic-bezier(.3,.9,.3,1)}
+.dq-vd-sl{flex:none;width:100%;height:100%;position:relative}
+.dq-vd-sl:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.62))}
+.dq-vd-tx{position:absolute;z-index:1;left:20px;right:20px;bottom:84px;color:#fff}
+.dq-vd-tx small{font-size:13px;font-weight:600;opacity:.85;letter-spacing:.04em}.dq-vd-tx b{display:block;font-size:26px;line-height:1.15;margin:2px 0 4px}.dq-vd-tx span{font-size:14px;opacity:.85}
+.dq-vd-hb{position:absolute;z-index:2;left:20px;bottom:26px;display:flex;gap:10px}
+.dq-vd-play{display:flex;gap:6px}.dq-vd-play .ic{width:18px;height:18px;fill:currentColor}
+.dq-vd-hb [aria-pressed=true]{color:#34c759}
+.dq-vd-dots{position:absolute;z-index:2;right:12px;bottom:26px;display:flex}
+.dq-vd-dots button{width:22px;height:44px;display:grid;place-items:center}.dq-vd-dots button:after{content:"";width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.5);transition:width .3s,background .3s}
+.dq-vd-dots button[aria-selected=true]:after{width:18px;background:#fff}
+.dq-vd-ps{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 12px;width:100%}
+.dq-vd-pc{text-align:left}.dq-vd-pc i{display:block;aspect-ratio:2/3;border-radius:14px;position:relative;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.dq-vd-pc em{position:absolute;top:6px;right:6px;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.5);padding:2px 6px;border-radius:7px}
+.dq-vd-pc u{position:absolute;top:0;left:10px;width:22px;height:30px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);transform:translateY(-100%);transition:transform .26s cubic-bezier(.2,1.2,.4,1)}
+.dq-vd-pc[aria-pressed=true] u{transform:none}
+.dq-vd-pc b{display:block;font-size:15px;margin-top:8px;line-height:1.25}.dq-vd-pc small{display:block;font-size:12px;color:var(--ink2);margin-top:2px}
+.dq-vd-chips{padding:0 0 12px;width:100%}
+.dq-vd-list{width:100%}.dq-vd-list .vr{animation:dq-vd-in .26s cubic-bezier(.3,.9,.3,1) both;align-items:flex-start}
+.dq-vd-list .vr i{position:relative}.dq-vd-list .vr i em{position:absolute;right:5px;bottom:5px;font-size:11px;font-weight:600;font-style:normal;color:#fff;background:rgba(0,0,0,.55);padding:1px 5px;border-radius:6px}
+@keyframes dq-vd-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dq-vd-tr,.dq-vd-pg s,.dq-vd-pc u{transition:none}.dq-vd-list .vr{animation:none}.dq-vd-row{scroll-behavior:auto}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode,q=function(s){return sec.querySelector('[data-dq="'+s+'"]')},PL={{I:play}},PA={{I:pause}},X={{I:x}},CK={{I:check}},
+ RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+/* 1 封面卡：就地播放 */
+var cd=q("vd-cards"),tick=null;
+[].forEach.call(cd.querySelectorAll(".vc"),function(v){var i=v.querySelector("i");i.insertAdjacentHTML("beforeend",'<span class="dq-vd-pp">'+PL+'</span><u class="dq-vd-pg"><s></s></u>');v.dataset.p=0;v.setAttribute("role","button");v.tabIndex=0});
+function stop(){[].forEach.call(cd.querySelectorAll(".dq-vd-on"),function(v){v.classList.remove("dq-vd-on");v.querySelector(".dq-vd-pp").innerHTML=PL});clearInterval(tick);tick=null}
+cd.addEventListener("click",function(e){var v=e.target.closest(".vc");if(!v)return;var was=v.classList.contains("dq-vd-on");stop();if(was)return;
+ v.classList.add("dq-vd-on");v.querySelector(".dq-vd-pp").innerHTML=PA;
+ tick=setInterval(function(){if(!v.isConnected||!v.offsetParent){stop();return}var p=Math.min(100,+v.dataset.p+1.5);v.dataset.p=p;v.querySelector("s").style.width=p+"%";if(p>=100){v.dataset.p=0;stop()}},300)});
+cd.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList.contains("vc"))e.target.click()});
+/* 2 横向滚动 */
+var V=[["c2","13:20","Sample District夜景延时摄影","光影工作室"],["c5","8:41","如何挑选第一台相机","器材党老王"],["c9","15:02","Sample Park喂鹿指南","旅行的佐藤"],["c3","4:58","极简桌面改造","阿杰的咖啡馆"],["c6","21:36","樱花季Sample City自由行","演示成员丁看世界"],["c1","9:12","Sample City烧在家也能做","王阿姨的厨房"],["c7","31:44","独立开发者的一天","陈嘉禾"],["c8","6:30","秋天的第一杯焙茶","茶事日记"]];
+function vc(x,extra){return'<div class="vc" data-t="'+x[2]+'"><i class="'+x[0]+'"><b>'+x[1]+"</b>"+(extra||"")+"</i><h3>"+x[2]+"</h3><p>"+x[3]+"</p></div>"}
+var rw=q("vd-row"),row=rw.querySelector(".dq-vd-row");row.innerHTML=V.map(function(x){return vc(x)}).join("");
+function arr(){rw.querySelector(".l").disabled=row.scrollLeft<4;rw.querySelector(".r").disabled=row.scrollLeft+row.clientWidth>=row.scrollWidth-4}
+row.addEventListener("scroll",arr,{passive:true});arr();
+rw.addEventListener("click",function(e){var b=e.target.closest("[data-d]");if(b){row.scrollBy({left:b.dataset.d*(232*2),behavior:RM?"auto":"smooth"});return}var v=e.target.closest(".vc");if(v)DQ.toast("播放「"+v.dataset.t+"」")});
+/* 3 继续观看 */
+var C=[["c4",38,24,"深夜食堂 第二季 第 3 集","还剩"],["c7",72,48,"纪录片：濑户内海的岛","还剩"],["c1",15,90,"英语口语 30 天 第 12 课","还剩"],["c9",90,20,"Python 数据分析入门 第 5 讲","还剩"]],cw=q("vd-cont"),cr=cw.querySelector(".dq-vd-row");
+function left(c){var m=Math.round(c[2]*(100-c[1])/100);return c[1]>=100?"已看完":"还剩 "+m+" 分钟"}
+function fill3(){cr.innerHTML=C.map(function(c,j){return'<div class="vc" data-j="'+j+'" data-p="'+c[1]+'" role="button" tabindex="0"><button class="dq-vd-x" aria-label="从继续观看中移除">'+X+'</button><i class="'+c[0]+'"><u class="dq-vd-pg"><s style="width:'+c[1]+'%"></s></u></i><h3>'+c[3]+"</h3><p>"+left(c)+"</p></div>"}).join("");cw.querySelector("[data-reset]").hidden=true}
+fill3();
+cr.addEventListener("click",function(e){var v=e.target.closest(".vc");if(!v)return;
+ if(e.target.closest(".dq-vd-x")){v.classList.add("dq-vd-out");setTimeout(function(){v.remove();cw.querySelector("[data-reset]").hidden=false},220);return}
+ var c=C[+v.dataset.j].slice(),p=Math.min(100,+v.dataset.p+15);c[1]=p;v.dataset.p=p;v.querySelector("s").style.width=p+"%";v.querySelector("p").textContent=left(c);
+ if(p>=100&&!v.querySelector(".dq-vd-done"))v.querySelector("i").insertAdjacentHTML("beforeend",'<span class="dq-vd-done">'+CK+"已看完</span>")});
+cw.querySelector("[data-reset]").addEventListener("click",fill3);
+/* 4 推荐位 */
+var HS=[["c2","今日推荐","濑户内海的岛","纪录片 · 6 集 · 豆瓣 9.1"],["c7","新剧上线","深夜食堂 第二季","剧集 · 每周五更新"],["c9","编辑精选","Sample City的一百只鹿","短片 · 18 分钟"],["c6","限时免费","樱花落下的速度","动画电影 · 63 分钟"]],
+ hb=q("vd-hero"),hero=hb.querySelector(".dq-vd-hero"),tr=hero.querySelector(".dq-vd-tr"),dots=hero.querySelector(".dq-vd-dots"),k=0,auto=null,added={};
+tr.innerHTML=HS.map(function(h){return'<div class="dq-vd-sl '+h[0]+'"><div class="dq-vd-tx"><small>'+h[1]+"</small><b>"+h[2]+"</b><span>"+h[3]+"</span></div></div>"}).join("");
+dots.innerHTML=HS.map(function(h,j){return'<button role="tab" aria-label="第 '+(j+1)+' 张：'+h[2]+'"></button>'}).join("");
+var add=hero.querySelector("[data-add]");
+function go(n){k=(n+HS.length)%HS.length;tr.style.transform="translateX(-"+k*100+"%)";[].forEach.call(dots.children,function(d,j){d.setAttribute("aria-selected",j===k)});add.setAttribute("aria-pressed",!!added[k]);add.setAttribute("aria-label",added[k]?"已在片单":"加入片单")}
+function play(){clearInterval(auto);if(!RM)auto=setInterval(function(){if(hero.offsetParent)go(k+1)},5000)}
+go(0);play();
+hero.addEventListener("mouseenter",function(){clearInterval(auto)});hero.addEventListener("mouseleave",play);
+hero.addEventListener("keydown",function(e){if(e.key==="ArrowRight")go(k+1);if(e.key==="ArrowLeft")go(k-1)});
+hero.addEventListener("click",function(e){var d=e.target.closest(".dq-vd-dots button");if(d){go([].indexOf.call(dots.children,d));play();return}
+ if(e.target.closest("[data-add]")){added[k]=!added[k];go(k);DQ.toast(added[k]?"已加入片单":"已从片单移除");return}
+ if(e.target.closest("[data-play]"))DQ.toast("开始播放「"+HS[k][2]+"」")});
+var sx=null;hero.addEventListener("pointerdown",function(e){if(e.target.closest("button"))return;sx=e.clientX});
+hero.addEventListener("pointerup",function(e){if(sx==null)return;var d=e.clientX-sx;sx=null;if(Math.abs(d)>40){go(k+(d<0?1:-1));play()}});
+/* 5 海报 */
+var P=[["c5","8.6","山茶花开的时候","剧情 · 2026"],["c1","7.9","逆风速递","动作 · 2026"],["c6","9.0","小森林 秋冬篇","生活 · 2026"],["c3","8.2","银河铁道之夜","动画 · 2026"],["c8","7.4","Sample City人间喜剧","喜剧 · 2026"],["c9","8.8","山里的天文台","纪录 · 2026"]],pp=q("vd-post"),ps=pp.querySelector(".dq-vd-ps");
+ps.innerHTML=P.map(function(p){return'<button class="dq-vd-pc" aria-pressed="false"><i class="'+p[0]+'"><em>'+p[1]+"</em><u></u></i><b>"+p[2]+"</b><small>"+p[3]+"</small></button>"}).join("");
+ps.addEventListener("click",function(e){var b=e.target.closest(".dq-vd-pc");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");pp.querySelector("[data-n]").textContent="想看 "+ps.querySelectorAll("[aria-pressed=true]").length+" 部"});
+/* 6 筛选 */
+var F=[["美食","c8","9:40","一人食：十五分钟的味噌汤","王阿姨的厨房 · 2.1 万次观看"],["旅行","c2","18:22","在尾道骑行的一天","旅行的佐藤 · 5.6 万次观看"],["数码","c3","11:05","新款折叠屏一周体验","器材党老王 · 9.8 万次观看"],["美食","c4","7:12","Sample City抹茶甜品探店","演示成员丁看世界 · 3.3 万次观看"],["学习","c7","42:10","经营学入门 第 1 讲：什么是企业","陈老师的课堂 · 1.2 万次观看"],["旅行","c9","25:37","Sample Region自驾十天全记录","陈嘉禾 · 14 万次观看"],["数码","c5","6:48","家用服务器搭建清单","阿杰的咖啡馆 · 7,021 次观看"]],
+ ff=q("vd-filter"),fl=ff.querySelector(".dq-vd-list"),fc=ff.querySelector(".chips"),cats=["全部","美食","旅行","数码","学习"];
+fc.innerHTML=cats.map(function(c,j){return'<button aria-pressed="'+(j===0)+'">'+c+"</button>"}).join("");
+function list(c){fl.innerHTML=F.filter(function(x){return c==="全部"||x[0]===c}).map(function(x,j){return'<div class="vr" role="button" tabindex="0" style="animation-delay:'+j*.04+'s"><i class="'+x[1]+'"><em>'+x[2]+"</em></i><div><b>"+x[3]+"</b><small>"+x[4]+"</small></div></div>"}).join("")}
+list("全部");
+fc.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(fc.children,function(x){x.setAttribute("aria-pressed",x===b)});list(b.textContent)});
+fl.addEventListener("click",function(e){var v=e.target.closest(".vr");if(v)DQ.toast("播放「"+v.querySelector("b").textContent+"」")});
+})();</script>
+</section>

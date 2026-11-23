@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# 用法：./deploy-all <版本>             发第 1 段（Canary、验收 A/B）
+#       ./deploy-all <版本> --promote   发第 2 段（其余实例）
+#       ./deploy-all --check            只走 HTTP，列各实例版本/提交号，与最新 tag 不一致或带 hold 的标红（不 ssh、不改东西）
+# 前提：已 ./release <版本>（本机有镜像 nweb-oss:<版本>，DXP 用 dist/nweb-oss-<版本>-amd64.tar）。清单：instances.json（仓库根目录，已被 git 忽略；也可用 DEPLOY_INSTANCES 指向别处）。
+# 逐个：停服务→冷备（数据＋.env＋compose＋brand，留最近 3 份）→（DXP）传 tar 并 load→改镜像标签→起容器→核 /api/health 与 /version.json。
+# 第 1 段发完会提醒：交回前必须跑 tools/visual-check/run.sh canary|a|b，退出码 0 才算过。
+# 任一步失败立刻停并打印备份路径；回退不自动做（升级会迁移库结构），需要时手动用备份恢复。
+# 环境变量（测试用）：DEPLOY_INSTANCES DEPLOY_BACKUP_ROOT DEPLOY_DIST EXPECT_COMMIT COMMIT_KEY(默认 commit)
+set -uo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+INST=${DEPLOY_INSTANCES:-$here/instances.json}
+BK=${DEPLOY_BACKUP_ROOT:-$HOME/DigitaqAgent/backups/nweb-deploy}
+DIST=${DEPLOY_DIST:-$here/dist}
+KEY=${COMMIT_KEY:-commit}
+R=$'\033[31m'; G=$'\033[32m'; N=$'\033[0m'; [[ -t 1 ]] || { R=; G=; N=; }
+
+H() { local h=$1; shift; if [[ $h == dxp ]]; then ssh dxp sudo -n "$(printf '%q ' "$@")"; else "$@"; fi; }   # 在实例所在主机执行
+j() { jq -r "$1" <<<"$I"; }                                                                 # 取当前实例字段
+
+# 镜像标签读写：.env 里有 NWEB_IMAGE 就改它，否则改 compose 里该服务的 image 行
+img_mode() { H "$host" grep -q '^NWEB_IMAGE=' "$ENVF" 2>/dev/null && echo env || echo compose; }
+img_get() {
+  if [[ $MODE == env ]]; then H "$host" cat "$ENVF" | sed -n 's/^NWEB_IMAGE=//p'
+  else H "$host" cat "$CF" | awk -v s="$svc" '$0 ~ "^  "s":"{on=1;next} on&&/^  [^ ]/{on=0} on&&/^    image:/{print $2;exit}'; fi
+}
+img_set() {  # $1=新镜像。先整份读出改好再写回：同一条管道里 cat 和 tee 同一个文件会抢跑，tee 先截断时读到空文件，把 compose/.env 写成空
+  local out f
+  if [[ $MODE == env ]]; then f=$ENVF; out=$(H "$host" cat "$ENVF" | sed "s|^NWEB_IMAGE=.*|NWEB_IMAGE=$1|") || return 1
+  else f=$CF; out=$(H "$host" cat "$CF" | awk -v s="$svc" -v n="$1" '$0 ~ "^  "s":"{on=1} on&&/^  [^ ]/&&$0 !~ "^  "s":"{on=0} on&&/^    image:/{sub(/image:.*/,"image: "n);on=0} {print}') || return 1; fi
+  [[ -n $out ]] || { echo "改镜像标签时读到空文件：$f（未写回）" >&2; return 1; }
+  printf '%s\n' "$out" | H "$host" tee "$f" >/dev/null
+}
+# DXP：传 tar、载入、打目标标签、去掉临时的 -amd64 标签。$1=tar $2=载入后的名 $3=目标标签
+ship_dxp() { ssh dxp sudo -n docker load < "$1" >/dev/null && ssh dxp sudo -n docker tag "$2" "$3" && ssh dxp sudo -n docker rmi "$2" >/dev/null; }
+
+verify() {  # $1=url $2=版本 $3=提交号；最多等 90 秒
+  local i h v
+  for i in $(seq 45); do
+    h=$(curl -fsS -m 5 "$1/api/health" 2>/dev/null) && v=$(curl -fsS -m 5 "$1/version.json" 2>/dev/null) &&
+      jq -e --arg v "$2" '.ok==true and .dbOk==true and .version==$v' <<<"$h" >/dev/null &&
+      jq -e --arg v "$2" --arg c "$3" --arg k "$KEY" '.version==$v and .[$k]==$c' <<<"$v" >/dev/null && return 0
+    sleep 2
+  done; return 1
+}
+die() { echo "${R}✗ $NAME 失败于「${STEP}」。已停止，后面的实例没动。${BKP:+备份：$host:${BKP}（未自动回退）}${N}" >&2; exit 1; }
+step() { STEP=$1; shift; "$@" || die; }
+
+check() {
+  local tag tv tc rows=0 bad=0 line v c mark
+  tag=$(git -C "$here" tag --sort=-v:refname | head -1); tv=${tag#v}; tc=$(git -C "$here" rev-parse --short=12 "$tag^{commit}")
+  echo "最新 tag：${tag}（提交 ${tc}）"; printf '%-10s %-10s %-14s %s\n' 实例 版本 提交号 状态
+  while IFS= read -r I; do
+    local url; url=$(j .url); v=$(curl -fsS -m 8 "$url/version.json" 2>/dev/null | jq -r '(.version // "?")+" "+(.commit // "-")') || v=
+    [[ -n $v ]] || v="不可达 -"; c=${v#* }; v=${v% *}; mark=; hold=$(j '.hold // empty')
+    [[ $v == "$tv" && $c == "$tc" ]] || mark="与 $tag 不一致"
+    [[ -z $hold ]] || mark="${mark:+${mark}；}HOLD：$hold"
+    line=$(printf '%-10s %-10s %-14s %s' "$(j .name)" "$v" "$c" "${mark:+✗}${mark:-✓}")
+    if [[ -n $mark ]]; then echo "${R}${line}  【红：${mark}】${N}"; bad=$((bad+1)); else echo "${G}${line}${N}"; fi
+  done < <(jq -c '.instances[]' "$INST")
+  echo "不一致或 hold：$bad 个"; [[ $bad -eq 0 ]]
+}
+
+deploy() {  # $1=版本 $2=段
+  local ver=$1 stage=$2 ts commit tar expected processed=0; ts=$(date +%Y%m%d-%H%M%S)
+  commit=${EXPECT_COMMIT:-$(git -C "$here" rev-parse --short=12 "v$ver^{commit}")} || { echo "找不到 tag v$ver" >&2; exit 2; }
+  tar=$DIST/nweb-oss-$ver-amd64.tar
+  expected=$(jq --argjson s "$stage" '[.instances[] | select(.stage==$s) | select((.hold // "") == "")] | length' "$INST") || return 1
+  while IFS= read -r -u 3 I; do
+    NAME=$(j .name); host=$(j .host); svc=$(j .service); url=$(j .url); BKP=
+    local dir cf proj hold; dir=$(j .compose_dir); CF=$dir/$(j .compose_file); proj=$(j .compose_project); ENVF=$(j '.env_files[0]'); hold=$(j '.hold // empty')
+    [[ -z $hold ]] || { echo "跳过 ${NAME}：HOLD — $hold"; continue; }
+    echo "── ${NAME}（${host}）→ $ver / $commit"
+    MODE=$(img_mode); cur=$(img_get); repo=${cur%:*}; new=$repo:$ver
+    [[ -n $cur ]] || { STEP="读当前镜像标签"; die; }
+    dc=(docker compose -p "$proj" -f "$CF" --project-directory "$dir")
+    # 备份根：Mac 在 $BK/<名>/，DXP 在 compose 目录 backups/
+    if [[ $host == dxp ]]; then root=$dir/backups; else root=$BK/$NAME; fi
+    BKP=$root/pre-$ver-$ts
+    step "建备份目录" H "$host" mkdir -p "$BKP"
+    step "停服务" H "$host" "${dc[@]}" stop "$svc"
+    # 数据：绑定目录直接打包；命名卷借当前镜像的 tar 打包
+    if [[ $(j .data.type) == bind ]]; then step "备份数据" H "$host" tar czf "$BKP/data.tgz" -C "$(j .data.path)" .
+    else step "备份数据" H "$host" docker run --rm --user 0 --entrypoint tar -v "$(j .data.name):/d:ro" -v "$BKP:/b" "$cur" czf /b/data.tgz -C /d .; fi
+    step "备份 .env/compose/brand" H "$host" cp -a "$ENVF" "$CF" $(jq -r '.also_backup[]' <<<"$I") "$BKP/"
+    step "备份校验（data.tgz 非空）" H "$host" test -s "$BKP/data.tgz"
+    ls -1d "$root"/pre-* 2>/dev/null | sort -r | tail -n +4 | while read -r old; do H "$host" rm -rf "$old"; done   # 只留最近 3 份（Mac 本机；DXP 见下）
+    if [[ $host == dxp ]]; then
+      [[ -f $tar ]] || { STEP="找不到 $tar"; die; }
+      (cd "$DIST" && shasum -a 256 -c "$(basename "$tar").sha256" >/dev/null) || { STEP="tar 校验"; die; }
+      step "传 tar 并 load" ship_dxp "$tar" "nweb-oss:$ver-amd64" "$new"
+      H dxp sh -c "ls -1d $root/pre-* | sort -r | tail -n +4 | xargs -r rm -rf"
+    else
+      docker image inspect "nweb-oss:$ver" >/dev/null 2>&1 || { STEP="本机没有镜像 nweb-oss:${ver}（先 release）"; die; }
+      [[ $new == "nweb-oss:$ver" ]] || step "打标签" docker tag "nweb-oss:$ver" "$new"
+    fi
+    step "改镜像标签 $cur → $new" img_set "$new"
+    step "起容器" H "$host" "${dc[@]}" up -d --no-deps --pull never --wait "$svc"
+    step "核版本/提交号（需 $ver / ${commit}）" verify "$url" "$ver" "$commit"
+    echo "${G}✓ $NAME 已是 $ver / ${commit}；备份 $host:$BKP${N}"
+    processed=$((processed+1))
+  done 3< <(jq -c --argjson s "$stage" '.instances[] | select(.stage==$s)' "$INST") </dev/null
+  if [[ $processed -ne $expected ]]; then
+    echo "${R}✗ 【红】第 ${stage} 段应处理 ${expected} 个，实际完成 ${processed} 个${N}" >&2
+    return 1
+  fi
+  [[ $stage == 1 ]] && echo "${R}下一步必跑：视觉检查，退出码 0 才算过（再 --promote）：tools/visual-check/run.sh canary；tools/visual-check/run.sh a；tools/visual-check/run.sh b${N}"
+  return 0
+}
+
+[[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0   # 被 source 时只提供函数（测试用）
+case "${1:-}" in
+  --check) check ;;
+  [0-9]*.[0-9]*.[0-9]*) deploy "$1" "$([[ ${2:-} == --promote ]] && echo 2 || echo 1)" ;;
+  *) sed -n '2,4p' "$0" >&2; exit 2 ;;
+esac

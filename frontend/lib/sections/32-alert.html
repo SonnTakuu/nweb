@@ -1,0 +1,110 @@
+<section class="lib-sec" data-g="3" data-title="确认框">
+<h2>确认框</h2><p class="lead">只在必须让人马上做决定时打断一下：删除前确认、重要提醒、起个名字。文字要短，按钮直接写动作（「删除」而不是「确定」）。确认框必须点按钮才能关，点暗处不关。</p>
+
+<article class="demo"><h3>普通确认</h3><p class="note">两个按钮左右排开，左边是退路「取消」，右边是要做的事，用强调色。</p>
+<div class="stage screen">
+<div class="grid"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c5"></i><i class="c6"></i><i class="c7"></i><i class="c8"></i><i class="c9"></i><i class="c3"></i><i class="c6"></i><i class="c2"></i><i class="c8"></i><i class="c5"></i><i class="c7"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-al-bar"><span class="glass cap txt dq-al-res" aria-live="polite">共享相簿：关闭</span><button class="glass cap txt press" data-al="1">打开共享</button></div>
+<div class="dq-al-dim"></div>
+<div class="glass dq-al" role="alertdialog" aria-modal="true" aria-labelledby="dq-al-t1">
+<b id="dq-al-t1">打开相簿共享？</b><p>Demo Member B和Demo Member L将能看到「Sample City旅行」里的 86 张照片，并且可以添加评论。</p>
+<div class="dq-al-row"><button data-r="共享相簿：关闭">取消</button><button class="dq-al-pri" data-r="共享相簿：已打开">共享</button></div>
+</div>
+</div></article>
+
+<article class="demo"><h3>危险确认</h3><p class="note">收不回的操作用红色按钮，标题直接说后果。这个示例真的会删掉左上角那张照片。</p>
+<div class="stage screen dq-al-del">
+<div class="grid"><i class="c4"></i><i class="c9"></i><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c8"></i><i class="c2"></i><i class="c7"></i><i class="c5"></i><i class="c1"></i><i class="c9"></i><i class="c4"></i><i class="c6"></i><i class="c3"></i><i class="c2"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-al-bar"><button class="glass cap txt press dq-al-redtxt" data-al="1">{{i:trash-2}}删除第一张</button></div>
+<div class="dq-al-dim"></div>
+<div class="glass dq-al" role="alertdialog" aria-modal="true" aria-labelledby="dq-al-t2">
+<b id="dq-al-t2">删除这张照片？</b><p>照片会从所有设备上删除，30 天内可以在「最近删除」里找回。</p>
+<div class="dq-al-row"><button>取消</button><button class="dq-al-red" data-kill>删除</button></div>
+</div>
+</div></article>
+
+<article class="demo"><h3>只有一个按钮的提示</h3><p class="note">只是告诉一件事、没有选择时，只放一个「好」。别用它报告普通的成功，那种用提示条。</p>
+<div class="stage screen">
+<div class="grid"><i class="c7"></i><i class="c3"></i><i class="c9"></i><i class="c2"></i><i class="c6"></i><i class="c4"></i><i class="c8"></i><i class="c1"></i><i class="c5"></i><i class="c3"></i><i class="c7"></i><i class="c9"></i><i class="c2"></i><i class="c4"></i><i class="c6"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-al-bar"><button class="glass cap txt press" data-al="1">导入 120 张照片</button></div>
+<div class="dq-al-dim"></div>
+<div class="glass dq-al" role="alertdialog" aria-modal="true" aria-labelledby="dq-al-t3">
+<span class="dq-al-ic">{{i:triangle-alert}}</span>
+<b id="dq-al-t3">存储空间快满了</b><p>还剩 1.2 GB，只够导入大约 40 张照片。可以先清理「最近删除」。</p>
+<div class="dq-al-row"><button class="dq-al-pri">好</button></div>
+</div>
+</div></article>
+
+<article class="demo"><h3>带输入框</h3><p class="note">只要填一样东西时用。打开时自动聚焦输入框，内容为空时「存储」是灰的，按回车等于点「存储」。</p>
+<div class="stage screen">
+<div class="grid"><i class="c5"></i><i class="c8"></i><i class="c6"></i><i class="c1"></i><i class="c9"></i><i class="c7"></i><i class="c3"></i><i class="c2"></i><i class="c4"></i><i class="c8"></i><i class="c5"></i><i class="c1"></i><i class="c9"></i><i class="c6"></i><i class="c3"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-al-bar"><span class="glass cap txt dq-al-res dq-al-name" aria-live="polite">Sample City 秋天</span><button class="glass cap txt press" data-al="1">重命名</button></div>
+<div class="dq-al-dim"></div>
+<div class="glass dq-al" role="alertdialog" aria-modal="true" aria-labelledby="dq-al-t4">
+<b id="dq-al-t4">重命名相簿</b><p>给相簿起一个好找的名字。</p>
+<input class="dq-al-in" value="Sample City 秋天" aria-label="相簿名称" maxlength="20">
+<div class="dq-al-row"><button>取消</button><button class="dq-al-pri" data-save>存储</button></div>
+</div>
+</div></article>
+
+<article class="demo"><h3>三个竖排选项</h3><p class="note">超过两个选项时竖着排，最常用的放最上面用强调色，「取消」永远在最下面。</p>
+<div class="stage screen">
+<div class="grid"><i class="c9"></i><i class="c1"></i><i class="c5"></i><i class="c3"></i><i class="c8"></i><i class="c6"></i><i class="c4"></i><i class="c2"></i><i class="c7"></i><i class="c1"></i><i class="c3"></i><i class="c5"></i><i class="c8"></i><i class="c9"></i><i class="c6"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-al-bar"><span class="glass cap txt dq-al-res" aria-live="polite">十一月周报（有改动）</span><button class="glass cap txt press" data-al="1">关闭文稿</button></div>
+<div class="dq-al-dim"></div>
+<div class="glass dq-al" role="alertdialog" aria-modal="true" aria-labelledby="dq-al-t5">
+<b id="dq-al-t5">保存对「十一月周报」的修改？</b><p>不保存的话，这次改动会全部丢掉。</p>
+<div class="dq-al-row dq-al-col"><button class="dq-al-pri" data-r="十一月周报（已保存）">保存</button><button class="dq-al-redtxt" data-r="十一月周报（未保存）">不保存</button><button>取消</button></div>
+</div>
+</div></article>
+
+<style>
+.dq-al-bar{position:absolute;z-index:4;left:12px;right:12px;bottom:24px;display:flex;justify-content:center;flex-wrap:wrap;gap:10px;pointer-events:none}
+.dq-al-bar>*{pointer-events:auto}
+.stage .dq-al-res{font-weight:500;font-size:15px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:44px}
+.stage .dq-al-redtxt{color:#ff3b30}.glass.on-dark.dq-al-redtxt{color:#ff6961}
+.dq-al-bar .ic{width:20px;height:20px}.dq-al-bar button.dq-al-redtxt{display:flex;gap:6px;align-items:center}
+.dq-al-dim{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.3);opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s}
+.dq-al-open>.dq-al-dim{opacity:1;visibility:visible;transition:opacity .22s,visibility 0s}
+.stage .glass.dq-al{position:absolute;z-index:21;left:50%;top:50%;width:min(290px,calc(100% - 48px));border-radius:28px;padding:22px 16px 14px;text-align:center;
+  background:rgba(246,246,248,.88)!important;color:#000;opacity:0;visibility:hidden;transform:translate(-50%,-50%) scale(1.12);transition:opacity .2s,transform .26s cubic-bezier(.2,1.1,.4,1),visibility 0s .26s}
+@media (prefers-color-scheme:dark){.stage .glass.dq-al{background:rgba(40,40,44,.88)!important;color:#fff}}
+.dq-al-open>.glass.dq-al{opacity:1;visibility:visible;transform:translate(-50%,-50%);transition:opacity .2s,transform .26s cubic-bezier(.2,1.1,.4,1),visibility 0s}
+.dq-al b{font-size:17px;display:block;line-height:1.3}.dq-al p{margin:6px 4px 16px;font-size:14px;line-height:1.45;color:var(--ink2)}
+.dq-al-ic{display:grid;place-items:center;margin:0 auto 8px;width:44px;height:44px;border-radius:50%;background:rgba(255,159,10,.16);color:#ff9f0a}
+.dq-al-row{display:flex;gap:8px}
+.dq-al-row button{flex:1;height:46px;border-radius:23px;background:rgba(120,120,128,.16);font-weight:600;font-size:17px}
+.dq-al-row button:focus{outline:0}.dq-al-row button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dq-al-row .dq-al-pri{background:var(--accent);color:#fff}
+.dq-al-row .dq-al-red{background:#ff3b30;color:#fff}
+.dq-al-row .dq-al-pri:disabled{opacity:.4;cursor:default}
+.dq-al-col{flex-direction:column}.dq-al-col button{flex:none;width:100%}
+.dq-al-in{display:block;width:100%;height:44px;margin:-4px 0 16px;padding:0 14px;border:0;border-radius:14px;background:rgba(120,120,128,.14);font:inherit;font-size:17px;color:inherit;outline:0;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .18s}
+.dq-al-in:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.dq-al-del .grid i{transition:transform .3s cubic-bezier(.3,.9,.3,1),opacity .3s}.dq-al-del .grid i.dq-al-gone{transform:scale(.6);opacity:0}
+@media (prefers-reduced-motion:reduce){.stage .glass.dq-al{transform:translate(-50%,-50%)!important;transition:opacity .15s,visibility 0s}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentElement,cur=null,back=null;
+function up(){window.DQ&&DQ.glassUp()}
+function open(st,b){cur=st;back=b;st.classList.add("dq-al-open");var a=st.querySelector(".dq-al"),i=a.querySelector("input");
+ if(i){var n=st.querySelector(".dq-al-name");i.value=n.textContent;a.querySelector("[data-save]").disabled=false}
+ setTimeout(function(){if(i){i.focus({preventScroll:true});i.select()}else{var bs=a.querySelectorAll("button");bs[a.querySelector(".dq-al-red")?0:bs.length-1].focus({preventScroll:true})}up()},60)}
+function close(){if(!cur)return;cur.classList.remove("dq-al-open");back&&back.focus({preventScroll:true});cur=back=null;setTimeout(up,260)}
+function pick(b){var st=b.closest(".stage"),r=st.querySelector(".dq-al-res");
+ if(b.dataset.r&&r)r.textContent=b.dataset.r;
+ if(b.hasAttribute("data-save")){var v=st.querySelector(".dq-al-in").value.trim();if(!v)return;st.querySelector(".dq-al-name").textContent=v}
+ if(b.hasAttribute("data-kill")){var g=st.querySelector(".grid"),t=g.querySelector("i:not(.dq-al-gone)");if(t){t.classList.add("dq-al-gone");
+  setTimeout(function(){t.remove();window.DQ&&DQ.toast("已删除，可在「最近删除」里找回");
+   if(g.children.length<9){var c=["c1","c2","c3","c4","c5","c6","c7","c8","c9"];for(var k=0;k<6;k++){var n=document.createElement("i");n.className=c[(Math.random()*9)|0];g.appendChild(n)}}},300)}}
+ close()}
+sec.addEventListener("click",function(e){var b=e.target.closest("button"),st=e.target.closest(".stage");if(!b||!st)return;
+ if(b.dataset.al){open(st,b);return}
+ if(b.closest(".dq-al"))pick(b)});
+sec.addEventListener("input",function(e){if(e.target.classList.contains("dq-al-in"))e.target.closest(".dq-al").querySelector("[data-save]").disabled=!e.target.value.trim()});
+sec.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList.contains("dq-al-in")){e.preventDefault();pick(e.target.closest(".dq-al").querySelector("[data-save]"))}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&cur)close();
+ if(e.key==="Tab"&&cur){var f=[].slice.call(cur.querySelectorAll(".dq-al input,.dq-al button:not(:disabled)"));if(!f.length)return;var i=f.indexOf(document.activeElement);
+  e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
+})();</script>
+</section>

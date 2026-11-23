@@ -1,0 +1,4 @@
+#include "../../Config/Extension.xcconfig"
+INFOPLIST_KEY_CFBundleDisplayName = $(NWEB_DISPLAY_NAME_$(NWEB_DEFAULT_CHANNEL:upper))
+INFOPLIST_FILE = Extensions/NWEBShareIn/NWEBShareIn-Info.plist
+CODE_SIGN_ENTITLEMENTS = Extensions/NWEBShareIn/NWEBShareIn.entitlements

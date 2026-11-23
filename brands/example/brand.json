@@ -1,0 +1,21 @@
+{
+  "name": "Example App",
+  "shortName": "Example",
+  "themeColor": "#0A84FF",
+  "loginText": "",
+  "bundleId": "com.example.nweb",
+  "buildNumber": "1",
+  "serverUrl": "https://example.com",
+  "pushTopic": "com.example.nweb",
+  "icon": "icon.png",
+  "features": {
+    "photos": true,
+    "videos": true,
+    "posts": true,
+    "chat": true,
+    "board": true,
+    "editor": true,
+    "photoEdit": false,
+    "phoneSync": false
+  }
+}

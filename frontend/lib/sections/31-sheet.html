@@ -1,0 +1,176 @@
+<section class="lib-sec" data-g="3" data-title="面板">
+<h2>面板</h2><p class="lead">要看一组详情、填一点东西、改几项设置，又不想离开当前页面时用面板。手机上从底部升起，宽屏上居中出现；点背后的暗处就关上。</p>
+
+<article class="demo"><h3>从底部升起</h3><p class="note">手机上的默认样子：贴底、上方两个大圆角，最高不超过屏幕的九成。点暗处或右上角的叉关闭。</p>
+<div class="stage screen">
+<div class="grid"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c5"></i><i class="c6"></i><i class="c7"></i><i class="c8"></i><i class="c9"></i><i class="c3"></i><i class="c6"></i><i class="c2"></i><i class="c8"></i><i class="c5"></i><i class="c7"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-sh-bar"><button class="glass cap txt press" data-sh="1">照片信息</button></div>
+<div class="dq-sh-dim"></div>
+<div class="glass dq-sh" role="dialog" aria-modal="true" aria-label="照片信息">
+<header class="dq-sh-hd"><b>IMG_2041</b><button class="dq-sh-x" data-shut aria-label="关闭">{{i:x}}</button></header>
+<div class="grp">
+<div class="li">拍摄时间<small>2026年11月3日 18:42</small></div>
+<div class="li">地点<small>Sample City Sample Park</small></div>
+<div class="li">相机<small>iPhone 17 Pro</small></div>
+<div class="li">尺寸<small>4032 × 3024，3.2 MB</small></div>
+</div>
+<p class="dq-sh-cap">和家人在Sample Park公园看玫瑰，傍晚的光正好。</p>
+</div>
+</div></article>
+
+<article class="demo"><h3>居中的面板（宽屏）</h3><p class="note">屏幕够宽时面板不再贴底，而是居中、四角都圆，宽度固定在 440 点左右，从中间轻轻放大出现。</p>
+<div class="stage screen wide">
+<div class="grid"><i class="c4"></i><i class="c9"></i><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c8"></i><i class="c2"></i><i class="c7"></i><i class="c5"></i><i class="c1"></i><i class="c9"></i><i class="c4"></i><i class="c6"></i><i class="c3"></i><i class="c2"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-sh-bar"><button class="glass cap txt press" data-sh="1">邀请成员</button></div>
+<div class="dq-sh-dim"></div>
+<div class="glass dq-sh dq-sh-mid" role="dialog" aria-modal="true" aria-label="邀请成员">
+<header class="dq-sh-hd"><b>邀请加入「周末野餐」</b><button class="dq-sh-x" data-shut aria-label="关闭">{{i:x}}</button></header>
+<div class="grp">
+<label class="li dq-sh-pick"><span class="dq-sh-av c6"></span><span>Demo Member B<small>member@example.com</small></span><input type="checkbox" checked></label>
+<label class="li dq-sh-pick"><span class="dq-sh-av c9"></span><span>Demo Member L<small>000 0000 0000</small></span><input type="checkbox"></label>
+<label class="li dq-sh-pick"><span class="dq-sh-av c8"></span><span>Demo Member I<small>member@example.com</small></span><input type="checkbox" checked></label>
+</div>
+<button class="dq-sh-cta" data-shut data-say="已发出邀请">发送邀请</button>
+</div>
+</div></article>
+
+<article class="demo"><h3>可拖动高度</h3><p class="note">顶上的拖拽条可以上下拖：停在半高或全高，往下甩就关掉。点一下拖拽条也能在两种高度之间切换。</p>
+<div class="stage screen dq-sh-dragdemo">
+<div class="grid"><i class="c7"></i><i class="c3"></i><i class="c9"></i><i class="c2"></i><i class="c6"></i><i class="c4"></i><i class="c8"></i><i class="c1"></i><i class="c5"></i><i class="c3"></i><i class="c7"></i><i class="c9"></i><i class="c2"></i><i class="c4"></i><i class="c6"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-sh-bar"><button class="glass cap txt press" data-sh="1">附近的地点</button></div>
+<div class="dq-sh-dim"></div>
+<div class="glass dq-sh dq-sh-tall" role="dialog" aria-modal="true" aria-label="附近的地点">
+<button class="dq-sh-grab" aria-label="切换面板高度"><i></i></button>
+<header class="dq-sh-hd dq-sh-drag"><b>附近的地点</b><small>12 处</small></header>
+<div class="dq-sh-body">
+<div class="grp">
+<div class="li">Sample Park公园<small>350 米</small></div>
+<div class="li">Sample City中央公会堂<small>420 米</small></div>
+<div class="li">国立国际美术馆<small>900 米</small></div>
+<div class="li">肥后桥咖啡<small>1.1 公里</small></div>
+<div class="li">堂岛河畔步道<small>1.3 公里</small></div>
+<div class="li">Sample District蓝天大厦<small>2.0 公里</small></div>
+<div class="li">天神桥筋商店街<small>2.4 公里</small></div>
+<div class="li">Sample Park<small>3.2 公里</small></div>
+<div class="li">黑门市场<small>3.8 公里</small></div>
+<div class="li">通天阁<small>4.5 公里</small></div>
+</div></div>
+</div>
+</div></article>
+
+<article class="demo"><h3>带「取消／完成」的标题栏</h3><p class="note">要填写东西的面板，左上取消、右上完成，没填好之前「完成」是灰的。完成用强调色加粗。</p>
+<div class="stage screen">
+<div class="grid"><i class="c5"></i><i class="c8"></i><i class="c6"></i><i class="c1"></i><i class="c9"></i><i class="c7"></i><i class="c3"></i><i class="c2"></i><i class="c4"></i><i class="c8"></i><i class="c5"></i><i class="c1"></i><i class="c9"></i><i class="c6"></i><i class="c3"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-sh-bar"><button class="glass cap txt press" data-sh="1">新建提醒</button></div>
+<div class="dq-sh-dim"></div>
+<div class="glass dq-sh" role="dialog" aria-modal="true" aria-label="新建提醒">
+<header class="dq-sh-hd dq-sh-3"><button data-shut>取消</button><b>新建提醒</b><button class="dq-sh-done" data-shut data-done disabled>完成</button></header>
+<div class="grp">
+<input class="li dq-sh-in" placeholder="标题" aria-label="标题">
+<input class="li dq-sh-in" placeholder="备注" aria-label="备注" value="记得带野餐垫">
+</div>
+<div class="gt">时间</div>
+<div class="grp">
+<div class="li">日期<small>11月15日 周六</small></div>
+<div class="li">提前提醒<button class="sw" role="switch" aria-checked="true" aria-label="提前提醒"></button></div>
+</div>
+</div>
+</div></article>
+
+<article class="demo"><h3>分组列表和开关</h3><p class="note">设置类面板：分组列表里放开关和分段选择，改动立刻生效，不需要「完成」。打开「免打扰」会多出一行时间。</p>
+<div class="stage screen">
+<div class="grid"><i class="c9"></i><i class="c1"></i><i class="c5"></i><i class="c3"></i><i class="c8"></i><i class="c6"></i><i class="c4"></i><i class="c2"></i><i class="c7"></i><i class="c1"></i><i class="c3"></i><i class="c5"></i><i class="c8"></i><i class="c9"></i><i class="c6"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-sh-bar"><button class="glass cap txt press" data-sh="1">通知设置</button></div>
+<div class="dq-sh-dim"></div>
+<div class="glass dq-sh" role="dialog" aria-modal="true" aria-label="通知设置">
+<header class="dq-sh-hd"><b>通知设置</b><button class="dq-sh-x" data-shut aria-label="关闭">{{i:x}}</button></header>
+<div class="gt">提醒方式</div>
+<div class="grp">
+<div class="li">横幅<button class="sw" role="switch" aria-checked="true" aria-label="横幅"></button></div>
+<div class="li">声音<button class="sw" role="switch" aria-checked="true" aria-label="声音"></button></div>
+<div class="li">图标角标<button class="sw" role="switch" aria-checked="false" aria-label="图标角标"></button></div>
+</div>
+<div class="gt">显示预览</div>
+<div class="grp"><div class="li"><div class="seg dq-sh-seg" role="group" aria-label="显示预览"><button aria-pressed="true">始终</button><button aria-pressed="false">解锁时</button><button aria-pressed="false">从不</button></div></div></div>
+<div class="gt">免打扰</div>
+<div class="grp">
+<div class="li">定时免打扰<button class="sw" role="switch" aria-checked="false" aria-label="定时免打扰" data-dep="1"></button></div>
+<div class="li dq-sh-dep" hidden>时间<small>22:00 到次日 7:00</small></div>
+</div>
+</div>
+</div></article>
+
+<style>
+.dq-sh-bar{position:absolute;z-index:4;left:0;right:0;bottom:24px;display:flex;justify-content:center;pointer-events:none}
+.dq-sh-bar>*{pointer-events:auto}
+.dq-sh-dim{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.26);opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}
+.dq-sh-open>.dq-sh-dim{opacity:1;visibility:visible;transition:opacity .28s,visibility 0s}
+.stage .glass.dq-sh{position:absolute;z-index:21;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;overscroll-behavior:contain;border-radius:30px 30px 0 0;padding:0 0 18px;
+  background:rgba(246,246,248,.86)!important;color:#000;transform:translateY(105%);visibility:hidden;transition:transform .34s cubic-bezier(.3,.9,.3,1),visibility 0s .34s}
+@media (prefers-color-scheme:dark){.stage .glass.dq-sh{background:rgba(40,40,44,.86)!important;color:#fff}}
+.dq-sh-open>.glass.dq-sh{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.3,.9,.3,1),visibility 0s}
+.stage .glass.dq-sh-mid{left:50%;top:50%;bottom:auto;right:auto;width:min(440px,calc(100% - 32px));border-radius:30px;opacity:0;transform:translate(-50%,-50%) scale(.92);
+  transition:transform .26s cubic-bezier(.2,1.1,.4,1),opacity .2s,visibility 0s .26s}
+.dq-sh-open>.glass.dq-sh-mid{opacity:1;transform:translate(-50%,-50%);transition:transform .26s cubic-bezier(.2,1.1,.4,1),opacity .2s,visibility 0s}
+.dq-sh button:focus{outline:0}.dq-sh button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.dq-sh .dq-sh-dep[hidden]{display:none}
+.dq-sh-hd{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:58px;padding:0 10px 0 20px}
+.dq-sh-hd b{font-size:17px}.dq-sh-hd small{color:var(--ink2);font-size:14px;margin-right:10px}
+.dq-sh-x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.dq-sh-x .ic{width:20px;height:20px;padding:6px;box-sizing:content-box;border-radius:50%;background:rgba(120,120,128,.16)}
+.dq-sh-3{padding:0 6px}.dq-sh-3 button{min-width:64px;height:44px;padding:0 12px;border-radius:22px;color:var(--accent);font-size:17px}.dq-sh-3 .dq-sh-done{font-weight:700}
+.dq-sh-3 button:disabled{color:var(--ink2);cursor:default}
+.dq-sh-cap{margin:14px 32px 0;font-size:15px;line-height:1.5;color:var(--ink2)}
+.dq-sh-pick{cursor:pointer;justify-content:flex-start}.dq-sh-pick>span:nth-child(2){flex:1;display:flex;flex-direction:column}.dq-sh-pick small{font-size:13px}
+.dq-sh-av{width:36px;height:36px;border-radius:50%;flex:none}
+.dq-sh-pick input{width:24px;height:24px;accent-color:var(--accent);margin:0}
+.dq-sh-cta{display:block;width:calc(100% - 32px);height:50px;margin:16px 16px 0;border-radius:25px;background:var(--accent);color:#fff;font-weight:600}
+.dq-sh-in{width:100%;border:0;background:none;font:inherit;color:inherit;outline:0}
+.dq-sh-in::placeholder{color:var(--ink2)}
+.dq-sh-seg{flex:1}.dq-sh-seg button{flex:1}
+.stage .glass.dq-sh-tall{height:calc(100% - 40px);max-height:none;overflow:hidden;display:flex;flex-direction:column;padding-bottom:0}
+.dq-sh-tall.dq-sh-dragging{transition:none!important}
+.dq-sh-grab{flex:none;height:22px;width:100%;display:grid;place-items:center;cursor:grab;touch-action:none}
+.dq-sh-grab i{display:block;width:38px;height:5px;border-radius:3px;background:rgba(120,120,128,.45)}
+.dq-sh-drag{position:static;min-height:44px;cursor:grab;touch-action:none}
+.dq-sh-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:20px}
+@media (prefers-reduced-motion:reduce){.stage .glass.dq-sh,.dq-sh-open>.glass.dq-sh{transition:opacity .15s,visibility 0s}.stage .glass.dq-sh-mid{transform:translate(-50%,-50%)}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentElement,cur=null,back=null;
+function up(){window.DQ&&DQ.glassUp()}
+function open(st,b){if(cur)close();cur=st;back=b;st.classList.add("dq-sh-open");var p=st.querySelector(".dq-sh");
+ if(p.classList.contains("dq-sh-tall"))snap(p,"half");setTimeout(function(){var f=p.querySelector("input:not([type=checkbox]),.dq-sh-x,.dq-sh-grab");f&&f.focus({preventScroll:true});up()},360)}
+function close(){if(!cur)return;var p=cur.querySelector(".dq-sh");cur.classList.remove("dq-sh-open");if(p.classList.contains("dq-sh-tall")){p.style.transform=""}
+ back&&back.focus({preventScroll:true});cur=back=null}
+/* 可拖动高度：全高 0，半高 = 面板高度的一半左右 */
+function stops(p){var h=p.offsetHeight;return{full:0,half:Math.round(h*.46),shut:h}}
+function snap(p,k){p.dataset.at=k;p.style.transform="translateY("+stops(p)[k]+"px)"}
+sec.addEventListener("click",function(e){var st=e.target.closest(".stage");if(!st)return;var b=e.target.closest("button");
+ if(e.target.classList.contains("dq-sh-dim")){close();return}
+ if(!b)return;
+ if(b.dataset.sh){open(st,b);return}
+ if(b.classList.contains("dq-sh-grab")){if(Date.now()-skip<350)return;var p=b.closest(".dq-sh");snap(p,p.dataset.at==="full"?"half":"full");return}
+ if(b.classList.contains("sw")){var on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on);
+  if(b.dataset.dep){var d=b.closest(".grp").querySelector(".dq-sh-dep");d.hidden=!on}return}
+ if(b.closest(".dq-sh-seg")){[].forEach.call(b.parentNode.children,function(x){x.setAttribute("aria-pressed",x===b)});return}
+ if(b.hasAttribute("data-shut")){var t=b.dataset.say,p2=b.closest(".dq-sh");
+  if(b.hasAttribute("data-done")){t="已添加提醒「"+p2.querySelector(".dq-sh-in").value.trim()+"」";p2.querySelector(".dq-sh-in").value="";b.disabled=true}
+  if(b.classList.contains("dq-sh-cta")){var n=p2.querySelectorAll("input:checked").length;t=n?"已向 "+n+" 人发出邀请":"没有选中任何人"}
+  close();if(t&&window.DQ)DQ.toast(t)}});
+sec.addEventListener("input",function(e){var p=e.target.closest(".dq-sh");if(!p)return;var d=p.querySelector("[data-done]");if(d)d.disabled=!p.querySelector(".dq-sh-in").value.trim()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&cur)close()});
+/* 拖拽 */
+var drag=null,skip=0;
+sec.addEventListener("pointerdown",function(e){var h=e.target.closest(".dq-sh-grab,.dq-sh-drag");if(!h)return;var p=h.closest(".dq-sh");
+ drag={p:p,y:e.clientY,t0:stops(p)[p.dataset.at||"half"],moved:false,last:e.clientY,lt:performance.now(),v:0};h.setPointerCapture&&h.setPointerCapture(e.pointerId)});
+sec.addEventListener("pointermove",function(e){if(!drag)return;var dy=e.clientY-drag.y;if(Math.abs(dy)>4){drag.moved=true;drag.p.classList.add("dq-sh-dragging")}
+ if(!drag.moved)return;var t=drag.t0+dy;if(t<0)t=t/3;var now=performance.now();drag.v=(e.clientY-drag.last)/Math.max(1,now-drag.lt);drag.last=e.clientY;drag.lt=now;
+ drag.p.style.transform="translateY("+t+"px)"});
+function end(){if(!drag)return;var d=drag;drag=null;if(!d.moved)return;d.p.classList.remove("dq-sh-dragging");
+ var m=new DOMMatrix(getComputedStyle(d.p).transform).m42,s=stops(d.p);
+ if(d.v>.8||m>s.half+70){if(d.v>.8&&m<s.half-40){snap(d.p,"half")}else close();}
+ else if(d.v<-.8)snap(d.p,"full");else snap(d.p,m<s.half/2?"full":"half");
+ skip=Date.now()}
+sec.addEventListener("pointerup",end);sec.addEventListener("pointercancel",end);
+})();</script>
+</section>

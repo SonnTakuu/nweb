@@ -1,0 +1,23 @@
+name: ${COMPOSE_PROJECT_NAME:?Set COMPOSE_PROJECT_NAME in .env}
+services:
+  nweb:
+    image: ${NWEB_IMAGE:?Set NWEB_IMAGE in .env}
+    container_name: ${NWEB_SERVICE_NAME:-${COMPOSE_PROJECT_NAME}-nweb}
+    env_file: .env
+    environment:
+      NWEB_BRAND: /run/nweb-brand
+      NWEB_WEB_DIR: /app/web
+    ports:
+      - "${NWEB_BIND_ADDR:-127.0.0.1}:${NWEB_HOST_PORT:-18080}:${NWEB_PORT:-18080}"
+    volumes:
+      - data:/data
+      - type: bind
+        source: ${NWEB_BRAND_DIR:-./brand}
+        target: /run/nweb-brand
+        read_only: true
+        bind:
+          create_host_path: false
+    restart: unless-stopped
+volumes:
+  data:
+    name: ${NWEB_VOLUME:-${COMPOSE_PROJECT_NAME}_data}

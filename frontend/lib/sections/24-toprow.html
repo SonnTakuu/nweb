@@ -1,0 +1,115 @@
+<section class="lib-sec" data-g="2" data-title="顶行">
+<h2>顶行</h2><p class="lead">屏幕最上面那一行：左边说清楚「我在哪」，右边放这一页的操作。顶行紧贴状态条下缘，不进状态条。</p>
+
+<article class="demo"><h3>行内标题和下拉菜单</h3><p class="note">用导航骨架的页面，当前位置写在顶行的行内标题里。点标题弹出这一组的二级视图，选一个就换内容；换底部的一级项目，菜单里的选项也跟着换。</p>
+<div class="stage screen dq-tr" data-tr="nav"><div class="dq-tr-v"></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
+<div class="top"><button class="tone dq-tr-ttl" data-tr="ttl" aria-haspopup="menu" aria-expanded="false"><span>网格</span><i>{{i:chevron-down}}</i></button><span class="grow"></span><button class="glass round press" data-tr="toast" data-t="搜索" aria-label="搜索">{{i:search}}</button></div>
+<div class="glass menu" role="menu" hidden></div>
+<div class="bar"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:images}}照片</button><button role="tab" aria-selected="false">{{i:clapperboard}}视频</button><button role="tab" aria-selected="false">{{i:newspaper}}动态</button></div></div></div></article>
+
+<article class="demo"><h3>带返回按钮的顶行</h3><p class="note">点进下一层，新的一页从右边推进来：左上角是圆的返回按钮，后面跟这一页的标题，右边放操作。按返回，这一页滑回右边。</p>
+<div class="stage screen dq-tr"><div class="dq-tr-v"><div class="dq-tr-h">相簿</div><div class="folders" data-folders="1"></div></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div></div></article>
+
+<article class="demo"><h3>右侧一到三个操作</h3><p class="note">顶行右边最多放三个操作，常用的在最右。图标按钮是圆的，文字按钮是胶囊；再多就收进「更多」菜单。用底部的胶囊选个数试试。</p>
+<div class="stage screen dq-tr"><div class="dq-tr-v"><div class="grid" data-n="21"></div></div><div class="edge"><i></i><i></i><i></i><i></i></div>
+<div class="dq-tr-foot"><div class="glass cap dq-tr-pick" role="group" aria-label="操作个数"><button data-tr="n" data-n="1" aria-pressed="false">1 个</button><button data-tr="n" data-n="2" aria-pressed="false">2 个</button><button data-tr="n" data-n="3" aria-pressed="true">3 个</button></div></div>
+<div class="top"><button class="tone dq-tr-ttl" data-tr="toast" data-t="点标题会弹出二级视图"><span>全部照片</span><i>{{i:chevron-down}}</i></button><span class="grow"></span><button class="glass round press dq-tr-a3" data-tr="toast" data-t="更多" aria-label="更多">{{i:ellipsis}}</button><button class="glass cap txt press dq-tr-a2" data-tr="toast" data-t="选择">选择</button><button class="glass round press" data-tr="toast" data-t="搜索" aria-label="搜索">{{i:search}}</button></div></div></article>
+
+<article class="demo"><h3>左上角大标题和副标题</h3><p class="note">只给「图库」这类简单页面用：大标题压在照片上，副标题写日期，往下滚会跟着换成当前看到的月份。它和导航骨架互斥，用了骨架（底部标签栏、上方胶囊栏、边栏）的页面不放大标题，改用行内标题。</p>
+<div class="stage screen dq-tr"><div class="dq-tr-v dq-tr-full" data-tr="months"></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
+<div class="title tone"><b>图库</b><small>2026年11月</small></div>
+<div class="top"><span class="grow"></span><button class="glass round press" data-tr="toast" data-t="搜索" aria-label="搜索">{{i:search}}</button><button class="glass cap txt press" data-tr="toast" data-t="选择">选择</button></div></div></article>
+
+<article class="demo"><h3>紧贴状态条下缘</h3><p class="note">有状态条时，顶行的按钮从状态条下缘开始排；没有状态条（比如全屏网页、横着拿），就离屏幕顶 14 点。虚线是状态条下缘。</p>
+<div class="stage screen dq-tr dq-tr-sb dq-tr-hasst"><div class="dq-tr-v"><div class="grid" data-n="21"></div></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
+<div class="dq-tr-status" aria-hidden="true"><span>9:41</span><u></u><span class="dq-tr-bat"><i></i></span></div><div class="dq-tr-line" aria-hidden="true"></div>
+<div class="top"><button class="tone dq-tr-ttl" data-tr="toast" data-t="点标题会弹出二级视图"><span>网格</span><i>{{i:chevron-down}}</i></button><span class="grow"></span><button class="glass round press" data-tr="toast" data-t="搜索" aria-label="搜索">{{i:search}}</button></div>
+<div class="dq-tr-foot"><button class="glass cap txt press" data-tr="st">隐藏状态条</button></div></div></article>
+
+<style>
+.dq-tr-v{position:absolute;inset:0;overflow-y:auto;padding:var(--hd) 0 104px;scrollbar-width:none}.dq-tr-v::-webkit-scrollbar{display:none}
+.dq-tr-v.dq-tr-full{padding-top:0;padding-bottom:24px}
+.dq-tr-v .grid{grid-template-columns:repeat(3,1fr)}
+.dq-tr-pick{display:flex;padding:4px;gap:2px}.dq-tr-pick button{height:36px;padding:0 16px;border-radius:18px;font-weight:600}.dq-tr-pick [aria-pressed=true]{background:var(--sel);color:var(--accent)}
+.glass.on-dark .dq-tr-pick [aria-pressed=true],.glass.on-dark.dq-tr-pick [aria-pressed=true]{color:#6cb6ff}
+.lib-sec .stage.dq-tr .top{opacity:1;transition:top .3s cubic-bezier(.3,.9,.3,1)}.lib-sec .stage.dq-tr .top *{pointer-events:auto}
+.lib-sec .stage.dq-tr .bar{display:flex;opacity:1}.lib-sec .stage.dq-tr .bar *{pointer-events:auto}
+.dq-tr-ttl{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:700;height:var(--ctl);padding:0 4px;white-space:nowrap;min-width:0}
+.dq-tr-ttl span{overflow:hidden;text-overflow:ellipsis}
+.dq-tr-ttl i{width:20px;height:20px;border-radius:50%;background:var(--sel);display:grid;place-items:center;flex:none;transition:transform .2s}.dq-tr-ttl i .ic{width:14px;height:14px;stroke-width:2.4}
+.dq-tr-ttl[aria-expanded=true] i{transform:rotate(180deg)}
+.lib-sec .stage.dq-tr .menu{left:16px;opacity:1}
+.lib-sec .stage.dq-tr .menu[hidden]{opacity:0;transform:scale(.9);pointer-events:none}
+.dq-tr-h{font-size:22px;font-weight:700;padding:0 16px 4px}
+.dq-tr .folders{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.dq-tr .fd{cursor:pointer}
+.dq-tr .hero i{max-height:330px;width:auto;height:330px}
+.dq-tr-pg{position:absolute;inset:0;z-index:20;background:var(--page);animation:pgin .3s cubic-bezier(.3,.9,.3,1);transition:transform .28s cubic-bezier(.3,.9,.3,1)}
+.dq-tr-pg.out{transform:translateX(100%)}
+.dq-tr-pg .dq-tr-v{padding-bottom:24px}
+.dq-tr-pg .ptop{z-index:6}
+.dq-tr-pg .ptop b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dq-tr-a2,.dq-tr-a3{transition:opacity .2s,transform .26s cubic-bezier(.2,1.3,.4,1)}
+.dq-tr-n1 .dq-tr-a2,.dq-tr-n1 .dq-tr-a3,.dq-tr-n2 .dq-tr-a3{display:none}
+.dq-tr-mon{position:relative}
+.dq-tr-mon b{position:absolute;left:12px;top:10px;z-index:1;font-size:15px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.stage.dq-tr-sb{--top:max(var(--st),14px)}
+.stage.dq-tr-sb.dq-tr-hasst{--st:54px}
+.dq-tr-sb .dq-tr-v{padding-top:calc(var(--top) + var(--ctl) + 12px)}
+.dq-tr-sb .edge{height:calc(var(--top) + var(--ctl) + 22px)}
+.dq-tr-status{position:absolute;z-index:12;top:0;left:0;right:0;height:var(--st);display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 38px;font-size:16px;font-weight:600;overflow:hidden;transition:height .3s cubic-bezier(.3,.9,.3,1),opacity .2s}
+.dq-tr-status u{width:110px;height:32px;border-radius:16px;background:#000}
+.dq-tr-bat{width:26px;height:13px;border:1.5px solid currentColor;border-radius:4px;padding:1.5px;opacity:.9}.dq-tr-bat i{display:block;height:100%;width:76%;background:currentColor;border-radius:1.5px}
+.dq-tr-sb:not(.dq-tr-hasst) .dq-tr-status{opacity:0}
+.dq-tr-line{position:absolute;z-index:12;left:0;right:0;top:var(--top);border-top:1.5px dashed #ff3b30;pointer-events:none;transition:top .3s cubic-bezier(.3,.9,.3,1)}
+.dq-tr-sb:not(.dq-tr-hasst) .dq-tr-line{border-color:#0a84ff}
+.dq-tr-foot{position:absolute;z-index:10;left:0;right:0;bottom:18px;display:flex;justify-content:center}
+@media (prefers-reduced-motion:reduce){.dq-tr-pg{animation:none;transition:none}.lib-sec .stage.dq-tr .top,.dq-tr-line,.dq-tr-status{transition:none}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode,CHK={{I:check}},BACK={{I:chevron-left}},MORE={{I:ellipsis}},
+ NAV=[["照片",["网格","文件夹","滑动浏览","收藏"]],["视频",["推荐","电影","剧集"]],["动态",["推荐","最新","收藏"]]],
+ FD=["旅行","家人","截图","美食","工作","宠物","收据","壁纸","2025 夏"],
+ VID=[["山间晨雾","纪录片 · 48 分钟","48:12"],["夜航","电影 · 2025","1:52:40"],["小城故事 第 3 集","剧集 · 更新至 8 集","42:05"],["海边的一年","电影 · 2024","1:38:11"],["厨房里的科学","剧集 · 全 12 集","24:30"]],
+ PST=[["演示成员甲","10 分钟前","周末把阳台重新收拾了一遍，番茄终于结果了。"],["演示成员丁","1 小时前","今天试了新的咖啡豆，酸度很亮，推荐手冲。"],["演示成员乙","3 小时前","Sample City下了今年第一场像样的雨，空气一下子清爽了。"],["演示成员戊","昨天","整理旧照片，翻到十年前的毕业旅行。"]];
+function c(i){return"c"+(1+((i*7+Math.floor(i/3))%9+9)%9)}
+function tiles(n,off){var h="";for(var i=0;i<n;i++)h+='<i class="'+c(i+off)+'"></i>';return h}
+function up(){setTimeout(function(){window.DQ&&DQ.glassUp()},40);setTimeout(function(){window.dqTone&&dqTone()},340)}
+function folders(){return FD.map(function(x,j){return'<div class="fd" data-fd="'+j+'"><i class="'+c(j*2+1)+'"></i>'+x+"<small>"+(12+j*7)+" 项</small></div>"}).join("")}
+[].forEach.call(sec.querySelectorAll(".grid[data-n]"),function(g){g.innerHTML=tiles(+g.dataset.n,0)});
+[].forEach.call(sec.querySelectorAll("[data-folders]"),function(f){f.innerHTML=folders()});
+[].forEach.call(sec.querySelectorAll("[data-tr=months]"),function(v){var M=["2026年11月","2026年10月","2026年9月","2026年8月"];
+ v.innerHTML=M.map(function(m,j){return'<div class="dq-tr-mon" data-m="'+m+'">'+(j?"<b>"+m+"</b>":"")+'<div class="grid">'+tiles(12,j*4)+"</div></div>"}).join("");
+ v.addEventListener("scroll",function(){var y=v.scrollTop+90,cur=M[0];[].forEach.call(v.children,function(d){if(d.offsetTop<=y)cur=d.dataset.m});
+  var s=v.parentNode.querySelector(".title small");if(s.textContent!==cur)s.textContent=cur},{passive:true})});
+/* 行内标题：一级项目和二级视图 */
+function draw(st){var g=+st.dataset.g||0,k=+st.dataset.k||0,v=st.querySelector(".dq-tr-v"),n=NAV[g][1][k],h="";
+ st.querySelector(".dq-tr-ttl span").textContent=n;
+ st.querySelector(".menu").innerHTML=NAV[g][1].map(function(x,j){return'<button role="menuitemradio" data-k="'+j+'" aria-checked="'+(j===k)+'">'+x+CHK+"</button>"}).join("");
+ if(g===0){h=k===0?'<div class="grid">'+tiles(24,0)+"</div>":k===1?'<div class="folders">'+folders()+"</div>":k===2?'<div class="hero"><i class="'+c(5)+'"></i><div>5 / 391</div></div>':'<div class="sub">已收藏的照片</div><div class="grid">'+tiles(9,5)+"</div>"}
+ else if(g===1)h='<div class="cards">'+VID.filter(function(x,j){return k===0||(k===1&&/电影/.test(x[1]))||(k===2&&/剧集/.test(x[1]))}).map(function(x){var j=VID.indexOf(x);return'<div class="vc"><i class="'+c(j*2)+'"><b>'+x[2]+"</b></i><h3>"+x[0]+"</h3><p>"+x[1]+"</p></div>"}).join("")+"</div>";
+ else h=k===2?'<div class="empty">'+MORE+"<b>还没有收藏</b><span>收藏的动态会出现在这里。</span></div>":'<div class="feed">'+(k===1?PST.slice().reverse():PST).map(function(p,j){return'<article class="post"><header><i class="'+c(j*4)+'"></i><b>'+p[0]+"<small>"+p[1]+"</small></b></header><p>"+p[2]+"</p></article>"}).join("")+"</div>";
+ v.innerHTML=h;v.scrollTop=0;up()}
+[].forEach.call(sec.querySelectorAll("[data-tr=nav]"),draw);
+function menu(st,on){var m=st.querySelector(".menu");if(!m)return;m.hidden=!on;var t=st.querySelector("[data-tr=ttl]");if(t)t.setAttribute("aria-expanded",on)}
+function push(st,j){var p=document.createElement("section");p.className="dq-tr-pg";p.setAttribute("aria-label",FD[j]);
+ p.innerHTML='<div class="dq-tr-v"><div class="grid">'+tiles(12+j*3,j*2)+'</div></div><div class="edge"><i></i><i></i><i></i><i></i></div><div class="ptop"><button class="glass round press" data-tr="back" aria-label="返回">'+BACK+'</button><b class="tone">'+FD[j]+'</b><span class="grow"></span><button class="glass round press" data-tr="toast" data-t="分享相簿" aria-label="更多">'+MORE+"</button></div>";
+ st.appendChild(p);up()}
+sec.addEventListener("click",function(e){var st=e.target.closest(".stage");if(!st)return;var b=e.target.closest("button"),a=b&&b.dataset.tr;
+ if(!b){var fd=e.target.closest("[data-fd]");if(fd){push(st,+fd.dataset.fd);return}menu(st,false);return}
+ if(b.closest(".menu")){st.dataset.k=b.dataset.k;menu(st,false);draw(st);return}
+ if(a!=="ttl")menu(st,false);
+ if(a==="ttl"){menu(st,st.querySelector(".menu").hidden);return}
+ if(a==="toast"){DQ.toast(b.dataset.t);return}
+ if(a==="back"){var p=b.closest(".dq-tr-pg");p.classList.add("out");setTimeout(function(){p.remove();up()},300);return}
+ if(a==="n"){var n=+b.dataset.n;st.classList.remove("dq-tr-n1","dq-tr-n2");if(n<3)st.classList.add("dq-tr-n"+n);[].forEach.call(b.parentNode.children,function(x){x.setAttribute("aria-pressed",x===b)});up();return}
+ if(a==="st"){var on=!st.classList.contains("dq-tr-hasst");st.classList.toggle("dq-tr-hasst",on);b.textContent=on?"隐藏状态条":"显示状态条";up();return}
+ if(b.getAttribute("role")==="tab"){var tb=b.closest(".tabs"),bs=[].slice.call(tb.querySelectorAll("button")),i=bs.indexOf(b);tb.style.setProperty("--i",i);
+  bs.forEach(function(x){x.setAttribute("aria-selected",x===b)});st.dataset.g=i;st.dataset.k=0;draw(st);return}
+});
+})();</script>
+</section>

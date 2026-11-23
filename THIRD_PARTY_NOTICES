@@ -1,0 +1,417 @@
+NWEB — third-party software notices
+=================================
+
+Audit snapshot: 2026-11-20 JST, local files only. Supplemented 2026-11-22 from upstream
+source repositories, package registries and Debian source metadata (see "Supplement 2026-11-22" at the end).
+
+Scope and evidence boundary
+---------------------------
+
+This notice covers the public payload trees:
+
+* frontend/ and its vendored browser assets, editor bundle, Lucide static
+  icons/font files, and frontend/build.py copy rules;
+* every package entry in frontend/editor/package-lock.json (171 entries) and
+  backend/package-lock.json (59 entries). The complete lock metadata inventory
+  is in licenses/LOCK_DEPENDENCY_INVENTORY.txt;
+* backend/, including the Memos-compatible schema source and the external
+  ffmpeg/ffprobe wrapper;
+* ios/NWEBApp/, its checked-in Swift Package Manager resolution, and the local
+  MPVKit 1.1.0-n9.0.2 checkout used to verify the package target and license.
+
+The audit used only the public source/payload tree and local package metadata.
+Private fixtures and local-only runtime data were outside the public payload
+scope. It did not use the network or credentials. A lockfile entry is package
+metadata; it is not by itself proof that a package is included in a source-only
+distribution. Conversely, an embedded or linked binary must carry notices and
+conditions for the exact binary shipped.
+
+Files in this payload
+---------------------
+
+Full license/attribution texts copied from the inspected source or local
+offline package checkout:
+
+* licenses/hls.js-LICENSE.txt
+* licenses/leaflet-LICENSE.txt
+* licenses/nwedit-LICENSES.txt
+* licenses/md-LICENSES.txt
+* licenses/jassub-LICENSES.txt
+* licenses/lucide-static-LICENSE.txt
+* licenses/memos-MIT.txt
+* licenses/MPVKit-LGPL-3.0.txt (the MPVKit-supplied license terms, copied
+  verbatim)
+* licenses/MPVKit-README.md (the package's LGPL/GPL selection and source note)
+* licenses/LGPL-3.0.txt, licenses/GPL-3.0.txt, and licenses/LGPL-2.1.txt
+  (standard text/supplemental terms from local offline package files)
+* licenses/MPL-2.0.txt (the complete MPL-2.0 text read from a local offline
+  package file; web-push's package notice is MPL-2.0)
+* licenses/FFmpeg-9.0.2-LICENSE-summary.md (local reference for FFmpeg's
+  LGPL/GPL configure switches; not proof of the MPVKit binary configuration)
+
+Audit and release-condition records:
+
+* licenses/sharp-libvips-LICENSES.md
+* licenses/DEBIAN-FFMPEG-IMAGE-RECORD.md (with the Debian package copyright
+  file and configure flags next to it)
+* licenses/MPVKit-LINKAGE-AND-RELINK.md
+* licenses/MPVKit-BUILD-RECORD.md
+* licenses/JASSUB-SOURCE.md
+* licenses/EPL-2.0-elkjs-LICENSE.md
+
+The exact package/version/license expressions from both npm lockfiles are in
+licenses/LOCK_DEPENDENCY_INVENTORY.txt. The lock-only inventory must not be
+substituted for package copyright/NOTICE files when node_modules, a container
+image, or another object distribution is shipped.
+
+Bundled browser code and data
+----------------------------
+
+1. hls.js 1.6.15
+
+frontend/build.py identifies the inlined frontend/vendor/hls.light.min.js as
+hls.js 1.6.15, Apache-2.0. The source notice identifies Dailymotion (2017)
+and Brightcove/video.js HLS-derived portions (2013–2015). Preserve the Apache
+notice, copyright lines, disclaimer, and license. Full text:
+licenses/hls.js-LICENSE.txt.
+
+2. Leaflet 1.9.4
+
+frontend/build.py and the vendor banner identify Leaflet 1.9.4, BSD-2-Clause,
+with public copyright lines for Volodymyr Agafonkin and CloudMade. Retain both
+BSD conditions and the disclaimer. Full text: licenses/leaflet-LICENSE.txt.
+
+2a. Natural Earth 5.1.1 (land outlines)
+
+frontend/vendor/md/assets/land.bin is a simplified derivative of Natural Earth
+10m land, minor islands and lakes, built by frontend/vendor/land/build_land.py
+and loaded by the photo map on demand. Natural Earth is in the public domain
+(https://www.naturalearthdata.com/about/terms-of-use/); no attribution is
+required. Full text: licenses/naturalearth-LICENSE.txt.
+
+3. Lucide Static 1.72.0
+
+Local Lucide Static 1.72.0 package metadata and frontend/package/README.md
+identify Lucide Static, ISC, copyright Lucide Icons and Contributors. The
+package also records Feather-derived icons under MIT, copyright Cole Bemis.
+The generated SVGs, JS, fonts, and sprite in frontend/package/ are covered by
+both applicable notices. Full text: licenses/lucide-static-LICENSE.txt.
+
+4. NWEB editor
+
+The editor bundle frontend/editor/dist/nwedit.min.js is built from
+ProseMirror, markdown-it, mdurl, orderedmap, rope-sequence, punycode.js,
+uc.micro, w3c-keyname, and related MIT-licensed packages. esbuild is build-only
+and is not asserted to be in the runtime bundle. Full assembled attribution:
+licenses/nwedit-LICENSES.txt.
+
+5. Markdown, diagrams, and renderer assets
+
+frontend/vendor/md/assets is loaded by the browser on demand. The assembled
+notice identifies KaTeX 0.19.1, Mermaid 12.3.0, highlight.js 11.12.0 and
+bundled transitive packages and public copyright holders. It includes:
+
+* Mermaid elkjs, whose lock expression is EPL-2.0 OR GPL-3.0-or-later;
+* DOMPurify, whose lock expression is MPL-2.0 OR Apache-2.0;
+* D3 ISC/BSD components, Chevrotain Apache-2.0, and MIT packages used by
+  Mermaid, KaTeX, marked, and diagram renderers.
+
+The lock metadata reports khroma@2.1.0 as UNKNOWN because that package's
+package.json has no "license" field. Resolved 2026-11-22: the published
+khroma-2.1.0.tgz ships a `license` file with the MIT text (Copyright (c)
+2019-present Fabio Spampinato, Andrew Maney), identical to the notice in
+md-LICENSES.txt, and the upstream repository
+(https://github.com/fabiospampinato/khroma) declares MIT. It is MIT. Full text:
+licenses/md-LICENSES.txt.
+
+6. JASSUB 2.5.23 subtitle WebAssembly
+
+frontend/nweb.tpl.html identifies JASSUB 2.5.23 and replaceable wasm files.
+The local notice covers JASSUB/JavascriptSubtitlesOctopus MIT, libass ISC,
+FreeType FTL choice, HarfBuzz MIT-Modern-Variant, Brotli MIT, GNU FriBidi
+LGPL-2.1-or-later, Zlib, NTP, Boost, an Apache component, and the Liberation
+Sans font OFL-1.1. The GPL requestVideoFrameCallback polyfill is explicitly
+not bundled (the build-only rvfc polyfill entry is replaced by an empty shim),
+and remote-font lookup is stubbed. The public runtime assets are under
+frontend/vendor/md/assets/jassub-2.5.23/. Full text:
+licenses/jassub-LICENSES.txt.
+
+The public copy of this notice is byte-for-byte identical to the inspected
+frontend/vendor/jassub-LICENSES.txt. The five shipped assets are the two wasm
+files, two worker/client JavaScript files, and Liberation Sans default.woff2;
+their exact source/replacement boundary is recorded in that notice. Full
+copyright lines for the components whose source was available in the package
+are retained there; the package's own per-submodule lines that were not
+available offline remain marked **待核** rather than being invented.
+
+For a binary/web distribution, keep the JASSUB license and the replaceable
+WASM/source route together. The LGPL component means the exact WASM and its
+corresponding source/replacement terms still matter even though page
+JavaScript remains separately authored.
+
+The dedicated LGPL-2.1.txt is the complete standard text for the FriBidi
+LGPL-2.1-or-later component. The same full text is also embedded in the
+assembled JASSUB notice. The dedicated file is supplied for consumers that
+need a standalone license document.
+
+LGPL-3.0.txt is the LGPL v3 supplemental terms text supplied by the local
+FFmpeg package; LGPL v3 incorporates GPL v3 terms. GPL-3.0.txt is included
+alongside it so the pair is available offline as the complete applicable text.
+The FFmpeg summary is an offline reference only: its Homebrew build has a
+different feature set and must not be used as proof that the MPVKit XCFramework
+was configured the same way. Its upstream summary records --enable-gpl as the
+GPL opt-in, --enable-version3 as the LGPL/GPL v3 switch, and --enable-nonfree
+as making the result unredistributable. The selected MPVKit binary did not
+retain these configure flags in strings, so the exact choice remains unknown.
+
+Backend and server-side dependencies
+------------------------------------
+
+backend/README.md points to the copied Memos 0.26.2 schema and its MIT license.
+Full text: licenses/memos-MIT.txt. Memos is a public project copyright notice;
+no private identity is assigned rights here.
+
+Direct backend dependencies in backend/package.json are Hono/node-server MIT,
+bcryptjs BSD-3-Clause, Hono MIT, markdown-it MIT, sharp Apache-2.0, and
+web-push MPL-2.0. Their transitive and optional platform entries, including
+sharp optional libvips entries marked LGPL-3.0-or-later, are listed in
+licenses/LOCK_DEPENDENCY_INVENTORY.txt.
+
+The exact local native sharp evidence is recorded in
+licenses/sharp-libvips-LICENSES.md: sharp 0.35.5, the macOS arm64 sharp
+wrapper 0.35.5, and @img/sharp-libvips-darwin-arm64 1.3.4 carrying libvips
+8.18.7. Its inspected package README supplies the native component names,
+versions, license expressions, and attribution table. This confirms the
+macOS host package only; it must not be used as evidence for the Linux package
+inside the Docker image. The exact full per-library notices for the native
+bundle are **待核** before shipping node_modules or another native object.
+
+web-push is MPL-2.0; its short package LICENSE/notice is not the complete
+license text. The complete standard MPL-2.0 text is supplied in
+licenses/MPL-2.0.txt.
+
+backend/ contains a wrapper for externally supplied ffmpeg/ffprobe; it does not
+include an FFmpeg binary. If a release image, installer, or app bundle adds
+FFmpeg or any codec library, its exact build configuration and corresponding
+source/notices must be added separately. The wrapper source alone does not
+grant rights to an external FFmpeg distribution.
+
+The Dockerfile does add an independent FFmpeg binary: its `media-runtime`
+stage installs `ffmpeg` and `libheif-examples` on `node:22-bookworm-slim`.
+The HEIF tools use the Debian package notice in /usr/share/doc/libheif-examples/copyright. The Debian
+package version, repository snapshot, architecture, configure flags, and
+`/usr/share/doc/ffmpeg/copyright` were not available in this offline audit;
+see licenses/DEBIAN-FFMPEG-IMAGE-RECORD.md. The local Homebrew FFmpeg 9.0.2
+summary is not evidence for this image and must not be substituted for its
+package notice or source offer.
+
+iOS, MPVKit, and FFmpeg-linked player
+-------------------------------------
+
+ios/NWEBApp/NWEBApp.xcodeproj/project.pbxproj links product MPVKit. The
+repository, version, and exact revision are pinned in the checked-in
+`ios/NWEBApp/NWEBApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`;
+they are referenced there rather than duplicated in this notice.
+
+The local checkout README and LICENSE say MPVKit (the non-GPL product) and its
+LGPL bundle are LGPL v3. The package exposes a separate MPVKit-GPL product;
+ios/NWEBApp does not reference that product. The payload copies the package's
+license terms verbatim in licenses/MPVKit-LGPL-3.0.txt and its selection/source
+note in licenses/MPVKit-README.md. The checked-out LICENSE is a package-supplied
+LGPL-terms text rather than a complete standalone reproduction of every
+standard LGPL/GPL clause; a final binary release must supply the complete
+applicable LGPL/GPL texts and corresponding source offer as required.
+
+The inspected b2 app archive contains these framework paths:
+
+Libmpv, Libavcodec, Libavdevice, Libavfilter, Libavformat, Libavutil,
+Libswresample, Libswscale, Libass, Libbluray, Libdav1d, Libdovi, Libfreetype,
+Libfribidi, Libharfbuzz, Libplacebo, Libshaderc_combined, Libuavs3d,
+Libuchardet, Libunibreak, Libcrypto, Libssl, gmp, gnutls, hogweed, lcms2,
+and nettle.
+
+This framework list is evidence of linked components, not a substitute for
+each component's upstream notice. The offline MPVKit checkout contains the
+MPVKit license and Package.swift but no generated third-party notice bundle for
+all prebuilt XCFramework dependencies.
+
+The actual linkage was checked separately. The iOS-arm64 SwiftPM slices are
+Mach-O `ar` archives containing object members, and the FFmpeg build script
+uses `--disable-shared --enable-static --enable-version3`; they are statically
+linked into the app executable. In the inspected b2 archive, `dyld_info` for
+NWEBApp lists only Apple system libraries and no `@rpath/Lib*.framework`
+dependency, while the 30 MB executable contains mpv/FFmpeg source strings.
+The roughly 52 KB `MH_DYLIB` files left in `NWEBApp.app/Frameworks/` have no
+code-bearing text and zero symbols, so they are embedded dynamic stubs/copy
+artifacts, not a replaceable copy of the player code. Replacing those files
+alone cannot satisfy a relink request. Full evidence and the source/relink
+route are in licenses/MPVKit-LINKAGE-AND-RELINK.md.
+
+Actual target/configuration evidence (local)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* The checked-in iOS project product is MPVKit, not MPVKit-GPL.
+* MPVKit Package.swift maps non-GPL _MPVKit to Libmpv and _FFmpeg; the
+  separate GPL target maps to Libmpv-GPL and _FFmpeg-GPL.
+* The MPVKit Makefile exposes enable-gpl as an explicit opt-in build target.
+  No invocation of that target is present in the public iOS project.
+* The local app archive contains the non-suffixed framework names above; it
+  does not contain Libmpv-GPL or Libav*-GPL framework products. SwiftPM
+  workspace-state may still cache both target families because the package
+  manifest declares both; cached GPL artifacts are not evidence that NWEBApp
+  links them.
+* strings on selected Libmpv/FFmpeg binaries found no embedded enable-gpl,
+  GPL, or configure banner, and otool -L shows the selected framework as
+  self-contained against system libraries. This is negative evidence only:
+  stripped prebuilt binaries do not preserve the exact configure command.
+  LGPL is therefore confirmed at MPVKit bundle level by its local README/LICENSE
+  and target selection, while exact FFmpeg configure flags remain unverified
+  offline.
+
+Selected manifest libraries and license evidence
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* Bundle-level LGPL-3.0 is locally confirmed for MPVKit, libmpv, and the
+  non-GPL FFmpeg bundle (Libavcodec, Libavdevice, Libavfilter, Libavformat,
+  Libavutil, Libswresample, Libswscale).
+* The non-GPL _FFmpeg target selects Libass, Libbluray, Libdav1d, Libdovi,
+  Libfreetype, Libfribidi, Libharfbuzz, Libplacebo, Libshaderc_combined,
+  Libuavs3d, Libuchardet, Libunibreak, Libcrypto, Libssl, gmp, gnutls,
+  hogweed, lcms2, nettle, and static MoltenVK. Their component license text
+  is not present in the offline MPVKit checkout; exact copyright/license
+  expressions must be collected from exact artifacts before app distribution.
+  They are not silently inferred from library names.
+
+Candidate expressions from local SPDX metadata
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The following are candidate expressions from local Homebrew SPDX files. Their
+package versions are shown to make the evidence auditable, but none of these
+Homebrew installations is the locked MPVKit XCFramework. Every line below is
+therefore candidate metadata, not proof of the license of the linked binary;
+the SPDX files generally report licenseDeclared=NOASSERTION.
+
+MPVKit manifest target/release       local candidate expression                 status
+Libmpv / FFmpeg n9.0.2              LGPL-3.0 bundle claim in MPVKit README      bundle-level only; exact flags unknown
+Libass 0.17.5                       ISC (libass SPDX 0.17.5)                    candidate; artifact not independently read
+Libfreetype 0.17.5                  FTL (FreeType SPDX 2.14.3/2.15.0)           candidate; artifact version differs
+Libfribidi 0.17.5                   GPL-2.0-or-later AND LGPL-2.1-or-later      candidate; JASSUB uses LGPL-2.1-or-later
+Libharfbuzz 0.17.5                 MIT (HarfBuzz SPDX 14.5/15.1)               candidate; artifact version differs
+Libunibreak 0.17.5                  Zlib (libunibreak SPDX 8.0)                  candidate; artifact version differs
+Libbluray 1.4.0                     LGPL-2.1-or-later (SPDX 1.5.0)                candidate; artifact version differs
+Libdav1d 1.5.3                      BSD-2-Clause (SPDX 1.5.4)                    candidate; artifact version differs
+Libplacebo 7.360.1                  LGPL-2.1-or-later (SPDX 7.360.1)             candidate; exact artifact still not read
+Libshaderc_combined 2025.5.0        Apache-2.0 (SPDX 2026.4)                    candidate; artifact version differs
+gmp v6.2.1 (per MPVKit scripts)      LGPL-3.0-or-later OR GPL-2.0-or-later        confirmed from upstream README; see MPVKit-BUILD-RECORD.md
+nettle 4.0                          GPL-2.0-or-later OR LGPL-3.0-or-later        candidate; same version, build differs
+gnutls 3.8.11                       LGPL-2.1-or-later AND GPL-3.0-only           candidate; SPDX is 3.8.13
+Libcrypto / Libssl 3.3.5            Apache-2.0 (OpenSSL 3.6.4 SPDX)              candidate; artifact version differs
+lcms2 2.17.0                        no local SPDX candidate                     unresolved
+Libdovi 3.3.2                       no local SPDX candidate                     unresolved
+Libuavs3d 1.2.1-fix                 no local SPDX candidate                     unresolved
+Libuchardet 0.0.8                   no local SPDX candidate                     unresolved
+MoltenVK 1.4.2                      no local SPDX candidate                     unresolved
+
+The local Homebrew FFmpeg 9.0.2 SPDX concludes GPL-3.0-or-later because that
+different build includes GPL components such as x264/x265. It is intentionally
+not used as evidence that MPVKit's non-GPL n9.0.2 artifacts are GPL. The local
+standard LGPL-3.0/GPL-3.0 text files are included only as license documents;
+the exact MPVKit binary configuration remains a separate evidence question.
+
+A source-only release may include app source and the pinned package reference,
+but must not claim all binary dependency sources are included here. Distributing
+the built iOS app requires the LGPL notice, a corresponding source or valid
+written source offer for the exact MPVKit/FFmpeg-linked build, and a relink or
+replace path consistent with LGPL v3. Selecting any *-GPL MPVKit/FFmpeg product
+would change the conclusion and requires a separate GPL review. It was not
+selected in the checked-in NWEBApp project.
+
+License and release conclusion
+------------------------------
+
+For the current public source payload, bundled browser assets, editor, Lucide
+package, and copied Memos schema retain public attributions and full local
+notices. The two lockfile inventories are complete and distinguish
+optional/build-only entries from runtime evidence.
+
+The original NWEB source is Apache-2.0 under the repository's LICENSE and
+README. Third-party files retain their own licenses and notices; the Apache-
+2.0 project license does not replace or relicense them. A linked build must
+satisfy every applicable dependency condition, including any GPL component in
+the selected build. No third-party copyright or attribution is assigned to
+NWEB.
+
+This checkout already includes prebuilt JASSUB WebAssembly and font assets.
+Offering the checkout itself distributes those files. The JASSUB corresponding
+source and replacement requirements above therefore also apply when offering
+the repository with its current contents. The iOS XCFrameworks and server
+FFmpeg executable are separate build/deployment inputs. For linked iOS or packaged server distributions, acceptance is
+CONDITIONAL on exact notices/source offers for MPVKit binary dependencies, any
+shipped FFmpeg executable, selected sharp/libvips runtime, and any installed
+node_modules. No third-party copyright should be removed or replaced with a
+project brand; private identities are not being assigned third-party rights.
+
+
+Web build dependency
+--------------------
+Pillow resizes the selected brand icon during the web build. The locally verified
+version is Pillow 11.3.0, whose installed distribution declares MIT-CMU. Its
+license is reproduced in licenses/Pillow-LICENSE.txt. The generated client does
+not bundle the Python package.
+
+
+Supplement 2026-11-22 (online verification)
+-------------------------------------------
+
+The items marked candidate/待核 above were re-checked against upstream sources.
+Where a conclusion is stated here it supersedes the earlier "unknown".
+
+1. iOS MPVKit / FFmpeg. Exact build inputs, configure options, pinned component
+   versions, source repositories and licenses are in licenses/MPVKit-BUILD-RECORD.md
+   (MPVKit 1.1.0-n9.0.2, revision 98c3453e252922e3136422da3fbb2e341ed9edc8).
+   The FFmpeg bundle is built with --enable-version3, without --enable-gpl and
+   without --enable-nonfree (LGPL-3.0-or-later). The "exact flags unknown" caveat
+   above is resolved from the build scripts at that revision; the binaries
+   themselves were not rebuilt. mpv itself says its -Dgpl=false switch does not by
+   itself create an LGPL grant, so the LGPL claim for the bundle rests on MPVKit's
+   statement and its build scripts.
+
+2. JASSUB / FriBidi. Source revision, submodule commits, FriBidi copyright lines and
+   replacement route are in licenses/JASSUB-SOURCE.md. The corresponding source
+   for the LGPL-2.1-or-later component is https://github.com/fribidi/fribidi at
+   commit 68162babff4f39c4e2dc164a5e825af93bda9983 (v1.0.16).
+
+3. Docker image FFmpeg. The Debian bookworm `ffmpeg` package is built with
+   --enable-gpl: its binaries are GPL-2.0-or-later (GPL-3.0-or-later for the
+   flavour linked with Apache-2.0 libraries), not LGPL. Version, configure flags
+   and the package copyright file are in licenses/DEBIAN-FFMPEG-IMAGE-RECORD.md.
+   NWEB runs these as separate processes and does not link them; anyone who
+   publishes an image containing them must keep the package notices and offer
+   the matching Debian source (7:5.1.9-0+deb12u1 on the evidence date).
+   libheif-examples is Debian source package libheif 1.15.1-1+deb12u1.
+
+4. sharp / libvips in the image. The image installs @img/sharp-libvips-linux-x64
+   or -arm64 1.3.4 (libvips 8.18.7, LGPL-3.0-or-later); component versions and the
+   license table (including libxml2, MIT) are in licenses/sharp-libvips-LICENSES.md.
+   Source: https://github.com/lovell/sharp-libvips tag v1.3.4.
+
+5. Source availability for copyleft components in this checkout:
+   * JASSUB WebAssembly (LGPL-2.1-or-later FriBidi, FTL-or-GPL FreeType): see 2.
+   * elkjs 0.12.1 inside the Mermaid bundle (EPL-2.0 OR GPL-3.0-or-later; used
+     here under EPL-2.0): the elkjs source is https://github.com/kieler/elkjs
+     (tag 0.12.1, commit 624ae90aa37110033a8af59c5ccbb292708b4317), the layout
+     engine is Eclipse ELK, https://github.com/eclipse-elk/elk (release 0.12.x).
+     Under EPL-2.0 section 3 the executable form must be accompanied by a
+     statement of where the source is available: this paragraph is that statement.
+     The license text shipped with the package is licenses/EPL-2.0-elkjs-LICENSE.md.
+   * web-push (MPL-2.0): the source is https://github.com/web-push-libs/web-push;
+     MPL-2.0 covers its files only; NWEB code that merely calls it stays under
+     Apache-2.0.
+   * LGPL libraries in sharp-libvips and MPVKit: see 1 and 4.
+
+6. Developer (separate repository digitaq-developer): the MIT texts of http_ece
+   1.2.1 (Martin Thomson, from github.com/martinthomson/encrypted-content-encoding)
+   and proxy-agent-negotiate 1.1.0 (Nathan Rajlich, same text as sibling packages
+   in github.com/TooTallNate/proxy-agents) are already in that repository's
+   licenses/ directory; compared on 2026-11-22 with the upstream LICENSE files,
+   identical.

@@ -1,0 +1,5 @@
+{
+ "en":{"photos.phoneSync.localActionBusy":"This photo is being removed from your phone. Try again later."},
+ "zh":{"photos.phoneSync.localActionBusy":"这张正在从手机上清理，稍后再试"},
+ "ja":{"photos.phoneSync.localActionBusy":"この写真はスマートフォンから削除中です。しばらくしてからお試しください。"}
+}

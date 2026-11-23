@@ -1,0 +1,231 @@
+
+/* ===== NWEB Glass 基准 v3 =====
+   对照物：Demo 2026-11-11 提供的 iPhone Duo「照片」五张真机截图（外屏竖／横、内屏竖／横、内屏横向二分）。
+   布局依据：Apple HIG「Designing for iPhone Duo」Vertical controls。 */
+:root{
+  --fill:.16; --ink:#000; --ink2:rgba(60,60,67,.6); --page:#fff; --accent:#0a84ff; --sel:rgba(120,120,128,.16);
+  --edge:rgba(255,255,255,.28); --shadow:0 2px 12px rgba(0,0,0,.14);
+  --blur:20px; --ctl:44px; --rail:0px; --gap:2px;
+  /* 安全区：状态条、灵动岛、底部横条。控件不进去，只有滚动的内容能从下面穿过。--sim-* 由外壳的 ?dqsafe= 传入 */
+  --st:max(env(safe-area-inset-top),var(--sim-t,0px)); --sr:max(env(safe-area-inset-right),var(--sim-r,0px)); --sb:max(env(safe-area-inset-bottom),var(--sim-b,0px)); --sl:max(env(safe-area-inset-left),var(--sim-l,0px));
+  /* 顶部控件的起点：有状态条就紧贴状态条下缘（对照官方模拟器，按钮中心在状态条下约 24 点），没有就离顶 14 点 */
+  --top:max(var(--st),14px);
+}
+@media (prefers-color-scheme:dark){:root{--fill:.14; --ink:#fff; --ink2:rgba(235,235,245,.6); --page:#000; --accent:#3b9bff; --sel:rgba(120,120,128,.36); --edge:rgba(255,255,255,.14); --shadow:0 2px 12px rgba(0,0,0,.5)}
+  .glass{background:rgba(58,58,62,var(--fill)) !important}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font:17px/1.3 -apple-system,"SF Pro Text","PingFang SC","Hiragino Sans","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);background:var(--page);overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+/* ---------- 内容：照片网格铺满到边，右侧给竖栏让出一列 ---------- */
+/* 应用外框：页面本身不滚动，内容区自己滚。外框可以比视口宽（--total），多出来的部分画进 Duo 外屏右侧那一列。 */
+html,body{overflow:hidden}
+#app{position:absolute;top:0;left:0;height:100%;width:var(--total,100%);overflow:hidden;touch-action:pan-y}
+main{position:absolute;top:0;bottom:0;left:0;right:var(--rail);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--sb) + 104px);overscroll-behavior:contain}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+.grid i{aspect-ratio:1;display:block}
+@media (min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:640px) and (orientation:landscape){.grid{grid-template-columns:repeat(5,1fr)}}
+.c1{background:linear-gradient(150deg,#b3261e,#ff8a00 55%,#ffd54a)}.c2{background:linear-gradient(200deg,#7a1c12,#e2491f 50%,#f6b23c)}.c3{background:linear-gradient(160deg,#cfd8dc,#90a4ae 60%,#eceff1)}.c4{background:linear-gradient(140deg,#8d6e63,#d7ccc8 55%,#fff3e0)}.c5{background:linear-gradient(210deg,#3e2723,#6d4c41 55%,#bcaaa4)}.c6{background:linear-gradient(170deg,#f48fb1,#fce4ec 60%,#b3e5fc)}.c7{background:linear-gradient(190deg,#263238,#455a64 60%,#b0bec5)}.c8{background:linear-gradient(130deg,#e65100,#ffb74d 60%,#fff8e1)}.c9{background:linear-gradient(200deg,#1b5e20,#81c784 60%,#f1f8e9)}
+/* 顶部滚动边缘：渐变模糊。最上面最糊，越往下越清，到副标题下缘（安全区 + 78 点）为止几乎不糊。
+   做法：四层叠加，每层只糊一点，遮罩一层比一层短，叠起来就是从上到下由强到弱。 */
+.edge{position:absolute;z-index:5;top:0;left:0;right:var(--rail);height:calc(var(--top) + 64px);pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.16),rgba(0,0,0,.07) 55%,rgba(0,0,0,0))}
+.edge i{position:absolute;inset:0;display:block}
+.edge i:nth-child(1){-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);-webkit-mask:linear-gradient(180deg,#000 60%,transparent);mask:linear-gradient(180deg,#000 60%,transparent)}
+.edge i:nth-child(2){-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-mask:linear-gradient(180deg,#000 35%,transparent 75%);mask:linear-gradient(180deg,#000 35%,transparent 75%)}
+.edge i:nth-child(3){-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask:linear-gradient(180deg,#000 15%,transparent 50%);mask:linear-gradient(180deg,#000 15%,transparent 50%)}
+.edge i:nth-child(4){-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask:linear-gradient(180deg,#000,transparent 30%);mask:linear-gradient(180deg,#000,transparent 30%)}
+/* 底部同样的渐变模糊：只在底部有控件（标签栏在下方）时出现，上下颠倒着用同一套层。竖栏布局、或控件让位退出去时不显示 */
+.edge.bot{top:auto;bottom:0;height:calc(var(--sb) + 96px);transform:scaleY(-1);transition:opacity .18s}
+/* 矮屏（网页高度不到 850 点，控件会滚动隐藏的那种）底部不做渐变模糊 */
+html.rail .edge.bot,html.short .edge.bot{display:none}
+.title{position:absolute;z-index:6;top:calc(var(--top) + 8px);left:calc(var(--sl) + 20px);color:#000;pointer-events:none;transition:color .2s}
+/* 不在玻璃里、直接压在内容上的文字加 .tone，和玻璃里的字一样按背景明暗切换黑白 */
+.tone.on-dark{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.title b{display:block;font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-.01em}.title small{font-size:15px;font-weight:600}
+/* ---------- 玻璃材质 ---------- */
+.glass{position:relative;color:var(--ink);background:rgba(255,255,255,var(--fill));
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(190%);backdrop-filter:blur(var(--blur)) saturate(190%);
+  box-shadow:var(--shadow), inset 0 0 0 .5px var(--edge), inset 0 .5px 0 rgba(255,255,255,.45);
+  transition:transform .26s cubic-bezier(.2,1.3,.4,1)}
+/* 所有玻璃控件同一种通透材质（Demo 2026-11-12 定，以「选择」按钮为准）；.on-photo 只把字换成白色 */
+.glass.on-photo,.glass.on-dark{color:#fff}
+.glass.on-dark .tabs button[aria-selected=true],.glass.on-dark button[aria-selected=true]{color:#6cb6ff}
+.glass{transition:transform .26s cubic-bezier(.2,1.3,.4,1),color .2s}
+.press:active{transform:scale(1.06)}
+.cap{border-radius:999px}
+.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+.round{width:var(--ctl);height:var(--ctl);border-radius:50%;display:grid;place-items:center;flex:none}
+.txt{height:var(--ctl);padding:0 18px;font-weight:600;display:grid;place-items:center;flex:none}
+/* ---------- 横向的栏：普通 iPhone、iPad、Duo 内屏竖向 ---------- */
+.top{position:absolute;z-index:10;top:var(--top);right:calc(var(--sr) + 16px);display:flex;gap:10px;align-items:center}
+.bar{position:absolute;z-index:10;left:calc(var(--sl) + 16px);right:calc(var(--sr) + 16px);bottom:calc(var(--sb) + 14px);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.bar>*{pointer-events:auto}
+.tabs{display:flex;padding:4px;position:relative;--i:0;--n:2}
+.tabs button{width:86px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;border-radius:999px;position:relative;z-index:1}
+.tabs button[aria-selected=true]{color:var(--accent)}
+.pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n));border-radius:999px;background:var(--sel);transform:translateX(calc(var(--i)*100%));transition:transform .36s cubic-bezier(.2,1.2,.35,1)}
+.bar .round{position:absolute;right:0;width:56px;height:56px}
+/* ---------- 竖向的栏：Duo 外屏（横竖）、Duo 内屏横向、Fold 展开屏 ----------
+   右侧留出一整列（内容不伸到它下面）。自上而下：工具栏按钮（从右上角起，不给系统控件留空）→ 标签栏 → 搜索。带文字的按钮留在内容区右上角。 */
+/* 由脚本给 <html> 加 .rail。Demo 2026-11-12 定：控件右置只在 Duo 内屏竖向、Fold 8 内外屏竖向生效；
+   Duo 外屏和内屏横向右侧那一列归系统，网页点不到，所以走普通布局。 */
+html.rail{--rail:84px}
+html.rail main{padding-bottom:0}
+html.rail .top{right:calc(var(--rail) + 14px)}
+html.rail .top .round{position:absolute;right:auto;left:calc(100% + 14px + (84px - var(--ctl))/2);top:0}
+html.rail .bar{left:auto;right:calc(var(--sr) + 18px);bottom:calc(var(--sb) + 22px);width:var(--ctl);flex-direction:column;gap:14px}
+html.rail .tabs{flex-direction:column;width:var(--ctl);padding:3px}
+html.rail .tabs button{width:auto;height:54px;font-size:0;gap:0}
+html.rail .pill{left:3px;right:3px;width:auto;top:3px;bottom:auto;height:54px;transform:translateY(calc(var(--i)*100%))}
+html.rail .bar .round{position:static;width:var(--ctl);height:var(--ctl)}
+/* ---------- 滚动隐藏：普通布局下网页高度不到 850 点时（Duo 外屏竖向 678 算，17 Pro 竖向 874 不算），向下滚动控件就地隐藏，停住不回来，向上滚动才回来 ---------- */
+.top,.bar{transition:opacity .18s}
+/* 让位＝就地隐藏（淡出、不可点），不滑出屏幕 */
+html.away:not(.rail) .top,html.away:not(.rail) .bar,html.away:not(.rail) .menu{opacity:0}
+html.away:not(.rail) .top,html.away:not(.rail) .top *,html.away:not(.rail) .bar *{pointer-events:none}
+/* ================= NWEB 导航骨架 v3 =================
+   照 iPadOS / iPhone Duo「文件」App 的动态标签栏（Demo 2026-11-12 定）。一份导航数据四种摆法：
+   1. 底部标签栏：网页宽 ≤644 点（iPad mini 上量到的窗口宽度）。
+   2. 折叠屏竖向（html.fp：Duo 内屏竖向、Fold 8 内外屏竖向）：底部标签栏＋左上角边栏按钮，边栏悬浮、不能固定。
+      （Demo 2026-11-12 01:57 定，取代这套骨架里原来的右侧竖栏；「图库」那类简单页面仍用竖栏。）
+   3. 上方栏：宽 >644。胶囊居中浮在顶部：最左是边栏按钮，后面是一级项目。
+      按边栏按钮 → 边栏从左边贴边滑出盖住内容，其余变暗；点暗处或选了一项 → 收起，变回上方栏。不能固定。
+   4. 固定边栏：横向且宽 ≥890（html.pin；Duo 内屏横向 891 算）。边栏默认展开、和内容并排；按钮收起后变回上方栏。
+   用这套骨架的 App 不放「图库」那种左上角大标题＋副标题（两者互斥）：当前位置写在顶行的行内标题里，点它换二级视图。 */
+:root{--sw:0px;--hd:calc(var(--top) + var(--ctl) + 12px)}
+/* 搜索平时是顶行里的一个圆玻璃按钮；按下才展开成一条玻璃胶囊搜索框（html.finding），内容跟着下移 */
+html.finding{--hd:calc(var(--top) + var(--ctl) + 56px)}
+.tabs button{width:76px}
+.tbar,.side,.shade{display:none}
+main{padding-top:var(--hd);padding-left:var(--sw);transition:padding-left .3s cubic-bezier(.3,.9,.3,1),padding-top .26s cubic-bezier(.3,.9,.3,1)}
+.edge:not(.bot){height:calc(var(--hd) + 10px);left:var(--sw)}
+/* 内容多是白底，顶部和底部的压暗减到很轻，不然白页上会发灰 */
+.edge{background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,0)) !important}
+.top{left:calc(var(--sl) + var(--sw) + 16px);justify-content:flex-start;transition:left .3s cubic-bezier(.3,.9,.3,1),opacity .18s}
+.top .grow{flex:1}
+#sbtn{display:none}html.fp #sbtn{display:grid}
+#ttl{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:700;height:var(--ctl);padding:0 4px;white-space:nowrap}
+#ttl i{width:20px;height:20px;border-radius:50%;background:var(--sel);display:grid;place-items:center}#ttl i .ic{width:14px;height:14px;stroke-width:2.4}
+.find{position:absolute;z-index:10;top:calc(var(--top) + var(--ctl) + 8px);left:calc(var(--sl) + var(--sw) + 16px);right:calc(var(--sr) + 16px);height:40px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;
+  opacity:0;pointer-events:none;transform-origin:calc(100% - 96px) -26px;transform:scale(.12,.5);transition:left .3s cubic-bezier(.3,.9,.3,1),opacity .16s,transform .3s cubic-bezier(.2,1.15,.35,1)}
+html.finding .find{opacity:1;pointer-events:auto;transform:none}
+.find input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;color:inherit}.find input::-webkit-search-cancel-button{display:none}.find input::placeholder{color:inherit;opacity:.55}
+.find .ic{width:19px;height:19px}.find button{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;opacity:.6}
+html.rail .find{right:calc(var(--rail) + 14px)}
+html.away:not(.rail) .find{opacity:0 !important;pointer-events:none !important}
+.menu{position:absolute;z-index:21;top:calc(var(--top) + var(--ctl) + 2px);left:calc(var(--sl) + var(--sw) + 16px);min-width:210px;border-radius:24px;padding:6px;transform-origin:0 0;transition:opacity .16s,transform .2s cubic-bezier(.2,1.2,.4,1)}
+html.fp .menu{left:calc(var(--sl) + 16px + var(--ctl) + 10px)}
+.menu[hidden]{display:block;opacity:0;transform:scale(.9);pointer-events:none}
+.menu button{display:flex;width:100%;height:44px;padding:0 14px;align-items:center;justify-content:space-between;border-radius:18px;font-size:17px}
+.menu button:active{background:var(--sel)}.menu button .ic{width:20px;height:20px;visibility:hidden}.menu button[aria-checked=true] .ic{visibility:visible}
+/* ---- 上方栏 ---- */
+html.topbar .bar,html.topbar .edge.bot{display:none}
+html.topbar main{padding-bottom:calc(var(--sb) + 24px)}
+html.topbar .tbar{display:flex;position:absolute;z-index:10;top:var(--top);left:50%;transform:translateX(-50%);height:var(--ctl);padding:4px;gap:2px;align-items:center;transition:opacity .2s,transform .3s cubic-bezier(.3,.9,.3,1)}
+.tbar button{height:36px;padding:0 16px;border-radius:18px;font-weight:600;white-space:nowrap}
+.tbar button.sb{width:40px;padding:0;display:grid;place-items:center}.tbar button.sb .ic{width:20px;height:20px}
+.tbar button[aria-selected=true]{background:var(--sel);color:var(--accent)}
+.glass.on-dark.tbar button[aria-selected=true]{color:#6cb6ff}
+/* ---- 边栏：贴着左边、通高，材质比小控件实（照「文件」App） ---- */
+html.sidecap .side{display:flex;flex-direction:column;position:absolute;z-index:16;left:0;top:0;bottom:0;width:calc(min(330px,82vw) + var(--sl));border-radius:0;
+  padding:calc(max(var(--st),10px) + 58px) 12px calc(var(--sb) + 12px) calc(var(--sl) + 12px);
+  transform:translateX(-102%);pointer-events:none;transition:transform .34s cubic-bezier(.3,.9,.3,1)}
+.glass.side{background:rgba(233,237,243,.82) !important;color:#000;box-shadow:.5px 0 0 rgba(0,0,0,.12) !important}
+@media (prefers-color-scheme:dark){.glass.side{background:rgba(38,38,42,.82) !important;color:#fff}}
+html.sidecap.side-open .side{transform:none;pointer-events:auto}
+html.topbar.side-open .tbar{opacity:0;pointer-events:none;transform:translateX(-50%) scale(.94)}
+html.sidecap .shade{display:block;position:absolute;z-index:15;inset:0;background:rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .3s}
+html.sidecap.side-open:not(.pin) .shade{opacity:1;pointer-events:auto}
+html.pin .side{z-index:11;width:calc(min(300px,34vw) + var(--sl))}
+html.pin.side-open{--sw:min(300px,34vw)}
+.side .hb{position:absolute;right:12px;top:max(var(--st),10px);display:flex;gap:8px}
+.side nav{flex:1;overflow-y:auto;scrollbar-width:none}
+.sec{display:flex;width:100%;align-items:center;justify-content:space-between;height:40px;padding:0 12px;margin-top:8px;font-size:15px;font-weight:600;opacity:.5}
+.sec .ic{width:18px;height:18px;transition:transform .2s}.sec[aria-expanded=false] .ic{transform:rotate(-90deg)}
+.rows[hidden]{display:none}
+.rows button,.side .foot{display:flex;width:100%;align-items:center;gap:14px;height:44px;padding:0 12px;border-radius:22px;font-size:17px;text-align:left}
+.rows button .ic,.side .foot .ic{color:var(--accent);stroke-width:1.7}
+.rows button[aria-current=page]{background:rgba(120,120,128,.2);font-weight:600}
+/* ================= 内容 ================= */
+.pad{padding:8px 16px 0}
+.sub{font-size:13px;color:var(--ink2);padding:0 16px 10px}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:22px 14px;padding:8px 16px}
+.fd{text-align:center;font-size:14px}.fd i{display:block;aspect-ratio:1.24;border-radius:14px 14px 12px 12px;margin:0 auto 8px;width:78%;position:relative;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
+.fd i:before{content:"";position:absolute;left:0;top:-7px;width:42%;height:12px;border-radius:7px 7px 0 0;background:inherit;filter:brightness(.92)}
+.fd small{display:block;color:var(--ink2);font-size:12px;margin-top:2px}
+.hero{padding:8px 16px;display:grid;justify-items:center;gap:10px}.hero i{display:block;width:min(100%,560px);aspect-ratio:3/4;max-height:calc(100vh - var(--hd) - 150px);border-radius:26px}.hero div{display:flex;gap:12px;align-items:center;color:var(--ink2);font-size:15px}
+.hero button{width:var(--ctl);height:var(--ctl);border-radius:50%;background:var(--sel);display:grid;place-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px 14px;padding:8px 16px}
+.vc i{display:block;aspect-ratio:16/9;border-radius:16px;position:relative}.vc i b{position:absolute;right:8px;bottom:8px;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:8px}
+.vc h3{margin:8px 2px 2px;font-size:16px;font-weight:600;line-height:1.25}.vc p{margin:0 2px;font-size:13px;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 12px}.chips button{height:34px;padding:0 14px;border-radius:17px;background:var(--sel);font-size:15px}.chips button[aria-pressed=true]{background:var(--accent);color:#fff}
+.feed{column-width:300px;column-gap:14px;padding:8px 16px}
+.post{break-inside:avoid;margin:0 0 14px;padding:14px;border-radius:22px;background:rgba(120,120,128,.1)}
+.post header{display:flex;align-items:center;gap:10px;margin-bottom:8px}.post header i{width:36px;height:36px;border-radius:50%;flex:none}.post header b{font-size:15px}.post header small{display:block;font-size:12px;color:var(--ink2);font-weight:400}
+.post p{margin:0 0 10px;font-size:16px;line-height:1.45}.post .ph{display:grid;gap:4px;border-radius:14px;overflow:hidden;margin-bottom:10px}.post .ph.two{grid-template-columns:1fr 1fr}.post .ph i{display:block;aspect-ratio:4/3}.post .ph.two i{aspect-ratio:1}
+.post footer{display:flex;gap:18px;color:var(--ink2);font-size:13px}.post footer span{display:flex;align-items:center;gap:5px}.post footer .ic{width:18px;height:18px;stroke-width:1.7}
+.empty{display:grid;justify-items:center;gap:6px;padding:18vh 24px 0;text-align:center}.empty .ic{width:44px;height:44px;opacity:.4;stroke-width:1.5}.empty b{font-size:20px}.empty span{color:var(--ink2);font-size:15px}
+/* ================= 操作界面 =================
+   选择模式、搜索过滤、看图、看视频、动态详情、发动态、设置、确认框。都叠在 #ov 这一层里：
+   .pg 是推进来的整页（左上角返回），.sheetwrap 是弹出的面板（手机从底部升起，宽屏居中），.alert 是确认框。 */
+[data-it]{cursor:pointer}
+.grid i,.vc i,.fd i{position:relative}
+html.sel [data-it] i:after,html.sel .grid i[data-it]:after{content:"";position:absolute;right:8px;bottom:8px;top:auto;left:auto;width:24px;height:24px;border-radius:50%;border:1.5px solid #fff;background:rgba(0,0,0,.18);box-shadow:0 0 0 .5px rgba(0,0,0,.2);filter:none}
+html.sel [data-it].on i:after,html.sel .grid i[data-it].on:after{border-color:#fff;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/16px no-repeat}
+html.sel [data-it].on i,html.sel .grid i[data-it].on{opacity:.72}
+.selbar{display:none}
+html.sel .selbar{display:flex;position:absolute;z-index:12;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 14px);padding:4px;gap:2px}
+html.sel .bar,html.sel .tbar,html.sel #fbtn,html.sel .fab{display:none !important}
+.selbar button{width:76px;height:54px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600}
+.selbar button:disabled{opacity:.35}.selbar button.red{color:#ff3b30}
+.fab{position:absolute;z-index:10;right:calc(var(--sr) + 16px);bottom:calc(var(--sb) + 86px);width:52px;height:52px}
+html.topbar .fab{bottom:calc(var(--sb) + 20px)}
+.fab[hidden]{display:none}
+.ov{position:absolute;inset:0;z-index:30;pointer-events:none}.ov>*{pointer-events:auto}
+@keyframes pgin{from{transform:translateX(100%)}to{transform:none}}@keyframes shin{from{transform:translate(-50%,100%)}to{transform:translate(-50%,0)}}@keyframes fdin{from{opacity:0}to{opacity:1}}@keyframes popin{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%)}}
+.pg{position:absolute;inset:0;background:var(--page);overflow-y:auto;padding:var(--hd) 0 calc(var(--sb) + 110px);animation:pgin .3s cubic-bezier(.3,.9,.3,1)}
+.pg.dark{background:#000;color:#fff;padding:0;overflow:hidden}
+.ptop{position:absolute;z-index:3;top:var(--top);left:calc(var(--sl) + 16px);right:calc(var(--sr) + 16px);display:flex;align-items:center;gap:10px}.ptop b{font-size:17px}.ptop .grow{flex:1}
+.pg .ptop{position:fixed}
+.vw{position:absolute;inset:0;display:grid;place-items:center}.vw i{display:block;width:min(100%,calc((100vh - 220px)*.75));aspect-ratio:3/4;border-radius:6px}
+.pbar{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 16px);display:flex;gap:6px;padding:4px}
+.pbar button{width:52px;height:46px;border-radius:999px;display:grid;place-items:center}.pbar button[aria-pressed=true]{color:#ff375f}.pbar button[aria-pressed=true] .ic{fill:currentColor}
+.navb{position:absolute;z-index:3;top:50%;margin-top:-22px}.navb.l{left:calc(var(--sl) + 12px)}.navb.r{right:calc(var(--sr) + 12px)}
+.watch{display:grid;gap:18px;padding:0 16px;max-width:1180px;margin:0 auto}
+@media (min-width:900px){.watch{grid-template-columns:minmax(0,1fr) 320px}}
+.player{aspect-ratio:16/9;border-radius:20px;position:relative;overflow:hidden}
+.player .pp{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px}.player .pp .ic{width:28px;height:28px;fill:currentColor}
+.player .pc{position:absolute;left:12px;right:12px;bottom:12px;height:40px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.player .pc u{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35);position:relative}.player .pc u:after{content:"";position:absolute;left:0;top:0;bottom:0;width:32%;border-radius:2px;background:#fff}
+.watch h1{font-size:22px;margin:14px 0 4px}.watch .meta{color:var(--ink2);font-size:14px}.watch .desc{font-size:16px;line-height:1.5;margin:12px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts button{height:38px;padding:0 14px;border-radius:19px;background:var(--sel);display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px}.acts .ic{width:18px;height:18px}
+.rec h2{font-size:17px;margin:0 0 10px}.rec .vr{display:flex;gap:10px;margin-bottom:12px;cursor:pointer}.rec .vr i{flex:none;width:132px;aspect-ratio:16/9;border-radius:12px}.rec .vr b{font-size:15px;font-weight:600;display:block}.rec .vr small{color:var(--ink2);font-size:12px}
+.pd{max-width:680px;margin:0 auto;padding:0 16px}.pd .post{background:none;padding:0}.pd h2{font-size:15px;color:var(--ink2);margin:18px 0 8px;font-weight:600}
+.cm{display:flex;gap:10px;margin-bottom:14px}.cm i{flex:none;width:32px;height:32px;border-radius:50%}.cm b{font-size:14px}.cm small{color:var(--ink2);font-weight:400;margin-left:6px}.cm p{margin:2px 0 0;font-size:15px;line-height:1.4}
+.inbar{position:fixed;z-index:3;left:50%;transform:translateX(-50%);width:min(680px,calc(100% - 32px));bottom:calc(var(--sb) + 12px);height:50px;display:flex;align-items:center;gap:8px;padding:0 6px 0 16px}
+.inbar input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;color:inherit}.inbar input::placeholder{color:inherit;opacity:.55}
+.send{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}.send .ic{width:18px;height:18px}
+.sheetwrap{position:absolute;inset:0;background:rgba(0,0,0,.24);animation:fdin .2s}
+.sheet{position:absolute;left:50%;bottom:0;transform:translate(-50%,0);width:100%;max-height:88%;overflow-y:auto;border-radius:30px 30px 0 0;padding:0 0 calc(var(--sb) + 16px);animation:shin .32s cubic-bezier(.3,.9,.3,1)}
+.glass.sheet{background:rgba(246,246,248,.86) !important;color:#000}
+@media (prefers-color-scheme:dark){.glass.sheet{background:rgba(40,40,44,.86) !important;color:#fff}}
+@media (min-width:700px){.sheet{width:520px;bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:30px;animation:popin .24s cubic-bezier(.2,1.1,.4,1);padding-bottom:16px}}
+.sheet header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 12px 0 20px}.sheet header b{font-size:17px}
+.sheet header button{height:36px;padding:0 14px;border-radius:18px;font-weight:600;color:var(--accent)}
+.gt{font-size:13px;color:var(--ink2);margin:16px 32px 6px;font-weight:600}
+.grp{margin:0 16px;border-radius:20px;background:rgba(120,120,128,.12);overflow:hidden}
+.li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:0 16px;font-size:17px}.li+.li{box-shadow:inset 0 .5px 0 rgba(120,120,128,.3)}.li small{color:var(--ink2);font-size:15px}
+.sw{width:51px;height:31px;border-radius:16px;background:rgba(120,120,128,.32);position:relative;flex:none;transition:background .2s}.sw:after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .22s cubic-bezier(.3,1.2,.4,1)}
+.sw[aria-checked=true]{background:#34c759}.sw[aria-checked=true]:after{transform:translateX(20px)}
+.seg{display:flex;padding:2px;border-radius:10px;background:rgba(120,120,128,.16)}.seg button{height:30px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:600}.seg button[aria-pressed=true]{background:var(--page);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.sheet textarea{display:block;width:calc(100% - 32px);margin:4px 16px 0;min-height:140px;border:0;border-radius:20px;background:rgba(120,120,128,.12);padding:14px 16px;font:inherit;color:inherit;outline:0;resize:none}
+.alert{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:290px;border-radius:28px;padding:22px 16px 12px;text-align:center;animation:popin .22s cubic-bezier(.2,1.1,.4,1)}
+.glass.alert{background:rgba(246,246,248,.88) !important;color:#000}
+@media (prefers-color-scheme:dark){.glass.alert{background:rgba(40,40,44,.88) !important;color:#fff}}
+.alert b{font-size:17px;display:block}.alert p{margin:6px 0 16px;font-size:14px;color:var(--ink2)}.alert div{display:flex;gap:8px}.alert button{flex:1;height:46px;border-radius:23px;background:rgba(120,120,128,.16);font-weight:600}.alert button.red{background:#ff3b30;color:#fff}
+.toast{position:absolute;z-index:40;left:50%;transform:translateX(-50%);top:calc(var(--top) + 4px);height:40px;padding:0 18px;display:flex;align-items:center;font-weight:600;font-size:15px;animation:fdin .2s}
+.menu hr{border:0;height:.5px;background:rgba(120,120,128,.3);margin:4px 10px}
+@media (prefers-reduced-transparency:reduce){.glass{background:var(--page);-webkit-backdrop-filter:none;backdrop-filter:none}.glass.on-photo{background:rgba(0,0,0,.6)}.edge i{display:none}}
+@media (prefers-reduced-motion:reduce){.glass,.pill,.top,.bar{transition:none}.press:active{transform:none}}

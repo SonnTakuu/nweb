@@ -1,0 +1,149 @@
+<section class="lib-sec" data-g="2" data-title="分页与路径">
+<h2>分页与路径</h2><p class="lead">告诉人「这是第几张、第几页」和「我在第几层」。分页圆点和上一张下一张管同一层里的翻页；路径和返回管上下层。</p>
+
+<article class="demo"><h3>分页圆点</h3><p class="note">左右滑动翻页，圆点跟着走，当前页拉长成一小段。点圆点也能直接跳过去；每个圆点的可点范围仍有 44 点高。</p>
+<div class="stage screen dq-pg"><div class="dq-pg-car" tabindex="0" aria-label="精选回忆"></div>
+<div class="dq-pg-dotsw"><div class="glass cap dq-pg-dots" role="tablist" aria-label="页"></div></div></div></article>
+
+<article class="demo"><h3>上一张和下一张</h3><p class="note">看图时左右各一个圆玻璃按钮，到头那一侧的按钮变淡、点不了。顶上的胶囊写「第几张 / 共几张」。舞台获得焦点后也能用左右方向键。</p>
+<div class="stage screen dq-pg dq-pg-dark" tabindex="0" data-n="24"><div class="dq-pg-pic"><i></i></div>
+<div class="dq-pg-cnt"><span class="glass cap txt on-photo">1 / 24</span></div>
+<button class="glass round press navb l on-photo" data-pg="-1" aria-label="上一张">{{i:chevron-left}}</button><button class="glass round press navb r on-photo" data-pg="1" aria-label="下一张">{{i:chevron-right}}</button></div></article>
+
+<article class="demo"><h3>路径（面包屑）</h3><p class="note">顶上一条玻璃胶囊写出从最上层到这里的每一层，点哪一层就回到哪一层。层数多了，中间几层收成「…」，点它弹出被收起的那几层。</p>
+<div class="stage screen dq-pg" data-crumb="1"><div class="dq-pg-v"></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
+<div class="dq-pg-crumbw"><nav class="glass cap dq-pg-crumbs" aria-label="路径"></nav></div>
+<div class="glass menu dq-pg-menu" role="menu" hidden></div></div></article>
+
+<article class="demo"><h3>返回上一级</h3><p class="note">进了下一层，左上角出现返回胶囊，写着上一层的名字；内容从右边推进来，返回时从左边退回去。到了最上层，返回胶囊消失。</p>
+<div class="stage screen dq-pg" data-drill="1"><div class="dq-pg-v"></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
+<div class="top dq-pg-top"><button class="glass cap press dq-pg-back" data-pg="up">{{i:chevron-left}}<span></span></button><b class="dq-pg-ttl"></b></div></div></article>
+
+<article class="demo"><h3>页码</h3><p class="note">结果很多又不适合无限滚动时用。当前页是强调色圆底，离得远的页收成「…」。舞台窄时只留首页、当前页和末页。</p>
+<div class="stage screen dq-pg" data-pages="12"><div class="dq-pg-v dq-pg-list"></div>
+<div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="dq-pg-pagerw"><nav class="glass cap dq-pg-pager" aria-label="页码"></nav></div></div></article>
+
+<style>
+.dq-pg{container-type:inline-size}
+.dq-pg-v{position:absolute;inset:0;overflow-y:auto;padding:var(--hd) 0 24px;scrollbar-width:none}.dq-pg-v::-webkit-scrollbar{display:none}
+.dq-pg-v .grid{grid-template-columns:repeat(4,1fr)}
+@container (max-width:480px){.dq-pg-v .grid{grid-template-columns:repeat(3,1fr)}}
+/* 圆点 */
+.dq-pg-car{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}.dq-pg-car::-webkit-scrollbar{display:none}
+.dq-pg-car section{flex:none;width:100%;height:100%;scroll-snap-align:start;position:relative;display:flex;align-items:flex-end;padding:0 24px 96px}
+.dq-pg-car h4{margin:0;font-size:28px;line-height:1.15;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.35)}.dq-pg-car small{display:block;font-size:15px;font-weight:600;opacity:.9;margin-top:4px}
+.dq-pg-dotsw{position:absolute;z-index:10;left:0;right:0;bottom:22px;display:flex;justify-content:center;pointer-events:none}
+.dq-pg-dots{display:flex;padding:0 8px;pointer-events:auto}
+.dq-pg-dots button{width:22px;height:44px;display:grid;place-items:center}
+.dq-pg-dots button:before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor;opacity:.35;transition:width .3s cubic-bezier(.2,1.2,.4,1),opacity .2s}
+.dq-pg-dots button[aria-selected=true]{width:34px}.dq-pg-dots button[aria-selected=true]:before{width:22px;opacity:1}
+/* 上一张下一张 */
+.dq-pg-dark{background:#000 !important;outline:0}
+.dq-pg-pic{position:absolute;inset:0;display:grid;place-items:center;padding:72px 64px}
+.dq-pg-pic i{display:block;height:100%;max-width:100%;aspect-ratio:3/4;border-radius:6px;transition:opacity .18s}
+.dq-pg-cnt{position:absolute;z-index:10;top:var(--top);left:0;right:0;display:flex;justify-content:center;pointer-events:none}.dq-pg-cnt .txt{font-variant-numeric:tabular-nums}
+.dq-pg .navb{z-index:10}
+.dq-pg .navb:disabled{opacity:.3;cursor:default}
+/* 面包屑 */
+.dq-pg-crumbw{position:absolute;z-index:10;top:var(--top);left:16px;right:16px;display:flex}
+.dq-pg-crumbs{display:flex;align-items:center;height:var(--ctl);padding:0 6px;max-width:100%;overflow:hidden}
+.dq-pg-crumbs button{height:36px;padding:0 10px;border-radius:18px;font-size:15px;font-weight:600;white-space:nowrap;color:var(--accent)}
+.dq-pg-crumbs button[aria-current=page]{color:inherit;cursor:default}
+.dq-pg-crumbs .ic{width:14px;height:14px;opacity:.45;flex:none}
+.glass.on-dark .dq-pg-crumbs button,.glass.on-dark.dq-pg-crumbs button{color:#6cb6ff}.glass.on-dark.dq-pg-crumbs button[aria-current=page]{color:#fff}
+.lib-sec .stage.dq-pg .dq-pg-menu{left:16px;opacity:1}
+.lib-sec .stage.dq-pg .dq-pg-menu[hidden]{opacity:0;transform:scale(.9);pointer-events:none}
+.dq-pg-menu button .ic{visibility:visible !important;color:var(--accent)}
+.dq-pg .folders{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.dq-pg .fd{cursor:pointer}
+.dq-pg-in{animation:dq-pg-in .3s cubic-bezier(.3,.9,.3,1)}.dq-pg-outl{animation:dq-pg-back .3s cubic-bezier(.3,.9,.3,1)}
+@keyframes dq-pg-in{from{transform:translateX(40%);opacity:0}to{transform:none;opacity:1}}
+@keyframes dq-pg-back{from{transform:translateX(-30%);opacity:0}to{transform:none;opacity:1}}
+/* 返回上一级 */
+.lib-sec .stage.dq-pg .dq-pg-top{opacity:1;gap:10px}.lib-sec .stage.dq-pg .dq-pg-top *{pointer-events:auto}
+.dq-pg-back{height:var(--ctl);display:flex;align-items:center;gap:2px;padding:0 16px 0 8px;font-weight:600;max-width:150px;transition:opacity .2s,transform .26s cubic-bezier(.2,1.3,.4,1)}
+.dq-pg-back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dq-pg-back[hidden]{display:flex;opacity:0;pointer-events:none;transform:translateX(-10px)}
+.dq-pg-ttl{font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .3s cubic-bezier(.3,.9,.3,1)}
+.dq-pg-root .dq-pg-ttl{transform:translateX(-10px)}
+.dq-pg .grp{margin:0 16px 14px}.dq-pg .li[data-to]{cursor:pointer}.dq-pg .li .ic{width:18px;height:18px;opacity:.35;flex:none}.dq-pg .li span{display:flex;align-items:center;gap:6px;color:var(--ink2);font-size:15px}
+/* 页码 */
+.dq-pg-list{padding:16px 0 96px}
+.dq-pg-sum{font-size:13px;color:var(--ink2);padding:0 20px 8px}
+.dq-pg-row{display:flex;gap:12px;align-items:center;padding:8px 16px}.dq-pg-row i{flex:none;width:52px;height:52px;border-radius:12px}.dq-pg-row b{display:block;font-size:16px;font-weight:600}.dq-pg-row small{color:var(--ink2);font-size:13px}
+.lib-sec .stage.dq-pg .edge.bot{display:block}
+.dq-pg-pagerw{position:absolute;z-index:10;left:0;right:0;bottom:14px;display:flex;justify-content:center}
+.dq-pg-pager{display:flex;align-items:center;padding:4px;gap:2px}
+.dq-pg-pager button{min-width:40px;height:40px;padding:0 6px;border-radius:20px;font-weight:600;font-variant-numeric:tabular-nums;display:grid;place-items:center}
+.dq-pg-pager button[aria-current=page]{background:var(--accent);color:#fff}
+.dq-pg-pager button:disabled{opacity:.3}
+.dq-pg-pager .dq-pg-gap{min-width:22px;text-align:center;opacity:.5}
+.dq-pg-pager .ic{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){.dq-pg-in,.dq-pg-outl{animation:none}.dq-pg-dots button:before{transition:none}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode,L={{I:chevron-left}},R={{I:chevron-right}},
+ SL=[["Sample City的秋天","2025年11月 · 86 张","c1"],["家里的猫","2025年 · 214 张","c6"],["海边散步","2025年8月 · 42 张","c3"],["第一次露营","2025年5月 · 63 张","c9"],["冬天的Sample Region","2024年12月 · 118 张","c7"]],
+ TREE={n:"文件",k:[{n:"照片",k:[{n:"2025 夏",k:[{n:"Sample City",k:[{n:"第一天"},{n:"第二天"},{n:"第三天"}]},{n:"Sample City",k:[{n:"Sample District"},{n:"海游馆"}]}]},{n:"2024 冬",k:[{n:"Sample Region"}]}]},{n:"文档",k:[{n:"合同"},{n:"报销单"}]},{n:"下载"}]},
+ SET={设置:[["通用","通用"],["显示与亮度","显示与亮度"],["隐私","隐私"]],通用:[["关于本机","关于本机"],["存储空间","存储空间"],["日期与时间"]],显示与亮度:[["深色模式"],["文字大小"]],隐私:[["定位服务"],["照片访问"]],
+  关于本机:[["名称","演示成员甲的 iPhone"],["型号","iPhone 17 Pro"],["版本","26.1"]],存储空间:[["照片","38.2 GB"],["应用","21.6 GB"],["系统","9.8 GB"]]};
+function c(i){return"c"+(1+((i*7+Math.floor(i/3))%9+9)%9)}
+function up(){setTimeout(function(){window.DQ&&DQ.glassUp()},40);setTimeout(function(){window.dqTone&&dqTone()},340)}
+/* 圆点 */
+[].forEach.call(sec.querySelectorAll(".dq-pg-car"),function(car){var st=car.parentNode,dots=st.querySelector(".dq-pg-dots"),cur=-1;
+ car.innerHTML=SL.map(function(s){return'<section class="'+s[2]+'"><h4>'+s[0]+"<small>"+s[1]+"</small></h4></section>"}).join("");
+ dots.innerHTML=SL.map(function(s,i){return'<button role="tab" data-dot="'+i+'" aria-selected="'+(i===0)+'" aria-label="第 '+(i+1)+" 页："+s[0]+'"></button>'}).join("");
+ car.addEventListener("scroll",function(){var i=Math.round(car.scrollLeft/(car.clientWidth||1));if(i===cur)return;cur=i;
+  [].forEach.call(dots.children,function(d,j){d.setAttribute("aria-selected",j===i)});clearTimeout(car._t);car._t=setTimeout(up,120)},{passive:true})});
+/* 上一张下一张 */
+function pic(st,i){var n=+st.dataset.n;i=Math.max(0,Math.min(n-1,i));st._i=i;var p=st.querySelector(".dq-pg-pic i");p.className=c(i*2+1);
+ st.querySelector(".dq-pg-cnt .txt").textContent=(i+1)+" / "+n;st.querySelector(".navb.l").disabled=i===0;st.querySelector(".navb.r").disabled=i===n-1}
+[].forEach.call(sec.querySelectorAll(".dq-pg-dark"),function(st){pic(st,0);st.addEventListener("keydown",function(e){if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();pic(st,st._i+(e.key==="ArrowRight"?1:-1))}})});
+/* 面包屑 */
+function node(path){var t=TREE;path.forEach(function(i){t=t.k[i]});return t}
+function crumb(st,anim){var P=st._p,v=st.querySelector(".dq-pg-v"),t=node(P),names=[TREE.n],x=TREE,h="";P.forEach(function(i){x=x.k[i];names.push(x.n)});
+ var narrow=st.clientWidth<520,keep=narrow?2:3,idx=names.map(function(n,i){return i});
+ if(names.length>keep+1)idx=[0,"…"].concat(idx.slice(names.length-keep));
+ st.querySelector(".dq-pg-crumbs").innerHTML=idx.map(function(i,j){var sep=j?R:"";if(i==="…")return sep+'<button data-pg="more" aria-label="更多层级" aria-haspopup="menu">…</button>';
+  return sep+'<button data-lv="'+i+'"'+(i===names.length-1?' aria-current="page"':"")+">"+names[i]+"</button>"}).join("");
+ st.querySelector(".dq-pg-menu").innerHTML=names.map(function(n,i){return idx.indexOf(i)<0?'<button role="menuitem" data-lv="'+i+'">'+n+R+"</button>":""}).join("");
+ if(t.k)h='<div class="folders">'+t.k.map(function(k,i){return'<div class="fd" data-in="'+i+'" role="button" tabindex="0"><i class="'+c(P.length*3+i*2+1)+'"></i>'+k.n+"<small>"+(k.k?k.k.length+" 个文件夹":"照片")+"</small></div>"}).join("")+"</div>";
+ else{for(var i=0;i<14;i++)h+='<i class="'+c(i+P.length*2+(P[P.length-1]||0))+'"></i>';h='<div class="sub">'+t.n+' · 14 张照片</div><div class="grid">'+h+"</div>"}
+ v.innerHTML='<div class="'+(anim||"")+'">'+h+"</div>";v.scrollTop=0;up()}
+[].forEach.call(sec.querySelectorAll("[data-crumb]"),function(st){st._p=[0,0,0];crumb(st)});
+/* 返回上一级 */
+function drill(st,anim){var S=st._s,cur=S[S.length-1],rows=SET[cur]||[],v=st.querySelector(".dq-pg-v"),back=st.querySelector(".dq-pg-back");
+ back.hidden=S.length<2;back.querySelector("span").textContent=S.length>1?S[S.length-2]:"";st.querySelector(".dq-pg-ttl").textContent=cur;st.classList.toggle("dq-pg-root",S.length<2);
+ v.innerHTML='<div class="'+(anim||"")+'"><div class="grp">'+rows.map(function(r){var to=SET[r[0]]?r[0]:"";return'<div class="li"'+(to?' data-to="'+to+'" role="button" tabindex="0"':"")+">"+r[0]+"<span>"+(r[1]&&!to?r[1]:"")+(to?R:"")+"</span></div>"}).join("")+"</div></div>";up()}
+[].forEach.call(sec.querySelectorAll("[data-drill]"),function(st){st._s=["设置"];drill(st)});
+/* 页码 */
+var WORDS=["手冲咖啡入门","咖啡豆怎么存","Sample City的咖啡馆","冷萃做法","拿铁拉花","咖啡和茶","磨豆机怎么选","浅烘和深烘","在家做意式","滤纸的讲究"],WHO=["演示成员丁","演示成员乙","演示成员甲","演示成员戊","演示成员丙"];
+function pages(st,p){var n=+st.dataset.pages;p=Math.max(1,Math.min(n,p));st._pg=p;var narrow=st.clientWidth<480,list=[],i,h="";
+ var want=narrow?[1,p,n]:[1,p-1,p,p+1,n];for(i=1;i<=n;i++)if(want.indexOf(i)>=0)list.push(i);
+ var out=[],prev=0;list.forEach(function(x){if(x-prev>1)out.push("…");out.push(x);prev=x});
+ st.querySelector(".dq-pg-pager").innerHTML='<button data-pp="'+(p-1)+'" aria-label="上一页"'+(p===1?" disabled":"")+">"+L+"</button>"+out.map(function(x){return x==="…"?'<span class="dq-pg-gap" aria-hidden="true">…</span>':'<button data-pp="'+x+'"'+(x===p?' aria-current="page"':"")+' aria-label="第 '+x+' 页">'+x+"</button>"}).join("")+'<button data-pp="'+(p+1)+'" aria-label="下一页"'+(p===n?" disabled":"")+">"+R+"</button>";
+ for(i=0;i<10;i++){var k=(p-1)*10+i;if(k>=116)break;h+='<div class="dq-pg-row"><i class="'+c(k)+'"></i><div><b>'+WORDS[(k*3+p)%10]+"</b><small>"+WHO[k%5]+" · "+(k%7+1)+" 天前 · "+(12+k*7%90)+" 人收藏</small></div></div>"}
+ var v=st.querySelector(".dq-pg-v");v.innerHTML='<div class="dq-pg-sum">搜索「咖啡」共 116 条 · 第 '+p+" / "+n+" 页</div>"+h;v.scrollTop=0;up()}
+[].forEach.call(sec.querySelectorAll("[data-pages]"),function(st){pages(st,1)});
+/* 宽度变了，路径和页码重新排 */
+if(window.ResizeObserver){var ro=new ResizeObserver(function(es){es.forEach(function(e){var st=e.target;if(!st.clientWidth)return;var w=st.clientWidth<480?"n":"w";if(st._w===w)return;st._w=w;
+ if(st._p)crumb(st);if(st._pg)pages(st,st._pg)})});[].forEach.call(sec.querySelectorAll("[data-crumb],[data-pages]"),function(st){ro.observe(st)})}
+function menu(st,on){var m=st.querySelector(".dq-pg-menu");if(m)m.hidden=!on}
+sec.addEventListener("click",function(e){var st=e.target.closest(".stage");if(!st)return;var b=e.target.closest("button"),fd=e.target.closest("[data-in]"),li=e.target.closest("[data-to]");
+ if(fd){st._p=st._p.concat(+fd.dataset.in);menu(st,false);crumb(st,"dq-pg-in");return}
+ if(li){st._s.push(li.dataset.to);drill(st,"dq-pg-in");return}
+ if(!b){menu(st,false);return}
+ var a=b.dataset.pg;
+ if(a==="more"){menu(st,st.querySelector(".dq-pg-menu").hidden);return}
+ menu(st,false);
+ if(b.dataset.lv!=null){var lv=+b.dataset.lv;if(lv===st._p.length)return;st._p=st._p.slice(0,lv);crumb(st,"dq-pg-outl");return}
+ if(b.dataset.dot!=null){var car=st.querySelector(".dq-pg-car");car.scrollTo({left:+b.dataset.dot*car.clientWidth,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return}
+ if(a==="-1"||a==="1"){pic(st,st._i+ +a);return}
+ if(a==="up"){if(st._s.length>1){st._s.pop();drill(st,"dq-pg-outl")}return}
+ if(b.dataset.pp!=null){pages(st,+b.dataset.pp);return}
+});
+sec.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var t=e.target.closest("[data-in],[data-to]");if(t){e.preventDefault();t.click()}});
+})();</script>
+</section>

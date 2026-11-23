@@ -1,0 +1,17 @@
+{
+  "en": {
+    "settings.user.video.autoplay_next.label": "Autoplay next episode",
+    "settings.user.video.autoplay_next.help": "Automatically start the next episode when the countdown ends.",
+    "settings.user.group.video.title": "Video"
+  },
+  "zh": {
+    "settings.user.video.autoplay_next.label": "自动播放下一集",
+    "settings.user.video.autoplay_next.help": "倒计时结束时自动播放下一集。",
+    "settings.user.group.video.title": "视频"
+  },
+  "ja": {
+    "settings.user.video.autoplay_next.label": "次のエピソードを自動再生",
+    "settings.user.video.autoplay_next.help": "カウントダウン終了後、次のエピソードを再生します。",
+    "settings.user.group.video.title": "ビデオ"
+  }
+}

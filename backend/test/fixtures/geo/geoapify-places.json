@@ -1,0 +1,20 @@
+{
+  "_note": "按 Geoapify Places API v2 文档的形状手写的夹具，未对真实服务验证。place_id 为示例值。",
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [135.4962, 34.7030] }, "properties": {
+      "name": "Example Cafe", "country": "Japan", "country_code": "jp", "state": "Example Prefecture", "city": "Example City", "district": "Kita Ward", "suburb": "Umeda", "street": "Shibata",
+      "lon": 135.4962, "lat": 34.7030, "formatted": "Example Cafe, Shibata, Kita Ward, Example City, Japan", "address_line1": "Example Cafe", "address_line2": "Shibata, Kita Ward, Example City, Japan",
+      "categories": ["catering", "catering.cafe", "catering.cafe.coffee_shop"], "details": [],
+      "datasource": { "sourcename": "openstreetmap", "attribution": "© OpenStreetMap contributors", "license": "Open Database Licence", "url": "https://www.openstreetmap.org/copyright",
+        "raw": { "name": "例示カフェ", "name:en": "Example Cafe", "amenity": "cafe", "osm_id": 1004, "osm_type": "n" } },
+      "distance": 0, "place_id": "51a1b2c3d4e5f60718293a4b5c6d7e8f90" } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [135.4970, 34.7040] }, "properties": {
+      "name": "Example Station", "city": "Example City", "district": "Kita Ward", "lon": 135.4970, "lat": 34.7040,
+      "categories": ["public_transport", "public_transport.train"],
+      "datasource": { "sourcename": "openstreetmap", "raw": { "name": "例示駅", "name:en": "Example Station", "railway": "station", "osm_id": 1001, "osm_type": "n" } },
+      "place_id": "51ffeeddccbbaa99887766554433221100" } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [135.4975, 34.7030] }, "properties": {
+      "lon": 135.4975, "lat": 34.7030, "categories": ["commercial"], "formatted": "没有名字的店", "place_id": "51aa" } }
+  ]
+}

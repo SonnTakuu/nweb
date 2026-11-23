@@ -1,0 +1,14 @@
+{
+  "en": {
+    "settings.user.push.posts.coedit.label": "Family edits",
+    "settings.user.push.posts.coedit.help": "Notify me when family edit or add photos to a shared post. Changes by one person are combined for ten minutes."
+  },
+  "zh": {
+    "settings.user.push.posts.coedit.label": "家人一起编辑",
+    "settings.user.push.posts.coedit.help": "家人改动态或加照片时通知我，同一个人的修改在十分钟内合并。"
+  },
+  "ja": {
+    "settings.user.push.posts.coedit.label": "家族との共同編集",
+    "settings.user.push.posts.coedit.help": "家族が投稿を編集したり写真を追加した際に通知します。同じ人の変更は10分間まとめられます。"
+  }
+}

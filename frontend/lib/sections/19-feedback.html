@@ -1,0 +1,105 @@
+<section class="lib-sec" data-g="1" data-title="评分与互动">
+<h2>评分与互动</h2><p class="lead">让用户表个态的小控件：打分、点赞、收藏、发个表情。点下去要有一点弹跳和数字变化，让人知道「点到了」。</p>
+
+<article class="demo"><h3>五星评分</h3><p class="note">点第几颗星就是几分，星星依次亮起；鼠标移上去先预览。下面一行把分数翻成大白话。也能用左右方向键。</p>
+<div class="stage col"><div class="dq-fb-rate"><div class="dq-fb-stars" role="radiogroup" aria-label="给这家店打分"><button role="radio" aria-checked="false" aria-label="1 星" data-v="1">{{i:star}}</button><button role="radio" aria-checked="false" aria-label="2 星" data-v="2">{{i:star}}</button><button role="radio" aria-checked="false" aria-label="3 星" data-v="3">{{i:star}}</button><button role="radio" aria-checked="false" aria-label="4 星" data-v="4">{{i:star}}</button><button role="radio" aria-checked="false" aria-label="5 星" data-v="5">{{i:star}}</button></div><p class="dq-fb-rt">一兰拉面 Sample District店，你觉得怎么样？</p></div></div></article>
+
+<article class="demo"><h3>点赞</h3><p class="note">点一下图标变色、弹一下，数字加一，还会飘出一个「+1」；再点取消，数字减回去。</p>
+<div class="stage"><div class="post dq-fb-post"><header><i class="c6"></i><div><b>Demo Member B</b><small>2 小时前 · Sample City</small></div></header><p>Sample Temple的红叶比去年早了一周，傍晚的光太好看了。</p><footer><button class="dq-fb-like" aria-pressed="false" aria-label="点赞">{{i:thumbs-up}}<span class="dq-fb-num">128</span></button><button class="dq-fb-like dq-fb-heart" aria-pressed="true" aria-label="取消喜欢">{{i:heart}}<span class="dq-fb-num">46</span></button><span class="dq-fb-cm">{{i:message-circle}}12</span></footer></div></div></article>
+
+<article class="demo"><h3>收藏切换</h3><p class="note">浮在照片上的玻璃收藏按钮：收藏后图标填满成黄色，轻轻一弹，顶部提示一句。</p>
+<div class="stage photo"><button class="glass round press dq-fb-fav" aria-pressed="false" aria-label="收藏">{{i:bookmark}}</button><button class="glass round press dq-fb-fav dq-fb-star" aria-pressed="true" aria-label="取消标星">{{i:star}}</button><span class="tone dq-fb-ft">已收藏 1 项</span></div></article>
+
+<article class="demo"><h3>表情反应条</h3><p class="note">在消息下面用一条玻璃胶囊摆出几种表情，点一个就挂在消息下方并计数；再点同一个取消，点别的就换。</p>
+<div class="stage photo col dq-fb-rx"><div class="dq-fb-bub">周六一起去吃Sample City烧吧，我请客！<div class="dq-fb-got"></div></div><div class="glass cap dq-fb-bar" role="group" aria-label="表情反应"><button data-k="up" aria-label="赞" style="--c:#0a84ff">{{i:thumbs-up}}</button><button data-k="love" aria-label="爱心" style="--c:#ff375f">{{i:heart}}</button><button data-k="lol" aria-label="大笑" style="--c:#ff9f0a">{{i:laugh}}</button><button data-k="party" aria-label="庆祝" style="--c:#af52de">{{i:party-popper}}</button><button data-k="fire" aria-label="太棒了" style="--c:#ff3b30">{{i:flame}}</button></div></div></article>
+
+<article class="demo"><h3>计数器滚动</h3><p class="note">数字变化时每一位像里程表一样上下滚到新数字，只有变了的那几位会动。</p>
+<div class="stage col"><div class="dq-fb-od"><span class="dq-fb-digits" aria-live="polite"></span><small>位关注者</small></div><div class="dq-fb-ctl"><button class="dq-fb-b" data-d="1">+1</button><button class="dq-fb-b" data-d="25">+25</button><button class="dq-fb-b" data-d="1000">+1,000</button><button class="dq-fb-b" data-d="-1">取消关注 1</button></div></div></article>
+
+<style>
+.dq-fb-rate{text-align:center}
+.dq-fb-stars{display:inline-flex}
+.dq-fb-stars button{width:48px;height:48px;display:grid;place-items:center;color:rgba(120,120,128,.5)}
+.dq-fb-stars .ic{width:34px;height:34px;stroke-width:1.6;transition:transform .26s cubic-bezier(.2,1.2,.4,1),color .15s,fill .15s}
+.dq-fb-stars button.dq-fb-on{color:#ffb800}
+.dq-fb-stars button.dq-fb-on .ic{fill:currentColor}
+.dq-fb-stars button.dq-fb-pop .ic{animation:dq-fb-pop .34s cubic-bezier(.2,1.2,.4,1) both}
+.dq-fb-stars button:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:12px}
+@keyframes dq-fb-pop{40%{transform:scale(1.32) rotate(-8deg)}}
+.dq-fb-rt{margin:8px 0 0;font-size:15px;color:var(--ink2);min-height:20px}
+.dq-fb-post{width:min(100%,400px);margin:0;background:var(--page)}
+.dq-fb-post footer{align-items:center;gap:6px}
+.dq-fb-like{position:relative;display:flex;align-items:center;gap:5px;height:44px;padding:0 12px 0 8px;margin-left:-8px;border-radius:22px;color:var(--ink2);font-size:14px;font-variant-numeric:tabular-nums}
+.dq-fb-like .ic,.dq-fb-cm .ic{width:20px;height:20px;stroke-width:1.8}
+.dq-fb-like[aria-pressed=true]{color:var(--accent)}
+.dq-fb-like[aria-pressed=true] .ic{fill:currentColor;fill-opacity:.2}
+.dq-fb-heart[aria-pressed=true]{color:#ff375f}
+.dq-fb-heart[aria-pressed=true] .ic{fill-opacity:1}
+.dq-fb-like.dq-fb-pop .ic{animation:dq-fb-bounce .4s cubic-bezier(.2,1.2,.4,1)}
+@keyframes dq-fb-bounce{30%{transform:scale(.8) rotate(-12deg)}60%{transform:scale(1.25) rotate(4deg)}}
+.dq-fb-fly{position:absolute;left:12px;top:-4px;font-size:13px;font-weight:700;color:inherit;pointer-events:none;animation:dq-fb-fly .7s cubic-bezier(.3,.9,.3,1) forwards}
+@keyframes dq-fb-fly{to{transform:translateY(-22px);opacity:0}}
+.dq-fb-cm{display:flex;align-items:center;gap:5px;color:var(--ink2);font-size:14px;margin-left:8px}
+.dq-fb-fav[aria-pressed=true] .ic{fill:#ffcc00;stroke:#ffcc00}
+.dq-fb-fav.dq-fb-pop{animation:dq-fb-pop .34s cubic-bezier(.2,1.2,.4,1)}
+.dq-fb-ft{flex-basis:100%;text-align:center;font-size:14px;font-weight:600}
+.stage.dq-fb-rx{align-items:center;gap:10px}
+.dq-fb-bub{position:relative;max-width:300px;padding:12px 16px;border-radius:22px;background:rgba(255,255,255,.94);color:#000;font-size:16px;line-height:1.4;box-shadow:0 1px 4px rgba(0,0,0,.1);margin-bottom:12px}
+.dq-fb-got{position:absolute;right:10px;bottom:-16px;display:flex;gap:4px}
+.dq-fb-got span{display:flex;align-items:center;gap:3px;height:26px;padding:0 8px 0 6px;border-radius:13px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16);font-size:13px;font-weight:600;color:var(--c);animation:dq-fb-pop .3s cubic-bezier(.2,1.2,.4,1)}
+.dq-fb-got span.dq-fb-me{box-shadow:0 0 0 1.5px var(--c),0 1px 4px rgba(0,0,0,.16)}
+.dq-fb-got .ic{width:15px;height:15px;stroke-width:2.2}
+.dq-fb-got b{color:#000;font-weight:600}
+.dq-fb-bar{display:flex;padding:4px;gap:2px}
+.dq-fb-bar button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:transform .26s cubic-bezier(.2,1.2,.4,1),background .15s}
+.dq-fb-bar button:hover{transform:scale(1.15)}
+.dq-fb-bar button:active{transform:scale(.9)}
+.dq-fb-bar button[aria-pressed=true]{background:var(--sel);color:var(--c)}
+.glass.on-dark .dq-fb-bar button[aria-pressed=true],.dq-fb-bar.on-dark button[aria-pressed=true]{color:#fff;background:var(--c)}
+.dq-fb-bar .ic{width:23px;height:23px}
+.dq-fb-od{display:flex;align-items:baseline;justify-content:center;gap:8px}
+.dq-fb-od small{font-size:15px;color:var(--ink2)}
+.dq-fb-digits{display:inline-flex;font-size:44px;font-weight:700;line-height:1;height:1em;font-variant-numeric:tabular-nums;overflow:hidden}
+.dq-fb-col{display:block;height:1em;overflow:hidden}
+.dq-fb-col i{display:flex;flex-direction:column;font-style:normal;transition:transform .5s cubic-bezier(.2,1.1,.4,1)}
+.dq-fb-col i span{height:1em;display:block}
+.dq-fb-sep{display:block}
+.dq-fb-ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+.dq-fb-b{height:44px;padding:0 16px;border-radius:22px;background:var(--sel);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.dq-fb-b:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){.dq-fb-stars .ic,.dq-fb-col i,.dq-fb-bar button{transition:none}.dq-fb-like.dq-fb-pop .ic,.dq-fb-stars button.dq-fb-pop .ic,.dq-fb-fav.dq-fb-pop,.dq-fb-got span{animation:none}.dq-fb-fly{display:none}}
+</style>
+<script>(function(){
+ var S=document.currentScript.closest("section"),Q=function(s){return S.querySelector(s)};
+ function pop(el){el.classList.remove("dq-fb-pop");void el.offsetWidth;el.classList.add("dq-fb-pop")}
+ /* 星 */
+ var sg=Q(".dq-fb-stars"),stars=[].slice.call(sg.querySelectorAll("button")),val=0,WORDS=["","很失望","不太好","还可以","挺好的","非常满意，下次还来"];
+ function paint(n,anim){stars.forEach(function(s,i){var on=i<n;if(anim&&on&&!s.classList.contains("dq-fb-on")){s.querySelector(".ic").style.animationDelay=(i*.04)+"s";pop(s)}s.classList.toggle("dq-fb-on",on)})}
+ function setV(n){val=n;stars.forEach(function(s,i){s.setAttribute("aria-checked",i+1===n);s.tabIndex=(n?i+1===n:i===0)?0:-1});paint(n,true);Q(".dq-fb-rt").textContent=n?n+" 星：" +WORDS[n]:"一兰拉面 Sample District店，你觉得怎么样？"}
+ sg.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var n=+b.dataset.v;setV(n===val?0:n)});
+ sg.addEventListener("mouseover",function(e){var b=e.target.closest("button");if(b&&matchMedia("(hover:hover)").matches)paint(+b.dataset.v,false)});
+ sg.addEventListener("mouseleave",function(){paint(val,false)});
+ sg.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"||e.key==="ArrowUp"?1:e.key==="ArrowLeft"||e.key==="ArrowDown"?-1:0;if(!d)return;e.preventDefault();var n=Math.max(1,Math.min(5,(val||0)+d));setV(n);stars[n-1].focus()});
+ setV(0);
+ /* 赞 */
+ S.querySelectorAll(".dq-fb-like").forEach(function(b){b.addEventListener("click",function(){var on=b.getAttribute("aria-pressed")!=="true",nm=b.querySelector(".dq-fb-num"),hv=b.classList.contains("dq-fb-heart");
+  b.setAttribute("aria-pressed",on);nm.textContent=+nm.textContent+(on?1:-1);b.setAttribute("aria-label",(on?"取消":"")+(hv?"喜欢":"点赞"));
+  if(on){pop(b);var f=document.createElement("span");f.className="dq-fb-fly";f.textContent="+1";b.appendChild(f);setTimeout(function(){f.remove()},700)}})});
+ /* 收藏 */
+ function ft(){var n=[].filter.call(S.querySelectorAll(".dq-fb-fav"),function(x){return x.getAttribute("aria-pressed")==="true"}).length;Q(".dq-fb-ft").textContent=n?"已收藏 "+n+" 项":"还没有收藏"}
+ S.querySelectorAll(".dq-fb-fav").forEach(function(b){b.addEventListener("click",function(){var on=b.getAttribute("aria-pressed")!=="true",st=b.classList.contains("dq-fb-star");b.setAttribute("aria-pressed",on);
+  b.setAttribute("aria-label",(on?"取消":"")+(st?"标星":"收藏"));if(on)pop(b);DQ.toast(on?(st?"已标星":"已加入收藏夹"):(st?"已取消标星":"已从收藏夹移除"));ft()})});
+ /* 表情 */
+ var bar=Q(".dq-fb-bar"),got=Q(".dq-fb-got"),cnt={up:2,love:1,lol:0,party:0,fire:0},mine=null,ICON={};
+ bar.querySelectorAll("button").forEach(function(b){ICON[b.dataset.k]=[b.innerHTML,b.style.getPropertyValue("--c"),b.getAttribute("aria-label")];b.setAttribute("aria-pressed","false")});
+ function rx(){var h="";Object.keys(cnt).forEach(function(k){var n=cnt[k]+(mine===k?1:0);if(n)h+='<span class="'+(mine===k?"dq-fb-me":"")+'" style="--c:'+ICON[k][1]+'" aria-label="'+ICON[k][2]+" "+n+'">'+ICON[k][0]+"<b>"+n+"</b></span>"});got.innerHTML=h}
+ bar.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;mine=mine===b.dataset.k?null:b.dataset.k;bar.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.k===mine)});rx()});rx();
+ /* 里程表 */
+ var od=Q(".dq-fb-digits"),num=12846;
+ function fmt(n){return n.toLocaleString("en-US")}
+ function draw(n){var s=fmt(n),cols=od.children;
+  if(cols.length!==s.length){od.innerHTML=s.split("").map(function(c){return /\d/.test(c)?'<span class="dq-fb-col"><i>'+"0123456789".split("").map(function(d){return"<span>"+d+"</span>"}).join("")+"</i></span>":'<span class="dq-fb-sep">'+c+"</span>"}).join("");void od.offsetWidth}
+  s.split("").forEach(function(c,i){var col=od.children[i];if(/\d/.test(c))col.firstChild.style.transform="translateY("+(-c)+"em)"});od.setAttribute("aria-label",s+" 位关注者")}
+ Q(".dq-fb-ctl").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;num=Math.max(0,num+ +b.dataset.d);draw(num)});draw(num);
+})();</script>
+</section>

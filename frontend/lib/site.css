@@ -1,0 +1,19 @@
+/* ===== 素材库站点自己的样式（不是套件的一部分） ===== */
+.lib-sec{display:none;padding:0 16px 40px;max-width:1100px;margin:0 auto}.lib-sec.on{display:block}
+.lib-sec>h2{font-size:28px;margin:6px 4px 4px;letter-spacing:-.01em}.lib-sec>p.lead{color:var(--ink2);margin:0 4px 20px;font-size:16px;line-height:1.5}
+.demo{margin:0 0 28px}.demo.hide{display:none}
+.demo h3{font-size:19px;margin:0 4px 2px}.demo .note{color:var(--ink2);font-size:14px;margin:0 4px 10px;line-height:1.5}
+.stage{position:relative;min-height:200px;border-radius:26px;overflow:hidden;background:rgba(120,120,128,.08);
+  --st:0px;--sb:0px;--sl:0px;--sr:0px;--top:14px;--sw:0px;--rail:0px;
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;padding:24px}
+.stage.photo{background:linear-gradient(90deg,rgba(255,255,255,.9) 0 2px,transparent 2px) 0 0/33.4% 100%,linear-gradient(0deg,rgba(255,255,255,.9) 0 2px,transparent 2px) 0 0/100% 120px,linear-gradient(125deg,#b3261e,#ff8a00 22%,#ffd54a 34%,#f48fb1 48%,#b3e5fc 58%,#455a64 72%,#263238 82%,#81c784)}
+.stage.dark{background:#16171a;color:#fff}
+.stage.col{flex-direction:column;align-items:stretch}
+.stage.tall{min-height:420px}
+.stage.screen{display:block;padding:0;height:560px}       /* 当一块小屏幕用：里面的 .top/.bar/.side 等绝对定位的部件以它为参照 */
+.stage.screen.wide{height:480px}
+.demo details{margin:8px 4px 0}.demo summary{font-size:13px;color:var(--ink2);cursor:pointer;user-select:none}
+.demo pre{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow:auto;max-height:280px;background:rgba(120,120,128,.1);border-radius:14px;padding:12px;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+.lib-count{color:var(--ink2);font-size:13px;margin:0 4px 14px}
+#tabs button{width:64px}
+.lib-sec .stage .glass{flex:none}

@@ -1,0 +1,9 @@
+{
+  "_note": "按 Geoapify Geocoding API（reverse，GeoJSON）文档的形状手写的夹具，未对真实服务验证。",
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [135.4961, 34.7026] }, "properties": {
+      "city": "例示市", "district": "中央区", "street": "例示街", "lon": 135.4961, "lat": 34.7026, "result_type": "building",
+      "formatted": "例示街1丁目, 中央区, 例示市, 日本", "address_line1": "例示街1丁目", "place_id": "51beef" } }
+  ]
+}

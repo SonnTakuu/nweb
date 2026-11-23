@@ -1,0 +1,10 @@
+{
+  "_note": "按 Geoapify Geocoding API（forward，GeoJSON）文档的形状手写的夹具，未对真实服务验证。",
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [135.5000, 34.7080] }, "properties": {
+      "name": "例示カフェ茶屋", "city": "例示市", "district": "中央区", "lon": 135.5000, "lat": 34.7080, "result_type": "amenity", "category": "catering.cafe",
+      "formatted": "例示カフェ茶屋, 例示町, 中央区, 例示市, 日本", "address_line1": "例示カフェ茶屋", "distance": 640, "place_id": "51c0ffee" } }
+  ],
+  "query": { "text": "例示カフェ" }
+}

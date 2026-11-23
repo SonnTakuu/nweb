@@ -1,0 +1,163 @@
+<section class="lib-sec" data-g="3" data-title="菜单">
+<h2>菜单</h2><p class="lead">一组和眼前内容有关的操作，点按钮或长按内容时就地弹出，选完自动收起。选项超过七八个、或者要填写东西时，改用面板。</p>
+
+<article class="demo"><h3>点按钮弹出</h3><p class="note">菜单从按钮所在的位置放大出现，点菜单以外的任何地方就收起。玻璃材质，字的黑白跟着背后的照片切换。</p>
+<div class="stage screen">
+<div class="grid"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c5"></i><i class="c6"></i><i class="c7"></i><i class="c8"></i><i class="c9"></i><i class="c3"></i><i class="c6"></i><i class="c2"></i><i class="c8"></i><i class="c5"></i><i class="c7"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-mn-top"><button class="glass cap txt press" data-mn="m1" aria-haspopup="menu" aria-expanded="false">整理</button></div>
+<div class="glass dq-mn" role="menu" data-id="m1">
+<button role="menuitem" data-say="已新建相簿「十一月」"><span>新建相簿</span></button>
+<button role="menuitem" data-say="正在打开导入"><span>导入照片</span></button>
+<button role="menuitem" data-say="最近删除里有 12 张照片"><span>最近删除</span></button>
+</div>
+</div></article>
+
+<article class="demo"><h3>带勾选的单选菜单</h3><p class="note">当前选中的一项前面打勾，按钮上同步显示选中的值。两组单选之间用细线隔开。</p>
+<div class="stage screen">
+<div class="grid"><i class="c4"></i><i class="c9"></i><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c8"></i><i class="c2"></i><i class="c7"></i><i class="c5"></i><i class="c1"></i><i class="c9"></i><i class="c4"></i><i class="c6"></i><i class="c3"></i><i class="c2"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-mn-top dq-mn-left"><button class="glass cap txt press dq-mn-val" data-mn="m2" aria-haspopup="menu" aria-expanded="false"><span>拍摄时间</span>{{i:chevron-down}}</button></div>
+<div class="glass dq-mn" role="menu" data-id="m2">
+<small>排序方式</small>
+<button role="menuitemradio" aria-checked="true" data-grp="k">{{i:check}}<span>拍摄时间</span></button>
+<button role="menuitemradio" aria-checked="false" data-grp="k">{{i:check}}<span>添加时间</span></button>
+<button role="menuitemradio" aria-checked="false" data-grp="k">{{i:check}}<span>文件大小</span></button>
+<button role="menuitemradio" aria-checked="false" data-grp="k">{{i:check}}<span>名称</span></button>
+<hr>
+<button role="menuitemradio" aria-checked="true" data-grp="o">{{i:check}}<span>最新的在前</span></button>
+<button role="menuitemradio" aria-checked="false" data-grp="o">{{i:check}}<span>最早的在前</span></button>
+</div>
+</div></article>
+
+<article class="demo"><h3>带图标的菜单</h3><p class="note">图标统一放在右边，帮助扫一眼就认出操作；文字仍然是主角。</p>
+<div class="stage screen">
+<div class="grid"><i class="c7"></i><i class="c3"></i><i class="c9"></i><i class="c2"></i><i class="c6"></i><i class="c4"></i><i class="c8"></i><i class="c1"></i><i class="c5"></i><i class="c3"></i><i class="c7"></i><i class="c9"></i><i class="c2"></i><i class="c4"></i><i class="c6"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-mn-top dq-mn-left"><button class="glass round press" data-mn="m3" aria-label="添加" aria-haspopup="menu" aria-expanded="false">{{i:plus}}</button></div>
+<div class="glass dq-mn" role="menu" data-id="m3">
+<button role="menuitem" data-say="打开相机"><span>拍照</span>{{i:camera}}</button>
+<button role="menuitem" data-say="打开图库"><span>选取照片</span>{{i:image}}</button>
+<button role="menuitem" data-say="开始扫描文稿"><span>扫描文稿</span>{{i:scan-line}}</button>
+<button role="menuitem" data-say="已新建文件夹"><span>新建文件夹</span>{{i:folder-plus}}</button>
+</div>
+</div></article>
+
+<article class="demo"><h3>分隔线和危险项</h3><p class="note">相关的操作放一组，组之间用细线隔开；删除这类收不回的操作放最后，用红色。</p>
+<div class="stage screen">
+<div class="grid"><i class="c5"></i><i class="c8"></i><i class="c6"></i><i class="c1"></i><i class="c9"></i><i class="c7"></i><i class="c3"></i><i class="c2"></i><i class="c4"></i><i class="c8"></i><i class="c5"></i><i class="c1"></i><i class="c9"></i><i class="c6"></i><i class="c3"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-mn-top"><button class="glass round press" data-mn="m4" aria-label="更多" aria-haspopup="menu" aria-expanded="false">{{i:ellipsis}}</button></div>
+<div class="glass dq-mn" role="menu" data-id="m4">
+<button role="menuitem" data-say="打开分享"><span>分享</span>{{i:share}}</button>
+<button role="menuitem" data-say="链接已复制"><span>复制链接</span>{{i:link}}</button>
+<button role="menuitem" data-say="已加到收藏"><span>加到收藏</span>{{i:heart}}</button>
+<hr>
+<button role="menuitem" data-say="开始重命名"><span>重命名</span>{{i:pencil}}</button>
+<button role="menuitem" data-say="选择要移到的相簿"><span>移动</span>{{i:folder-input}}</button>
+<hr>
+<button role="menuitem" class="dq-mn-red" data-say="已移到最近删除"><span>删除</span>{{i:trash-2}}</button>
+</div>
+</div></article>
+
+<article class="demo"><h3>长按出现的上下文菜单</h3><p class="note">长按一张照片（电脑上按右键）：照片浮起，背后变暗变模糊，菜单贴着照片出现。手指一挪就取消。</p>
+<div class="stage screen dq-mn-lp">
+<div class="grid"><i class="c2"></i><i class="c6"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c7"></i><i class="c8"></i><i class="c3"></i><i class="c5"></i><i class="c6"></i><i class="c2"></i><i class="c9"></i><i class="c7"></i><i class="c4"></i><i class="c1"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-mn-veil"></div>
+<div class="dq-mn-hint"><span class="glass cap txt">长按任意一张照片</span></div>
+<div class="glass dq-mn" role="menu" data-id="m5">
+<button role="menuitem" data-say="已复制照片"><span>复制</span>{{i:copy}}</button>
+<button role="menuitem" data-say="打开分享"><span>分享</span>{{i:share}}</button>
+<button role="menuitem" data-say="已设为相簿封面"><span>设为封面</span>{{i:image}}</button>
+<button role="menuitem" data-say="已隐藏这张照片"><span>隐藏</span>{{i:eye-off}}</button>
+<hr>
+<button role="menuitem" class="dq-mn-red" data-say="已移到最近删除"><span>删除</span>{{i:trash-2}}</button>
+</div>
+</div></article>
+
+<article class="demo"><h3>子菜单</h3><p class="note">带右箭头的项点开后，在原地换成下一级；顶上一行返回上一级。层级最多两层。</p>
+<div class="stage screen">
+<div class="grid"><i class="c9"></i><i class="c1"></i><i class="c5"></i><i class="c3"></i><i class="c8"></i><i class="c6"></i><i class="c4"></i><i class="c2"></i><i class="c7"></i><i class="c1"></i><i class="c3"></i><i class="c5"></i><i class="c8"></i><i class="c9"></i><i class="c6"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-mn-top"><button class="glass cap txt press" data-mn="m6" aria-haspopup="menu" aria-expanded="false">选项</button></div>
+<div class="glass dq-mn" role="menu" data-id="m6">
+<div class="dq-mn-p1">
+<button role="menuitem" data-say="开始重命名"><span>重命名</span>{{i:pencil}}</button>
+<button role="menuitem" data-sub="1" aria-haspopup="menu"><span>移到相簿</span>{{i:chevron-right}}</button>
+<button role="menuitem" data-say="打开日期调整"><span>调整日期</span>{{i:calendar}}</button>
+<button role="menuitem" data-say="打开位置调整"><span>调整位置</span>{{i:map-pin}}</button>
+</div>
+<div class="dq-mn-p2">
+<button role="menuitem" data-sub="0" class="dq-mn-back">{{i:chevron-left}}<span>移到相簿</span></button>
+<hr>
+<button role="menuitem" data-say="已移到「Sample City旅行」"><span>Sample City旅行</span></button>
+<button role="menuitem" data-say="已移到「家人」"><span>家人</span></button>
+<button role="menuitem" data-say="已移到「好吃的」"><span>好吃的</span></button>
+<button role="menuitem" data-say="已新建相簿并移入"><span>新建相簿</span>{{i:plus}}</button>
+</div>
+</div>
+</div></article>
+
+<style>
+.dq-mn-top{position:absolute;z-index:6;top:14px;left:16px;right:16px;display:flex;gap:10px;align-items:center;justify-content:flex-end;pointer-events:none}
+.dq-mn-top.dq-mn-left{justify-content:flex-start}
+.dq-mn-top>*{pointer-events:auto}
+.stage .dq-mn-val{display:flex;align-items:center;gap:6px;padding:0 14px 0 18px}
+.dq-mn-val .ic{width:18px;height:18px;stroke-width:2.2}
+.stage .dq-mn{position:absolute;z-index:8;left:16px;top:70px;min-width:220px;max-width:calc(100% - 16px);border-radius:24px;padding:6px;opacity:0;visibility:hidden;transform:scale(.5);
+  transition:opacity .18s,transform .3s cubic-bezier(.2,1.2,.4,1),visibility 0s .3s}
+.stage .dq-mn.dq-on{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .3s cubic-bezier(.2,1.2,.4,1),visibility 0s}
+.dq-mn button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 14px;border-radius:18px;font-size:17px;text-align:left}
+.dq-mn button>span{flex:1;white-space:nowrap}
+.dq-mn button:hover,.dq-mn button:focus-visible{background:var(--sel);outline:0}
+.dq-mn .ic{width:20px;height:20px}
+.dq-mn [role=menuitemradio] .ic{visibility:hidden;stroke-width:2.4}
+.dq-mn [role=menuitemradio][aria-checked=true] .ic{visibility:visible}
+.dq-mn hr{border:0;height:.5px;background:rgba(120,120,128,.4);margin:4px 10px}
+.dq-mn small{display:block;padding:8px 14px 4px;font-size:13px;font-weight:600;opacity:.6}
+.dq-mn .dq-mn-red{color:#ff3b30}.glass.on-dark .dq-mn-red{color:#ff6961}
+.dq-mn .dq-mn-p2{display:none}
+.dq-mn.dq-sub .dq-mn-p1{display:none}.dq-mn.dq-sub .dq-mn-p2{display:block;animation:dq-mn-in .26s cubic-bezier(.3,.9,.3,1)}
+.dq-mn:not(.dq-sub) .dq-mn-p1{animation:dq-mn-back .26s cubic-bezier(.3,.9,.3,1)}
+.dq-mn .dq-mn-back{font-weight:600}
+@keyframes dq-mn-in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes dq-mn-back{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.dq-mn-lp .grid i{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:pointer;transition:transform .3s cubic-bezier(.2,1.2,.4,1),border-radius .3s,box-shadow .3s}
+.dq-mn-lp .grid i.dq-mn-hold{transform:scale(.96);transition-duration:.48s}
+.dq-mn-lp .grid i.dq-mn-lift{z-index:4;transform:scale(1.05);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.dq-mn-veil{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .24s,visibility 0s .24s}
+.dq-mn-veil.dq-on{opacity:1;visibility:visible;transition:opacity .24s,visibility 0s}
+.dq-mn-hint{position:absolute;z-index:2;left:0;right:0;bottom:24px;display:flex;justify-content:center;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.stage .dq-mn,.stage .dq-mn.dq-on{transform:none;transition:opacity .15s,visibility 0s}.dq-mn .dq-mn-p1,.dq-mn .dq-mn-p2{animation:none!important}.dq-mn-lp .grid i{transition:none}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentElement,open=null,opener=null,lifted=null,lt=null,sx=0,sy=0,eat=false;
+function up(){window.DQ&&DQ.glassUp()}
+function say(t){window.DQ&&DQ.toast(t)}
+function place(m,r,st){var s=st.getBoundingClientRect(),W=s.width,H=s.height,mw=m.offsetWidth,mh=m.offsetHeight,cx=r.left+r.width/2-s.left,cy=r.top+r.height/2-s.top,
+  x=cx>W/2?r.right-s.left-mw:r.left-s.left,y=r.bottom-s.top+8;
+ x=Math.max(8,Math.min(W-mw-8,x));
+ if(y+mh>H-8){y=r.top-s.top-8-mh;if(y<8)y=Math.max(8,Math.min(H-mh-8,cy-mh/2))}
+ m.style.left=x+"px";m.style.top=y+"px";m.style.transformOrigin=(cx-x)+"px "+(cy-y)+"px"}
+function shut(){if(!open)return;var m=open,st=m.closest(".stage"),v=st.querySelector(".dq-mn-veil");m.classList.remove("dq-on");
+ if(opener)opener.setAttribute("aria-expanded","false");if(v)v.classList.remove("dq-on");if(lifted)lifted.classList.remove("dq-mn-lift");
+ setTimeout(function(){if(open!==m)m.classList.remove("dq-sub")},300);open=opener=lifted=null}
+function show(m,r,st){shut();m.classList.remove("dq-sub");place(m,r,st);m.offsetWidth;m.classList.add("dq-on");open=m;up()}
+sec.addEventListener("click",function(e){
+ if(eat){eat=false;return}
+ var b=e.target.closest("button"),st=e.target.closest(".stage");if(!st)return;
+ if(b&&b.dataset.mn){var m=st.querySelector('.dq-mn[data-id="'+b.dataset.mn+'"]');if(open===m){shut();return}
+  show(m,b.getBoundingClientRect(),st);opener=b;b.setAttribute("aria-expanded","true");return}
+ if(b&&open&&open.contains(b)){
+  if(b.dataset.sub!=null){open.classList.toggle("dq-sub",b.dataset.sub==="1");if(opener)place(open,opener.getBoundingClientRect(),st);
+   var f=open.querySelector(b.dataset.sub==="1"?".dq-mn-p2 button":".dq-mn-p1 button");f&&f.focus({preventScroll:true});up();return}
+  if(b.getAttribute("role")==="menuitemradio"){var g=b.dataset.grp;[].forEach.call(open.querySelectorAll('[data-grp="'+g+'"]'),function(x){x.setAttribute("aria-checked",x===b)});
+   if(g==="k"&&opener)opener.querySelector("span").textContent=b.textContent.trim()}
+  var t=b.dataset.say;shut();if(t)say(t);return}
+ if(open&&!open.contains(e.target))shut()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&open){var o=opener;shut();o&&o.focus()}});
+function tile(e){return e.target.closest&&e.target.closest(".dq-mn-lp .grid i")}
+function cancel(){if(lt){clearTimeout(lt);lt=null}[].forEach.call(sec.querySelectorAll(".dq-mn-hold"),function(x){x.classList.remove("dq-mn-hold")})}
+function lift(t){if(lifted===t)return;var st=t.closest(".stage");show(st.querySelector(".dq-mn"),t.getBoundingClientRect(),st);st.querySelector(".dq-mn-veil").classList.add("dq-on");t.classList.add("dq-mn-lift");lifted=t}
+sec.addEventListener("pointerdown",function(e){eat=false;var t=tile(e);if(!t||e.button>0)return;sx=e.clientX;sy=e.clientY;t.classList.add("dq-mn-hold");
+ lt=setTimeout(function(){lt=null;t.classList.remove("dq-mn-hold");lift(t);eat=true},480)});
+sec.addEventListener("pointermove",function(e){if(lt&&Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10)cancel()});
+sec.addEventListener("pointerup",function(){if(lt)cancel()});sec.addEventListener("pointercancel",cancel);
+sec.addEventListener("contextmenu",function(e){var t=tile(e);if(!t)return;e.preventDefault();cancel();lift(t)});
+})();</script>
+</section>

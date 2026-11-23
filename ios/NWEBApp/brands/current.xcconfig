@@ -1,0 +1,8 @@
+// Brand and channel for a plain Xcode build (Run button / Product > Build).
+// scripts/build.sh ignores this file. Public default: the neutral example brand.
+// To build another brand locally, create brands/current.local.xcconfig (ignored by git), e.g.
+//   #include "mybrand/brand.xcconfig"
+//   NWEB_DEFAULT_CHANNEL = canary
+#include "example/brand.xcconfig"
+NWEB_DEFAULT_CHANNEL = release
+#include? "current.local.xcconfig"

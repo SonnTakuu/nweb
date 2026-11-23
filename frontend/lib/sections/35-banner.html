@@ -1,0 +1,123 @@
+<section class="lib-sec" data-g="3" data-title="横幅">
+<h2>横幅</h2><p class="lead">比提示条停得久、比确认框客气的通知：新消息、网络断了、有新版本，或者页面里某一块需要留意。不挡操作，可以自己关掉。</p>
+
+<article class="demo"><h3>顶部通知横幅</h3><p class="note">从顶上滑下来，5 秒后自己收回；往上一推马上收走，点一下打开。手指拖着时它跟着走，没推够会弹回原位。</p>
+<div class="stage screen">
+<div class="grid"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c5"></i><i class="c6"></i><i class="c7"></i><i class="c8"></i><i class="c9"></i><i class="c3"></i><i class="c6"></i><i class="c2"></i><i class="c8"></i><i class="c5"></i><i class="c7"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="glass dq-bn-note" role="status" aria-live="polite" tabindex="-1">
+<span class="dq-bn-app">{{i:message-circle}}</span>
+<span class="dq-bn-tx"><b>Demo Member B<small>现在</small></b><span>周六的野餐我带水果，你带饮料可以吗？</span></span>
+</div>
+<div class="dq-bn-bar"><button class="glass cap txt press" data-note>收到一条消息</button></div>
+</div></article>
+
+<article class="demo"><h3>离线提示条</h3><p class="note">断网时贴在顶部控件下方一直显示，告诉人现在看的是离线内容；连上后变绿说一声，再自己收起。</p>
+<div class="stage screen">
+<div class="grid"><i class="c4"></i><i class="c9"></i><i class="c1"></i><i class="c6"></i><i class="c3"></i><i class="c8"></i><i class="c2"></i><i class="c7"></i><i class="c5"></i><i class="c1"></i><i class="c9"></i><i class="c4"></i><i class="c6"></i><i class="c3"></i><i class="c2"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-bn-top"><span class="glass cap txt">图库</span></div>
+<div class="dq-bn-off" role="status" aria-live="polite"><span class="glass cap dq-bn-pill">{{i:wifi-off}}<span>没有网络，正在显示离线内容</span></span></div>
+<div class="dq-bn-bar"><span class="glass cap dq-bn-netsw">网络<button class="sw" role="switch" aria-checked="true" aria-label="网络" data-net></button></span></div>
+</div></article>
+
+<article class="demo"><h3>新版本可用</h3><p class="note">底部浮起一张小卡，带一个主按钮。点「更新」在卡里显示进度，点叉先收起，下次再提醒。</p>
+<div class="stage screen">
+<div class="grid"><i class="c7"></i><i class="c3"></i><i class="c9"></i><i class="c2"></i><i class="c6"></i><i class="c4"></i><i class="c8"></i><i class="c1"></i><i class="c5"></i><i class="c3"></i><i class="c7"></i><i class="c9"></i><i class="c2"></i><i class="c4"></i><i class="c6"></i><i class="c2"></i><i class="c9"></i><i class="c4"></i><i class="c1"></i><i class="c6"></i></div>
+<div class="dq-bn-top"><button class="glass cap txt press" data-check>检查更新</button></div>
+<div class="glass dq-bn-ver" role="region" aria-label="新版本">
+<span class="dq-bn-app dq-bn-blue">{{i:sparkles}}</span>
+<span class="dq-bn-tx"><b>新版本 2.4 来了</b><span class="dq-bn-st">新增按内容搜照片，修复了 12 个问题。</span><u class="dq-bn-pg"><i></i></u></span>
+<button class="dq-bn-go" data-upd>更新</button><button class="dq-bn-x" data-later aria-label="稍后再说">{{i:x}}</button>
+</div>
+</div></article>
+
+<article class="demo"><h3>内容区里的行内提示</h3><p class="note">放在相关内容的上方，跟着页面一起滚动，不浮起来。三种颜色只表达轻重：蓝是信息，橙是要留意，红是出了问题。</p>
+<div class="stage col dq-bn-inl">
+<div class="dq-bn-msg dq-bn-info" role="note">{{i:info}}<p><b>相簿已共享给 3 人</b>他们能看到照片，也能添加评论。</p><button aria-label="关闭这条提示">{{i:x}}</button></div>
+<div class="dq-bn-msg dq-bn-warn" role="note">{{i:triangle-alert}}<p><b>iCloud 空间还剩 8%</b>满了以后新照片不会再备份。<a href="#" data-say="打开存储空间设置">管理空间</a></p><button aria-label="关闭这条提示">{{i:x}}</button></div>
+<div class="dq-bn-msg dq-bn-err" role="alert">{{i:circle-alert}}<p><b>有 2 张照片没传上去</b>文件可能已损坏。<a href="#" data-say="正在重新上传 2 张照片">再试一次</a></p><button aria-label="关闭这条提示">{{i:x}}</button></div>
+<button class="dq-bn-back" data-back hidden>把三条提示都找回来</button>
+</div></article>
+
+<style>
+.dq-bn-bar{position:absolute;z-index:4;left:0;right:0;bottom:24px;display:flex;justify-content:center;pointer-events:none}.dq-bn-bar>*{pointer-events:auto}
+.dq-bn-top{position:absolute;z-index:6;top:14px;left:16px;right:16px;display:flex;gap:10px;align-items:center}
+.stage .glass.dq-bn-note{position:absolute;z-index:20;top:10px;left:10px;right:10px;max-width:440px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:26px;
+  cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;transform:translateY(calc(-100% - 20px));visibility:hidden;transition:transform .42s cubic-bezier(.2,1.15,.4,1),visibility 0s .42s}
+.stage .glass.dq-bn-note.dq-on{transform:translateY(var(--dy,0px));visibility:visible;transition:transform .42s cubic-bezier(.2,1.15,.4,1),visibility 0s}
+.stage .glass.dq-bn-note.dq-bn-drag{transition:none}
+.dq-bn-app{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#34c759;color:#fff}.dq-bn-app .ic{width:22px;height:22px}
+.dq-bn-app.dq-bn-blue{background:var(--accent)}
+.dq-bn-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:1.3}
+.dq-bn-tx b{display:flex;justify-content:space-between;font-size:15px}.dq-bn-tx small{font-weight:400;font-size:13px;opacity:.6}
+.dq-bn-off{position:absolute;z-index:5;top:68px;left:0;right:0;display:flex;justify-content:center;pointer-events:none;transform:translateY(-12px);opacity:0;visibility:hidden;
+  transition:transform .3s cubic-bezier(.2,1.2,.4,1),opacity .2s,visibility 0s .3s}
+.dq-bn-off.dq-on{transform:none;opacity:1;visibility:visible;transition:transform .3s cubic-bezier(.2,1.2,.4,1),opacity .2s,visibility 0s}
+.stage .dq-bn-pill{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;font-size:14px;font-weight:600;transition:background .3s,color .3s}
+.dq-bn-pill .ic{width:18px;height:18px}
+.stage .dq-bn-pill.dq-bn-ok{background:rgba(52,199,89,.85)!important;color:#fff}
+.stage .dq-bn-netsw{display:flex;align-items:center;gap:12px;height:52px;padding:0 10px 0 20px;font-weight:600}
+.stage .glass.dq-bn-ver{position:absolute;z-index:20;left:12px;right:12px;bottom:16px;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 6px 12px 14px;border-radius:26px;
+  transform:translateY(calc(100% + 24px));visibility:hidden;transition:transform .4s cubic-bezier(.2,1.15,.4,1),visibility 0s .4s}
+.stage .glass.dq-bn-ver.dq-on{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.2,1.15,.4,1),visibility 0s}
+.dq-bn-st{font-size:13px;opacity:.75}
+.dq-bn-pg{display:none;height:4px;border-radius:2px;background:rgba(120,120,128,.3);overflow:hidden;margin-top:4px}.dq-bn-pg i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s linear}
+.dq-bn-ver.dq-bn-busy .dq-bn-pg{display:block}
+.dq-bn-go{flex:none;height:36px;padding:0 16px;border-radius:18px;background:var(--accent);color:#fff;font-weight:600;font-size:15px}
+.dq-bn-go:disabled{opacity:.5;cursor:default}
+.dq-bn-x{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.dq-bn-x .ic{width:18px;height:18px;opacity:.7}
+.dq-bn-inl{gap:10px}
+.dq-bn-msg{display:flex;align-items:flex-start;gap:10px;padding:12px 4px 12px 14px;border-radius:18px;max-height:200px;overflow:hidden;
+  transition:max-height .3s cubic-bezier(.3,.9,.3,1),opacity .2s,padding .3s,margin .3s}
+.dq-bn-msg>.ic{flex:none;width:22px;height:22px;margin-top:1px}
+.dq-bn-msg p{flex:1;margin:0;font-size:14px;line-height:1.45;color:var(--ink2)}.dq-bn-msg p b{display:block;font-size:15px;color:var(--ink)}
+.dq-bn-msg a{color:var(--accent);font-weight:600;text-decoration:none;margin-left:6px;display:inline-block;padding:2px 0}
+.dq-bn-msg>button{flex:none;width:36px;height:36px;margin:-6px 0;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}.dq-bn-msg>button .ic{width:18px;height:18px}
+.dq-bn-info{background:rgba(10,132,255,.12)}.dq-bn-info>.ic{color:#0a84ff}
+.dq-bn-warn{background:rgba(255,159,10,.15)}.dq-bn-warn>.ic{color:#e08600}
+.dq-bn-err{background:rgba(255,59,48,.12)}.dq-bn-err>.ic{color:#ff3b30}
+.dq-bn-msg.dq-bn-gone{max-height:0;opacity:0;padding-top:0;padding-bottom:0;margin-top:-10px}
+.dq-bn-back{align-self:center;height:44px;padding:0 18px;border-radius:22px;background:var(--sel);font-weight:600;font-size:15px}
+@media (prefers-reduced-motion:reduce){.stage .glass.dq-bn-note,.stage .glass.dq-bn-ver,.dq-bn-off,.dq-bn-msg{transition-duration:.01s!important}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentElement;
+function up(){window.DQ&&DQ.glassUp()}
+function say(t){window.DQ&&DQ.toast(t)}
+/* 顶部通知横幅 */
+var nt=0,drag=null,moved=false;
+function noteOn(n){n.style.setProperty("--dy","0px");n.classList.add("dq-on");up();clearTimeout(nt);nt=setTimeout(function(){noteOff(n)},5000)}
+function noteOff(n){clearTimeout(nt);n.classList.remove("dq-on");n.style.removeProperty("--dy")}
+sec.addEventListener("pointerdown",function(e){var n=e.target.closest(".dq-bn-note");if(!n)return;clearTimeout(nt);drag={n:n,y:e.clientY};moved=false;n.setPointerCapture&&n.setPointerCapture(e.pointerId)});
+sec.addEventListener("pointermove",function(e){if(!drag)return;var dy=e.clientY-drag.y;if(Math.abs(dy)>4){moved=true;drag.n.classList.add("dq-bn-drag")}
+ if(moved)drag.n.style.setProperty("--dy",(dy<0?dy:Math.sqrt(dy)*3)+"px")});
+function end(){if(!drag)return;var n=drag.n,dy=parseFloat(n.style.getPropertyValue("--dy"))||0;drag=null;n.classList.remove("dq-bn-drag");
+ if(!moved)return;if(dy<-24)noteOff(n);else noteOn(n)}
+sec.addEventListener("pointerup",end);sec.addEventListener("pointercancel",end);
+/* 版本卡 */
+function verUpd(v,b){b.disabled=true;v.classList.add("dq-bn-busy");var st=v.querySelector(".dq-bn-st"),bar=v.querySelector(".dq-bn-pg i"),p=0;st.textContent="正在下载 0%";
+ var tm=setInterval(function(){p=Math.min(100,p+5+Math.random()*10);bar.style.width=p+"%";st.textContent="正在下载 "+Math.round(p)+"%";
+  if(p>=100){clearInterval(tm);st.textContent="安装好了，已是最新版本";b.textContent="完成";setTimeout(function(){v.classList.remove("dq-on");v.dataset.done=1;
+   setTimeout(function(){v.classList.remove("dq-bn-busy");bar.style.width=0;b.disabled=false;b.textContent="更新";st.textContent="新增按内容搜照片，修复了 12 个问题。"},450)},1200)}},180)}
+/* 离线 */
+var offT=0;
+sec.addEventListener("click",function(e){var st=e.target.closest(".stage");if(!st)return;var b=e.target.closest("button"),a=e.target.closest("a[data-say]");
+ if(a){e.preventDefault();say(a.dataset.say);return}
+ var n=e.target.closest(".dq-bn-note");if(n){if(moved){moved=false;return}noteOff(n);say("打开和Demo Member B的对话");return}
+ if(!b)return;
+ if(b.hasAttribute("data-note")){var nn=st.querySelector(".dq-bn-note");if(nn.classList.contains("dq-on")){noteOff(nn);setTimeout(function(){noteOn(nn)},300)}else noteOn(nn);return}
+ if(b.hasAttribute("data-net")){var on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on);var box=st.querySelector(".dq-bn-off"),pl=box.querySelector(".dq-bn-pill");clearTimeout(offT);
+  if(!on){pl.classList.remove("dq-bn-ok");pl.innerHTML={{I:wifi-off}}+"<span>没有网络，正在显示离线内容</span>";box.classList.add("dq-on");
+   [].forEach.call(st.querySelectorAll(".grid i"),function(x,i){if(i>5)x.style.filter="grayscale(1) opacity(.5)"})}
+  else{pl.classList.add("dq-bn-ok");pl.innerHTML={{I:wifi}}+"<span>已重新连接</span>";[].forEach.call(st.querySelectorAll(".grid i"),function(x){x.style.filter=""});
+   offT=setTimeout(function(){box.classList.remove("dq-on")},1500)}
+  up();return}
+ if(b.hasAttribute("data-check")){var v=st.querySelector(".dq-bn-ver");if(v.classList.contains("dq-on")){say("更新卡已经在下面了");return}
+  if(v.dataset.done){delete v.dataset.done;say("已是最新版本");return}v.classList.add("dq-on");up();return}
+ if(b.hasAttribute("data-upd")){var v2=b.closest(".dq-bn-ver");if(b.textContent==="更新")verUpd(v2,b);return}
+ if(b.hasAttribute("data-later")){b.closest(".dq-bn-ver").classList.remove("dq-on");say("明天再提醒你");return}
+ var m=b.closest(".dq-bn-msg");if(m){m.style.maxHeight=m.offsetHeight+"px";m.offsetHeight;m.style.maxHeight="";m.classList.add("dq-bn-gone");m.setAttribute("aria-hidden","true");
+  st.querySelector("[data-back]").hidden=false;return}
+ if(b.hasAttribute("data-back")){[].forEach.call(st.querySelectorAll(".dq-bn-msg"),function(x){x.classList.remove("dq-bn-gone");x.removeAttribute("aria-hidden")});b.hidden=true}});
+setTimeout(function(){[].forEach.call(sec.querySelectorAll(".dq-bn-ver"),function(v){v.classList.add("dq-on")})},50);
+})();</script>
+</section>

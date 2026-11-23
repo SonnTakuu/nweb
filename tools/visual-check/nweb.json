@@ -1,0 +1,973 @@
+{
+ "name": "NWEB",
+ "base_url": "${VC_BASE_URL}",
+ "browser": {
+  "locale": "zh-CN",
+  "executable": "${VC_CHROMIUM:-}"
+ },
+ "login": {
+  "kind": "request",
+  "method": "POST",
+  "path": "/api/auth/signin",
+  "credentials_file": "${VC_CREDENTIALS}",
+  "body": {
+   "username": "{username}",
+   "password": "{password}"
+  },
+  "headers": {
+   "origin": "{base_url}"
+  }
+ },
+ "settle_ms": 900,
+ "rules": {
+  "minTap": 44,
+  "ignore": [
+   {
+    "selector": ".po b, .cw b, .pc b, .vb b",
+    "kinds": [
+     "overlap"
+    ],
+    "why": "视频卡标题用 -webkit-line-clamp:2 截断，被截掉的第 3 行仍被算作文字框、与下面的年份“重叠”；实际画面里看不见（截图可证）。工具误报。"
+   },
+   {
+    "selector": "#mzm",
+    "kinds": [
+     "overlap"
+    ],
+    "why": "照片地图页：地图是铺满整屏的底图，筛选按钮、统计、图例、底部面板本来就浮在地图上（刻意设计，和系统地图 App 一致）；地图容器不是文字或控件，工具把它当成了可点区域。"
+   },
+   {
+    "selector": "#imdn",
+    "kinds": [
+     "veil"
+    ],
+    "why": "T-083：聊天里的「回到底部」圆钮（38pt 玻璃）浮在会话中间、输入栏上方，和「信息」App 的跳到底部按钮一样不是条栏；消息本来就从它下面滚过（Developer 配置同一条例外）。"
+   },
+   {
+    "selector": ".rcg small",
+    "kinds": [
+     "veil"
+    ],
+    "why": "Duo 展开态（?nat=duoin 横屏）固定边栏时，#shade（opacity:0，看不见）被工具当成盖在字上的薄层；截图里年份字清晰、没有任何东西盖着。工具误报。"
+   }
+  ],
+  "ignorePairs": [
+   {
+    "a": "a.mdvl",
+    "b": "a.mdvl",
+    "why": "动态正文里的内联链接换行时，工具按它跨两行的外框矩形算，会盖住同一行里的另一个链接；两个链接的字实际没有重叠。工具误报。"
+   },
+   {
+    "a": ".imr",
+    "b": ".imts",
+    "why": "聊天列表被 clip-path 收成窄栏，行的盒子比看得见的部分宽；看得见的部分与右侧空状态文字没有重叠（截图可证）。工具误报。"
+   },
+   {
+    "a": ".imr",
+    "b": ".imts b",
+    "why": "同上（日期分隔条里的“今天”）。"
+   },
+   {
+    "a": ".imr",
+    "b": ".empty b",
+    "why": "同上（右侧“选一个会话”空状态标题）。"
+   }
+  ]
+ },
+ "profiles": {
+  "iphone17pro": {
+   "viewport": [
+    402,
+    874
+   ],
+   "mobile": true,
+   "scale": 3,
+   "tags": [
+    "narrow",
+    "touch"
+   ]
+  },
+  "iphone17pro-land": {
+   "viewport": [
+    874,
+    402
+   ],
+   "mobile": true,
+   "scale": 3,
+   "tags": [
+    "touch",
+    "land"
+   ]
+  },
+  "duo-outer": {
+   "viewport": [
+    382,
+    678
+   ],
+   "mobile": true,
+   "scale": 2,
+   "tags": [
+    "narrow",
+    "touch",
+    "duo"
+   ]
+  },
+  "duo-safari": {
+   "viewport": [
+    382,
+    580
+   ],
+   "mobile": true,
+   "scale": 2,
+   "tags": [
+    "narrow",
+    "touch",
+    "duo"
+   ]
+  },
+  "duo-nat": {
+   "viewport": [
+    466,
+    678
+   ],
+   "mobile": true,
+   "scale": 2,
+   "tags": [
+    "touch",
+    "duo",
+    "nat"
+   ],
+   "query": "nat=duo",
+   "forbid": [
+    {
+     "name": "system column",
+     "x": 382,
+     "y": 0,
+     "w": 84,
+     "h": 678,
+     "only": "text",
+     "allow": [
+      "#view .hrow"
+     ]
+    },
+    {
+     "name": "system column",
+     "x": 382,
+     "y": 0,
+     "w": 84,
+     "h": 678,
+     "only": "control",
+     "allow": [
+      "#view .hrow"
+     ]
+    }
+   ]
+  },
+  "duoin-nat": {
+   "viewport": [
+    951,
+    669
+   ],
+   "mobile": true,
+   "scale": 2,
+   "tags": [
+    "touch",
+    "duo",
+    "nat"
+   ],
+   "query": "nat=duoin",
+   "forbid": [
+    {
+     "name": "system column",
+     "x": 867,
+     "y": 0,
+     "w": 84,
+     "h": 669,
+     "only": "text",
+     "allow": [
+      "#view .hrow"
+     ]
+    },
+    {
+     "name": "system column",
+     "x": 867,
+     "y": 0,
+     "w": 84,
+     "h": 669,
+     "only": "control",
+     "allow": [
+      "#view .hrow"
+     ]
+    }
+   ]
+  },
+  "duoin-port-nat": {
+   "viewport": [
+    669,
+    951
+   ],
+   "mobile": true,
+   "scale": 2,
+   "tags": [
+    "touch",
+    "duo",
+    "nat"
+   ],
+   "query": "nat=duoin",
+   "forbid": [
+    {
+     "name": "system column",
+     "x": 585,
+     "y": 0,
+     "w": 84,
+     "h": 951,
+     "only": "text",
+     "allow": [
+      "#view .hrow"
+     ]
+    },
+    {
+     "name": "system column",
+     "x": 585,
+     "y": 0,
+     "w": 84,
+     "h": 951,
+     "only": "control",
+     "allow": [
+      "#view .hrow"
+     ]
+    }
+   ]
+  },
+  "duo-inner": {
+   "viewport": [
+    951,
+    669
+   ],
+   "mobile": true,
+   "scale": 2,
+   "tags": [
+    "touch",
+    "wide",
+    "duo"
+   ]
+  },
+  "ipad": {
+   "viewport": [
+    1194,
+    834
+   ],
+   "mobile": true,
+   "scale": 2,
+   "tags": [
+    "touch",
+    "wide"
+   ]
+  },
+  "ipad-portrait": {
+   "viewport": [
+    1032,
+    1376
+   ],
+   "mobile": true,
+   "scale": 2,
+   "tags": [
+    "touch",
+    "wide"
+   ]
+  },
+  "desktop": {
+   "viewport": [
+    1440,
+    900
+   ],
+   "scale": 1,
+   "tags": [
+    "wide"
+   ]
+  },
+  "desktop-1430": {
+   "viewport": [
+    1430,
+    1001
+   ],
+   "scale": 1,
+   "tags": [
+    "wide"
+   ]
+  }
+ },
+ "setup": {
+  "profile": "iphone17pro",
+  "steps": [
+   {
+    "goto": "/chat/list"
+   },
+   {
+    "click": ".imr"
+   },
+   {
+    "sleep": 1500
+   },
+   {
+    "eval": "(()=>{const mk=(n,ms)=>{const h=[0x1a,0x45,0xdf,0xa3,0x9f,0x42,0x86,0x81,1,0x42,0xf7,0x81,1,0x42,0xf2,0x81,4,0x42,0xf3,0x81,8,0x42,0x82,0x84,0x77,0x65,0x62,0x6d,0x42,0x87,0x81,4,0x42,0x85,0x81,2],b=new Uint8Array(ms);b.set(h);return new File([b],n,{type:'audio/webm'})},k=CH.cur,f=mk('voice.webm',28000),wf=[];for(let i=0;i<48;i++)wf.push(40+Math.round(200*Math.abs(Math.sin(i*.55))));imsend(k,{kind:'voice',voice:{durationMs:28000,waveform:wf,mime:'audio/webm',url:URL.createObjectURL(f)}},f)})()",
+    "wait": 2500,
+    "when": "!/canary/.test(location.hostname)&&!imM(CH.cur).items.some(m=>!m.recalled&&(m.kind==='voice'&&m.voice&&m.voice.durationMs===28000))"
+   },
+   {
+    "eval": "impick([new File([new TextEncoder().encode('%PDF-1.4\\n%\\u00e2\\u00e3\\n1 0 obj<<>>endobj\\ntrailer<<>>\\n%%EOF\\n'+' '.repeat(4000))],'T-083_压力样例_超长文件名_visual_check_attachment_with_a_very_long_name_that_has_no_spaces_at_all_2026-11-23_final_v2.pdf',{type:'application/pdf'})],'file')",
+    "wait": 2500,
+    "when": "!/canary/.test(location.hostname)&&!imM(CH.cur).items.some(m=>!m.recalled&&(m.kind==='file'&&m.file&&/^T-083_压力样例_超长文件名/.test(m.file.filename||'')))"
+   },
+   {
+    "eval": "imsend(CH.cur,{kind:'text',text:'压力样例（T-083）：超长单词 Supercalifragilisticexpialidocious_visual_check_identifier_without_any_break_point_0123456789abcdefghijklmnopqrstuvwxyz；长网址 https://example.com/a/very/long/path/that/keeps/going/without/spaces/index.html?q=abcdefghijklmnopqrstuvwxyz0123456789；长行内代码 `T-083-超长编号胶囊测试用的标识符号` 和 `visual_check.outside_container`'})",
+    "wait": 1200,
+    "when": "!/canary/.test(location.hostname)&&!imM(CH.cur).items.some(m=>!m.recalled&&(m.kind==='text'&&(m.text||'').startsWith('压力样例（T-083）')))"
+   },
+   {
+    "eval": "(()=>{const k=CH.cur,M=imM(k).items.filter(m=>m.kind==='text'&&(m.text||'').length>80);if(M.length)CH.rp=M[M.length-1].id;imsend(k,{kind:'text',text:'回复那条长消息（长引用压力样例）'})})()",
+    "wait": 1500,
+    "when": "!/canary/.test(location.hostname)&&!imM(CH.cur).items.some(m=>!m.recalled&&(m.kind==='text'&&m.text==='回复那条长消息（长引用压力样例）'))"
+   }
+  ]
+ },
+ "states": [
+  {
+   "name": "login",
+   "steps": [
+    {
+     "goto": "/"
+    }
+   ],
+   "login": false,
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "posts-home",
+   "steps": [
+    {
+     "goto": "/posts/home"
+    }
+   ]
+  },
+  {
+   "name": "posts-title-menu",
+   "steps": [
+    {
+     "goto": "/posts/home"
+    },
+    {
+     "click": "#ttl"
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "posts-compose-chooser",
+   "steps": [
+    {
+     "goto": "/posts/home"
+    },
+    {
+     "click": "#fab"
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "posts-more-menu",
+   "steps": [
+    {
+     "goto": "/posts/home"
+    },
+    {
+     "click": ".pmenu",
+     "optional": true
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "posts-delete-confirm",
+   "steps": [
+    {
+     "goto": "/posts/home"
+    },
+    {
+     "click": ".pmenu",
+     "optional": true
+    },
+    {
+     "eval": "(()=>{const e=[...document.querySelectorAll('button,a,.li,.mt')].find(e=>['删除','Delete'].includes(e.textContent.trim())&&e.offsetParent);if(e)e.click()})()"
+    },
+    {
+     "wait": 700
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "posts-inbox",
+   "steps": [
+    {
+     "goto": "/posts/home"
+    },
+    {
+     "click": "#ibtn"
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "posts-search",
+   "steps": [
+    {
+     "goto": "/posts/home"
+    },
+    {
+     "click": "#fbtn"
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "posts-tags",
+   "steps": [
+    {
+     "goto": "/posts/home"
+    },
+    {
+     "click": "#ttl"
+    },
+    {
+     "eval": "[...document.querySelectorAll('.mt')].find(e=>['标签','Tags'].includes(e.textContent.trim())&&e.offsetParent).click()"
+    },
+    {
+     "wait": 700
+    }
+   ]
+  },
+  {
+   "name": "posts-stats",
+   "steps": [
+    {
+     "goto": "/posts/home"
+    },
+    {
+     "click": "#ttl"
+    },
+    {
+     "eval": "[...document.querySelectorAll('.mt')].find(e=>['统计','Stats'].includes(e.textContent.trim())&&e.offsetParent).click()"
+    },
+    {
+     "wait": 700
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "photos-timeline",
+   "steps": [
+    {
+     "goto": "/photos/timeline"
+    }
+   ]
+  },
+  {
+   "name": "photos-title-menu",
+   "steps": [
+    {
+     "goto": "/photos/timeline"
+    },
+    {
+     "click": "#ttl"
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "photos-select",
+   "steps": [
+    {
+     "goto": "/photos/timeline"
+    },
+    {
+     "click": "#selbtn",
+     "optional": true
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "photos-memory",
+   "steps": [
+    {
+     "goto": "/photos/timeline"
+    },
+    {
+     "click": ".memcover",
+     "optional": true
+    },
+    {
+     "wait": 700
+    }
+   ]
+  },
+  {
+   "name": "photos-viewer",
+   "steps": [
+    {
+     "goto": "/photos/timeline"
+    },
+    {
+     "click": "#tl .tlc",
+     "force": true,
+     "optional": true
+    },
+    {
+     "sleep": 1500
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "photos-albums",
+   "steps": [
+    {
+     "goto": "/photos/albums"
+    }
+   ]
+  },
+  {
+   "name": "photos-people",
+   "steps": [
+    {
+     "goto": "/photos/people"
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "photos-map",
+   "steps": [
+    {
+     "goto": "/photos/map"
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "photos-search",
+   "steps": [
+    {
+     "goto": "/photos/timeline"
+    },
+    {
+     "click": "#fbtn",
+     "optional": true
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "videos-home",
+   "steps": [
+    {
+     "goto": "/videos/home"
+    }
+   ]
+  },
+  {
+   "name": "videos-title-menu",
+   "steps": [
+    {
+     "goto": "/videos/home"
+    },
+    {
+     "click": "#ttl"
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "videos-card-more",
+   "steps": [
+    {
+     "goto": "/videos/home"
+    },
+    {
+     "click": ".rcm",
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "videos-select",
+   "steps": [
+    {
+     "goto": "/videos/home"
+    },
+    {
+     "click": "#selbtn",
+     "optional": true
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "videos-player",
+   "steps": [
+    {
+     "goto": "/videos/home"
+    },
+    {
+     "click": ".po",
+     "force": true,
+     "optional": true
+    },
+    {
+     "sleep": 2000
+    },
+    {
+     "eval": "document.querySelectorAll('video').forEach(v=>v.pause())"
+    },
+    {
+     "wait": 700
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "videos-player-quality",
+   "steps": [
+    {
+     "goto": "/videos/home"
+    },
+    {
+     "click": ".po",
+     "force": true,
+     "optional": true
+    },
+    {
+     "sleep": 1500
+    },
+    {
+     "click": "#vqual",
+     "optional": true
+    },
+    {
+     "eval": "document.querySelectorAll('video').forEach(v=>v.pause())"
+    },
+    {
+     "wait": 700
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "videos-series-longname",
+   "steps": [
+    {
+     "goto": "/videos/home"
+    },
+    {
+     "click": ".po[data-kind=series]",
+     "force": true,
+     "optional": true
+    },
+    {
+     "sleep": 1500
+    },
+    {
+     "eval": "(()=>{const L='奔跑吧.Keep.Running.S09E01.2025.1080p.WEB-DL.H264.AAC-GROUP_第一期_长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长.mp4';document.querySelectorAll('.spb h1,.ep b,.po b,.cw b,.vb b,.pc b').forEach(e=>{e.textContent=(e.matches('.ep b')?'1. ':'')+L})})()"
+    },
+    {
+     "sleep": 400
+    }
+   ]
+  },
+  {
+   "name": "videos-home-longname",
+   "steps": [
+    {
+     "goto": "/videos/home"
+    },
+    {
+     "eval": "(()=>{const L='奔跑吧.Keep.Running.S09E01.2025.1080p.WEB-DL.H264.AAC-GROUP_第一期_长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长.mp4';document.querySelectorAll('.spb h1,.ep b,.po b,.cw b,.vb b,.pc b').forEach(e=>{e.textContent=(e.matches('.ep b')?'1. ':'')+L})})()"
+    },
+    {
+     "sleep": 400
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "chat-list",
+   "steps": [
+    {
+     "goto": "/chat/list"
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "chat-menu",
+   "steps": [
+    {
+     "goto": "/chat/list"
+    },
+    {
+     "click": ".imrx",
+     "if_visible": ".imrx",
+     "wait": 600
+    },
+    {
+     "click": "#imttl"
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "chat-edit",
+   "steps": [
+    {
+     "goto": "/chat/list"
+    },
+    {
+     "click": ".imrx",
+     "if_visible": ".imrx",
+     "wait": 600
+    },
+    {
+     "click": "#ime"
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "chat-search",
+   "steps": [
+    {
+     "goto": "/chat/list"
+    },
+    {
+     "click": ".imrx",
+     "if_visible": ".imrx",
+     "wait": 600
+    },
+    {
+     "click": "#imfbtn"
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "chat-thread",
+   "steps": [
+    {
+     "goto": "/chat/list"
+    },
+    {
+     "click": ".imr",
+     "optional": true
+    },
+    {
+     "sleep": 1500
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "chat-voice",
+   "steps": [
+    {
+     "goto": "/chat/list"
+    },
+    {
+     "click": ".imr",
+     "optional": true
+    },
+    {
+     "sleep": 1500
+    },
+    {
+     "eval": "(()=>{const b=[...document.querySelectorAll('.imb.vo')].pop();if(b)b.scrollIntoView({block:'center'})})()",
+     "wait": 900
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "chat-voice-peer",
+   "steps": [
+    {
+     "goto": "/chat/list"
+    },
+    {
+     "click": ".imr",
+     "optional": true
+    },
+    {
+     "sleep": 1500
+    },
+    {
+     "eval": "(()=>{const r=[...document.querySelectorAll('.imrow.me')].filter(x=>x.querySelector('.imb.vo')).pop();if(!r)return;const c=r.cloneNode(true);c.classList.remove('me');c.removeAttribute('data-mid');r.after(c);c.scrollIntoView({block:'center'})})()",
+     "wait": 900
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "chat-thread-top",
+   "steps": [
+    {
+     "goto": "/chat/list"
+    },
+    {
+     "click": ".imr",
+     "optional": true
+    },
+    {
+     "sleep": 1500
+    },
+    {
+     "eval": "(()=>{const s=document.querySelector('#imms');if(s)s.scrollTop=0})()",
+     "wait": 1500
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "settings",
+   "steps": [
+    {
+     "goto": "/posts/home/~settings"
+    },
+    {
+     "wait": 700
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "settings-appearance",
+   "steps": [
+    {
+     "goto": "/posts/home/~settings"
+    },
+    {
+     "eval": "(()=>{const e=[...document.querySelectorAll('button,a,.li,.mt')].find(e=>['外观','Appearance'].includes(e.textContent.trim())&&e.offsetParent);if(e)e.click()})()"
+    },
+    {
+     "wait": 700
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "settings-notifications",
+   "steps": [
+    {
+     "goto": "/posts/home/~settings"
+    },
+    {
+     "eval": "(()=>{const e=[...document.querySelectorAll('button,a,.li,.mt')].find(e=>['通知','Notifications'].includes(e.textContent.trim())&&e.offsetParent);if(e)e.click()})()"
+    },
+    {
+     "wait": 700
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  }
+ ]
+}

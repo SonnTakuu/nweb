@@ -1,0 +1,78 @@
+<section class="lib-sec" data-g="2" data-title="底部标签栏">
+<h2>底部标签栏</h2><p class="lead">网页宽不到 644 点时，一级项目放在屏幕底部的玻璃胶囊里。两到五项，选中底跟着手指滑过去；搜索这类常用操作做成旁边一个独立的圆按钮。</p>
+
+<article class="demo"><h3>两项</h3><p class="note">胶囊居中，右边一个圆按钮。<code>.tabs</code> 上写 <code>--n</code>（几项）和 <code>--i</code>（选中第几项，从 0 起），选中底 <code>.pill</code> 自己算宽度和位置。</p>
+<div class="stage screen dq-tb"><div class="dq-tb-v"><div class="grid" data-n="21"></div></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="bar"><div class="glass cap tabs" role="tablist" style="--n:2;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:images}}图库</button><button role="tab" aria-selected="false">{{i:folder}}相簿</button></div><button class="glass round press" data-dq="toast" data-t="搜索平时就是这个圆按钮" aria-label="搜索">{{i:search}}</button></div></div></article>
+
+<article class="demo"><h3>三项和数字角标</h3><p class="note">角标是红底白字，压在图标右上角。点进那一项，角标稍后消失。窄屏里胶囊靠左、圆按钮靠右，不叠在一起。</p>
+<div class="stage screen dq-tb"><div class="dq-tb-v"><div class="grid" data-n="21"></div></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="bar dq-tb-split"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:house}}首页</button><button role="tab" aria-selected="false" data-badge="3">{{i:message-circle}}消息</button><button role="tab" aria-selected="false">{{i:user}}我的</button></div><button class="glass round press" data-dq="toast" data-t="新建动态" aria-label="发动态">{{i:plus}}</button></div></div></article>
+
+<article class="demo"><h3>五项</h3><p class="note">五项是上限，每项收窄到 62 点，仍然满足 44 点的触摸目标。再多就该放进边栏或「我的」里。</p>
+<div class="stage screen dq-tb"><div class="dq-tb-v"><div class="grid" data-n="21"></div></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="bar"><div class="glass cap tabs dq-tb-5" role="tablist" style="--n:5;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:house}}首页</button><button role="tab" aria-selected="false">{{i:compass}}发现</button><button role="tab" aria-selected="false" data-badge="12">{{i:message-circle}}消息</button><button role="tab" aria-selected="false">{{i:bookmark}}收藏</button><button role="tab" aria-selected="false">{{i:user}}我的</button></div></div></div></article>
+
+<article class="demo"><h3>角标的三种样子</h3><p class="note">有数字写数字，超过 99 写「99+」；只想提醒「有新内容」就用一个小红点。点右上角「收到新消息」试试。</p>
+<div class="stage screen dq-tb"><div class="dq-tb-v"><div class="grid" data-n="21"></div></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="top"><span class="grow"></span><button class="glass cap txt press" data-dq="msg">收到新消息</button></div>
+<div class="bar"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true" data-badge="dot">{{i:newspaper}}动态</button><button role="tab" aria-selected="false" data-badge="8">{{i:message-circle}}消息</button><button role="tab" aria-selected="false" data-badge="128">{{i:bell}}通知</button></div></div></div></article>
+
+<article class="demo"><h3>圆按钮展开成搜索框</h3><p class="note">在照片上：按搜索圆按钮，标签栏缩成一个只显示当前项图标的圆按钮，搜索展开成胶囊。按左边的圆按钮或关闭，变回原样。</p>
+<div class="stage photo dq-tb dq-tb-ph">
+<div class="bar dq-tb-split"><button class="glass round press dq-tb-mini" data-dq="unfind" aria-label="回到标签栏">{{i:images}}</button><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true" data-ic="0">{{i:images}}图库</button><button role="tab" aria-selected="false" data-ic="1">{{i:folder}}相簿</button><button role="tab" aria-selected="false" data-ic="2">{{i:star}}为你推荐</button></div><div class="glass dq-tb-q" role="search"><button class="dq-tb-qb" data-dq="find" aria-label="搜索">{{i:search}}</button><input type="search" placeholder="搜索照片、地点、人物" aria-label="搜索照片"><button class="dq-tb-qx" data-dq="unfind" aria-label="关闭搜索">{{i:x}}</button></div></div></div></article>
+
+<style>
+.dq-tb{container-type:inline-size}
+.dq-tb-v{position:absolute;inset:0;overflow-y:auto;padding-bottom:100px;scrollbar-width:none}.dq-tb-v::-webkit-scrollbar{display:none}
+.lib-sec .stage.dq-tb .bar{display:flex;opacity:1}
+.lib-sec .stage.dq-tb .bar *,.lib-sec .stage.dq-tb .top,.lib-sec .stage.dq-tb .top *{pointer-events:auto}
+.lib-sec .stage.dq-tb .top{opacity:1}
+.lib-sec .stage.dq-tb .edge.bot{display:block}
+.dq-tb .tabs button>.ic{position:relative}
+.dq-tb-5 button{width:62px}
+.dq-tb-badge{position:absolute;top:3px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b30;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 1.5px rgba(255,255,255,.7);
+  animation:dq-tb-pop .3s cubic-bezier(.2,1.2,.4,1);transition:transform .2s,opacity .2s}
+.dq-tb-badge.dot{min-width:10px;width:10px;height:10px;padding:0;top:7px;left:calc(50% + 7px)}
+.dq-tb-badge.gone{transform:scale(.2);opacity:0}
+@keyframes dq-tb-pop{from{transform:scale(.3)}to{transform:none}}
+@container (max-width:420px){.dq-tb-split{justify-content:space-between}.lib-sec .dq-tb-split .round{position:static}}
+.dq-tb-ph{display:block;padding:0;height:300px}
+.dq-tb-ph .bar{justify-content:space-between}
+.lib-sec .dq-tb-ph .bar .round{position:static}
+.dq-tb-mini{display:none !important;width:56px !important;height:56px !important}
+.dq-tb-q{height:56px;width:56px;border-radius:28px;display:flex;align-items:center;overflow:hidden;flex:none;transition:width .3s cubic-bezier(.3,.9,.3,1),transform .26s cubic-bezier(.2,1.3,.4,1),color .2s}
+.dq-tb-qb{width:56px;height:56px;flex:none;display:grid;place-items:center}
+.dq-tb-q input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;color:inherit;opacity:0;transition:opacity .2s}
+.dq-tb-q input::placeholder{color:inherit;opacity:.6}.dq-tb-q input::-webkit-search-cancel-button{display:none}
+.dq-tb-qx{display:none;width:44px;height:44px;flex:none;place-items:center;opacity:.7}.dq-tb-qx .ic{width:20px;height:20px}
+.dq-tb-find .tabs{display:none}
+.dq-tb-find .dq-tb-mini{display:grid !important}
+.dq-tb-find .dq-tb-q{width:min(calc(100% - 66px),520px)}
+.dq-tb-find .dq-tb-q input{opacity:1}.dq-tb-find .dq-tb-qx{display:grid}
+@media (prefers-reduced-motion:reduce){.dq-tb-q,.dq-tb-badge{transition:none;animation:none}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode,IC=[{{I:images}},{{I:folder}},{{I:star}}];
+function tint(g,n,off){var h="";for(var i=0;i<n;i++)h+='<i class="c'+(1+((i*7+Math.floor(i/3)+off)%9))+'"></i>';g.innerHTML=h}
+function up(){setTimeout(function(){window.DQ&&DQ.glassUp()},40)}
+function badge(b,v){var old=b.querySelector(".dq-tb-badge");if(old)old.remove();b.dataset.badge=v||"";if(!v||v==="0")return;
+ var s=document.createElement("span");s.className="dq-tb-badge"+(v==="dot"?" dot":"");if(v!=="dot")s.textContent=+v>99?"99+":v;s.setAttribute("aria-label",v==="dot"?"有新内容":v+" 条未读");b.appendChild(s)}
+[].forEach.call(sec.querySelectorAll(".grid[data-n]"),function(g){tint(g,+g.dataset.n,0)});
+[].forEach.call(sec.querySelectorAll("[data-badge]"),function(b){badge(b,b.dataset.badge)});
+sec.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.closest(".stage"))return;var st=b.closest(".stage"),bar=b.closest(".bar");
+ if(b.getAttribute("role")==="tab"){var tb=b.closest(".tabs"),bs=[].slice.call(tb.querySelectorAll("button")),i=bs.indexOf(b);tb.style.setProperty("--i",i);
+  bs.forEach(function(x){x.setAttribute("aria-selected",x===b)});
+  var g=st.querySelector(".grid[data-n]");if(g){tint(g,+g.dataset.n,i*2);g.parentNode.scrollTop=0}
+  var bd=b.querySelector(".dq-tb-badge");if(bd){setTimeout(function(){bd.classList.add("gone");setTimeout(function(){badge(b,"")},220)},450)}
+  var mini=bar&&bar.querySelector(".dq-tb-mini");if(mini&&b.dataset.ic)mini.innerHTML=IC[+b.dataset.ic];
+  up();return}
+ var a=b.dataset.dq;if(!a)return;
+ if(a==="toast"){DQ.toast(b.dataset.t);return}
+ if(a==="msg"){var T=st.querySelectorAll('[role=tab]');[[0,"dot"],[1,1],[2,7]].forEach(function(p){var t=T[p[0]];if(t.getAttribute("aria-selected")==="true")return;
+   var v=t.dataset.badge;badge(t,p[1]==="dot"?"dot":String((+v||0)+p[1]))});return}
+ if(a==="find"){if(bar.classList.contains("dq-tb-find"))return;bar.classList.add("dq-tb-find");setTimeout(function(){bar.querySelector("input").focus({preventScroll:true})},200);up();setTimeout(up,330);return}
+ if(a==="unfind"){bar.classList.remove("dq-tb-find");var inp=bar.querySelector("input");inp.value="";inp.blur();up();setTimeout(up,330);return}
+});
+})();</script>
+</section>

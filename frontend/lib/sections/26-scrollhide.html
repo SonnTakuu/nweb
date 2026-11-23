@@ -1,0 +1,71 @@
+<section class="lib-sec" data-g="2" data-title="滚动隐藏与渐变模糊">
+<h2>滚动隐藏与渐变模糊</h2><p class="lead">屏幕矮的时候，控件要给内容让地方：向下滚动就地淡出，向上哪怕动一点就回来。内容从控件下面滚过时，上下边缘做一层由强到弱的渐变模糊，控件才看得清。</p>
+
+<article class="demo"><h3>向下滚动就地隐藏</h3><p class="note">网页高度不到 850 点时启用。往下滚超过 8 点，顶行和标签栏原地淡出、点不到；停住也不回来；往上滚一点，或回到顶部 24 点以内，立刻回来。不滑出屏幕，只是淡出。</p>
+<div class="stage screen dq-sh dq-sh-s dq-sh-short"><div class="dq-sh-v"><div class="grid" data-n="60"></div></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="top"><button class="tone dq-sh-ttl" data-sh="toast" data-t="点标题会弹出二级视图"><span>网格</span><i>{{i:chevron-down}}</i></button><span class="grow"></span><button class="glass round press" data-sh="toast" data-t="搜索" aria-label="搜索">{{i:search}}</button><button class="glass cap txt press" data-sh="toast" data-t="选择">选择</button></div>
+<div class="bar"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:images}}照片</button><button role="tab" aria-selected="false">{{i:clapperboard}}视频</button><button role="tab" aria-selected="false">{{i:newspaper}}动态</button></div></div></div></article>
+
+<article class="demo"><h3>矮屏和高屏对照</h3><p class="note">同一个页面，按网页高度决定要不要让位。高屏（比如 iPhone 17 Pro 竖着 874）控件常驻，底部有渐变模糊；矮屏（比如 Duo 外屏竖着 678）控件会让位，底部不做渐变模糊。</p>
+<div class="stage col dq-sh-cmp"><div class="seg" role="group" aria-label="网页高度"><button data-sh="short" aria-pressed="true">矮屏 678</button><button data-sh="tall" aria-pressed="false">高屏 874</button></div>
+<div class="dq-sh-now" aria-live="polite">控件：显示中</div>
+<div class="dq-sh-scr dq-sh-s dq-sh-short"><div class="dq-sh-v"><div class="grid" data-n="60"></div></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="top"><button class="tone dq-sh-ttl" data-sh="toast" data-t="点标题会弹出二级视图"><span>最近项目</span><i>{{i:chevron-down}}</i></button><span class="grow"></span><button class="glass round press" data-sh="toast" data-t="搜索" aria-label="搜索">{{i:search}}</button></div>
+<div class="bar"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:images}}照片</button><button role="tab" aria-selected="false">{{i:clapperboard}}视频</button><button role="tab" aria-selected="false">{{i:newspaper}}动态</button></div><button class="glass round press" data-sh="toast" data-t="发动态" aria-label="发动态">{{i:plus}}</button></div></div></div></article>
+
+<article class="demo"><h3>顶部和底部的渐变模糊</h3><p class="note">四层模糊叠起来：最边上最糊，往里越来越清，再加一层很轻的压暗。关掉对比一下：照片直接撞上控件，按钮的边就看不清了。底部那层只在底部有控件时才有。</p>
+<div class="stage col dq-sh-cmp"><div class="dq-sh-sws"><span>顶部渐变模糊<button class="sw" role="switch" aria-checked="true" aria-label="顶部渐变模糊" data-sh="et"></button></span><span>底部渐变模糊<button class="sw" role="switch" aria-checked="true" aria-label="底部渐变模糊" data-sh="eb"></button></span></div>
+<div class="dq-sh-scr dq-sh-s dq-sh-tall"><div class="dq-sh-v dq-sh-dense"><div class="grid" data-n="60"></div></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="top"><button class="tone dq-sh-ttl" data-sh="toast" data-t="点标题会弹出二级视图"><span>网格</span><i>{{i:chevron-down}}</i></button><span class="grow"></span><button class="glass round press" data-sh="toast" data-t="搜索" aria-label="搜索">{{i:search}}</button><button class="glass cap txt press" data-sh="toast" data-t="选择">选择</button></div>
+<div class="bar"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:images}}照片</button><button role="tab" aria-selected="false">{{i:clapperboard}}视频</button><button role="tab" aria-selected="false">{{i:newspaper}}动态</button></div></div></div></div></article>
+
+<style>
+.dq-sh-scr{position:relative;height:520px;border-radius:20px;overflow:hidden;background:var(--page);box-shadow:inset 0 0 0 .5px rgba(120,120,128,.3)}
+.stage.dq-sh-cmp{gap:10px;align-items:stretch}
+.dq-sh-cmp>.seg{align-self:center}
+.dq-sh-now{text-align:center;font-size:14px;font-weight:600;color:var(--ink2)}
+.dq-sh-sws{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;font-size:15px;font-weight:600}.dq-sh-sws span{display:flex;align-items:center;gap:10px}
+.dq-sh-v{position:absolute;inset:0;overflow-y:auto;padding:var(--hd) 0 104px;scrollbar-width:none}.dq-sh-v::-webkit-scrollbar{display:none}
+.dq-sh-v .grid{grid-template-columns:repeat(4,1fr)}
+.dq-sh-v.dq-sh-dense{padding-top:0;padding-bottom:0}
+.dq-sh-ttl{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:700;height:var(--ctl);padding:0 4px;white-space:nowrap}
+.dq-sh-ttl i{width:20px;height:20px;border-radius:50%;background:var(--sel);display:grid;place-items:center}.dq-sh-ttl i .ic{width:14px;height:14px;stroke-width:2.4}
+.dq-sh-s{container-type:inline-size}
+.lib-sec .dq-sh-s.dq-sh-s .top,.lib-sec .dq-sh-s.dq-sh-s .bar{opacity:1;transition:opacity .18s}
+.lib-sec .dq-sh-s.dq-sh-s .bar{display:flex}
+.lib-sec .dq-sh-s.dq-sh-s .top *,.lib-sec .dq-sh-s.dq-sh-s .bar *{pointer-events:auto}
+.lib-sec .dq-sh-s.dq-sh-s .edge.bot{display:block;opacity:1}
+/* 让位：就地淡出、点不到 */
+.lib-sec .dq-sh-s.dq-sh-s.dq-sh-away .top,.lib-sec .dq-sh-s.dq-sh-s.dq-sh-away .bar,.lib-sec .dq-sh-s.dq-sh-s.dq-sh-away .edge.bot{opacity:0}
+.lib-sec .dq-sh-s.dq-sh-s.dq-sh-away .top *,.lib-sec .dq-sh-s.dq-sh-s.dq-sh-away .bar *{pointer-events:none}
+/* 矮屏底部不做渐变模糊 */
+.lib-sec .dq-sh-s.dq-sh-s.dq-sh-short .edge.bot{display:none}
+.lib-sec .dq-sh-s.dq-sh-s.dq-sh-not .edge:not(.bot),.lib-sec .dq-sh-s.dq-sh-s.dq-sh-nob .edge.bot{display:none}
+@container (max-width:420px){.lib-sec .dq-sh-s .bar .round{position:static;margin-left:10px}.dq-sh-s .bar:has(.round){justify-content:space-between}.dq-sh-v .grid{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){.lib-sec .dq-sh-s.dq-sh-s .top,.lib-sec .dq-sh-s.dq-sh-s .bar{transition:none}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode;
+function tint(g,off){var n=+g.dataset.n,h="";for(var i=0;i<n;i++)h+='<i class="c'+(1+((i*7+Math.floor(i/3)+off)%9))+'"></i>';g.innerHTML=h}
+function up(){setTimeout(function(){window.DQ&&DQ.glassUp()},40)}
+[].forEach.call(sec.querySelectorAll(".grid[data-n]"),function(g){tint(g,0)});
+function away(s,on){if(s.classList.contains("dq-sh-away")===on)return;s.classList.toggle("dq-sh-away",on);var st=s.closest(".stage"),now=st&&st.querySelector(".dq-sh-now");
+ if(now)now.textContent=s.classList.contains("dq-sh-tall")?"控件：高屏常驻，不让位":on?"控件：已让位（往上滚一点就回来）":"控件：显示中"}
+/* 和整页一样的判断：矮屏才让位；向上哪怕 1 点立刻回来；向下一次超过 8 点才隐藏 */
+[].forEach.call(sec.querySelectorAll(".dq-sh-v"),function(v){var s=v.closest(".dq-sh-s"),last=0;
+ v.addEventListener("scroll",function(){var y=v.scrollTop,d=y-last;
+  if(!s.classList.contains("dq-sh-short")){last=y;away(s,false);return}
+  if(d<0||y<=24){last=y;away(s,false)}else if(d>=8){last=y;away(s,true)}},{passive:true})});
+sec.addEventListener("click",function(e){var st=e.target.closest(".stage");if(!st)return;var b=e.target.closest("button");if(!b)return;var a=b.dataset.sh,s=st.querySelector(".dq-sh-s")||st;
+ if(a==="toast"){DQ.toast(b.dataset.t);return}
+ if(a==="short"||a==="tall"){s.classList.toggle("dq-sh-short",a==="short");s.classList.toggle("dq-sh-tall",a==="tall");[].forEach.call(b.parentNode.children,function(x){x.setAttribute("aria-pressed",x===b)});
+  s.classList.add("dq-sh-away");away(s,false);up();return}
+ if(a==="et"||a==="eb"){var on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on);s.classList.toggle(a==="et"?"dq-sh-not":"dq-sh-nob",!on);return}
+ if(b.getAttribute("role")==="tab"){var tb=b.closest(".tabs"),bs=[].slice.call(tb.querySelectorAll("button")),i=bs.indexOf(b);tb.style.setProperty("--i",i);
+  bs.forEach(function(x){x.setAttribute("aria-selected",x===b)});var g=s.querySelector(".grid");tint(g,i*2);g.parentNode.scrollTop=0;up();return}
+});
+})();</script>
+</section>

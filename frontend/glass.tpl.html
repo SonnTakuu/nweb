@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NWEB Glass 基准组件</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<style>
+/* ===== NWEB Glass 基准 v3 =====
+   对照物：Demo 提供的 iPhone Duo「照片」五张真机截图（外屏竖／横、内屏竖／横、内屏横向二分）。
+   布局依据：Apple HIG「Designing for iPhone Duo」Vertical controls。 */
+:root{
+  --fill:.16; --ink:#000; --ink2:rgba(60,60,67,.6); --page:#fff; --accent:#0a84ff; --sel:rgba(120,120,128,.16);
+  --edge:rgba(255,255,255,.28); --shadow:0 2px 12px rgba(0,0,0,.14);
+  --blur:20px; --ctl:44px; --rail:0px; --gap:2px;
+  /* 安全区：状态条、灵动岛、底部横条。控件不进去，只有滚动的内容能从下面穿过。--sim-* 由外壳的 ?dqsafe= 传入 */
+  --st:max(env(safe-area-inset-top),var(--sim-t,0px)); --sr:max(env(safe-area-inset-right),var(--sim-r,0px)); --sb:max(env(safe-area-inset-bottom),var(--sim-b,0px)); --sl:max(env(safe-area-inset-left),var(--sim-l,0px));
+  /* 顶部控件的起点：有状态条就紧贴状态条下缘（对照官方模拟器，按钮中心在状态条下约 24 点），没有就离顶 14 点 */
+  --top:max(var(--st),14px);
+}
+@media (prefers-color-scheme:dark){:root{--fill:.14; --ink:#fff; --ink2:rgba(235,235,245,.6); --page:#000; --accent:#3b9bff; --sel:rgba(120,120,128,.36); --edge:rgba(255,255,255,.14); --shadow:0 2px 12px rgba(0,0,0,.5)}
+  .glass{background:rgba(58,58,62,var(--fill)) !important}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font:17px/1.3 -apple-system,"SF Pro Text","PingFang SC","Hiragino Sans","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);background:var(--page);overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+/* ---------- 内容：照片网格铺满到边，右侧给竖栏让出一列 ---------- */
+/* 应用外框：页面本身不滚动，内容区自己滚。外框可以比视口宽（--total），多出来的部分画进 Duo 外屏右侧那一列。 */
+html,body{overflow:hidden}
+#app{position:absolute;top:0;left:0;height:100%;width:var(--total,100%);overflow:hidden;touch-action:pan-y}
+main{position:absolute;top:0;bottom:0;left:0;right:var(--rail);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--sb) + 104px);overscroll-behavior:contain}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+.grid i{aspect-ratio:1;display:block}
+@media (min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:640px) and (orientation:landscape){.grid{grid-template-columns:repeat(5,1fr)}}
+.c1{background:linear-gradient(150deg,#b3261e,#ff8a00 55%,#ffd54a)}.c2{background:linear-gradient(200deg,#7a1c12,#e2491f 50%,#f6b23c)}.c3{background:linear-gradient(160deg,#cfd8dc,#90a4ae 60%,#eceff1)}.c4{background:linear-gradient(140deg,#8d6e63,#d7ccc8 55%,#fff3e0)}.c5{background:linear-gradient(210deg,#3e2723,#6d4c41 55%,#bcaaa4)}.c6{background:linear-gradient(170deg,#f48fb1,#fce4ec 60%,#b3e5fc)}.c7{background:linear-gradient(190deg,#263238,#455a64 60%,#b0bec5)}.c8{background:linear-gradient(130deg,#e65100,#ffb74d 60%,#fff8e1)}.c9{background:linear-gradient(200deg,#1b5e20,#81c784 60%,#f1f8e9)}
+/* 顶部滚动边缘：渐变模糊。最上面最糊，越往下越清，到副标题下缘（安全区 + 78 点）为止几乎不糊。
+   做法：四层叠加，每层只糊一点，遮罩一层比一层短，叠起来就是从上到下由强到弱。 */
+.edge{position:absolute;z-index:5;top:0;left:0;right:var(--rail);height:calc(var(--top) + 64px);pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.16),rgba(0,0,0,.07) 55%,rgba(0,0,0,0))}
+.edge i{position:absolute;inset:0;display:block}
+.edge i:nth-child(1){-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);-webkit-mask:linear-gradient(180deg,#000 60%,transparent);mask:linear-gradient(180deg,#000 60%,transparent)}
+.edge i:nth-child(2){-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-mask:linear-gradient(180deg,#000 35%,transparent 75%);mask:linear-gradient(180deg,#000 35%,transparent 75%)}
+.edge i:nth-child(3){-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask:linear-gradient(180deg,#000 15%,transparent 50%);mask:linear-gradient(180deg,#000 15%,transparent 50%)}
+.edge i:nth-child(4){-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask:linear-gradient(180deg,#000,transparent 30%);mask:linear-gradient(180deg,#000,transparent 30%)}
+/* 底部同样的渐变模糊：只在底部有控件（标签栏在下方）时出现，上下颠倒着用同一套层。竖栏布局、或控件让位退出去时不显示 */
+.edge.bot{top:auto;bottom:0;height:calc(var(--sb) + 96px);transform:scaleY(-1);transition:opacity .18s}
+/* 矮屏（网页高度不到 850 点，控件会滚动隐藏的那种）底部不做渐变模糊 */
+html.rail .edge.bot,html.short .edge.bot{display:none}
+.title{position:absolute;z-index:6;top:calc(var(--top) + 8px);left:calc(var(--sl) + 20px);color:#000;pointer-events:none;transition:color .2s}
+/* 不在玻璃里、直接压在内容上的文字加 .tone，和玻璃里的字一样按背景明暗切换黑白 */
+.tone.on-dark{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.title b{display:block;font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-.01em}.title small{font-size:15px;font-weight:600}
+/* ---------- 玻璃材质 ---------- */
+.glass{position:relative;color:var(--ink);background:rgba(255,255,255,var(--fill));
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(190%);backdrop-filter:blur(var(--blur)) saturate(190%);
+  box-shadow:var(--shadow), inset 0 0 0 .5px var(--edge), inset 0 .5px 0 rgba(255,255,255,.45);
+  transition:transform .26s cubic-bezier(.2,1.3,.4,1)}
+/* 所有玻璃控件同一种通透材质（Demo 定，以「选择」按钮为准）；.on-photo 只把字换成白色 */
+.glass.on-photo,.glass.on-dark{color:#fff}
+.glass.on-dark .tabs button[aria-selected=true],.glass.on-dark button[aria-selected=true]{color:#6cb6ff}
+.glass{transition:transform .26s cubic-bezier(.2,1.3,.4,1),color .2s}
+.press:active{transform:scale(1.06)}
+.cap{border-radius:999px}
+.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+.round{width:var(--ctl);height:var(--ctl);border-radius:50%;display:grid;place-items:center;flex:none}
+.txt{height:var(--ctl);padding:0 18px;font-weight:600;display:grid;place-items:center;flex:none}
+/* ---------- 横向的栏：普通 iPhone、iPad、Duo 内屏竖向 ---------- */
+.top{position:absolute;z-index:10;top:var(--top);right:calc(var(--sr) + 16px);display:flex;gap:10px;align-items:center}
+.bar{position:absolute;z-index:10;left:calc(var(--sl) + 16px);right:calc(var(--sr) + 16px);bottom:calc(var(--sb) + 14px);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.bar>*{pointer-events:auto}
+.tabs{display:flex;padding:4px;position:relative;--i:0;--n:2}
+.tabs button{width:86px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;border-radius:999px;position:relative;z-index:1}
+.tabs button[aria-selected=true]{color:var(--accent)}
+.pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n));border-radius:999px;background:var(--sel);transform:translateX(calc(var(--i)*100%));transition:transform .36s cubic-bezier(.2,1.2,.35,1)}
+.bar .round{position:absolute;right:0;width:56px;height:56px}
+/* ---------- 竖向的栏：Duo 外屏（横竖）、Duo 内屏横向、Fold 展开屏 ----------
+   右侧留出一整列（内容不伸到它下面）。自上而下：工具栏按钮（从右上角起，不给系统控件留空）→ 标签栏 → 搜索。带文字的按钮留在内容区右上角。 */
+/* 由脚本给 <html> 加 .rail。Demo 定：控件右置只在 Duo 内屏竖向、Fold 8 内外屏竖向生效；
+   Duo 外屏和内屏横向右侧那一列归系统，网页点不到，所以走普通布局。 */
+html.rail{--rail:84px}
+html.rail main{padding-bottom:0}
+html.rail .top{right:calc(var(--rail) + 14px)}
+html.rail .top .round{position:absolute;right:auto;left:calc(100% + 14px + (84px - var(--ctl))/2);top:0}
+html.rail .bar{left:auto;right:calc(var(--sr) + 18px);bottom:calc(var(--sb) + 22px);width:var(--ctl);flex-direction:column;gap:14px}
+html.rail .tabs{flex-direction:column;width:var(--ctl);padding:3px}
+html.rail .tabs button{width:auto;height:54px;font-size:0;gap:0}
+html.rail .pill{left:3px;right:3px;width:auto;top:3px;bottom:auto;height:54px;transform:translateY(calc(var(--i)*100%))}
+html.rail .bar .round{position:static;width:var(--ctl);height:var(--ctl)}
+/* ---------- 滚动隐藏：普通布局下网页高度不到 850 点时（Duo 外屏竖向 678 算，17 Pro 竖向 874 不算），向下滚动控件就地隐藏，停住不回来，向上滚动才回来 ---------- */
+.top,.bar{transition:opacity .18s}
+/* 让位＝就地隐藏（淡出、不可点），不滑出屏幕 */
+html.away:not(.rail) .top,html.away:not(.rail) .bar{opacity:0}
+html.away:not(.rail) .top,html.away:not(.rail) .top *,html.away:not(.rail) .bar *{pointer-events:none}
+@media (prefers-reduced-transparency:reduce){.glass{background:var(--page);-webkit-backdrop-filter:none;backdrop-filter:none}.glass.on-photo{background:rgba(0,0,0,.6)}.edge i{display:none}}
+@media (prefers-reduced-motion:reduce){.glass,.pill,.top,.bar{transition:none}.press:active{transform:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="edge"><i></i><i></i><i></i><i></i></div>
+<div class="title tone"><b>图库</b><small>391 项</small></div>
+<div class="top">
+  <button class="glass round press" aria-label="筛选" title="筛选">{{i:list-filter}}</button>
+  <button class="glass cap txt press">选择</button>
+</div>
+<main><div class="grid" id="grid"></div></main>
+<div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="bar">
+  <div class="glass cap tabs" role="tablist" id="tabs"><span class="pill"></span>
+    <button role="tab" aria-selected="true" title="图库">{{i:images}}图库</button>
+    <button role="tab" aria-selected="false" title="精选集">{{i:gallery-vertical-end}}精选集</button>
+  </div>
+  <button class="glass round press" aria-label="搜索" title="搜索">{{i:search}}</button>
+</div>
+</div>
+<script>
+/* 控件右置（竖栏）。只在折叠屏竖向启用：Duo 内屏 669×951、Fold 8 外屏 554×827、Fold 8 内屏 821×1049（都是真机或模拟器实测的网页尺寸）。
+   iPad 排除在外（iPad mini 竖向 744×1133 更瘦，另按设备再排一次）。
+   实测 Duo 外屏（网页 382，右 84 归系统）和内屏横向（网页 891，右 60 归系统）那一列能画不能点，所以不放控件。
+   ?dqgap=84 只给外壳的「画进右列」预览用。 */
+(function(){var sf=(new URLSearchParams(location.search).get("dqsafe")||"").split(",");if(sf.length===4)["t","r","b","l"].forEach(function(k,i){document.documentElement.style.setProperty("--sim-"+k,(+sf[i]||0)+"px")})})();
+(function(){var Q=matchMedia("(orientation:portrait) and (min-width:500px) and (max-width:700px) and (min-aspect-ratio:5/8), (orientation:portrait) and (min-width:701px) and (max-width:840px) and (min-aspect-ratio:74/100)"),R=document.documentElement,
+  pad=/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),
+  sim=+(new URLSearchParams(location.search).get("dqgap")||0);
+ function upd(){R.style.setProperty("--total",(innerWidth+sim)+"px");R.classList.toggle("rail",sim>0||(Q.matches&&!pad));R.classList.remove("away");R.classList.toggle("short",innerHeight<850)}
+ upd();addEventListener("resize",upd);if(Q.addEventListener)Q.addEventListener("change",upd);
+ /* 矮屏让位 */
+ var m=document.querySelector("main"),last=0;
+ m.addEventListener("scroll",function(){var y=m.scrollTop,d=y-last;
+  if(!R.classList.contains("short")||R.classList.contains("rail")){last=y;R.classList.remove("away");return}
+  if(d<0||y<=24){last=y;R.classList.remove("away")}          /* 向上哪怕 1 点，立刻回来 */
+  else if(d>=8){last=y;R.classList.add("away")}},{passive:true})})();
+/* 折射：只在 Chromium 上做（backdrop-filter 引用 SVG 滤镜）。Safari 不支持，保持普通毛玻璃，不绕路。
+   每块玻璃按自己的宽、高、圆角生成一张位移图：边缘约 12 点宽的一圈把背景往里折，中间不动。 */
+(function(){var ua=navigator.userAgent;if(!/Chrome\/|Chromium\//.test(ua)||/iPhone|iPad/.test(ua)||!window.ResizeObserver)return;
+ if(matchMedia("(prefers-reduced-transparency:reduce)").matches)return;
+ var NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg");svg.setAttribute("width","0");svg.setAttribute("height","0");svg.style.position="absolute";
+ var defs=document.createElementNS(NS,"defs");svg.appendChild(defs);document.body.appendChild(svg);var made={};
+ function map(w,h,r){var K=2,B=Math.min(12,r,w/2,h/2),W=w*K,Hh=h*K,c=document.createElement("canvas");c.width=W;c.height=Hh;var x=c.getContext("2d"),im=x.createImageData(W,Hh),d=im.data;
+  for(var j=0;j<Hh;j++)for(var i=0;i<W;i++){var px=(i+.5)/K,py=(j+.5)/K,qx=Math.abs(px-w/2)-(w/2-r),qy=Math.abs(py-h/2)-(h/2-r),nx=0,ny=0,dist;
+    if(qx>0&&qy>0){var l=Math.sqrt(qx*qx+qy*qy)||1;dist=r-l;nx=qx/l;ny=qy/l}else if(qx>qy){dist=r-qx;nx=1}else{dist=r-qy;ny=1}
+    var t=dist<0?1:dist>=B?0:1-dist/B,k=t*t*t;nx*=px<w/2?1:-1;ny*=py<h/2?1:-1;
+    var o=(j*W+i)*4;d[o]=128+nx*k*127;d[o+1]=128+ny*k*127;d[o+2]=128;d[o+3]=255}
+  x.putImageData(im,0,0);return c.toDataURL()}
+ function N(f,e,o){var n=document.createElementNS(NS,e);for(var k in o)n.setAttribute(k,o[k]);f.appendChild(n);return n}
+ function apply(el){var w=Math.round(el.offsetWidth),h=Math.round(el.offsetHeight);if(!w||!h)return;var r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,w/2,h/2),id="dq-lens-"+w+"-"+h+"-"+Math.round(r);
+  if(!made[id]){made[id]=1;var f=N(defs,"filter",{id:id,filterUnits:"userSpaceOnUse",primitiveUnits:"userSpaceOnUse",x:0,y:0,width:w,height:h,"color-interpolation-filters":"sRGB"});
+   /* 先铺一层中性灰（=不位移），位移图盖在上面：图没盖到的地方也不会把背景整块搬走 */
+   N(f,"feFlood",{"flood-color":"rgb(128,128,128)",result:"n"});N(f,"feImage",{href:map(w,h,r),x:0,y:0,width:w,height:h,preserveAspectRatio:"none",result:"i"});
+   var mg=N(f,"feMerge",{result:"m"});N(mg,"feMergeNode",{"in":"n"});N(mg,"feMergeNode",{"in":"i"});
+   N(f,"feDisplacementMap",{"in":"SourceGraphic",in2:"m",scale:22,xChannelSelector:"R",yChannelSelector:"G"})}
+  el.style.backdropFilter="blur(calc(var(--blur)*.35)) saturate(190%) url(#"+id+")"}
+ var ro=new ResizeObserver(function(es){es.forEach(function(e){apply(e.target)})});
+ [].forEach.call(document.querySelectorAll(".glass"),function(el){ro.observe(el)});
+ window.dqLens=function(el){ro.observe(el)}})();
+var g=document.getElementById('grid'),h='';for(var k=0;k<60;k++){h+='<i class="c'+(1+(k*7+Math.floor(k/3))%9)+'"></i>'}g.innerHTML=h;
+var box=document.getElementById('tabs'),tabs=[].slice.call(box.querySelectorAll('[role=tab]'));
+tabs.forEach(function(b,i){b.addEventListener('click',function(){tabs.forEach(function(x){x.setAttribute('aria-selected','false')});b.setAttribute('aria-selected','true');box.style.setProperty('--i',i);});});
+
+/* 字和图标按背景明暗自动切换：每块玻璃看自己正下方的内容，暗就用白字（.on-dark），亮就用黑字。
+   取色顺序：元素上的 data-tone="dark|light" → 同源图片取样 → 背景色或渐变里各颜色的平均。滚动和尺寸变化时重算。 */
+(function(){var cv=document.createElement("canvas");cv.width=cv.height=1;var cx=cv.getContext("2d",{willReadFrequently:true});
+ function lum(r,g,b){return (.2126*r+.7152*g+.0722*b)/255}
+ function of(el,x,y){for(var e=el;e&&e!==document.documentElement;e=e.parentElement){
+   var t=e.getAttribute&&e.getAttribute("data-tone");if(t)return t==="dark"?0:1;
+   if(e.tagName==="IMG"&&e.complete&&e.naturalWidth){try{var r=e.getBoundingClientRect();cx.drawImage(e,(x-r.left)/r.width*e.naturalWidth-8,(y-r.top)/r.height*e.naturalHeight-8,16,16,0,0,1,1);var d=cx.getImageData(0,0,1,1).data;return lum(d[0],d[1],d[2])}catch(_){}}
+   var c=getComputedStyle(e),bi=c.backgroundImage||"",m=bi.match(/rgba?\([^)]+\)(\s+[\d.]+%)?/g);
+   if(m&&m.length){   /* 渐变：算出取样点落在渐变的哪个位置，取那一处的颜色，而不是整块平均（一块上暗下亮的图，顶上其实是暗的） */
+    var st=m.map(function(v){var k=v.match(/[\d.]+/g),pc=/%\s*$/.test(v)?+k[k.length-1]/100:null;return{c:[+k[0],+k[1],+k[2]],p:pc}}),N=st.length;
+    if(st[0].p==null)st[0].p=0;if(st[N-1].p==null)st[N-1].p=1;
+    for(var i=1;i<N-1;i++)if(st[i].p==null){var j=i;while(st[j].p==null)j++;for(var q2=i;q2<j;q2++)st[q2].p=st[i-1].p+(st[j].p-st[i-1].p)*(q2-i+1)/(j-i+1);i=j}
+    var t=.5,ag=bi.match(/linear-gradient\(\s*(-?[\d.]+)deg/),R=e.getBoundingClientRect();
+    if(/^linear-gradient/.test(bi)){var th=(ag?+ag[1]:180)*Math.PI/180,dx=Math.sin(th),dy=-Math.cos(th),len=Math.abs(R.width*dx)+Math.abs(R.height*dy)||1;
+     t=((x-(R.left+R.width/2))*dx+(y-(R.top+R.height/2))*dy)/len+.5}
+    t=Math.max(0,Math.min(1,t));var A=st[0],B=st[N-1];for(var i2=0;i2<N-1;i2++)if(t>=st[i2].p&&t<=st[i2+1].p){A=st[i2];B=st[i2+1];break}
+    var f=(B.p-A.p)?(t-A.p)/(B.p-A.p):0;return lum(A.c[0]+(B.c[0]-A.c[0])*f,A.c[1]+(B.c[1]-A.c[1])*f,A.c[2]+(B.c[2]-A.c[2])*f)}
+   var n=(c.backgroundColor||"").match(/[\d.]+/g);if(n&&(n.length<4||+n[3]>.5))return lum(+n[0],+n[1],+n[2])}
+  return matchMedia("(prefers-color-scheme:dark)").matches?0:1}
+ function run(){[].forEach.call(document.querySelectorAll(".glass:not(.on-photo),.tone"),function(g){var r=g.getBoundingClientRect();if(!r.width)return;
+   /* 横向取三点（左、中、右）平均：一个按钮可能同时压在两张图上 */
+   var y=r.top+r.height/2,sum=0,cnt=0;[.25,.5,.75].forEach(function(k){var x=r.left+r.width*k,els=document.elementsFromPoint(x,y),u=null;
+    for(var i=0;i<els.length;i++){if(!els[i].closest(".glass")&&!els[i].contains(g)){u=els[i];break}}   /* 跳过玻璃自己和包着它的容器，只看它底下的内容 */
+    if(u){sum+=of(u,x,y);cnt++}});
+   if(!cnt)return;var L=sum/cnt,dark=g.classList.contains("on-dark");
+   /* 尽量保持白字，分界线在亮度 .05（试用值）：过 .05 换黑字，回到 .03 以下换回白。两个门槛之间不动，免得来回闪。第一次直接按 .78 判 */
+   if(!g.dataset.tn){g.dataset.tn=1;g.classList.toggle("on-dark",L<=.05)}else if(L<.03&&!dark)g.classList.add("on-dark");else if(L>.05&&dark)g.classList.remove("on-dark")})}
+ var q=0;function later(){if(!q)q=requestAnimationFrame(function(){q=0;run()})}
+ document.addEventListener("scroll",later,{capture:true,passive:true});addEventListener("resize",later);addEventListener("load",later);later();window.dqTone=later})();
+</script>
+</body>
+</html>

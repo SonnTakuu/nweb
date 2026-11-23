@@ -1,0 +1,11 @@
+/* Existing feed, candidate, segmented control and post surfaces supply the visual style. */
+/* The photo day heading is prototype-gated in b94. Reuse its metrics on every channel. */
+.family-journal .psday{margin:14px 0 6px;font-size:15px;font-weight:600}
+.family-journal .t056-card{margin-bottom:14px}
+.family-journal .journal-tools{display:flex;justify-content:flex-end;margin-bottom:12px}
+.family-journal .journal-tools button{display:inline-flex;align-items:center;gap:6px}
+.family-journal .journal-entry{display:block;width:100%;text-align:start;color:var(--ink)}
+.family-journal .journal-entry small{display:block;color:var(--ink2);margin-bottom:5px}
+.family-journal .journal-entry p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+/* Duo 外屏原生外壳（html.dqcb）：家庭记录和动态卡片列表一样在竖排标签栏左侧排版（行尾按钮、卡片菜单不钻到标签栏底下）；系统列在左时镜像 */
+html.dqcb #view .family-journal{margin-right:64px}html.dqcb.coll #view .family-journal{margin-right:0;margin-left:64px}

@@ -1,0 +1,96 @@
+<section class="lib-sec" data-g="2" data-title="上方胶囊栏">
+<h2>上方胶囊栏</h2><p class="lead">网页宽超过 644 点时，一级项目从底部搬到顶部：一条玻璃胶囊居中浮着，最左是边栏按钮，后面是一级项目。操作按钮放在右上角。</p>
+
+<article class="demo"><h3>切换一级项目</h3><p class="note">点胶囊里的项目切换内容，选中项是浅灰底加强调色字。最左的边栏按钮打开悬浮边栏，胶囊同时淡出；点暗处或选一项，边栏收起、胶囊回来。</p>
+<div class="stage screen wide dq-tp" data-tp="nav"><div class="dq-tp-v"></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
+<div class="glass cap tbar" role="tablist"><button class="sb" data-tp="open" aria-label="显示边栏">{{i:panel-left}}</button><button role="tab" data-g="0" aria-selected="true">照片</button><button role="tab" data-g="1" aria-selected="false">视频</button><button role="tab" data-g="2" aria-selected="false">动态</button></div>
+<div class="dq-tp-shade" data-tp="close"></div>
+<aside class="glass side" aria-label="导航"><div class="hb"><button class="glass round press" data-tp="close" aria-label="收起边栏">{{i:panel-left}}</button></div>
+<nav><button class="sec" aria-expanded="true">浏览{{i:chevron-down}}</button><div class="rows"><button data-g="0" aria-current="page">{{i:images}}照片</button><button data-g="1" aria-current="false">{{i:clapperboard}}视频</button><button data-g="2" aria-current="false">{{i:newspaper}}动态</button></div>
+<button class="sec" aria-expanded="true">收藏{{i:chevron-down}}</button><div class="rows"><button data-g="0" data-fav="1" aria-current="false">{{i:heart}}喜欢的照片</button><button data-g="1" data-fav="1" aria-current="false">{{i:bookmark}}稍后再看</button></div></nav>
+<button class="foot" data-tp="toast" data-t="设置">{{i:settings}}设置</button></aside></div></article>
+
+<article class="demo"><h3>右侧操作按钮</h3><p class="note">搜索平时是圆按钮，按下才在顶行下面展开成胶囊搜索框；「更多」弹出菜单。舞台窄时胶囊靠左，给右边的按钮让位。</p>
+<div class="stage screen wide dq-tp"><div class="dq-tp-v"><div class="grid dq-tp-g" data-n="30"></div></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
+<div class="glass cap tbar dq-tp-side" role="tablist"><button class="sb" data-tp="toast" data-t="边栏的开合见「边栏」一节" aria-label="显示边栏">{{i:panel-left}}</button><button role="tab" aria-selected="true">图库</button><button role="tab" aria-selected="false">相簿</button><button role="tab" aria-selected="false">为你</button></div>
+<div class="top"><span class="grow"></span><button class="glass round press" data-tp="find" aria-label="搜索" aria-expanded="false">{{i:search}}</button><button class="glass round press" data-tp="menu" aria-label="更多" aria-haspopup="menu" aria-expanded="false">{{i:ellipsis}}</button></div>
+<div class="glass cap dq-tp-find" role="search">{{i:search}}<input type="search" placeholder="搜索照片" aria-label="搜索照片"><button data-tp="unfind" aria-label="关闭搜索">{{i:x}}</button></div>
+<div class="glass menu dq-tp-menu" role="menu" hidden><button role="menuitemradio" aria-checked="true">按拍摄时间{{i:check}}</button><button role="menuitemradio" aria-checked="false">按添加时间{{i:check}}</button><hr><button role="menuitemradio" aria-checked="false">只看收藏{{i:check}}</button></div></div></article>
+
+<article class="demo"><h3>压在深色和浅色内容上</h3><p class="note">胶囊里的字和图标看自己正下方的内容：底很暗就换白字，其余用黑字。点下面的按钮换一批照片看效果。</p>
+<div class="stage screen wide dq-tp"><div class="dq-tp-v dq-tp-full"><div class="grid dq-tp-g" data-n="30" data-tone="day"></div></div>
+<div class="glass cap tbar" role="tablist"><button class="sb" data-tp="toast" data-t="边栏的开合见「边栏」一节" aria-label="显示边栏">{{i:panel-left}}</button><button role="tab" aria-selected="true">照片</button><button role="tab" aria-selected="false">视频</button><button role="tab" aria-selected="false">动态</button></div>
+<div class="dq-tp-foot"><button class="glass cap txt press" data-tp="night">换成夜景照片</button></div></div></article>
+
+<style>
+.dq-tp{container-type:inline-size}
+.dq-tp-v{position:absolute;inset:0;overflow-y:auto;padding:70px 0 24px;scrollbar-width:none;transition:padding-top .26s cubic-bezier(.3,.9,.3,1)}.dq-tp-v::-webkit-scrollbar{display:none}
+.dq-tp-v .grid{grid-template-columns:repeat(5,1fr)}
+@container (max-width:560px){.dq-tp-v .grid{grid-template-columns:repeat(3,1fr)}.lib-sec .stage.dq-tp .tbar button{padding:0 11px}.lib-sec .stage.dq-tp .tbar button.sb{padding:0}
+ .lib-sec .stage.dq-tp .tbar.dq-tp-side{left:16px;transform:none}}
+.lib-sec .stage.dq-tp .tbar{display:flex;position:absolute;z-index:10;top:var(--top);left:50%;transform:translateX(-50%);height:var(--ctl);padding:4px;gap:2px;align-items:center;opacity:1;pointer-events:auto;
+  transition:opacity .2s,transform .3s cubic-bezier(.3,.9,.3,1),color .2s}
+.lib-sec .stage.dq-tp.dq-tp-open .tbar{opacity:0;pointer-events:none;transform:translateX(-50%) scale(.94)}
+.lib-sec .stage.dq-tp .top{opacity:1}.lib-sec .stage.dq-tp .top *{pointer-events:auto}
+.lib-sec .stage.dq-tp .side{display:flex;flex-direction:column;position:absolute;z-index:16;left:0;top:0;bottom:0;width:min(300px,80%);border-radius:0;padding:62px 12px 12px;transform:translateX(-102%);pointer-events:none;transition:transform .34s cubic-bezier(.3,.9,.3,1)}
+.lib-sec .stage.dq-tp.dq-tp-open .side{transform:none;pointer-events:auto}
+.dq-tp-shade{position:absolute;inset:0;z-index:15;background:rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .3s}
+.dq-tp-open .dq-tp-shade{opacity:1;pointer-events:auto}
+.dq-tp .cards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.dq-tp .feed{column-width:260px}
+.dq-tp-find{position:absolute;z-index:10;top:calc(var(--top) + var(--ctl) + 8px);left:16px;right:16px;height:40px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;
+  opacity:0;pointer-events:none;transform-origin:calc(100% - 86px) -26px;transform:scale(.12,.5);transition:opacity .16s,transform .3s cubic-bezier(.2,1.15,.35,1)}
+.dq-tp-finding .dq-tp-find{opacity:1;pointer-events:auto;transform:none}
+.dq-tp-finding .dq-tp-v{padding-top:114px}
+.dq-tp-find input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;color:inherit}.dq-tp-find input::placeholder{color:inherit;opacity:.55}.dq-tp-find input::-webkit-search-cancel-button{display:none}
+.dq-tp-find .ic{width:19px;height:19px}.dq-tp-find button{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;opacity:.6}
+.lib-sec .stage.dq-tp .dq-tp-menu{left:auto;right:16px;transform-origin:100% 0;opacity:1}
+.lib-sec .stage.dq-tp .dq-tp-menu[hidden]{opacity:0;transform:scale(.9);pointer-events:none}
+.dq-tp-foot{position:absolute;z-index:10;left:0;right:0;bottom:18px;display:flex;justify-content:center}
+.dq-tp-v.dq-tp-full{padding-top:0}
+.dq-tp-night{background:linear-gradient(170deg,#000,#04050a 60%,#0a0c12)}
+.dq-tp-night:nth-child(3n+2){background:linear-gradient(200deg,#000,#030308 70%,#0b0a10)}
+@media (prefers-reduced-motion:reduce){.lib-sec .stage.dq-tp .tbar,.lib-sec .stage.dq-tp .side,.dq-tp-shade,.dq-tp-find,.dq-tp-v{transition:none}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode;
+function tint(g,n,off,night){var h="";for(var i=0;i<n;i++)h+='<i class="'+(night?"dq-tp-night":"c"+(1+((i*7+Math.floor(i/3)+off)%9)))+'"></i>';g.innerHTML=h}
+function up(){setTimeout(function(){window.DQ&&DQ.glassUp()},40);setTimeout(function(){window.dqTone&&dqTone()},380)}
+var VID=[["山间晨雾","纪录片 · 48 分钟","48:12"],["夜航","电影 · 2025","1:52:40"],["小城故事 第 3 集","剧集 · 更新至 8 集","42:05"],["海边的一年","电影 · 2024","1:38:11"],["厨房里的科学","剧集 · 全 12 集","24:30"],["慢火车","纪录片 · 3 集","51:47"]],
+    PST=[["演示成员甲","10 分钟前","周末把阳台重新收拾了一遍，番茄终于结果了。"],["演示成员丁","1 小时前","今天试了新的咖啡豆，酸度很亮，推荐手冲。"],["演示成员乙","3 小时前","Sample City下了今年第一场像样的雨，空气一下子清爽了。"],["演示成员戊","昨天","整理旧照片，翻到十年前的毕业旅行。"]];
+function page(st,g,fav){var v=st.querySelector(".dq-tp-v"),h="",i;
+ if(g===0){for(i=0;i<(fav?7:30);i++)h+='<i class="c'+(1+((i*(fav?4:7)+Math.floor(i/3))%9))+'"></i>';h='<div class="grid">'+h+"</div>"}
+ else if(g===1){h='<div class="cards">'+VID.filter(function(x,j){return!fav||j%2}).map(function(x,j){return'<div class="vc"><i class="c'+(1+(j*2)%9)+'"><b>'+x[2]+"</b></i><h3>"+x[0]+"</h3><p>"+x[1]+"</p></div>"}).join("")+"</div>"}
+ else h='<div class="feed">'+PST.map(function(p,j){return'<article class="post"><header><i class="c'+(1+(j*4)%9)+'"></i><b>'+p[0]+"<small>"+p[1]+"</small></b></header><p>"+p[2]+"</p></article>"}).join("")+"</div>";
+ v.innerHTML=h;v.scrollTop=0;
+ [].forEach.call(st.querySelectorAll(".tbar [role=tab]"),function(b){b.setAttribute("aria-selected",+b.dataset.g===g)});
+ [].forEach.call(st.querySelectorAll(".rows button"),function(b){b.setAttribute("aria-current",+b.dataset.g===g&&!!b.dataset.fav===!!fav?"page":"false")})}
+[].forEach.call(sec.querySelectorAll(".grid[data-n]"),function(g){tint(g,+g.dataset.n,0)});
+[].forEach.call(sec.querySelectorAll('[data-tp=nav]'),function(st){page(st,0)});
+function side(st,on){st.classList.toggle("dq-tp-open",on);up()}
+function menu(st,on){var m=st.querySelector(".dq-tp-menu");if(!m)return;m.hidden=!on;var b=st.querySelector("[data-tp=menu]");if(b)b.setAttribute("aria-expanded",on)}
+function find(st,on){st.classList.toggle("dq-tp-finding",on);st.querySelector("[data-tp=find]").setAttribute("aria-expanded",on);var i=st.querySelector(".dq-tp-find input");
+ if(on)setTimeout(function(){i.focus({preventScroll:true})},180);else{i.value="";i.blur()}up()}
+sec.addEventListener("click",function(e){var st=e.target.closest(".stage");if(!st)return;var b=e.target.closest("button"),a=(b||e.target).dataset.tp;
+ if(a==="close"){side(st,false);return}
+ if(!b){menu(st,false);if(st.classList.contains("dq-tp-finding")&&!e.target.closest(".dq-tp-find")&&!st.querySelector(".dq-tp-find input").value)find(st,false);return}
+ if(b.closest(".dq-tp-menu")){if(b.getAttribute("role")==="menuitemradio"){var all=[].slice.call(b.parentNode.querySelectorAll("button")),k=all.indexOf(b);
+   if(k<2)all.slice(0,2).forEach(function(x){x.setAttribute("aria-checked",x===b)});else b.setAttribute("aria-checked",b.getAttribute("aria-checked")!=="true");
+   var g=st.querySelector(".grid[data-n]");tint(g,+g.dataset.n,k*3+(all[2].getAttribute("aria-checked")==="true"?5:0));DQ.toast(b.textContent)}menu(st,false);return}
+ if(a!=="menu")menu(st,false);
+ if(a==="open"){side(st,true);return}
+ if(a==="toast"){DQ.toast(b.dataset.t);return}
+ if(a==="menu"){menu(st,st.querySelector(".dq-tp-menu").hidden);return}
+ if(a==="find"){find(st,!st.classList.contains("dq-tp-finding"));return}
+ if(a==="unfind"){find(st,false);return}
+ if(a==="night"){var g2=st.querySelector(".grid[data-n]"),n=g2.dataset.tone==="day";g2.dataset.tone=n?"night":"day";tint(g2,+g2.dataset.n,0,n);b.textContent=n?"换成白天照片":"换成夜景照片";up();return}
+ if(b.closest(".sec")){var r=b.nextElementSibling,op=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",op);r.hidden=!op;return}
+ if(b.closest(".rows")){page(st,+b.dataset.g,b.dataset.fav);side(st,false);return}
+ if(b.getAttribute("role")==="tab"){if(st.dataset.tp==="nav"){page(st,+b.dataset.g);up();return}
+  [].forEach.call(b.parentNode.querySelectorAll("[role=tab]"),function(x){x.setAttribute("aria-selected",x===b)});
+  var g3=st.querySelector(".grid[data-n]"),idx=[].indexOf.call(b.parentNode.querySelectorAll("[role=tab]"),b);tint(g3,+g3.dataset.n,idx*2,g3.dataset.tone==="night");g3.parentNode.scrollTop=0;up();return}
+});
+})();</script>
+</section>

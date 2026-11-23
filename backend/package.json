@@ -1,0 +1,27 @@
+{
+  "name": "nweb-backend",
+  "version": "0.6.49",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "check": "node src/server.mjs check",
+    "test": "node --test \"test/unit/**/*.test.mjs\"",
+    "test:live": "node --test --test-concurrency=1 \"test/live/**/*.test.mjs\"",
+    "test:import-memos": "NWEB_IMPORT_DOCKER_E2E=1 node --test test/integration/memos-import.test.mjs",
+    "smoke": "node --no-warnings scripts/smoke.mjs",
+    "reset-password": "node scripts/reset-password.mjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.7",
+    "bcryptjs": "3.0.3",
+    "hono": "4.13.18",
+    "markdown-it": "15.0.3",
+    "sharp": "0.35.5",
+    "web-push": "4.0.0"
+  }
+}

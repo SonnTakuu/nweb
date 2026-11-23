@@ -1,0 +1,171 @@
+<section class="lib-sec" data-g="4" data-title="表单与设置">
+<h2>表单与设置</h2><p class="lead">要人填写或改设置的地方。设置改了立刻生效；表单把出错的那一格直接标红，在格子下面说清楚哪里不对。</p>
+
+<article class="demo"><h3>设置页</h3><p class="note">分组列表里放开关、分段和箭头行，组下面用一行灰字说明后果。关掉「允许通知」，下面几项一起变灰。</p>
+<div class="stage col" data-dq="fm-set"><div class="dq-fm-w">
+<div class="gt">外观</div><div class="grp"><div class="li">主题<div class="seg" role="group" aria-label="主题"><button aria-pressed="true">浅色</button><button aria-pressed="false">深色</button><button aria-pressed="false">自动</button></div></div>
+<div class="li">字号<div class="dq-fm-rg"><small>小</small><input type="range" min="1" max="5" value="3" aria-label="字号"><small style="font-size:19px">大</small></div></div></div>
+<p class="dq-fm-ft" data-th>浅色外观会一直保持，不跟随系统。</p>
+<div class="gt">通知</div><div class="grp"><div class="li">允许通知<button class="sw" role="switch" aria-checked="true" aria-label="允许通知" data-master></button></div>
+<div class="dq-fm-dep"><div class="li">声音<button class="sw" role="switch" aria-checked="true" aria-label="声音"></button></div>
+<div class="li">锁屏上显示<button class="sw" role="switch" aria-checked="false" aria-label="锁屏上显示"></button></div>
+<div class="li">显示预览<div class="seg" role="group" aria-label="显示预览"><button aria-pressed="false">始终</button><button aria-pressed="true">解锁时</button><button aria-pressed="false">从不</button></div></div></div></div>
+<p class="dq-fm-ft">选「解锁时」，锁着屏只显示「1 条新消息」，看不到内容。</p>
+</div></div></article>
+
+<article class="demo"><h3>登录表单</h3><p class="note">账号和密码离开输入框时就检查，不对就标红并写原因。两格都对，主要按钮才亮起来。示例账号随便填一个手机号，密码至少 8 位。</p>
+<div class="stage photo tall" data-dq="fm-login"><form class="glass dq-fm-card" novalidate>
+<div data-form><b class="dq-fm-h">登录 NWEB</b><p class="dq-fm-sub">用手机号或邮箱登录</p>
+<label class="dq-fm-f"><span>账号</span><input class="dq-fm-in" name="u" type="text" inputmode="email" autocomplete="username" placeholder="手机号或邮箱"><em></em></label>
+<label class="dq-fm-f"><span>密码</span><span class="dq-fm-pw"><input class="dq-fm-in" name="p" type="password" autocomplete="current-password" placeholder="至少 8 位"><button type="button" class="dq-fm-eye" aria-label="显示密码" aria-pressed="false">{{i:eye}}</button></span><em></em></label>
+<button class="dq-fm-btn" type="submit" disabled>登录</button><button type="button" class="dq-fm-lk" data-forgot>忘记密码？</button></div>
+<div data-ok hidden class="dq-fm-done">{{i:circle-check}}<b>欢迎回来</b><span data-who></span><button type="button" class="dq-fm-lk" data-out>退出登录</button></div>
+</form></div></article>
+
+<article class="demo"><h3>个人资料编辑</h3><p class="note">改了任何一项，「保存」才能点；点「还原」回到改之前。简介有字数上限，快到时数字变橙。</p>
+<div class="stage col" data-dq="fm-prof"><div class="dq-fm-w">
+<div class="dq-fm-bar"><button class="dq-fm-lk" data-undo disabled>还原</button><b>编辑资料</b><button class="dq-fm-lk dq-fm-strong" data-save disabled>保存</button></div>
+<div class="dq-fm-av"><i class="c6" data-av></i><button class="dq-fm-lk" data-pick>更换头像</button></div>
+<div class="grp"><label class="li dq-fm-row"><span>名字</span><input data-k name="name" value="林晓雯" maxlength="20" aria-label="名字"></label>
+<label class="li dq-fm-row"><span>用户名</span><input data-k name="id" value="xiaowen_lin" maxlength="20" aria-label="用户名"></label>
+<label class="li dq-fm-row"><span>生日</span><input data-k name="bd" type="date" value="1998-04-12" aria-label="生日"></label>
+<div class="li">性别<div class="seg" role="group" aria-label="性别" data-seg><button aria-pressed="true">女</button><button aria-pressed="false">男</button><button aria-pressed="false">不说</button></div></div></div>
+<div class="gt">简介</div><div class="dq-fm-ta"><textarea data-k name="bio" maxlength="60" rows="3" aria-label="简介">在Sample City做设计，周末爱拍照和爬山。</textarea><small data-cnt></small></div>
+</div></div></article>
+
+<article class="demo"><h3>意见反馈</h3><p class="note">先选类型，再写内容（至少 10 个字），可以附最多 3 张截图，联系方式选填。提交后整张表换成感谢页。</p>
+<div class="stage col" data-dq="fm-fb"><div class="dq-fm-w"><div data-form>
+<div class="gt">类型</div><div class="chips dq-fm-chips" role="radiogroup" aria-label="反馈类型"><button role="radio" aria-pressed="true" aria-checked="true">遇到问题</button><button role="radio" aria-pressed="false" aria-checked="false">功能建议</button><button role="radio" aria-pressed="false" aria-checked="false">夸一夸</button></div>
+<div class="gt">内容</div><div class="dq-fm-ta"><textarea maxlength="300" rows="4" placeholder="比如：在相簿里左滑删除照片时，偶尔会删错一张。" aria-label="反馈内容"></textarea><small data-cnt>0 / 300</small></div>
+<div class="gt">截图 <span data-sn>0 / 3</span></div><div class="dq-fm-shots"><button class="dq-fm-add" aria-label="添加截图">{{i:plus}}</button></div>
+<div class="gt">联系方式（选填）</div><input class="dq-fm-in dq-fm-in2" placeholder="邮箱或手机号，方便我们回复你" aria-label="联系方式">
+<button class="dq-fm-btn" data-send disabled>提交</button></div>
+<div class="dq-fm-done" data-ok hidden>{{i:circle-check}}<b>收到了，谢谢你</b><span>编号 FB-20261112-0381，我们会在 2 个工作日内回复。</span><button class="dq-fm-lk" data-again>再写一条</button></div>
+</div></div></article>
+
+<article class="demo"><h3>一步一步的引导</h3><p class="note">上面的步骤条告诉人一共几步、在第几步。这一步没选完，「下一步」不能点；随时可以退回上一步改。</p>
+<div class="stage col" data-dq="fm-step"><div class="dq-fm-w dq-fm-wz">
+<ol class="dq-fm-steps"><li class="on"><i>1</i>用途</li><li><i>2</i>通知</li><li><i>3</i>完成</li></ol>
+<div class="dq-fm-pn" data-p="0"><b class="dq-fm-h">你主要用它来做什么？</b><p class="dq-fm-sub">我们会按你的选择排好首页。</p><div class="dq-fm-opts" role="radiogroup" aria-label="用途">
+<button role="radio" aria-checked="false" data-v="管理照片">{{i:images}}<span><b>管理照片</b><small>相簿、备份、找图</small></span></button>
+<button role="radio" aria-checked="false" data-v="记账">{{i:list}}<span><b>记账</b><small>每月收支和预算</small></span></button>
+<button role="radio" aria-checked="false" data-v="学习">{{i:sparkles}}<span><b>学习</b><small>课程、笔记、复习提醒</small></span></button></div></div>
+<div class="dq-fm-pn" data-p="1" hidden><b class="dq-fm-h">要不要提醒你？</b><p class="dq-fm-sub">之后可以在设置里随时改。</p><div class="grp dq-fm-g0"><div class="li">每天提醒<button class="sw" role="switch" aria-checked="true" aria-label="每天提醒" data-rem></button></div><div class="li">提醒时间<small>晚上 9:00</small></div></div></div>
+<div class="dq-fm-pn" data-p="2" hidden><div class="dq-fm-done dq-fm-d0">{{i:circle-check}}<b>都设置好了</b><span data-sum></span></div></div>
+<div class="dq-fm-nav"><button class="dq-fm-btn dq-fm-ghost" data-prev disabled>上一步</button><button class="dq-fm-btn" data-next disabled>下一步</button></div>
+</div></div></article>
+
+<style>
+.dq-fm-w{width:100%;max-width:440px;margin:0 auto}
+.dq-fm-w .grp{margin:0}.dq-fm-w .gt{margin:16px 16px 6px}.dq-fm-w .gt:first-child{margin-top:0}
+.dq-fm-ft{font-size:13px;color:var(--ink2);margin:6px 16px 0;line-height:1.4}
+.dq-fm-dep{transition:opacity .2s}.dq-fm-dep.dq-fm-off{opacity:.38;pointer-events:none}
+.dq-fm-w .seg button{min-height:30px}
+.dq-fm-rg{display:flex;align-items:center;gap:8px}.dq-fm-rg small{font-size:13px}.dq-fm-rg input{width:110px;accent-color:var(--accent)}
+.dq-fm-card{width:100%;max-width:360px;border-radius:30px;padding:24px 20px 14px;margin:0}
+.dq-fm-h{display:block;font-size:22px}.dq-fm-sub{margin:4px 0 16px;font-size:14px;opacity:.7}
+.dq-fm-f{display:block;margin-bottom:12px}.dq-fm-f>span:first-child{display:block;font-size:13px;font-weight:600;margin:0 4px 6px;opacity:.8}
+.dq-fm-in{display:block;width:100%;height:50px;border:0;border-radius:14px;background:rgba(120,120,128,.12);padding:0 14px;font:inherit;color:inherit;outline:0;transition:box-shadow .2s}
+.dq-fm-card .dq-fm-in{background:rgba(255,255,255,.72);color:#000}
+.dq-fm-in:focus{box-shadow:0 0 0 2px var(--accent)}
+.dq-fm-in.dq-fm-bad{box-shadow:0 0 0 2px #ff3b30}
+.dq-fm-f em{display:block;font-style:normal;font-size:13px;color:#ff3b30;margin:5px 4px 0;min-height:0}
+.glass.on-dark .dq-fm-f em{color:#ffb4ae}
+.dq-fm-pw{position:relative;display:block}.dq-fm-pw .dq-fm-in{padding-right:50px}
+.dq-fm-eye{position:absolute;right:3px;top:3px;width:44px;height:44px;display:grid;place-items:center;color:#000;opacity:.55}.dq-fm-eye .ic{width:20px;height:20px}
+.dq-fm-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:25px;background:var(--accent);color:#fff;font-weight:600;margin-top:8px;transition:opacity .2s,transform .2s cubic-bezier(.2,1.2,.4,1)}
+.dq-fm-btn:disabled{opacity:.4;cursor:default}.dq-fm-btn:not(:disabled):active{transform:scale(.97)}
+.dq-fm-ghost{background:var(--sel);color:inherit}
+.dq-fm-lk{display:block;margin:6px auto 0;min-height:44px;padding:0 10px;color:var(--accent);font-size:15px}
+.dq-fm-card .dq-fm-lk{color:inherit;opacity:.8}
+.dq-fm-lk:disabled{opacity:.35;cursor:default}.dq-fm-strong{font-weight:700}
+.dq-fm-spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:dq-fm-rot .8s linear infinite}
+@keyframes dq-fm-rot{to{transform:rotate(360deg)}}
+.dq-fm-done{display:grid;justify-items:center;gap:6px;text-align:center;padding:18px 8px 6px;animation:dq-fm-in .3s cubic-bezier(.2,1.2,.4,1)}
+.dq-fm-done[hidden],.dq-fm-pn[hidden],[data-form][hidden]{display:none}
+.dq-fm-done>.ic{width:52px;height:52px;color:#34c759;stroke-width:1.6}.dq-fm-done b{font-size:20px}.dq-fm-done span{font-size:14px;opacity:.75;line-height:1.45}
+@keyframes dq-fm-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.dq-fm-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.dq-fm-bar .dq-fm-lk{margin:0}
+.dq-fm-av{display:grid;justify-items:center;margin-bottom:14px}.dq-fm-av i{width:88px;height:88px;border-radius:50%;transition:transform .3s cubic-bezier(.2,1.2,.4,1)}.dq-fm-av i.dq-fm-bump{transform:scale(1.08)}
+.dq-fm-row{cursor:text}.dq-fm-row span{flex:none;width:72px}
+.dq-fm-row input{flex:1;min-width:0;height:48px;border:0;background:none;outline:0;font:inherit;color:inherit;text-align:right}
+.dq-fm-row input[type=date]{color:var(--ink2)}
+.dq-fm-ta{position:relative}
+.dq-fm-ta textarea{display:block;width:100%;border:0;border-radius:20px;background:rgba(120,120,128,.12);padding:14px 16px 28px;font:inherit;line-height:1.45;color:inherit;outline:0;resize:none;transition:box-shadow .2s}
+.dq-fm-ta textarea:focus{box-shadow:0 0 0 2px var(--accent)}
+.dq-fm-ta small{position:absolute;right:14px;bottom:8px;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}.dq-fm-ta small.dq-fm-warn{color:#ff9500;font-weight:600}
+.dq-fm-chips{padding:0}.dq-fm-chips button{height:44px;border-radius:22px;padding:0 16px}
+.dq-fm-shots{display:flex;gap:10px;flex-wrap:wrap}
+.dq-fm-shots>i,.dq-fm-add{width:76px;height:76px;border-radius:14px;position:relative;flex:none;animation:dq-fm-in .24s cubic-bezier(.2,1.2,.4,1)}
+.dq-fm-add{display:grid;place-items:center;border:1.5px dashed rgba(120,120,128,.5);color:var(--ink2)}.dq-fm-add[hidden]{display:none}
+.dq-fm-shots>i button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;background:#636366;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--page)}
+.dq-fm-shots>i button:before{content:"";position:absolute;inset:-8px}.dq-fm-shots>i button .ic{width:14px;height:14px;stroke-width:2.6}
+.dq-fm-in2{margin-bottom:8px}
+.dq-fm-wz{min-height:390px;display:flex;flex-direction:column}
+.dq-fm-steps{display:flex;list-style:none;margin:0 0 20px;padding:0;counter-reset:s}
+.dq-fm-steps li{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--ink2);position:relative}
+.dq-fm-steps li:not(:first-child):before{content:"";position:absolute;top:15px;right:50%;width:calc(100% - 36px);margin-right:18px;height:2px;border-radius:1px;background:rgba(120,120,128,.25);transition:background .3s}
+.dq-fm-steps i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;background:rgba(120,120,128,.16);transition:background .3s,color .3s}
+.dq-fm-steps li.on{color:var(--ink);font-weight:600}.dq-fm-steps li.on i,.dq-fm-steps li.ok i{background:var(--accent);color:#fff}
+.dq-fm-steps li.on:before,.dq-fm-steps li.ok:before{background:var(--accent)}
+.dq-fm-pn{flex:1;animation:dq-fm-sl .3s cubic-bezier(.3,.9,.3,1)}
+@keyframes dq-fm-sl{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.dq-fm-opts{display:grid;gap:10px}
+.dq-fm-opts button{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 16px;border-radius:18px;background:rgba(120,120,128,.1);box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .2s,background .2s}
+.dq-fm-opts button[aria-checked=true]{box-shadow:inset 0 0 0 2px var(--accent);background:rgba(10,132,255,.08)}
+.dq-fm-opts .ic{color:var(--accent);flex:none}.dq-fm-opts b{display:block;font-size:16px}.dq-fm-opts small{display:block;font-size:13px;color:var(--ink2)}
+.dq-fm-nav{display:flex;gap:10px;margin-top:16px}.dq-fm-nav .dq-fm-btn{margin:0}
+.dq-fm-d0{padding-top:30px}
+@media (prefers-reduced-motion:reduce){.dq-fm-done,.dq-fm-pn,.dq-fm-shots>i,.dq-fm-add{animation:none}.dq-fm-spin{animation-duration:2s}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode,q=function(s){return sec.querySelector('[data-dq="'+s+'"]')},X={{I:x}},EY={{I:eye}},EO={{I:eye-off}};
+/* 通用：分段和开关 */
+sec.addEventListener("click",function(e){var b=e.target.closest(".seg button");if(b){[].forEach.call(b.parentNode.children,function(x){x.setAttribute("aria-pressed",x===b)});b.parentNode.dispatchEvent(new CustomEvent("dq-seg",{bubbles:true}))}
+ var s=e.target.closest(".sw");if(s){s.setAttribute("aria-checked",s.getAttribute("aria-checked")!=="true");s.dispatchEvent(new CustomEvent("dq-sw",{bubbles:true}))}});
+/* 1 设置页 */
+var st=q("fm-set"),TH={"浅色":"浅色外观会一直保持，不跟随系统。","深色":"深色外观会一直保持，晚上看更不刺眼。","自动":"日落后自动换成深色，日出后换回浅色。"};
+st.addEventListener("dq-seg",function(e){var p=e.target.querySelector("[aria-pressed=true]").textContent;if(TH[p])st.querySelector("[data-th]").textContent=TH[p]});
+st.addEventListener("dq-sw",function(e){if(e.target.hasAttribute("data-master"))st.querySelector(".dq-fm-dep").classList.toggle("dq-fm-off",e.target.getAttribute("aria-checked")!=="true")});
+/* 2 登录 */
+var lg=q("fm-login"),fm=lg.querySelector("form"),U=fm.querySelector("[name=u]"),P=fm.querySelector("[name=p]"),btn=fm.querySelector("[type=submit]"),touched={};
+function chkU(){var v=U.value.trim();return !v?"请填写账号":/^1\d{10}$/.test(v)||/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)?"":"手机号是 11 位数字，邮箱要带 @"}
+function chkP(){var v=P.value;return !v?"请填写密码":v.length<8?"密码至少 8 位，还差 "+(8-v.length)+" 位":""}
+function show(inp,msg){inp.classList.toggle("dq-fm-bad",!!msg);inp.setAttribute("aria-invalid",!!msg);inp.closest(".dq-fm-f").querySelector("em").textContent=msg}
+function upd(){btn.disabled=!!(chkU()||chkP());if(touched.u)show(U,chkU());if(touched.p)show(P,chkP())}
+[U,P].forEach(function(i){i.addEventListener("input",upd);i.addEventListener("blur",function(){touched[i.name]=1;upd()})});
+fm.querySelector(".dq-fm-eye").addEventListener("click",function(){var on=P.type==="password";P.type=on?"text":"password";this.innerHTML=on?EO:EY;this.setAttribute("aria-pressed",on);this.setAttribute("aria-label",on?"隐藏密码":"显示密码")});
+fm.addEventListener("submit",function(e){e.preventDefault();touched.u=touched.p=1;upd();if(btn.disabled)return;
+ btn.disabled=true;btn.innerHTML='<span class="dq-fm-spin"></span>登录中';
+ setTimeout(function(){fm.querySelector("[data-form]").hidden=true;var ok=fm.querySelector("[data-ok]");ok.hidden=false;ok.querySelector("[data-who]").textContent="已用 "+U.value.trim()+" 登录";btn.textContent="登录"},900)});
+fm.querySelector("[data-out]").addEventListener("click",function(){fm.querySelector("[data-ok]").hidden=true;fm.querySelector("[data-form]").hidden=false;P.value="";touched={};show(U,"");show(P,"");upd()});
+fm.querySelector("[data-forgot]").addEventListener("click",function(){DQ.toast("验证码已发到你的手机")});
+/* 3 个人资料 */
+var pf=q("fm-prof"),av=pf.querySelector("[data-av]"),ta=pf.querySelector("textarea"),cnt=pf.querySelector("[data-cnt]"),sv=pf.querySelector("[data-save]"),ud=pf.querySelector("[data-undo]");
+function snap(){var o={av:av.className.match(/c\d/)[0],seg:pf.querySelector("[data-seg] [aria-pressed=true]").textContent};[].forEach.call(pf.querySelectorAll("[data-k]"),function(i){o[i.name]=i.value});return o}
+var base=snap();
+function dirty(){var n=snap(),d=Object.keys(n).some(function(k){return n[k]!==base[k]});sv.disabled=ud.disabled=!d;var l=ta.value.length;cnt.textContent=l+" / 60";cnt.classList.toggle("dq-fm-warn",l>=50)}
+dirty();pf.addEventListener("input",dirty);pf.addEventListener("dq-seg",dirty);
+pf.querySelector("[data-pick]").addEventListener("click",function(){var n=+av.className.match(/c(\d)/)[1]%9+1;av.className="c"+n+" dq-fm-bump";setTimeout(function(){av.classList.remove("dq-fm-bump")},300);dirty()});
+sv.addEventListener("click",function(){base=snap();dirty();DQ.toast("资料已保存")});
+ud.addEventListener("click",function(){av.className=base.av;[].forEach.call(pf.querySelectorAll("[data-k]"),function(i){i.value=base[i.name]});[].forEach.call(pf.querySelectorAll("[data-seg] button"),function(b){b.setAttribute("aria-pressed",b.textContent===base.seg)});dirty()});
+/* 4 意见反馈 */
+var fb=q("fm-fb"),ft=fb.querySelector("textarea"),fc=fb.querySelector("[data-cnt]"),sh=fb.querySelector(".dq-fm-shots"),add=fb.querySelector(".dq-fm-add"),go=fb.querySelector("[data-send]"),k=0;
+function fchk(){fc.textContent=ft.value.length+" / 300";go.disabled=ft.value.trim().length<10;var n=sh.querySelectorAll("i").length;fb.querySelector("[data-sn]").textContent=n+" / 3";add.hidden=n>=3}
+ft.addEventListener("input",fchk);fchk();
+fb.querySelector(".chips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b);x.setAttribute("aria-checked",x===b)})});
+add.addEventListener("click",function(){var i=document.createElement("i");i.className="c"+(k++%9+1);i.innerHTML='<button aria-label="移除这张截图">'+X+"</button>";sh.insertBefore(i,add);fchk()});
+sh.addEventListener("click",function(e){var b=e.target.closest("i button");if(b){b.parentNode.remove();fchk()}});
+go.addEventListener("click",function(){fb.querySelector("[data-form]").hidden=true;fb.querySelector("[data-ok]").hidden=false});
+fb.querySelector("[data-again]").addEventListener("click",function(){ft.value="";[].forEach.call(sh.querySelectorAll("i"),function(i){i.remove()});fb.querySelector("[data-ok]").hidden=true;fb.querySelector("[data-form]").hidden=false;fchk()});
+/* 5 引导 */
+var wz=q("fm-step"),ps=wz.querySelectorAll(".dq-fm-pn"),li=wz.querySelectorAll(".dq-fm-steps li"),pv=wz.querySelector("[data-prev]"),nx=wz.querySelector("[data-next]"),cur=0,pick="";
+function step(n){cur=n;[].forEach.call(ps,function(p,j){p.hidden=j!==n});[].forEach.call(li,function(l,j){l.classList.toggle("on",j===n);l.classList.toggle("ok",j<n);if(j===n)l.setAttribute("aria-current","step");else l.removeAttribute("aria-current")});
+ pv.disabled=n===0;nx.textContent=n===2?"开始使用":"下一步";nx.disabled=n===0&&!pick;
+ if(n===2)wz.querySelector("[data-sum]").textContent="首页按「"+pick+"」排好了，"+(wz.querySelector("[data-rem]").getAttribute("aria-checked")==="true"?"每天晚上 9 点提醒你。":"不会打扰你。")}
+wz.querySelector(".dq-fm-opts").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(this.children,function(x){x.setAttribute("aria-checked",x===b)});pick=b.dataset.v;nx.disabled=false});
+pv.addEventListener("click",function(){if(cur>0)step(cur-1)});
+nx.addEventListener("click",function(){if(cur<2)step(cur+1);else{DQ.toast("欢迎使用");pick="";[].forEach.call(wz.querySelectorAll(".dq-fm-opts button"),function(x){x.setAttribute("aria-checked",false)});step(0)}});
+step(0);
+})();</script>
+</section>

@@ -1,0 +1,116 @@
+<section class="lib-sec" data-g="1" data-title="搜索">
+<h2>搜索</h2><p class="lead">搜索平时收成一个圆玻璃按钮，按下才展开成胶囊搜索框。打字时即时给结果，找不到就说清楚并给出下一步。</p>
+
+<article class="demo"><h3>圆按钮展开成搜索框</h3><p class="note">点放大镜，按钮向左展开成一条玻璃胶囊，光标自动进框；点叉或按 Esc 收回成圆按钮。</p>
+<div class="stage photo"><div class="dq-se-w"><div class="glass cap dq-se-cap" role="search" aria-hidden="true">{{i:search}}<input placeholder="搜索照片、地点、人物" aria-label="搜索照片" tabindex="-1"><button class="dq-se-x" aria-label="关闭搜索" tabindex="-1">{{i:x}}</button></div><button class="glass round press dq-se-btn" aria-label="搜索" aria-expanded="false">{{i:search}}</button></div></div></article>
+
+<article class="demo"><h3>最近搜索和建议</h3><p class="note">点进空框先列出最近搜过的；开始打字就换成建议，打中的字加粗。点一条直接搜索，并记进最近搜索。</p>
+<div class="stage tall dq-se-top"><div class="dq-se-ac"><div class="dq-se-f">{{i:search}}<input placeholder="搜索商品" aria-label="搜索商品" aria-controls="dq-se-dd" aria-expanded="false" autocomplete="off"><button class="dq-se-c" aria-label="清除" hidden>{{i:circle-x}}</button></div><div class="dq-se-dd" id="dq-se-dd" role="listbox" hidden></div><p class="dq-se-out">点上面的搜索框试试</p></div></div></article>
+
+<article class="demo"><h3>实时过滤列表</h3><p class="note">边打字边筛，匹配的字标出来，标题旁边显示还剩几个。拼音首字母也能搜，比如「ls」找到「Demo Member A」。</p>
+<div class="stage col"><div class="dq-se-wrap"><div class="dq-se-f">{{i:search}}<input class="dq-se-flt" placeholder="搜索联系人" aria-label="搜索联系人" autocomplete="off"></div><p class="dq-se-n">联系人 8 位</p><div class="grp dq-se-list"></div><div class="dq-se-none" hidden>{{i:search-x}}<b>没有找到</b><span>换个名字试试</span></div></div></div></article>
+
+<article class="demo"><h3>没有结果的空状态</h3><p class="note">找不到时说清楚搜的是什么，再给一两个能点的出路：清除搜索，或者换成热门的词。</p>
+<div class="stage col"><div class="dq-se-wrap"><div class="dq-se-f">{{i:search}}<input class="dq-se-q2" value="章鱼烧冰淇淋" aria-label="搜索菜谱" autocomplete="off"><button class="dq-se-c dq-se-c2" aria-label="清除">{{i:circle-x}}</button></div><div class="dq-se-res"></div></div></div></article>
+
+<article class="demo"><h3>搜索范围切换</h3><p class="note">同一个词想在不同地方找时，在搜索框下面放一排范围。换范围后结果立刻跟着变。</p>
+<div class="stage col"><div class="dq-se-wrap"><div class="dq-se-f">{{i:search}}<input class="dq-se-q3" value="Sample City" aria-label="搜索" autocomplete="off"></div><div class="seg dq-se-scope" role="group" aria-label="搜索范围"><button aria-pressed="true" data-k="all">全部</button><button aria-pressed="false" data-k="msg">消息</button><button aria-pressed="false" data-k="file">文件</button><button aria-pressed="false" data-k="photo">照片</button></div><div class="grp dq-se-list dq-se-sres"></div></div></div></article>
+
+<style>
+.dq-se-w{position:relative;width:min(100%,360px);height:44px}
+.dq-se-btn{position:absolute;right:0;top:0;transition:opacity .16s,transform .26s cubic-bezier(.2,1.3,.4,1)}
+.dq-se-cap{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 0 0 14px;opacity:0;pointer-events:none;transform-origin:calc(100% - 22px) 50%;transform:scale(.12,.9);
+  transition:opacity .16s,transform .3s cubic-bezier(.2,1.15,.35,1)}
+.dq-se-cap>.ic{width:19px;height:19px;flex:none;opacity:.7}
+.dq-se-cap input{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;font:inherit;color:inherit}
+.dq-se-cap input::placeholder{color:inherit;opacity:.55}
+.dq-se-x{width:44px;height:44px;display:grid;place-items:center;flex:none;opacity:.7}.dq-se-x .ic{width:20px;height:20px}
+.dq-se-w.dq-se-open .dq-se-cap{opacity:1;pointer-events:auto;transform:none}
+.dq-se-w.dq-se-open .dq-se-btn{opacity:0;pointer-events:none;transform:scale(.6)}
+.stage.dq-se-top{align-items:flex-start}
+.dq-se-ac,.dq-se-wrap{position:relative;width:min(100%,420px);margin:0 auto}
+.dq-se-f{display:flex;align-items:center;gap:8px;height:44px;padding:0 0 0 12px;border-radius:22px;background:rgba(120,120,128,.14);transition:box-shadow .18s}
+.dq-se-f:focus-within{box-shadow:0 0 0 2px var(--accent)}
+.dq-se-f>.ic{width:19px;height:19px;color:var(--ink2);flex:none}
+.dq-se-f input{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;font:inherit;color:inherit;padding-right:12px}
+.dq-se-f input::placeholder{color:var(--ink2)}
+.dq-se-c{width:44px;height:44px;display:grid;place-items:center;flex:none;color:var(--ink2)}.dq-se-c[hidden]{display:none}
+.dq-se-c .ic{width:19px;height:19px;fill:rgba(120,120,128,.3)}
+.dq-se-dd{position:absolute;z-index:2;left:0;right:0;top:52px;padding:6px;border-radius:22px;background:var(--page);box-shadow:0 8px 30px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.06);
+  transform-origin:50% 0;animation:dq-se-pop .22s cubic-bezier(.2,1.2,.4,1)}
+@keyframes dq-se-pop{from{opacity:0;transform:scale(.96) translateY(-6px)}}
+.dq-se-dd h4{display:flex;justify-content:space-between;align-items:center;margin:4px 10px 2px;font-size:13px;color:var(--ink2);font-weight:600;height:32px}
+.dq-se-dd h4 button{color:var(--accent);font-size:13px;font-weight:600;height:32px;padding:0 4px}
+.dq-se-it{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 10px;border-radius:14px;text-align:left;font-size:16px}
+.dq-se-it:hover,.dq-se-it[aria-selected=true]{background:var(--sel)}
+.dq-se-it .ic{width:18px;height:18px;color:var(--ink2);flex:none}
+.dq-se-it b{font-weight:700}.dq-se-it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+.dq-se-out{margin:14px 4px 0;font-size:14px;color:var(--ink2)}
+.dq-se-n{margin:14px 4px 6px;font-size:13px;font-weight:600;color:var(--ink2)}
+.dq-se-list{margin:0}
+.dq-se-list .li{gap:12px;justify-content:flex-start;min-height:56px}
+.dq-se-av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:600}
+.dq-se-av .ic{width:18px;height:18px}
+.dq-se-nm{flex:1;min-width:0;display:flex;flex-direction:column}.dq-se-nm small{font-size:13px !important}
+.dq-se-list mark{background:none;color:var(--accent);font-weight:700}
+.dq-se-none{display:grid;justify-items:center;gap:4px;padding:24px 16px;text-align:center}.dq-se-none[hidden]{display:none}
+.dq-se-none .ic{width:40px;height:40px;opacity:.35;stroke-width:1.5;margin-bottom:6px}
+.dq-se-none b{font-size:18px}.dq-se-none span{font-size:14px;color:var(--ink2)}
+.dq-se-none .dq-se-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.dq-se-acts button{height:44px;padding:0 16px;border-radius:22px;background:var(--sel);font-size:15px;font-weight:600}
+.dq-se-acts button.dq-se-pri{background:var(--accent);color:#fff}
+.dq-se-scope{margin:12px 0}.dq-se-scope button{flex:1}
+@media (prefers-reduced-motion:reduce){.dq-se-cap,.dq-se-btn{transition:opacity .16s}.dq-se-dd{animation:none}}
+</style>
+<script>(function(){
+ var S=document.currentScript.closest("section"),Q=function(s){return S.querySelector(s)},
+   I_H={{I:history}},I_S={{I:search}},I_T={{I:trending-up}},I_X={{I:search-x}},I_M={{I:message-circle}},I_F={{I:file-text}},I_P={{I:image}};
+ function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function hl(t,q){if(!q)return esc(t);var i=t.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length))}
+ /* 1 展开收回 */
+ var w=Q(".dq-se-w"),cap=Q(".dq-se-cap"),ci=cap.querySelector("input"),sb=Q(".dq-se-btn");
+ function open(o){w.classList.toggle("dq-se-open",o);cap.setAttribute("aria-hidden",!o);sb.setAttribute("aria-expanded",o);ci.tabIndex=o?0:-1;cap.querySelector("button").tabIndex=o?0:-1;sb.tabIndex=o?-1:0;
+  if(o)setTimeout(function(){ci.focus({preventScroll:true})},160);else{ci.value="";ci.blur();sb.focus({preventScroll:true})}window.dqTone&&setTimeout(dqTone,320)}
+ sb.addEventListener("click",function(){open(true)});cap.querySelector("button").addEventListener("click",function(){open(false)});
+ ci.addEventListener("keydown",function(e){if(e.key==="Escape")open(false);if(e.key==="Enter"&&ci.value.trim())DQ.toast("搜索「"+ci.value.trim()+"」")});
+ /* 2 最近和建议 */
+ var ac=Q(".dq-se-ac"),ai=ac.querySelector("input"),dd=Q(".dq-se-dd"),ac_c=ac.querySelector(".dq-se-c"),out=ac.querySelector(".dq-se-out"),
+   recent=["降噪耳机","保温杯","无印良品 收纳盒"],pool=["降噪耳机","无线耳机","蓝牙耳机 运动","耳机收纳包","保温杯","保温饭盒","收纳盒","收纳袋 真空","机械键盘","机械表","空气炸锅","空气净化器","咖啡豆","咖啡机 家用","登山鞋","登山包 30 升"],cur=-1;
+ function render(){var q=ai.value.trim(),h="";ac_c.hidden=!ai.value;cur=-1;
+  if(!q){h=recent.length?'<h4>最近搜索<button data-clear="1">清除</button></h4>'+recent.map(function(r){return'<button class="dq-se-it" role="option" data-v="'+esc(r)+'">'+I_H+"<span>"+esc(r)+"</span></button>"}).join(""):'<h4>热门搜索</h4>'+["空气炸锅","保温杯","咖啡豆"].map(function(r){return'<button class="dq-se-it" role="option" data-v="'+r+'">'+I_T+"<span>"+r+"</span></button>"}).join("")}
+  else{var m=pool.filter(function(p){return p.indexOf(q)>=0}).slice(0,5);h=(m.length?m:[q]).map(function(r){var i=r.indexOf(q);return'<button class="dq-se-it" role="option" data-v="'+esc(r)+'">'+I_S+"<span>"+(i<0?"搜索「<b>"+esc(q)+"</b>」":esc(r.slice(0,i))+"<b>"+esc(q)+"</b>"+esc(r.slice(i+q.length)))+"</span></button>"}).join("")}
+  dd.innerHTML=h;dd.hidden=false;ai.setAttribute("aria-expanded","true")}
+ function shut(){dd.hidden=true;ai.setAttribute("aria-expanded","false")}
+ function go(v){ai.value=v;ac_c.hidden=false;recent=[v].concat(recent.filter(function(r){return r!==v})).slice(0,5);shut();ai.blur();out.textContent="正在显示「"+v+"」的结果，共 "+(40+v.length*37%200)+" 件商品"}
+ ai.addEventListener("focus",render);ai.addEventListener("input",render);
+ ai.addEventListener("keydown",function(e){var its=dd.querySelectorAll(".dq-se-it");if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!its.length)return;cur=(cur+(e.key==="ArrowDown"?1:-1)+its.length)%its.length;its.forEach(function(x,i){x.setAttribute("aria-selected",i===cur)})}
+  else if(e.key==="Enter"&&!e.isComposing){var v=cur>=0?its[cur].dataset.v:ai.value.trim();if(v)go(v)}else if(e.key==="Escape"){shut();ai.blur()}});
+ dd.addEventListener("mousedown",function(e){e.preventDefault()});
+ dd.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.clear){recent=[];render();return}go(b.dataset.v)});
+ ac_c.addEventListener("mousedown",function(e){e.preventDefault()});ac_c.addEventListener("click",function(){ai.value="";render();ai.focus()});
+ ai.addEventListener("blur",function(){setTimeout(shut,0)});
+ /* 3 实时过滤 */
+ var ppl=[["Demo Member A","ls","产品经理 · Sample City","#ff9500"],["Demo Member B","wxy","设计师 · Sample City","#ff2d55"],["Demo Member C","ztj","工程师 · Sample City","#5856d6"],["Demo Member D","cym","销售 · Sample City","#34c759"],["Demo Member E","lj","财务 · Sample City","#af52de"],["Demo Member F","gqmx","市场 · Sample City","#0a84ff"],["Demo Member G","zw","工程师 · 深圳","#ff3b30"],["Demo Member H","stz","人事 · Sample City","#30b0c7"]],
+   fi=Q(".dq-se-flt"),fl=fi.closest(".dq-se-wrap").querySelector(".dq-se-list"),fn=fi.closest(".dq-se-wrap").querySelector(".dq-se-n"),fe=fi.closest(".dq-se-wrap").querySelector(".dq-se-none");
+ function flt(){var q=fi.value.trim().toLowerCase(),m=ppl.filter(function(p){return !q||p[0].indexOf(q)>=0||p[1].indexOf(q)===0||p[2].toLowerCase().indexOf(q)>=0});
+  fl.innerHTML=m.map(function(p){return'<div class="li"><i class="dq-se-av" style="background:'+p[3]+'">'+p[0][0]+'</i><span class="dq-se-nm"><span>'+hl(p[0],q)+"</span><small>"+hl(p[2],q)+"</small></span></div>"}).join("");
+  fl.hidden=!m.length;fe.hidden=!!m.length;fe.querySelector("b").textContent="没有找到「"+fi.value.trim()+"」";fn.textContent=q?"找到 "+m.length+" 位":"联系人 "+ppl.length+" 位"}
+ fi.addEventListener("input",flt);flt();
+ /* 4 空状态 */
+ var q2=Q(".dq-se-q2"),res=Q(".dq-se-res"),c2=Q(".dq-se-c2"),recs={"章鱼烧":"12 个菜谱","Sample City烧":"18 个菜谱","抹茶冰淇淋":"9 个菜谱"};
+ function r2(){var q=q2.value.trim();c2.hidden=!q;
+  if(!q){res.innerHTML='<p class="dq-se-out">输入菜名，比如「Sample City烧」</p>';return}
+  var hit=Object.keys(recs).filter(function(k){return k.indexOf(q)>=0||q===k});
+  if(hit.length){res.innerHTML='<p class="dq-se-n">找到 '+hit.length+' 个</p><div class="grp dq-se-list">'+hit.map(function(k){return'<div class="li"><span class="dq-se-nm"><span>'+hl(k,q)+"</span><small>"+recs[k]+"</small></span></div>"}).join("")+"</div>";return}
+  res.innerHTML='<div class="dq-se-none">'+I_X+"<b>没有找到「"+esc(q)+'」</b><span>检查一下错别字，或者试试这些</span><div class="dq-se-acts"><button class="dq-se-pri" data-q="">清除搜索</button><button data-q="章鱼烧">章鱼烧</button><button data-q="抹茶冰淇淋">抹茶冰淇淋</button></div></div>'}
+ q2.addEventListener("input",r2);c2.addEventListener("click",function(){q2.value="";r2();q2.focus()});
+ res.addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.dataset.q!=null){q2.value=b.dataset.q;r2();if(!b.dataset.q)q2.focus()}});r2();
+ /* 5 范围 */
+ var data=[["msg","Demo Member A：明天Sample City站见","昨天 21:04"],["msg","群聊「Sample City美食团」有 3 条新消息","今天 09:12"],["file","Sample City出差报销单.xlsx","2.1 MB · 11月3日"],["file","Sample City旅行攻略.pdf","8.4 MB · 10月28日"],["file","会议纪要 Sample City分公司.docx","96 KB · 11月10日"],["photo","Sample Park · 12 张","11月2日"],["photo","Sample District夜景 · 5 张","10月30日"]],
+   ic={msg:I_M,file:I_F,photo:I_P},col={msg:"#34c759",file:"#0a84ff",photo:"#ff9500"},q3=Q(".dq-se-q3"),sr=Q(".dq-se-sres"),k="all";
+ function r3(){var q=q3.value.trim(),m=data.filter(function(d){return(k==="all"||d[0]===k)&&(!q||d[1].indexOf(q)>=0)});
+  sr.innerHTML=m.length?m.map(function(d){return'<div class="li"><i class="dq-se-av" style="background:'+col[d[0]]+'">'+ic[d[0]]+'</i><span class="dq-se-nm"><span>'+hl(d[1],q)+"</span><small>"+d[2]+"</small></span></div>"}).join(""):'<div class="dq-se-none">'+I_X+"<b>这个范围里没有</b><span>换个范围看看</span></div>"}
+ Q(".dq-se-scope").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});k=b.dataset.k;r3()});
+ q3.addEventListener("input",r3);r3();
+})();</script>
+</section>

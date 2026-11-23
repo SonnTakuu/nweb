@@ -1,0 +1,11 @@
+/* NWEB 快捷指令（App Intents）的文案。由 scripts/gen-intent-strings.py 生成，改文案请改那个脚本再重新生成；键 = 代码里的英文原文。 */
+"Create a post in ${applicationName}" = "${applicationName}で投稿を作成";
+"New ${applicationName} post" = "${applicationName}の新規投稿";
+"Send a message in ${applicationName}" = "${applicationName}でメッセージを送信";
+"Message with ${applicationName}" = "${applicationName}でメッセージ";
+"Search videos in ${applicationName}" = "${applicationName}でビデオを検索";
+"Play a video in ${applicationName}" = "${applicationName}でビデオを再生";
+"Watch something in ${applicationName}" = "${applicationName}で何か見る";
+"Open ${target} in ${applicationName}" = "${applicationName}の${target}を開く";
+"Back up photos with ${applicationName}" = "${applicationName}で写真をバックアップ";
+"Start ${applicationName} photo backup" = "${applicationName}の写真バックアップを開始";

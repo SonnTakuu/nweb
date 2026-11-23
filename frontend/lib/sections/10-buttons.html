@@ -1,0 +1,94 @@
+<section class="lib-sec" data-g="1" data-title="按钮">
+<h2>按钮</h2><p class="lead">用户要做一件事时点的东西。压在内容上的用玻璃按钮，放在表单和面板里的用实底按钮；一屏里只放一个主要按钮。</p>
+
+<article class="demo"><h3>圆玻璃按钮</h3><p class="note">只有图标的操作用 44 点的圆玻璃按钮，按下会微微放大回弹。点爱心收藏，再点取消。</p>
+<div class="stage photo"><button class="glass round press" aria-label="返回" data-dqb="toast" data-t="返回上一页">{{i:chevron-left}}</button><button class="glass round press dq-b-like" aria-label="收藏" aria-pressed="false">{{i:heart}}</button><button class="glass round press" aria-label="分享" data-dqb="toast" data-t="已复制分享链接">{{i:share}}</button><button class="glass round press" aria-label="更多" data-dqb="toast" data-t="打开更多操作">{{i:ellipsis}}</button></div></article>
+
+<article class="demo"><h3>文字胶囊</h3><p class="note">操作说得清楚比图标好懂时，用玻璃文字胶囊。点「选择」进入选择状态，按钮变成「完成」。</p>
+<div class="stage photo"><button class="glass cap txt press dq-b-selbtn" aria-pressed="false">选择</button><button class="glass cap txt press" data-dqb="toast" data-t="已按日期排序">排序</button><span class="tone dq-b-hint">点「选择」试试</span></div></article>
+
+<article class="demo"><h3>主要、次要、危险</h3><p class="note">主要按钮用强调色实底，一屏只有一个；次要用灰底；删除这类收不回的操作用红色，并且要再点一次确认。</p>
+<div class="stage"><button class="dq-b-btn dq-b-pri" data-dqb="toast" data-t="草稿已保存">保存草稿</button><button class="dq-b-btn dq-b-sec" data-dqb="toast" data-t="已取消编辑">取消</button><button class="dq-b-btn dq-b-red dq-b-del">删除相册</button></div></article>
+
+<article class="demo"><h3>图标加文字</h3><p class="note">图标放在文字前面，图标 20 点，和文字间隔 6 点。图标只是帮忙认，文字才是主体。</p>
+<div class="stage"><button class="dq-b-btn dq-b-pri" data-dqb="toast" data-t="正在打开相机">{{i:camera}}拍照</button><button class="dq-b-btn dq-b-sec" data-dqb="toast" data-t="已下载到「文件」">{{i:download}}下载</button><button class="dq-b-btn dq-b-sec dq-b-tint" data-dqb="toast" data-t="已添加到购物车">{{i:shopping-cart}}加入购物车</button></div></article>
+
+<article class="demo"><h3>禁用和加载中</h3><p class="note">条件没满足时按钮变淡、点不动；提交时文字换成转圈，完成后打勾，再恢复原样。勾上「同意」后试试提交。</p>
+<div class="stage col dq-b-form"><label class="dq-b-agree"><button class="dq-b-box" role="checkbox" aria-checked="false" aria-label="同意服务条款">{{i:check}}</button>我已阅读并同意服务条款</label><button class="dq-b-btn dq-b-pri dq-b-wide dq-b-submit" disabled><span class="dq-b-lab">提交订单</span></button></div></article>
+
+<article class="demo"><h3>并排按钮组</h3><p class="note">几个相关的图标操作收进一条玻璃胶囊，按住的那个用灰色选中底标出来。左边一组可以多选，右边是播放控制。</p>
+<div class="stage photo"><div class="glass cap dq-b-grp" role="group" aria-label="文字样式"><button class="dq-b-gi" aria-pressed="true" aria-label="加粗">{{i:bold}}</button><button class="dq-b-gi" aria-pressed="false" aria-label="斜体">{{i:italic}}</button><button class="dq-b-gi" aria-pressed="false" aria-label="下划线">{{i:underline}}</button></div><div class="glass cap dq-b-grp" role="group" aria-label="播放控制"><button class="dq-b-gi dq-b-prev" aria-label="上一首">{{i:skip-back}}</button><button class="dq-b-gi dq-b-play" aria-label="播放">{{i:play}}</button><button class="dq-b-gi dq-b-next" aria-label="下一首">{{i:skip-forward}}</button></div><span class="tone dq-b-song">晴天 · 周杰伦</span></div></article>
+
+<article class="demo"><h3>悬浮的加号按钮</h3><p class="note">新建内容的入口浮在右下角。点开后加号转成叉，上方弹出几个选项；点空白处或再点一次收起。</p>
+<div class="stage photo tall dq-b-fabst"><div class="dq-b-acts" aria-hidden="true"><button class="glass cap txt press" data-dqb="new" data-t="新建文字动态">{{i:pencil}}文字</button><button class="glass cap txt press" data-dqb="new" data-t="从相册选择照片">{{i:image}}照片</button><button class="glass cap txt press" data-dqb="new" data-t="打开相机">{{i:camera}}拍摄</button></div><button class="glass round press dq-b-fab" aria-label="新建" aria-expanded="false">{{i:plus}}</button></div></article>
+
+<style>
+.dq-b-btn{height:44px;padding:0 20px;border-radius:22px;font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;
+  transition:transform .2s cubic-bezier(.2,1.2,.4,1),opacity .2s,background .2s}
+.dq-b-btn:active:not(:disabled){transform:scale(.96)}
+.dq-b-btn .ic{width:20px;height:20px}
+.dq-b-pri{background:var(--accent);color:#fff}
+.dq-b-sec{background:var(--sel);color:var(--ink)}
+.dq-b-tint{color:var(--accent)}
+.dq-b-red{background:#ff3b30;color:#fff}
+.dq-b-red.dq-b-ask{background:#d70015}
+.dq-b-btn:disabled{opacity:.35;cursor:default}
+.dq-b-btn.dq-b-busy{opacity:1;cursor:progress}
+.dq-b-wide{width:100%;max-width:320px;align-self:center}
+.dq-b-spin{width:18px;height:18px;border-radius:50%;border:2.2px solid currentColor;border-right-color:transparent;animation:dq-b-rot .8s linear infinite}
+@keyframes dq-b-rot{to{transform:rotate(360deg)}}
+.dq-b-like[aria-pressed=true] .ic{fill:#ff375f;stroke:#ff375f}
+.dq-b-like[aria-pressed=true]{animation:dq-b-pop .34s cubic-bezier(.2,1.2,.4,1)}
+@keyframes dq-b-pop{40%{transform:scale(1.18)}}
+.dq-b-hint,.dq-b-song{font-size:14px;font-weight:600}
+.stage.dq-b-form{gap:18px;align-items:center}
+.dq-b-agree{display:flex;align-items:center;gap:6px;font-size:15px;cursor:pointer;min-height:44px}
+.dq-b-box{width:44px;height:44px;display:grid;place-items:center;flex:none;margin-left:-10px}
+.dq-b-box .ic{width:16px;height:16px;stroke-width:3;color:#fff;border-radius:50%;padding:3px;box-sizing:content-box;box-shadow:inset 0 0 0 1.5px rgba(120,120,128,.5);stroke:transparent;transition:background .18s,box-shadow .18s}
+.dq-b-box[aria-checked=true] .ic{background:var(--accent);box-shadow:none;stroke:#fff}
+.dq-b-grp{display:flex;padding:4px;gap:2px}
+.dq-b-gi{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:background .18s,color .18s}
+.dq-b-gi .ic{width:21px;height:21px}
+.dq-b-gi:active{background:var(--sel)}
+.dq-b-gi[aria-pressed=true]{background:var(--sel);color:var(--accent)}
+.glass.on-dark .dq-b-gi[aria-pressed=true]{color:#6cb6ff}
+.dq-b-play .ic{fill:currentColor}
+.dq-b-fab{position:absolute;right:20px;bottom:20px;width:56px;height:56px}
+.dq-b-fab .ic{width:26px;height:26px;transition:transform .3s cubic-bezier(.2,1.2,.4,1)}
+.dq-b-fab[aria-expanded=true] .ic{transform:rotate(45deg)}
+.dq-b-acts{position:absolute;right:20px;bottom:88px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.dq-b-acts button{display:flex;gap:6px;opacity:0;transform:translateY(16px) scale(.8);transform-origin:right bottom;transition:opacity .18s,transform .3s cubic-bezier(.2,1.2,.4,1)}
+.dq-b-acts button .ic{width:20px;height:20px}
+.dq-b-fabst.dq-b-open .dq-b-acts{pointer-events:auto}
+.dq-b-fabst.dq-b-open .dq-b-acts button{opacity:1;transform:none}
+.dq-b-fabst.dq-b-open .dq-b-acts button:nth-child(2){transition-delay:.03s}
+.dq-b-fabst.dq-b-open .dq-b-acts button:nth-child(1){transition-delay:.06s}
+@media (prefers-reduced-motion:reduce){.dq-b-btn,.dq-b-acts button,.dq-b-fab .ic{transition:none}.dq-b-like[aria-pressed=true]{animation:none}.dq-b-spin{animation-duration:2.4s}}
+</style>
+<script>(function(){
+ var S=document.currentScript.closest("section"),Q=function(s){return S.querySelector(s)},CK={{I:check}},PLAY={{I:play}},PAUSE={{I:pause}};
+ var songs=["晴天 · 周杰伦","后来 · 刘若英","夜曲 · 周杰伦","小幸运 · 田馥甄"],si=0,playing=false;
+ S.addEventListener("click",function(e){var b=e.target.closest("button");
+  var fs=Q(".dq-b-fabst");if(fs.classList.contains("dq-b-open")&&!e.target.closest(".dq-b-acts,.dq-b-fab")&&e.target.closest(".dq-b-fabst")){fab(false);return}
+  if(!b)return;
+  if(b.dataset.dqb==="toast"){DQ.toast(b.dataset.t);return}
+  if(b.dataset.dqb==="new"){fab(false);DQ.toast(b.dataset.t);return}
+  if(b.classList.contains("dq-b-like")){var on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"取消收藏":"收藏");DQ.toast(on?"已收藏":"已取消收藏");return}
+  if(b.classList.contains("dq-b-selbtn")){var s=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",s);b.textContent=s?"完成":"选择";Q(".dq-b-hint").textContent=s?"选择中，已选 0 张":"点「选择」试试";return}
+  if(b.classList.contains("dq-b-del")){
+   if(!b.classList.contains("dq-b-ask")){b.classList.add("dq-b-ask");b.textContent="再点一次确认删除";clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove("dq-b-ask");b.textContent="删除相册"},2600)}
+   else{clearTimeout(b._t);b.classList.remove("dq-b-ask");b.textContent="删除相册";DQ.toast("「Sample City旅行」相册已删除")}return}
+  if(b.classList.contains("dq-b-box")){var c=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",c);var sb=Q(".dq-b-submit");if(!sb.classList.contains("dq-b-busy"))sb.disabled=!c;return}
+  if(b.classList.contains("dq-b-submit")){if(b.disabled)return;b.classList.add("dq-b-busy");b.disabled=true;b.setAttribute("aria-busy","true");
+   b.innerHTML='<span class="dq-b-spin"></span><span class="dq-b-lab">正在提交</span>';
+   setTimeout(function(){b.innerHTML=CK+'<span class="dq-b-lab">已提交</span>';b.removeAttribute("aria-busy")},1400);
+   setTimeout(function(){b.classList.remove("dq-b-busy");b.innerHTML='<span class="dq-b-lab">提交订单</span>';b.disabled=Q(".dq-b-box").getAttribute("aria-checked")!=="true"},2600);return}
+  if(b.classList.contains("dq-b-gi")){
+   if(b.closest('[aria-label="文字样式"]')){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");return}
+   if(b.classList.contains("dq-b-play")){playing=!playing;b.innerHTML=playing?PAUSE:PLAY;b.setAttribute("aria-label",playing?"暂停":"播放");return}
+   si=(si+(b.classList.contains("dq-b-next")?1:songs.length-1))%songs.length;Q(".dq-b-song").textContent=songs[si];return}
+  if(b.classList.contains("dq-b-fab")){fab(b.getAttribute("aria-expanded")!=="true");return}
+ });
+ function fab(o){var fs=Q(".dq-b-fabst");fs.classList.toggle("dq-b-open",o);var f=Q(".dq-b-fab");f.setAttribute("aria-expanded",o);f.setAttribute("aria-label",o?"收起":"新建");Q(".dq-b-acts").setAttribute("aria-hidden",!o);window.dqTone&&setTimeout(dqTone,320)}
+})();</script>
+</section>

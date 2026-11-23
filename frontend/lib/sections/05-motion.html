@@ -1,0 +1,149 @@
+<section class="lib-sec" data-g="0" data-title="动效">
+<h2>动效</h2><p class="lead">动效只用来说明「东西从哪来、到哪去」。时长在 0.18 到 0.34 秒之间，曲线只有回弹和平滑两条；系统打开「减少动效」时，位移和缩放换成淡入淡出。每个示例都能再放一次。</p>
+
+<article class="demo"><h3>按下回弹</h3><p class="note">玻璃按钮加 <code>.press</code>，按住放大到 1.06，松手带一点回弹缩回去。自己按一下，或者点「再放一次」。</p>
+<div class="stage photo dq-m-st"><div class="dq-m-row"><button class="glass round press" aria-label="收藏">{{i:heart}}</button><button class="glass cap txt press">选择</button><button class="glass round press" aria-label="更多">{{i:ellipsis}}</button></div>
+<button class="dq-m-re" data-re="press">{{i:rotate-ccw}}再放一次</button></div></article>
+
+<article class="demo"><h3>滑块跟手</h3><p class="note">拖动时滑块紧贴手指，不加任何过渡；松手后滑块的放大用回弹曲线缩回。</p>
+<div class="stage dq-m-st"><div class="dq-m-sl" style="--v:.35" role="slider" aria-label="亮度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35" tabindex="0"><i class="dq-m-fill"></i><b class="dq-m-th"></b></div>
+<div class="dq-m-val">{{i:sun}}<span>35</span></div>
+<button class="dq-m-re" data-re="slide">{{i:rotate-ccw}}再放一次</button></div></article>
+
+<article class="demo"><h3>淡入淡出</h3><p class="note">提示条和不重要的出现、消失用 0.18 秒淡入淡出，不位移。</p>
+<div class="stage photo dq-m-st"><div class="dq-m-fade"><div class="glass cap dq-m-toast">{{i:circle-check}}已保存到相册</div></div>
+<button class="dq-m-re" data-re="fade">{{i:rotate-ccw}}再放一次</button></div></article>
+
+<article class="demo"><h3>面板升起</h3><p class="note">面板从底部升起，0.34 秒平滑曲线，背后同时压暗。点暗处或「完成」收回。</p>
+<div class="stage screen wide dq-m-scr"><div class="dq-m-scroll"><div class="grid"><i class="c1"></i><i class="c8"></i><i class="c7"></i><i class="c8"></i><i class="c7"></i><i class="c3"></i><i class="c7"></i><i class="c3"></i><i class="c5"></i><i class="c3"></i><i class="c5"></i><i class="c6"></i><i class="c5"></i><i class="c6"></i><i class="c2"></i><i class="c6"></i><i class="c2"></i><i class="c4"></i><i class="c2"></i><i class="c4"></i><i class="c9"></i><i class="c4"></i><i class="c9"></i><i class="c1"></i></div></div>
+<div class="dq-m-acts"><button class="glass cap txt press" data-re="sheet">分享</button><button class="dq-m-re" data-re="sheet">{{i:rotate-ccw}}再放一次</button></div>
+<div class="dq-m-shade"></div>
+<div class="glass dq-m-sheet"><header><b>分享 3 张照片</b><button data-dq-close>完成</button></header>
+<div class="dq-m-share"><span><i style="background:#34c759">{{i:message-circle}}</i>信息</span><span><i style="background:#0a84ff">{{i:mail}}</i>邮件</span><span><i style="background:#ff9500">{{i:link}}</i>拷贝链接</span><span><i style="background:#8e8e93">{{i:download}}</i>存储</span></div></div></div></article>
+
+<article class="demo"><h3>胶囊从圆按钮展开</h3><p class="note">搜索平时是圆按钮，点了从按钮的位置横向展开成胶囊搜索框，用回弹曲线；收起时反过来缩回圆按钮。</p>
+<div class="stage photo dq-m-st"><div class="dq-m-exp"><div class="glass cap dq-m-cap">{{i:search}}<input type="search" placeholder="搜索照片、地点" aria-label="搜索照片" tabindex="-1"><button data-dq-x aria-label="关闭搜索">{{i:x}}</button></div><button class="dq-m-hit" data-dq-open aria-label="搜索"></button></div>
+<button class="dq-m-re" data-re="exp">{{i:rotate-ccw}}再放一次</button></div></article>
+
+<article class="demo"><h3>两条曲线对比</h3><p class="note">回弹 <code>cubic-bezier(.2,1.2,.4,1)</code> 会稍微冲过头再回来，给按钮、胶囊、标签切换；平滑 <code>cubic-bezier(.3,.9,.3,1)</code> 不冲过头，给面板、边栏、整页推入。可以慢放 4 倍看清楚。</p>
+<div class="stage col dq-m-st"><div class="dq-m-tracks">
+<div class="dq-m-tr"><small>回弹</small><div><b style="--e:cubic-bezier(.2,1.2,.4,1);--d:.34s"></b></div></div>
+<div class="dq-m-tr"><small>平滑</small><div><b style="--e:cubic-bezier(.3,.9,.3,1);--d:.34s"></b></div></div></div>
+<div class="dq-m-row"><span class="dq-m-lb">慢放 4 倍</span><button class="sw" role="switch" aria-checked="false" aria-label="慢放 4 倍" data-dq-slow></button><button class="dq-m-re" data-re="track">{{i:rotate-ccw}}再放一次</button></div></div></article>
+
+<article class="demo"><h3>时长档位</h3><p class="note">0.18 秒给淡入淡出、颜色变化；0.26 秒给按钮回弹、开关；0.34 秒给面板、边栏这种大块的移动。同样的平滑曲线，看出差别了吗。</p>
+<div class="stage col dq-m-st"><div class="dq-m-tracks">
+<div class="dq-m-tr"><small>0.18 秒</small><div><b style="--e:cubic-bezier(.3,.9,.3,1);--d:.18s"></b></div></div>
+<div class="dq-m-tr"><small>0.26 秒</small><div><b style="--e:cubic-bezier(.3,.9,.3,1);--d:.26s"></b></div></div>
+<div class="dq-m-tr"><small>0.34 秒</small><div><b style="--e:cubic-bezier(.3,.9,.3,1);--d:.34s"></b></div></div></div>
+<div class="dq-m-row"><span class="dq-m-lb">慢放 4 倍</span><button class="sw" role="switch" aria-checked="false" aria-label="慢放 4 倍" data-dq-slow></button><button class="dq-m-re" data-re="track">{{i:rotate-ccw}}再放一次</button></div></div></article>
+
+<article class="demo"><h3>「减少动效」开关对比</h3><p class="note">左边是平常的样子：卡片从右边滑进来再放大。右边跟着开关走，打开后只剩淡入。默认跟随系统设置。</p>
+<div class="stage col dq-m-st"><div class="dq-m-row"><span class="dq-m-lb">减少动效</span><button class="sw" role="switch" aria-checked="false" aria-label="减少动效" data-dq-rm></button><button class="dq-m-re" data-re="rm">{{i:rotate-ccw}}再放一次</button></div>
+<div class="dq-m-pair"><div><small>平常</small><div class="dq-m-box"><div class="dq-m-card"><i class="c8"></i><b>新的回忆</b><span>去年今天 · Sample City</span></div></div></div>
+<div><small>跟着开关</small><div class="dq-m-box dq-m-rmbox"><div class="dq-m-card"><i class="c8"></i><b>新的回忆</b><span>去年今天 · Sample City</span></div></div></div></div></div></article>
+
+<style>
+.dq-m-st{flex-direction:column}
+.dq-m-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center}
+.dq-m-re{height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--sel);color:var(--accent);font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px;flex:none}
+.stage.photo .dq-m-re{background:rgba(255,255,255,.85);color:#0a84ff}
+.dq-m-re .ic{width:18px;height:18px}.dq-m-re:active{opacity:.6}
+.dq-m-hold{transform:scale(1.06)}
+/* 滑块 */
+.dq-m-sl{position:relative;width:min(100%,320px);height:44px;touch-action:none;cursor:pointer;outline:0}
+.dq-m-sl:before{content:"";position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:rgba(120,120,128,.24)}
+.dq-m-fill{position:absolute;left:0;top:19px;height:6px;border-radius:3px;background:var(--accent);width:calc(var(--v)*100%)}
+.dq-m-th{position:absolute;top:8px;left:calc(var(--v)*(100% - 28px));width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.06);transition:transform .26s cubic-bezier(.2,1.2,.4,1)}
+.dq-m-sl.dq-m-drag .dq-m-th{transform:scale(1.25)}
+.dq-m-sl.dq-m-anim .dq-m-fill{transition:width .34s cubic-bezier(.3,.9,.3,1)}.dq-m-sl.dq-m-anim .dq-m-th{transition:left .34s cubic-bezier(.3,.9,.3,1),transform .26s cubic-bezier(.2,1.2,.4,1)}
+.dq-m-val{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.dq-m-val .ic{color:#ff9500}
+/* 淡入淡出 */
+.dq-m-fade{height:56px;display:grid;place-items:center}
+.dq-m-toast{height:44px;padding:0 18px 0 14px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;transition:opacity .18s cubic-bezier(.3,.9,.3,1)}
+.dq-m-toast .ic{width:20px;height:20px;color:#34c759}
+.dq-m-toast.dq-m-out{opacity:0}
+/* 面板 */
+.dq-m-scroll{position:absolute;inset:0;overflow-y:auto}
+.dq-m-acts{position:absolute;z-index:6;left:16px;right:16px;top:14px;display:flex;gap:10px;justify-content:space-between}
+.stage .dq-m-acts .dq-m-re{background:rgba(255,255,255,.85);color:#0a84ff}
+.dq-m-shade{position:absolute;z-index:7;inset:0;background:rgba(0,0,0,.24);opacity:0;pointer-events:none;transition:opacity .34s cubic-bezier(.3,.9,.3,1)}
+.dq-m-sheet{position:absolute !important;z-index:8;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;border-radius:30px 30px 0 0;padding:0 0 18px;transform:translateY(105%);transition:transform .34s cubic-bezier(.3,.9,.3,1)}
+.glass.dq-m-sheet{background:rgba(246,246,248,.86) !important;color:#000}
+.dq-m-sheet header{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 12px 0 20px}
+.dq-m-sheet header button{height:44px;padding:0 14px;border-radius:22px;font-weight:600;color:#0a84ff}
+.dq-m-share{display:flex;justify-content:space-around;padding:6px 12px 8px}
+.dq-m-share span{display:grid;justify-items:center;gap:6px;font-size:12px}
+.dq-m-share i{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.dq-m-scr.dq-m-up .dq-m-shade{opacity:1;pointer-events:auto}.dq-m-scr.dq-m-up .dq-m-sheet{transform:none}
+/* 展开 */
+.dq-m-exp{position:relative;width:min(100%,280px);height:44px}
+.dq-m-cap{position:absolute;right:0;top:0;height:44px;width:44px;display:flex;align-items:center;gap:8px;padding:0 0 0 10px;overflow:hidden;transition:width .34s cubic-bezier(.2,1.2,.4,1),padding .34s cubic-bezier(.2,1.2,.4,1)}
+.dq-m-cap>.ic{flex:none;width:24px;height:24px}
+.dq-m-cap input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;color:inherit;opacity:0;transition:opacity .18s}
+.dq-m-cap input::placeholder{color:inherit;opacity:.55}.dq-m-cap input::-webkit-search-cancel-button{display:none}
+.dq-m-cap button{flex:none;width:36px;height:36px;margin-right:4px;border-radius:50%;display:grid;place-items:center;opacity:0;transition:opacity .18s}
+.dq-m-cap button .ic{width:18px;height:18px}
+.dq-m-hit{position:absolute;right:0;top:0;width:44px;height:44px;border-radius:50%}
+.dq-m-exp.dq-m-open .dq-m-cap{width:100%;padding-left:14px}.dq-m-exp.dq-m-open input,.dq-m-exp.dq-m-open .dq-m-cap button{opacity:1}
+.dq-m-exp.dq-m-open .dq-m-hit{display:none}
+/* 轨道 */
+.dq-m-tracks{display:grid;gap:12px;width:min(100%,460px);align-self:center}
+.dq-m-tr{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:10px}
+.dq-m-tr small{font-size:13px;color:var(--ink2)}
+.dq-m-tr>div{position:relative;height:36px;border-radius:18px;background:rgba(120,120,128,.12)}
+.dq-m-tr>div:after{content:"";position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(120,120,128,.4)}
+.dq-m-tr b{position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:var(--accent);z-index:1;transition:left calc(var(--d)*var(--k,1)) var(--e)}
+.dq-m-tr.dq-m-go b{left:calc(100% - 32px)}
+.dq-m-slow{--k:4}
+.dq-m-lb{font-size:15px}
+/* 减少动效 */
+.dq-m-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,520px);align-self:center}
+.dq-m-pair>div{display:grid;gap:6px;justify-items:center}.dq-m-pair small{font-size:13px;color:var(--ink2)}
+.dq-m-box{width:100%;height:170px;border-radius:22px;background:rgba(120,120,128,.12);overflow:hidden;display:grid;place-items:center}
+.dq-m-card{width:78%;padding:8px;border-radius:18px;background:var(--page);box-shadow:0 2px 12px rgba(0,0,0,.12);display:grid;gap:2px;opacity:0;transform:translateX(120%) scale(.8);transition:transform .34s cubic-bezier(.2,1.2,.4,1),opacity .18s}
+.dq-m-card i{display:block;height:70px;border-radius:12px;margin-bottom:4px}.dq-m-card b{font-size:15px}.dq-m-card span{font-size:12px;color:var(--ink2)}
+.dq-m-box.dq-m-in .dq-m-card{opacity:1;transform:none}
+.dq-m-reduce .dq-m-card{transform:none;transition:opacity .26s}
+.dq-m-reset,.dq-m-reset *{transition:none !important}
+@media (prefers-reduced-motion:reduce){.dq-m-th,.dq-m-cap,.dq-m-sheet{transition-duration:.01s}}
+</style>
+<script>(function(){
+ var sec=document.currentScript.closest(".lib-sec"),T={};
+ function later(k,f,ms){clearTimeout(T[k]);T[k]=setTimeout(f,ms)}
+ function restart(el,cls,on){el.classList.add("dq-m-reset");el.classList.remove(cls);void el.offsetWidth;el.classList.remove("dq-m-reset");void el.offsetWidth;if(on!==false)el.classList.add(cls)}
+ /* 滑块 */
+ var sl=sec.querySelector(".dq-m-sl"),val=sec.querySelector(".dq-m-val span");
+ function setV(v){v=Math.max(0,Math.min(1,v));sl.style.setProperty("--v",v);var n=Math.round(v*100);val.textContent=n;sl.setAttribute("aria-valuenow",n)}
+ function fromX(x){var r=sl.getBoundingClientRect();return(x-r.left-14)/(r.width-28)}
+ sl.addEventListener("pointerdown",function(e){sl.setPointerCapture(e.pointerId);sl.classList.remove("dq-m-anim");sl.classList.add("dq-m-drag");setV(fromX(e.clientX))});
+ sl.addEventListener("pointermove",function(e){if(sl.classList.contains("dq-m-drag"))setV(fromX(e.clientX))});
+ function up(){sl.classList.remove("dq-m-drag")}sl.addEventListener("pointerup",up);sl.addEventListener("pointercancel",up);
+ sl.addEventListener("keydown",function(e){var v=+getComputedStyle(sl).getPropertyValue("--v");if(e.key==="ArrowRight"||e.key==="ArrowUp"){setV(v+.05);e.preventDefault()}if(e.key==="ArrowLeft"||e.key==="ArrowDown"){setV(v-.05);e.preventDefault()}});
+ /* 减少动效：默认跟随系统 */
+ var rmSw=sec.querySelector("[data-dq-rm]"),rmBox=sec.querySelector(".dq-m-rmbox");
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches){rmSw.setAttribute("aria-checked","true");rmBox.classList.add("dq-m-reduce")}
+ [].forEach.call(sec.querySelectorAll(".dq-m-box"),function(b){b.classList.add("dq-m-in")});
+ var exp=sec.querySelector(".dq-m-exp");
+ function openExp(on){exp.classList.toggle("dq-m-open",on);var i=exp.querySelector("input");i.tabIndex=on?0:-1;if(on)setTimeout(function(){i.focus({preventScroll:true})},200);else{i.value="";i.blur()}}
+ var scr=sec.querySelector(".dq-m-scr");
+ var RE={
+  press:function(st){var g=[].slice.call(st.querySelectorAll(".press"));g.forEach(function(b,i){later("p"+i,function(){b.classList.add("dq-m-hold");later("q"+i,function(){b.classList.remove("dq-m-hold")},260)},i*140)})},
+  slide:function(){sl.classList.add("dq-m-anim");setV(0);later("s",function(){setV(.8);later("s2",function(){sl.classList.remove("dq-m-anim")},400)},420)},
+  fade:function(st){var t=st.querySelector(".dq-m-toast");t.classList.add("dq-m-out");later("f",function(){t.classList.remove("dq-m-out")},500)},
+  sheet:function(){scr.classList.add("dq-m-up")},
+  exp:function(){openExp(true);later("e",function(){openExp(false)},1400)},
+  track:function(st){[].forEach.call(st.querySelectorAll(".dq-m-tr"),function(t){var go=t.classList.contains("dq-m-go");restart(t,"dq-m-go",false);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){t.classList.add("dq-m-go")})})})},
+  rm:function(st){[].forEach.call(st.querySelectorAll(".dq-m-box"),function(b){restart(b,"dq-m-in",false);requestAnimationFrame(function(){requestAnimationFrame(function(){b.classList.add("dq-m-in")})})})}};
+ sec.addEventListener("click",function(e){var b=e.target.closest("button,.dq-m-shade");if(!b)return;var st=b.closest(".stage");
+  if(b.dataset.re){RE[b.dataset.re](st);return}
+  if(b.classList.contains("dq-m-shade")||b.hasAttribute("data-dq-close")){scr.classList.remove("dq-m-up");return}
+  if(b.hasAttribute("data-dq-open")){openExp(true);return}
+  if(b.hasAttribute("data-dq-x")){openExp(false);return}
+  if(b.hasAttribute("data-dq-slow")){var on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on);st.querySelector(".dq-m-tracks").classList.toggle("dq-m-slow",on);return}
+  if(b.hasAttribute("data-dq-rm")){var on2=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on2);rmBox.classList.toggle("dq-m-reduce",on2);RE.rm(st);return}});
+ /* 第一次切到这一节时把轨道上的小球放一遍 */
+ var seen=false;new MutationObserver(function(){if(!seen&&sec.classList.contains("on")){seen=true;setTimeout(function(){[].forEach.call(sec.querySelectorAll(".dq-m-tracks"),function(t){RE.track(t.closest(".stage"))})},300)}}).observe(sec,{attributes:true,attributeFilter:["class"]});
+})();</script>
+</section>

@@ -1,0 +1,108 @@
+<section class="lib-sec" data-g="1" data-title="输入">
+<h2>输入</h2><p class="lead">让用户打字的地方。框上方写清楚要填什么，出错时在框下面用红字说明怎么改，不要只把框变红。</p>
+
+<article class="demo"><h3>单行输入</h3><p class="note">浅灰底的圆角框，点进去时外圈亮起强调色。标题写在框上方，框里的提示文字只做举例。</p>
+<div class="stage col"><div class="dq-in-wrap"><label class="dq-in-lb" for="dq-in-name">昵称</label><div class="dq-in-f"><input id="dq-in-name" placeholder="例如：演示成员丁" autocomplete="nickname"></div><p class="dq-in-tip">别人在评论里看到的名字，30 天内可以改一次。</p></div></div></article>
+
+<article class="demo"><h3>带图标和清除按钮</h3><p class="note">前面的图标说明这是什么框；输入了内容后，右边出现一个叉，点一下清空并保持光标在框里。</p>
+<div class="stage col"><div class="dq-in-wrap"><label class="dq-in-lb" for="dq-in-mail">邮箱</label><div class="dq-in-f">{{i:mail}}<input id="dq-in-mail" type="email" value="member@example.com" autocomplete="email"><button class="dq-in-clr" aria-label="清除">{{i:circle-x}}</button></div></div></div></article>
+
+<article class="demo"><h3>错误态和提示</h3><p class="note">离开输入框或点「获取验证码」时检查。不对就框变红，下面一行红字告诉怎么改；改对了变成绿色的勾。</p>
+<div class="stage col"><div class="dq-in-wrap"><label class="dq-in-lb" for="dq-in-tel">手机号</label><div class="dq-in-f dq-in-tel"><span class="dq-in-pre">+81</span><input id="dq-in-tel" inputmode="numeric" value="090123" aria-describedby="dq-in-tel-m" maxlength="13"><span class="dq-in-ok">{{i:circle-check}}</span></div><p class="dq-in-tip" id="dq-in-tel-m">用来接收登录验证码</p><button class="dq-in-btn">获取验证码</button></div></div></article>
+
+<article class="demo"><h3>密码显示切换</h3><p class="note">密码默认遮住，右边的眼睛按一下显示原文，再按遮回去。下面的小条告诉用户密码够不够强。</p>
+<div class="stage col"><div class="dq-in-wrap"><label class="dq-in-lb" for="dq-in-pw">新密码</label><div class="dq-in-f">{{i:lock}}<input id="dq-in-pw" type="password" value="osaka2026" autocomplete="new-password"><button class="dq-in-eye" aria-label="显示密码" aria-pressed="false">{{i:eye}}</button></div><div class="dq-in-str" data-s="2"><i></i><i></i><i></i><span>强度一般，加个符号更安全</span></div></div></div></article>
+
+<article class="demo"><h3>多行文本和字数统计</h3><p class="note">框随内容自动长高；右下角数字实时显示还能写多少，超出变红，发布按钮也跟着不能点。</p>
+<div class="stage col"><div class="dq-in-wrap"><label class="dq-in-lb" for="dq-in-ta">评价</label><div class="dq-in-f dq-in-ta"><textarea id="dq-in-ta" rows="3" placeholder="说说这家店的口味、环境和服务">拉面汤底很浓，叉烧入口即化。中午排了二十分钟，值得。</textarea><span class="dq-in-cnt">26 / 80</span></div><button class="dq-in-btn dq-in-pub">发布评价</button></div></div></article>
+
+<article class="demo"><h3>底部玻璃输入条</h3><p class="note">聊天、评论这类页面，输入条浮在底部，内容从它下面滑过并渐渐模糊。按回车或点发送，消息出现在上方。</p>
+<div class="stage photo tall dq-in-chat"><div class="dq-in-msgs"><p class="dq-in-m">明天几点在Sample District见？</p><p class="dq-in-m">我大概十点出门</p><p class="dq-in-m dq-in-me">那就十点半，阪急百货门口</p><p class="dq-in-m">好，要不要先去吃个早饭</p><p class="dq-in-m">听说附近新开了一家可颂很好吃</p></div><div class="dq-in-fade"></div><div class="glass cap dq-in-bar"><button class="dq-in-add" aria-label="添加照片">{{i:plus}}</button><input placeholder="发消息" aria-label="发消息" enterkeyhint="send"><button class="send" aria-label="发送">{{i:arrow-up}}</button></div></div></article>
+
+<style>
+.dq-in-wrap{width:min(100%,420px);margin:0 auto}
+.dq-in-lb{display:block;font-size:14px;font-weight:600;margin:0 4px 6px}
+.dq-in-f{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 4px 0 14px;border-radius:14px;background:rgba(120,120,128,.12);transition:box-shadow .18s}
+.dq-in-f:focus-within{box-shadow:0 0 0 2px var(--accent)}
+.dq-in-f>.ic{width:20px;height:20px;color:var(--ink2);flex:none}
+.dq-in-f input,.dq-in-f textarea{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;font:inherit;color:inherit;padding:0}
+.dq-in-f input::placeholder,.dq-in-f textarea::placeholder{color:var(--ink2)}
+.dq-in-f:not(:has(button)){padding-right:14px}
+.dq-in-clr,.dq-in-eye{width:44px;height:44px;display:grid;place-items:center;flex:none;color:var(--ink2);transition:opacity .15s,transform .2s cubic-bezier(.2,1.2,.4,1)}
+.dq-in-clr .ic{width:20px;height:20px;fill:rgba(120,120,128,.3)}
+.dq-in-clr[hidden]{display:grid;opacity:0;transform:scale(.6);pointer-events:none}
+.dq-in-eye .ic{width:21px;height:21px}
+.dq-in-tip{margin:6px 4px 0;font-size:13px;color:var(--ink2);min-height:18px;transition:color .18s}
+.dq-in-pre{font-weight:600;color:var(--ink2);padding-right:6px;box-shadow:.5px 0 0 rgba(120,120,128,.4)}
+.dq-in-ok{width:44px;display:grid;place-items:center;color:#34c759;opacity:0;transform:scale(.6);transition:opacity .2s,transform .26s cubic-bezier(.2,1.2,.4,1)}
+.dq-in-ok .ic{width:20px;height:20px}
+.dq-in-f.dq-in-good .dq-in-ok{opacity:1;transform:none}
+.dq-in-f.dq-in-bad{box-shadow:0 0 0 2px #ff3b30;background:rgba(255,59,48,.08);animation:dq-in-shake .3s}
+.dq-in-f.dq-in-bad+.dq-in-tip{color:#ff3b30}
+@keyframes dq-in-shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.dq-in-btn{display:block;margin:14px auto 0;height:44px;padding:0 22px;border-radius:22px;background:var(--accent);color:#fff;font-weight:600;transition:opacity .2s,transform .2s cubic-bezier(.2,1.2,.4,1)}
+.dq-in-btn:active:not(:disabled){transform:scale(.96)}
+.dq-in-btn:disabled{opacity:.35;cursor:default}
+.dq-in-str{display:flex;align-items:center;gap:4px;margin:8px 4px 0;font-size:13px;color:var(--ink2)}
+.dq-in-str i{width:36px;height:4px;border-radius:2px;background:rgba(120,120,128,.25);transition:background .2s}
+.dq-in-str span{margin-left:6px}
+.dq-in-str[data-s="1"] i:nth-child(-n+1){background:#ff3b30}
+.dq-in-str[data-s="2"] i:nth-child(-n+2){background:#ff9500}
+.dq-in-str[data-s="3"] i{background:#34c759}
+.dq-in-ta{flex-direction:column;align-items:stretch;padding:10px 14px 8px;gap:4px}
+.dq-in-ta textarea{height:auto;min-height:66px;resize:none;line-height:1.45;overflow:hidden}
+.dq-in-cnt{align-self:flex-end;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.dq-in-cnt.dq-in-over{color:#ff3b30;font-weight:600}
+.stage.dq-in-chat{display:block;padding:0}
+.dq-in-msgs{position:absolute;inset:0;overflow-y:auto;padding:20px 16px 84px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.dq-in-msgs::-webkit-scrollbar{display:none}
+.dq-in-msgs:before{content:"";flex:1}
+.dq-in-m{margin:0;max-width:72%;align-self:flex-start;padding:9px 14px;border-radius:20px;background:rgba(255,255,255,.92);color:#000;font-size:16px;line-height:1.35;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.dq-in-me{align-self:flex-end;background:var(--accent);color:#fff}
+.dq-in-m.dq-in-new{animation:dq-in-up .3s cubic-bezier(.2,1.2,.4,1)}
+@keyframes dq-in-up{from{opacity:0;transform:translateY(16px) scale(.92)}}
+.dq-in-fade{position:absolute;left:0;right:0;bottom:0;height:96px;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  -webkit-mask:linear-gradient(0deg,#000 30%,transparent);mask:linear-gradient(0deg,#000 30%,transparent)}
+.dq-in-bar{position:absolute;left:12px;right:12px;bottom:12px;height:52px;display:flex;align-items:center;gap:4px;padding:0 6px}
+.dq-in-bar input{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;font:inherit;color:inherit}
+.dq-in-bar input::placeholder{color:inherit;opacity:.55}
+.dq-in-add{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.dq-in-bar .send{transition:opacity .2s,transform .2s cubic-bezier(.2,1.2,.4,1)}
+.dq-in-bar .send:disabled{opacity:.35;cursor:default}
+@media (prefers-reduced-motion:reduce){.dq-in-f.dq-in-bad,.dq-in-m.dq-in-new{animation:none}.dq-in-ok,.dq-in-clr{transition:none}}
+</style>
+<script>(function(){
+ var S=document.currentScript.closest("section"),Q=function(s){return S.querySelector(s)};
+ /* 清除按钮 */
+ var mi=Q("#dq-in-mail"),clr=Q(".dq-in-clr");function cv(){clr.hidden=!mi.value}
+ mi.addEventListener("input",cv);clr.addEventListener("click",function(){mi.value="";cv();mi.focus()});cv();
+ /* 手机号校验 */
+ var tel=Q("#dq-in-tel"),tf=Q(".dq-in-tel"),tm=Q("#dq-in-tel-m");
+ function chk(show){var v=tel.value.replace(/\D/g,""),ok=/^0[789]0\d{8}$/.test(v);tf.classList.toggle("dq-in-good",ok);
+  if(ok){tf.classList.remove("dq-in-bad");tm.textContent="号码可以用，验证码会发到这里";return true}
+  if(show){tf.classList.remove("dq-in-bad");void tf.offsetWidth;tf.classList.add("dq-in-bad");tel.setAttribute("aria-invalid","true");
+   tm.textContent=!v?"请填写手机号":v.length<11?"手机号是 11 位数字，现在只有 "+v.length+" 位":"请以 070、080 或 090 开头"}return false}
+ tel.addEventListener("input",function(){tel.value=tel.value.replace(/[^\d-]/g,"");if(tf.classList.contains("dq-in-bad"))chk(true);else chk(false)});
+ tel.addEventListener("blur",function(){chk(true)});
+ tf.parentNode.querySelector(".dq-in-btn").addEventListener("click",function(){var b=this;if(!chk(true))return;tel.removeAttribute("aria-invalid");
+  var n=60;b.disabled=true;b.textContent="已发送（"+n+" 秒后可重发）";var t=setInterval(function(){n--;b.textContent="已发送（"+n+" 秒后可重发）";if(n<=0){clearInterval(t);b.disabled=false;b.textContent="重新获取"}},1000)});
+ /* 密码 */
+ var pw=Q("#dq-in-pw"),eye=Q(".dq-in-eye"),EY={{I:eye}},EO={{I:eye-off}},st=Q(".dq-in-str");
+ eye.addEventListener("click",function(){var show=pw.type==="password";pw.type=show?"text":"password";eye.innerHTML=show?EO:EY;eye.setAttribute("aria-pressed",show);eye.setAttribute("aria-label",show?"隐藏密码":"显示密码")});
+ pw.addEventListener("input",function(){var v=pw.value,k=(/[a-z]/i.test(v)?1:0)+(/\d/.test(v)?1:0)+(/[^a-z\d]/i.test(v)?1:0),s=v.length<6?1:v.length>=8&&k===3?3:k>=2?2:1;
+  st.dataset.s=v?s:0;st.querySelector("span").textContent=!v?"至少 6 位":s===1?"强度弱，加点数字和字母":s===2?"强度一般，加个符号更安全":"强度够了"});
+ /* 多行 */
+ var ta=Q("#dq-in-ta"),cn=Q(".dq-in-cnt"),pub=Q(".dq-in-pub");
+ function grow(){ta.style.height="auto";ta.style.height=ta.scrollHeight+"px";var n=[...ta.value].length;cn.textContent=n+" / 80";cn.classList.toggle("dq-in-over",n>80);pub.disabled=!n||n>80}
+ ta.addEventListener("input",grow);pub.addEventListener("click",function(){DQ.toast("评价已发布");ta.value="";grow()});
+ new ResizeObserver(function(){if(ta.offsetWidth)grow()}).observe(ta);
+ /* 聊天输入条 */
+ var ch=Q(".dq-in-chat"),ms=ch.querySelector(".dq-in-msgs"),inp=ch.querySelector(".dq-in-bar input"),snd=ch.querySelector(".send");
+ function sv(){snd.disabled=!inp.value.trim()}
+ function send(){var v=inp.value.trim();if(!v)return;var p=document.createElement("p");p.className="dq-in-m dq-in-me dq-in-new";p.textContent=v;ms.appendChild(p);inp.value="";sv();ms.scrollTop=ms.scrollHeight;
+  setTimeout(function(){var r=document.createElement("p");r.className="dq-in-m dq-in-new";r.textContent=["好的","收到","哈哈可以","那就这么定了"][Math.floor(Math.random()*4)];ms.appendChild(r);ms.scrollTop=ms.scrollHeight},900)}
+ inp.addEventListener("input",sv);inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();send()}});
+ snd.addEventListener("click",send);ch.querySelector(".dq-in-add").addEventListener("click",function(){DQ.toast("打开相册")});sv();
+ new ResizeObserver(function(){if(ms.offsetHeight)ms.scrollTop=ms.scrollHeight}).observe(ms);
+})();</script>
+</section>

@@ -1,0 +1,120 @@
+<section class="lib-sec" data-g="4" data-title="照片">
+<h2>照片</h2><p class="lead">照片一律铺满到边，格子之间只留 2 点细缝。点开看大图，长按或进入选择模式才打勾。</p>
+
+<article class="demo"><h3>照片格</h3><p class="note">正方形格子，列数跟着宽度走：窄屏 3 列，越宽越多，最多 6 列。拖右下角改变宽度试试，点一张看大图。</p>
+<div class="stage col dq-ph-st" data-dq="ph-grid"><div class="dq-ph-rz"><div class="grid dq-ph-g" data-cells="24"></div></div><p class="dq-ph-cap">现在 <b data-n>3</b> 列 · 共 24 张</p></div></article>
+
+<article class="demo"><h3>保持原图比例的对齐行</h3><p class="note">横图竖图混排时不裁切：每行高度一致、左右对齐到边，最后一行不拉伸。上面的分段换行高。</p>
+<div class="stage col dq-ph-st" data-dq="ph-just"><div class="dq-ph-bar"><div class="seg" role="group" aria-label="行高"><button aria-pressed="false" data-h="60">小</button><button aria-pressed="true" data-h="90">中</button><button aria-pressed="false" data-h="140">大</button></div></div><div class="dq-ph-jr"></div></div></article>
+
+<article class="demo"><h3>文件夹格</h3><p class="note">相簿用文件夹格：封面加名字加张数。点开进到相簿里面，左上角返回。</p>
+<div class="stage col dq-ph-st" data-dq="ph-fold"><div class="dq-ph-fv"><div class="folders">
+<button class="fd" data-n="128" data-c="1"><i class="c1"></i>Sample City红叶<small>128 张</small></button>
+<button class="fd" data-n="46" data-c="6"><i class="c6"></i>樱花季<small>46 张</small></button>
+<button class="fd" data-n="312" data-c="9"><i class="c9"></i>家人<small>312 张</small></button>
+<button class="fd" data-n="27" data-c="3"><i class="c3"></i>截屏<small>27 张</small></button>
+<button class="fd" data-n="64" data-c="8"><i class="c8"></i>美食<small>64 张</small></button>
+<button class="fd" data-n="19" data-c="7"><i class="c7"></i>工作白板<small>19 张</small></button>
+</div></div><div class="dq-ph-in" hidden><div class="dq-ph-ih"><button class="dq-ph-back" data-back>{{i:chevron-left}}相簿</button><b data-t></b><span></span></div><div class="grid dq-ph-g"></div></div></div></article>
+
+<article class="demo"><h3>带选中勾的格子</h3><p class="note">点右上角「选择」进入选择模式，格子右下角出现圆圈，点一下打勾。玻璃按钮直接压在照片上，字的黑白自动切换。</p>
+<div class="stage col dq-ph-st" data-dq="ph-sel"><div class="grid dq-ph-g dq-ph-sg"></div>
+<div class="dq-ph-tb"><button class="glass cap txt press" data-sel>选择</button></div>
+<div class="glass cap dq-ph-sb" hidden><button data-all>全选</button><b data-c>选择项目</b><button class="dq-ph-red" data-del disabled aria-label="删除所选">{{i:trash-2}}</button></div>
+<div class="empty dq-ph-emp" hidden>{{i:images}}<b>没有照片</b><span>都删掉了</span><button class="dq-ph-back" data-reset>恢复示例</button></div></div></article>
+
+<article class="demo"><h3>收藏角标和时长角标</h3><p class="note">左下角小心形表示已收藏，右下角是视频时长。点格子切换收藏，上面的标签筛选。</p>
+<div class="stage col dq-ph-st" data-dq="ph-badge"><div class="chips" role="group" aria-label="筛选"><button aria-pressed="true" data-f="all">全部</button><button aria-pressed="false" data-f="fav">收藏</button><button aria-pressed="false" data-f="vid">视频</button></div><div class="grid dq-ph-g"></div></div></article>
+
+<style>
+.stage.dq-ph-st{padding:0;display:block;min-height:0}
+.dq-ph-rz{resize:horizontal;overflow:hidden;width:100%;min-width:200px;max-width:100%;container-type:inline-size;border-right:2px dashed rgba(120,120,128,.35)}
+.dq-ph-st .grid.dq-ph-g{grid-template-columns:repeat(3,1fr)}
+.dq-ph-rz .grid.dq-ph-g{grid-template-columns:repeat(3,1fr)}
+@container (min-width:460px){.dq-ph-rz .grid.dq-ph-g{grid-template-columns:repeat(4,1fr)}}
+@container (min-width:620px){.dq-ph-rz .grid.dq-ph-g{grid-template-columns:repeat(5,1fr)}}
+@container (min-width:800px){.dq-ph-rz .grid.dq-ph-g{grid-template-columns:repeat(6,1fr)}}
+@media (min-width:600px){.dq-ph-st>.grid.dq-ph-g,.dq-ph-in .grid.dq-ph-g{grid-template-columns:repeat(5,1fr)}}
+.dq-ph-g i{cursor:pointer;position:relative}.dq-ph-g i[hidden],.grid.dq-ph-g[hidden],.dq-ph-bd[hidden]{display:none}
+.dq-ph-cap{margin:0;padding:10px 16px;font-size:13px;color:var(--ink2)}
+.dq-ph-vw{position:absolute;inset:0;z-index:8;background:#000;display:grid;place-items:center;animation:dq-ph-in .24s cubic-bezier(.3,.9,.3,1)}
+.dq-ph-vw>i{display:block;max-width:calc(100% - 40px);max-height:calc(100% - 120px);border-radius:4px}
+.dq-ph-vw .dq-ph-x{position:absolute;top:14px;left:14px}.dq-ph-vw .dq-ph-ct{position:absolute;top:14px;right:14px}
+.dq-ph-vw .dq-ph-nv{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px}
+.dq-ph-nv button{width:52px;height:44px;border-radius:999px;display:grid;place-items:center}
+@keyframes dq-ph-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.dq-ph-bar{display:flex;justify-content:flex-end;padding:12px 12px 10px}
+.dq-ph-jr{display:flex;flex-wrap:wrap;gap:3px;--h:90px}
+.dq-ph-jr:after{content:"";flex-grow:100000}
+.dq-ph-jr i{display:block;flex-grow:var(--r);flex-basis:calc(var(--r)*var(--h));aspect-ratio:var(--r);cursor:pointer;transition:flex-basis .3s cubic-bezier(.3,.9,.3,1)}
+.dq-ph-fv,.dq-ph-in{animation:dq-ph-in .24s cubic-bezier(.3,.9,.3,1)}
+.dq-ph-fv .folders{padding:22px 16px 16px}.dq-ph-fv .fd{display:block;width:100%}
+.dq-ph-ih{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 8px}.dq-ph-ih span{width:80px}
+.dq-ph-back{display:flex;align-items:center;gap:2px;height:44px;padding:0 10px 0 4px;color:var(--accent);font-size:17px}.dq-ph-back .ic{width:22px;height:22px}
+.dq-ph-sg{min-height:200px}
+.dq-ph-tb{position:absolute;z-index:3;top:12px;right:12px}
+.dq-ph-sb{position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px;white-space:nowrap}
+.dq-ph-sb[hidden]{display:none}.dq-ph-sb b{font-size:15px;padding:0 10px;min-width:96px;text-align:center}
+.dq-ph-sb button{height:44px;min-width:60px;padding:0 14px;border-radius:999px;font-weight:600;display:grid;place-items:center}.dq-ph-sb button:disabled{opacity:.35}
+.dq-ph-red{color:#ff3b30}
+.dq-ph-sg.dq-ph-on i:after{content:"";position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;border:1.5px solid #fff;background:rgba(0,0,0,.18);box-shadow:0 0 0 .5px rgba(0,0,0,.2)}
+.dq-ph-sg.dq-ph-on i.dq-ph-ck{opacity:.72}
+.dq-ph-sg.dq-ph-on i.dq-ph-ck:after{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/16px no-repeat}
+.dq-ph-sg i{transition:opacity .2s,transform .26s cubic-bezier(.3,.9,.3,1)}.dq-ph-sg i.dq-ph-gone{transform:scale(0);opacity:0}
+.dq-ph-emp{padding:40px 24px}.dq-ph-emp[hidden]{display:none}
+.dq-ph-st .chips{padding:12px 12px 10px}
+.dq-ph-bd{position:absolute;bottom:5px;display:flex;align-items:center;gap:3px;color:#fff;font-size:12px;font-weight:600;font-style:normal;text-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}
+.dq-ph-bd .ic{width:15px;height:15px;stroke-width:2.2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.dq-ph-bd.l{left:6px}.dq-ph-bd.l .ic{fill:#fff}.dq-ph-bd.r{right:7px}
+.dq-ph-bd.t{top:5px;right:6px;bottom:auto}
+@media (prefers-reduced-motion:reduce){.dq-ph-vw,.dq-ph-fv,.dq-ph-in{animation:none}.dq-ph-jr i,.dq-ph-sg i{transition:none}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode,q=function(s){return sec.querySelector('[data-dq="'+s+'"]')},
+ X={{I:x}},L={{I:chevron-left}},R={{I:chevron-right}},H={{I:heart}},P={{I:play}};
+function c(i){return"c"+(1+((i*7+Math.floor(i/3))%9+9)%9)}
+function cells(n,off){var h="";for(var i=0;i<n;i++)h+='<i class="'+c(i+(off||0))+'" role="button" tabindex="0" aria-label="照片 '+(i+1)+'" data-i="'+i+'"></i>';return h}
+/* 舞台内的看图层：点格子打开，左右切换，左上角关闭 */
+function viewer(st,list,i,ratio){var v=document.createElement("div");v.className="dq-ph-vw";
+ v.innerHTML='<i></i><button class="glass round press dq-ph-x on-dark" aria-label="关闭">'+X+'</button><span class="glass cap txt dq-ph-ct on-dark"></span><div class="glass cap dq-ph-nv on-dark"><button data-d="-1" aria-label="上一张">'+L+'</button><button data-d="1" aria-label="下一张">'+R+"</button></div>";
+ function show(){var el=list[i],img=v.querySelector("i");img.className=el.className.replace(/dq-ph-\S+/g,"");var r=ratio?ratio(el):1;img.style.aspectRatio=r;img.style.width=r>=1?"calc(100% - 40px)":"auto";img.style.height=r>=1?"auto":"calc(100% - 120px)";v.querySelector(".dq-ph-ct").textContent=(i+1)+" / "+list.length}
+ v.addEventListener("click",function(e){if(e.target.closest(".dq-ph-x")){v.remove();return}var d=e.target.closest("[data-d]");if(d){i=(i+ +d.dataset.d+list.length)%list.length;show()}});
+ st.appendChild(v);show();DQ.glassUp()}
+function tapGrid(st,box,ratio){box.addEventListener("click",function(e){var t=e.target.closest("i[data-i],i[style]");if(!t||!box.contains(t))return;var list=[].slice.call(box.querySelectorAll(":scope>i"));viewer(st,list,list.indexOf(t),ratio)});
+ box.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="I")e.target.click()})}
+/* 1 照片格 */
+var g1=q("ph-grid"),gg=g1.querySelector(".grid");gg.innerHTML=cells(24);tapGrid(g1,gg);
+new ResizeObserver(function(){g1.querySelector("[data-n]").textContent=getComputedStyle(gg).gridTemplateColumns.split(" ").length}).observe(gg);
+/* 2 对齐行 */
+var g2=q("ph-just"),jr=g2.querySelector(".dq-ph-jr"),RT=[1.5,.75,1.33,1,1.78,.67,1.5,1.5,.75,1,2.2,.8,1.33,.75,1.5,1.78,1];
+jr.innerHTML=RT.map(function(r,i){return'<i class="'+c(i+2)+'" style="--r:'+r+'" role="button" tabindex="0" aria-label="照片 '+(i+1)+'"></i>'}).join("");
+tapGrid(g2,jr,function(el){return +el.style.getPropertyValue("--r")});
+g2.querySelector(".seg").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)});jr.style.setProperty("--h",b.dataset.h+"px")});
+/* 3 文件夹 */
+var g3=q("ph-fold"),fv=g3.querySelector(".dq-ph-fv"),fin=g3.querySelector(".dq-ph-in"),fg=fin.querySelector(".grid");tapGrid(g3,fg);
+g3.addEventListener("click",function(e){var f=e.target.closest(".fd");
+ if(f){fin.querySelector("[data-t]").textContent=f.firstChild.nextSibling.textContent;fg.innerHTML=cells(Math.min(+f.dataset.n,15),+f.dataset.c);fv.hidden=true;fin.hidden=false;return}
+ if(e.target.closest("[data-back]")){fin.hidden=true;fv.hidden=false}});
+/* 4 选中勾 */
+var g4=q("ph-sel"),sg=g4.querySelector(".grid"),sb=g4.querySelector(".dq-ph-sb"),sbtn=g4.querySelector("[data-sel]"),emp=g4.querySelector(".dq-ph-emp"),on=false;
+function fill4(){sg.innerHTML=cells(15,4);emp.hidden=true;sg.hidden=false;g4.querySelector(".dq-ph-tb").hidden=false}fill4();
+function cnt(){var n=sg.querySelectorAll(".dq-ph-ck").length,all=sg.children.length;sb.querySelector("[data-c]").textContent=n?"已选 "+n+" 张":"选择项目";sb.querySelector("[data-del]").disabled=!n;sb.querySelector("[data-all]").textContent=n&&n===all?"全不选":"全选"}
+function mode(v){on=v;sg.classList.toggle("dq-ph-on",v);sbtn.textContent=v?"取消":"选择";sb.hidden=!v;[].forEach.call(sg.children,function(x){x.classList.remove("dq-ph-ck")});cnt();DQ.glassUp()}
+g4.addEventListener("click",function(e){
+ if(e.target.closest("[data-sel]")){mode(!on);return}
+ if(e.target.closest("[data-reset]")){fill4();return}
+ if(e.target.closest("[data-all]")){var all=sg.querySelectorAll(".dq-ph-ck").length===sg.children.length;[].forEach.call(sg.children,function(x){x.classList.toggle("dq-ph-ck",!all)});cnt();return}
+ if(e.target.closest("[data-del]")){var ks=sg.querySelectorAll(".dq-ph-ck");[].forEach.call(ks,function(x){x.classList.add("dq-ph-gone")});
+  setTimeout(function(){[].forEach.call(ks,function(x){x.remove()});if(!sg.children.length){mode(false);sg.hidden=true;emp.hidden=false;g4.querySelector(".dq-ph-tb").hidden=true}else cnt()},260);DQ.toast("已删除 "+ks.length+" 张");return}
+ var t=e.target.closest("i[data-i]");if(!t)return;
+ if(on){t.classList.toggle("dq-ph-ck");cnt()}else{var list=[].slice.call(sg.children);viewer(g4,list,list.indexOf(t))}});
+/* 5 角标 */
+var g5=q("ph-badge"),bg=g5.querySelector(".grid"),
+ D=[[1,0],[0,"0:42"],[0,0],[1,"3:15"],[0,0],[1,0],[0,"12:08"],[0,0],[1,0],[0,0],[0,"0:09"],[1,0],[0,0],[0,"1:27"],[1,0]];
+bg.innerHTML=D.map(function(d,i){return'<i class="'+c(i+1)+'" role="button" tabindex="0" data-i="'+i+'" data-fav="'+d[0]+'" data-vid="'+(d[1]?1:0)+'" aria-label="'+(d[1]?"视频 "+d[1]:"照片")+'">'+(d[1]?'<em class="dq-ph-bd r">'+d[1]+"</em>":"")+'<em class="dq-ph-bd l"'+(d[0]?"":" hidden")+">"+H+"</em></i>"}).join("");
+var flt="all";function apply(){[].forEach.call(bg.children,function(x){x.hidden=!(flt==="all"||x.dataset[flt]==="1")})}
+bg.addEventListener("click",function(e){var t=e.target.closest("i[data-i]");if(!t)return;var f=t.dataset.fav!=="1";t.dataset.fav=f?1:0;t.querySelector(".l").hidden=!f;DQ.toast(f?"已加入收藏":"已取消收藏");apply()});
+bg.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="I")e.target.click()});
+g5.querySelector(".chips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)});flt=b.dataset.f;apply()});
+})();</script>
+</section>

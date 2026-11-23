@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+		MapKit local-search results do not expose a per-request language switch.
+		Declare the App's supported localizations so Foundation can apply Apple's
+		standard bundle-language matching; English remains the fallback/development
+		locale. MapKit's returned place name is still provider/system data and
+		requires real-device verification.
+	-->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>zh-Hans</string>
+		<string>ja</string>
+		<string>en</string>
+	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>$(NWEB_USAGE_NAME) 不会向「健康」写入任何数据，只读取上面说明的几项。</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>$(NWEB_USAGE_NAME) 会在手机上看看你的睡眠、心跳间隔、活动目标和运动记录，和你平时比一比。有好消息时会帮你写一句话，由你决定要不要发给家人。</string>
+	<key>NWEBPhotoModules</key>
+	<string>$(NWEB_PHOTO_MODULES_RESOLVED)</string>
+	<key>NWEBDirectDomain</key>
+	<string>$(NWEB_DIRECT_DOMAIN)</string>
+	<key>NWEBDefaultChannel</key>
+	<string>$(NWEB_DEFAULT_CHANNEL)</string>
+	<key>NWEBHostRelease</key>
+	<string>$(NWEB_HOST_RELEASE)</string>
+	<key>NWEBHostCanary</key>
+	<string>$(NWEB_HOST_CANARY)</string>
+	<key>NWEBHostDev</key>
+	<string>$(NWEB_HOST_DEV)</string>
+	<key>NWEBHostProto</key>
+	<string>$(NWEB_HOST_PROTO)</string>
+	<key>WKAppBoundDomains</key>
+	<array>
+		<string>$(NWEB_BOUND_DOMAIN_1)</string>
+		<string>$(NWEB_BOUND_DOMAIN_2)</string>
+		<string>$(NWEB_BOUND_DOMAIN_3)</string>
+		<string>nweb-offline:</string>
+	</array>
+#if NWEB_HAS_URL_SCHEME
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(NWEB_URL_SCHEME)</string>
+			</array>
+		</dict>
+	</array>
+#endif
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+		<string>fetch</string>
+		<string>processing</string>
+		<string>remote-notification</string>
+	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>$(NWEB_USAGE_NAME) 将你选中的原图或视频存入手机相册。</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>$(NWEB_USAGE_NAME) 读取照片和视频，在时间线显示尚未备份的项目，备份到你自己的服务器，并建议哪些相似照片值得保留或分享。你选择释放空间时，核对备份并经你确认后，才会删除手机上的照片。</string>
+	<key>NWEBShareInAppGroup</key>
+	<string>$(NWEB_SHARE_IN_GROUP)</string>
+	<key>NWEBSharedKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER).shared</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).offline.refresh</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).offline.process</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).backup.process</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).photoai.process</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).photoai.continued</string>
+	</array>
+</dict>
+</plist>

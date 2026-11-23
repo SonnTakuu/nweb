@@ -1,0 +1,132 @@
+<section class="lib-sec" data-g="2" data-title="动态导航骨架">
+<h2>动态导航骨架</h2><p class="lead">一份导航数据，按屏幕宽度和方向自动换四种摆法：底部标签栏、上方胶囊栏、固定边栏，以及折叠屏竖向的底部标签栏加左上角边栏按钮。页面只写一次，摆法交给规则。</p>
+
+<article class="demo"><h3>拖动宽度看摆法</h3><p class="note">拖滑杆改「屏幕」宽度（360 到 1000），切横竖，或打开「折叠屏竖向」。下面实时标出命中的是哪条规则。屏幕太大时按比例缩小显示，点和拖都照常。</p>
+<div class="stage col dq-sk" data-w="402" data-o="p">
+<div class="dq-sk-ctl"><label class="dq-sk-range">宽<input type="range" min="360" max="1000" step="1" value="402" aria-label="屏幕宽度"><output>402</output></label>
+<div class="seg" role="group" aria-label="方向"><button data-sk="p" aria-pressed="true">竖向</button><button data-sk="l" aria-pressed="false">横向</button></div>
+<span class="dq-sk-fp">折叠屏竖向<button class="sw" role="switch" aria-checked="false" aria-label="折叠屏竖向" data-sk="fp"></button></span></div>
+<ol class="dq-sk-rules"><li data-r="fp">折叠屏竖向：底部标签栏，左上角加边栏按钮，边栏只能悬浮</li><li data-r="bot">宽 ≤644：底部标签栏</li><li data-r="top">宽 &gt;644：上方胶囊栏，最左是边栏按钮</li><li data-r="pin">横向且宽 ≥890：固定边栏，和内容并排</li></ol>
+<div class="dq-sk-now" aria-live="polite"></div>
+<div class="dq-sk-box"><div class="dq-sk-scr"></div></div></div></article>
+
+<article class="demo"><h3>常见设备</h3><p class="note">尺寸是真机或模拟器上量到的网页宽高。点一个设备，同一个页面换成它该有的摆法。</p>
+<div class="stage col dq-sk" data-w="402" data-h="874" data-o="p">
+<div class="dq-sk-dev" role="group" aria-label="设备"><button data-dev="402,874,0" aria-pressed="true">iPhone 17 Pro 竖<small>402×874</small></button><button data-dev="874,402,0" aria-pressed="false">iPhone 17 Pro 横<small>874×402</small></button><button data-dev="554,827,1" aria-pressed="false">Fold 8 外屏<small>554×827</small></button><button data-dev="669,951,1" aria-pressed="false">Duo 内屏竖向<small>669×951</small></button><button data-dev="744,1133,0" aria-pressed="false">iPad mini 竖<small>744×1133</small></button><button data-dev="1133,744,0" aria-pressed="false">iPad mini 横<small>1133×744</small></button></div>
+<div class="dq-sk-now" aria-live="polite"></div>
+<div class="dq-sk-box"><div class="dq-sk-scr"></div></div></div></article>
+
+<article class="demo"><h3>固定边栏收起再固定</h3><p class="note">横向且够宽时边栏默认展开、和内容并排，选了一项也不收。按边栏右上角的按钮收起，变回上方胶囊栏；再按胶囊最左的边栏按钮，又固定回来。</p>
+<div class="stage col dq-sk" data-w="1000" data-h="680" data-o="l"><div class="dq-sk-box"><div class="dq-sk-scr"></div></div></div></article>
+
+<article class="demo"><h3>折叠屏竖向</h3><p class="note">折叠屏竖着拿时宽在 554 到 821 之间，仍用底部标签栏，另在左上角加一个边栏按钮。边栏从左边悬浮滑出，不能固定。</p>
+<div class="stage col dq-sk" data-w="669" data-h="951" data-o="p" data-fp="1"><div class="dq-sk-box"><div class="dq-sk-scr"></div></div></div></article>
+
+<style>
+.stage.dq-sk{align-items:stretch;gap:12px}
+.dq-sk-ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;font-size:15px;font-weight:600}
+.dq-sk-range{display:flex;align-items:center;gap:10px;min-height:44px}
+.dq-sk-range input{width:min(320px,52vw);accent-color:var(--accent);height:44px;margin:0}
+.dq-sk-range output{font-variant-numeric:tabular-nums;min-width:36px}
+.dq-sk-fp{display:flex;align-items:center;gap:10px}
+.dq-sk-rules{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px}
+.dq-sk-rules li{font-size:13px;line-height:1.4;padding:8px 12px;border-radius:14px;background:rgba(120,120,128,.1);color:var(--ink2);transition:background .2s,color .2s}
+.dq-sk-rules li.on{background:var(--accent);color:#fff;font-weight:600}
+.dq-sk-now{text-align:center;font-size:14px;font-weight:600;min-height:20px}
+.dq-sk-dev{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.dq-sk-dev button{min-height:44px;padding:4px 14px;border-radius:16px;background:rgba(120,120,128,.14);font-size:14px;font-weight:600;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dq-sk-dev button small{font-size:11px;font-weight:500;color:var(--ink2)}
+.dq-sk-dev button[aria-pressed=true]{background:var(--accent);color:#fff}.dq-sk-dev button[aria-pressed=true] small{color:rgba(255,255,255,.8)}
+.dq-sk-box{position:relative;align-self:center;transition:width .25s,height .25s}
+.dq-sk-scr{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--page);border-radius:24px;overflow:hidden;box-shadow:0 0 0 .5px rgba(120,120,128,.4),0 10px 30px rgba(0,0,0,.12);--sw:0px}
+.dq-sk-v{position:absolute;inset:0;overflow-y:auto;padding:var(--hd) 0 104px;padding-left:var(--sw);scrollbar-width:none;transition:padding-left .3s cubic-bezier(.3,.9,.3,1)}.dq-sk-v::-webkit-scrollbar{display:none}
+.dq-sk-v .grid{grid-template-columns:repeat(var(--cols,3),1fr)}
+.lib-sec .stage .dq-sk-scr .top{left:calc(var(--sw) + 16px);right:16px;opacity:1}
+.lib-sec .stage .dq-sk-scr .top *,.lib-sec .stage .dq-sk-scr .bar *{pointer-events:auto}
+.lib-sec .stage .dq-sk-scr .bar{display:flex;opacity:1}
+.lib-sec .stage .dq-sk-scr .edge.bot{display:block}
+.dq-sk-scr .edge:not(.bot){left:var(--sw)}
+.dq-sk-scr .dq-sk-sb{display:none}
+.dq-sk-scr.m-fp .dq-sk-sb{display:grid}
+.dq-sk-ttl{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:700;height:var(--ctl);padding:0 4px;white-space:nowrap}
+.dq-sk-ttl i{width:20px;height:20px;border-radius:50%;background:var(--sel);display:grid;place-items:center}.dq-sk-ttl i .ic{width:14px;height:14px;stroke-width:2.4}
+.lib-sec .stage .dq-sk-scr .menu{left:calc(var(--sw) + 16px);opacity:1}
+.lib-sec .stage .dq-sk-scr.m-fp .menu{left:70px}
+.lib-sec .stage .dq-sk-scr .menu[hidden]{opacity:0;transform:scale(.9);pointer-events:none}
+/* 上方胶囊栏和固定边栏：底部的栏和底部渐变都不要 */
+.lib-sec .stage .dq-sk-scr.m-top .bar,.lib-sec .stage .dq-sk-scr.m-pin .bar,.lib-sec .stage .dq-sk-scr.m-top .edge.bot,.lib-sec .stage .dq-sk-scr.m-pin .edge.bot{display:none}
+.dq-sk-scr.m-top .dq-sk-v,.dq-sk-scr.m-pin .dq-sk-v{padding-bottom:24px}
+.lib-sec .stage .dq-sk-scr .tbar{display:none}
+.lib-sec .stage .dq-sk-scr.m-top .tbar,.lib-sec .stage .dq-sk-scr.m-pin .tbar{display:flex;position:absolute;z-index:10;top:var(--top);left:50%;transform:translateX(-50%);height:var(--ctl);padding:4px;gap:2px;align-items:center;opacity:1;pointer-events:auto;transition:opacity .2s,transform .3s cubic-bezier(.3,.9,.3,1),color .2s}
+.lib-sec .stage .dq-sk-scr.dq-sk-open .tbar{opacity:0;pointer-events:none;transform:translateX(-50%) scale(.94)}
+/* 边栏 */
+.lib-sec .stage .dq-sk-scr .side{display:none}
+.lib-sec .stage .dq-sk-scr.m-top .side,.lib-sec .stage .dq-sk-scr.m-pin .side,.lib-sec .stage .dq-sk-scr.m-fp .side{display:flex;flex-direction:column;position:absolute;z-index:16;left:0;top:0;bottom:0;width:min(330px,82%);border-radius:0;padding:62px 12px 12px;
+  transform:translateX(-102%);pointer-events:none;transition:transform .34s cubic-bezier(.3,.9,.3,1)}
+.lib-sec .stage .dq-sk-scr.m-pin .side{width:min(300px,34%);z-index:11}
+.lib-sec .stage .dq-sk-scr.dq-sk-open .side{transform:none;pointer-events:auto}
+.dq-sk-scr .side .hb{top:10px}
+.dq-sk-scr.m-pin.dq-sk-open{--sw:min(300px,34%)}
+.dq-sk-shade{position:absolute;inset:0;z-index:15;background:rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .3s}
+.dq-sk-scr.dq-sk-open:not(.m-pin) .dq-sk-shade{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.dq-sk-box,.dq-sk-v,.lib-sec .stage .dq-sk-scr .side,.lib-sec .stage .dq-sk-scr .tbar,.dq-sk-shade{transition:none}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode,
+ I={pnl:{{I:panel-left}},chd:{{I:chevron-down}},chk:{{I:check}},find:{{I:search}},set:{{I:settings}},more:{{I:ellipsis}},img:{{I:images}},vid:{{I:clapperboard}},news:{{I:newspaper}},grid:{{I:layout-grid}},folder:{{I:folder}},heart:{{I:heart}},star:{{I:star}},film:{{I:film}},clock:{{I:clock}},msg:{{I:message-circle}}},
+ NAV=[["照片","img",[["网格","grid"],["文件夹","folder"],["收藏","heart"]]],["视频","vid",[["推荐","star"],["电影","film"],["稍后再看","clock"]]],["动态","news",[["最新","clock"],["私信","msg"]]]],
+ NAME={fp:"折叠屏竖向",bot:"底部标签栏",top:"上方胶囊栏",pin:"固定边栏"};
+function c(i){return"c"+(1+((i*7+Math.floor(i/3))%9+9)%9)}
+function up(){setTimeout(function(){window.DQ&&DQ.glassUp()},40);setTimeout(function(){window.dqTone&&dqTone()},380)}
+function shell(){return'<div class="dq-sk-v"><div class="grid"></div></div><div class="edge"><i></i><i></i><i></i><i></i></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>'+
+ '<div class="top"><button class="glass round press dq-sk-sb" data-sk="open" aria-label="显示边栏">'+I.pnl+'</button><button class="tone dq-sk-ttl" data-sk="ttl" aria-haspopup="menu" aria-expanded="false"><span></span><i>'+I.chd+'</i></button><span class="grow"></span><button class="glass round press" data-sk="toast" data-t="搜索" aria-label="搜索">'+I.find+"</button></div>"+
+ '<div class="glass menu" role="menu" hidden></div>'+
+ '<div class="bar"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span>'+NAV.map(function(n,i){return'<button role="tab" data-g="'+i+'" aria-selected="'+(i===0)+'">'+I[n[1]]+n[0]+"</button>"}).join("")+"</div></div>"+
+ '<div class="glass cap tbar" role="tablist"><button class="sb" data-sk="open" aria-label="显示边栏">'+I.pnl+"</button>"+NAV.map(function(n,i){return'<button role="tab" data-g="'+i+'" aria-selected="'+(i===0)+'">'+n[0]+"</button>"}).join("")+"</div>"+
+ '<div class="dq-sk-shade" data-sk="close"></div>'+
+ '<aside class="glass side" aria-label="导航"><div class="hb"><button class="glass round press" data-sk="close" aria-label="收起边栏">'+I.pnl+'</button></div><nav></nav><button class="foot" data-sk="toast" data-t="设置">'+I.set+"设置</button></aside>"}
+function draw(st){var S=st._s,G=NAV[S.g],scr=st.querySelector(".dq-sk-scr");
+ scr.querySelector(".dq-sk-ttl span").textContent=G[2][S.k][0];
+ [].forEach.call(scr.querySelectorAll("[role=tab]"),function(b){b.setAttribute("aria-selected",+b.dataset.g===S.g)});scr.querySelector(".tabs").style.setProperty("--i",S.g);
+ scr.querySelector("nav").innerHTML=NAV.map(function(n,i){return'<button class="sec" aria-expanded="'+!S.shut[i]+'" data-sec="'+i+'">'+n[0]+I.chd+'</button><div class="rows"'+(S.shut[i]?" hidden":"")+">"+n[2].map(function(r,j){return'<button data-g="'+i+'" data-k="'+j+'" aria-current="'+(i===S.g&&j===S.k?"page":"false")+'">'+I[r[1]]+r[0]+"</button>"}).join("")+"</div>"}).join("");
+ scr.querySelector(".menu").innerHTML=G[2].map(function(r,j){return'<button role="menuitemradio" data-k="'+j+'" aria-checked="'+(j===S.k)+'">'+r[0]+I.chk+"</button>"}).join("");
+ var h="";for(var i=0;i<30;i++)h+='<i class="'+c(i+S.g*3+S.k*2)+'"></i>';scr.querySelector(".grid").innerHTML=h;up()}
+/* 规则：和整页骨架一样的判断顺序 */
+function rule(st){var S=st._s,scr=st.querySelector(".dq-sk-scr"),land=S.o==="l",fp=S.fp&&!land,tb=!fp&&S.w>644,pin=tb&&land&&S.w>=890,
+ m=fp?"fp":pin?"pin":tb?"top":"bot",was=S.m;S.m=m;
+ if(was!==m)S.open=m==="pin";            /* 进入固定模式默认展开；换别的摆法就收起 */
+ scr.className="dq-sk-scr m-"+m+(S.open?" dq-sk-open":"");
+ scr.style.setProperty("--cols",S.w<600?3:S.w<900?4:5);
+ [].forEach.call(st.querySelectorAll(".dq-sk-rules li"),function(li){li.classList.toggle("on",li.dataset.r===m)});
+ var now=st.querySelector(".dq-sk-now");if(now)now.textContent="宽 "+S.w+" × 高 "+S.h+"，"+(land?"横向":"竖向")+(fp?"，折叠屏":"")+"：命中「"+NAME[m]+"」";
+ fit(st);up()}
+function fit(st){var S=st._s,scr=st.querySelector(".dq-sk-scr"),box=st.querySelector(".dq-sk-box"),cs=getComputedStyle(st),
+ avail=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(avail<=0)return;
+ var s=Math.min(1,avail/S.w,640/S.h);scr.style.width=S.w+"px";scr.style.height=S.h+"px";scr.style.transform="scale("+s+")";box.style.width=S.w*s+"px";box.style.height=S.h*s+"px"}
+function size(st){var S=st._s;if(st.dataset.h&&!st.querySelector("input[type=range]"))return;S.h=Math.round(S.o==="l"?S.w*.68:S.w*1.42)}
+var ro=window.ResizeObserver?new ResizeObserver(function(es){es.forEach(function(e){fit(e.target)})}):null;
+[].forEach.call(sec.querySelectorAll(".dq-sk"),function(st){st._s={w:+st.dataset.w,h:+st.dataset.h||0,o:st.dataset.o,fp:!!st.dataset.fp,g:0,k:0,shut:{},open:false,m:""};
+ st.querySelector(".dq-sk-scr").innerHTML=shell();if(st.querySelector("input[type=range]"))size(st);draw(st);rule(st);if(ro)ro.observe(st);
+ var r=st.querySelector("input[type=range]");if(r)r.addEventListener("input",function(){st._s.w=+r.value;st.querySelector("output").textContent=r.value;size(st);rule(st)})});
+addEventListener("resize",function(){[].forEach.call(sec.querySelectorAll(".dq-sk"),fit)});
+function menu(st,on){var m=st.querySelector(".dq-sk-scr .menu");m.hidden=!on;st.querySelector(".dq-sk-ttl").setAttribute("aria-expanded",on)}
+function open(st,on){st._s.open=on;st.querySelector(".dq-sk-scr").classList.toggle("dq-sk-open",on);up()}
+sec.addEventListener("click",function(e){var st=e.target.closest(".dq-sk");if(!st)return;var S=st._s,b=e.target.closest("button"),a=(b||e.target).dataset.sk;
+ if(a==="close"){open(st,false);return}
+ if(!b){menu(st,false);return}
+ if(a!=="ttl")menu(st,false);
+ if(a==="p"||a==="l"){S.o=a;if(a==="l"&&S.fp){S.fp=false;st.querySelector("[data-sk=fp]").setAttribute("aria-checked","false")}
+  [].forEach.call(b.parentNode.children,function(x){x.setAttribute("aria-pressed",x===b)});size(st);rule(st);return}
+ if(a==="fp"){S.fp=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",S.fp);
+  if(S.fp&&S.o==="l"){S.o="p";[].forEach.call(st.querySelectorAll("[data-sk=p],[data-sk=l]"),function(x){x.setAttribute("aria-pressed",x.dataset.sk==="p")});size(st)}rule(st);return}
+ if(b.dataset.dev){var d=b.dataset.dev.split(",");S.w=+d[0];S.h=+d[1];S.o=S.w>S.h?"l":"p";S.fp=d[2]==="1";
+  [].forEach.call(b.parentNode.children,function(x){x.setAttribute("aria-pressed",x===b)});rule(st);return}
+ if(a==="ttl"){menu(st,st.querySelector(".dq-sk-scr .menu").hidden);return}
+ if(a==="open"){open(st,true);return}
+ if(a==="toast"){DQ.toast(b.dataset.t);return}
+ if(b.closest(".menu")){S.k=+b.dataset.k;menu(st,false);draw(st);return}
+ if(b.dataset.sec!=null){S.shut[b.dataset.sec]=!S.shut[b.dataset.sec];draw(st);return}
+ if(b.dataset.g!=null){var inSide=!!b.closest(".side");S.g=+b.dataset.g;S.k=b.dataset.k!=null?+b.dataset.k:0;draw(st);if(inSide&&S.m!=="pin")open(st,false);return}
+});
+})();</script>
+</section>

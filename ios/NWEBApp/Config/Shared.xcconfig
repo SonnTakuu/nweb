@@ -1,0 +1,50 @@
+// Shared by every brand. Turns the brand variables (brands/<brand>/brand.xcconfig)
+// and the channel (NWEB_DEFAULT_CHANNEL) into the app's settings.
+// See ios/BRANDS.md and ios-wt/brands/BRANDS-DELIVERY.md.
+//
+// Precedence (Apple): target settings in the project file > this file (attached to the
+// target's Debug/Release) > project settings. scripts/build.sh additionally passes a
+// generated file with `xcodebuild -xcconfig`, which overrides everything.
+// Note: `//` starts a comment in .xcconfig, so hosts are written without https://.
+
+// Which brand/channel a plain Xcode (GUI) build uses. build.sh overrides both.
+#include "Brand.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = $(NWEB_BUNDLE_ID)
+
+// PRODUCT_NAME drives CFBundleName, the .app folder and the executable name. CFBundleName
+// cannot be set any other way while GENERATE_INFOPLIST_FILE = YES (tested: a CFBundleName key in
+// Info.plist is overridden). The Swift module name stays NWEBApp for every brand.
+PRODUCT_NAME = $(NWEB_PRODUCT_NAME)
+PRODUCT_MODULE_NAME = NWEBApp
+
+// Home-screen name per brand per channel: NWEB_DISPLAY_NAME_CANARY / _DEV / _PROTO / _RELEASE
+INFOPLIST_KEY_CFBundleDisplayName = $(NWEB_DISPLAY_NAME_$(NWEB_DEFAULT_CHANNEL:upper))
+
+// Icon set: <prefix>-<channel>, e.g. AppIcon-proto (nweb)
+ASSETCATALOG_COMPILER_APPICON_NAME = $(NWEB_ICON_PREFIX)-$(NWEB_DEFAULT_CHANNEL)
+
+// Permission texts name the app
+INFOPLIST_KEY_NSCameraUsageDescription = $(NWEB_USAGE_NAME) uses the camera when you take a photo or video to post or send.
+INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = $(NWEB_USAGE_NAME) uses your location for posts and for live location sharing in chats.
+INFOPLIST_KEY_NSMicrophoneUsageDescription = $(NWEB_USAGE_NAME) uses the microphone to record voice messages.
+
+// WKAppBoundDomains has three fixed host slots (plus nweb-offline:). A brand that lacks a
+// channel falls back to its release host, so the slot repeats a domain (harmless, see doc).
+NWEB_BOUND_DOMAIN_1 = $(NWEB_HOST_CANARY:default=$(NWEB_HOST_RELEASE))
+NWEB_BOUND_DOMAIN_2 = $(NWEB_HOST_DEV:default=$(NWEB_HOST_RELEASE))
+NWEB_BOUND_DOMAIN_3 = $(NWEB_HOST_PROTO:default=$(NWEB_HOST_RELEASE))
+
+// Photo-library modules (backup, phone sync, photo AI, local timeline). A brand turns them off with
+// NWEB_PHOTO_MODULES = 0 in its brand.xcconfig; unset = on. Read as Info.plist NWEBPhotoModules.
+NWEB_PHOTO_MODULES_RESOLVED = $(NWEB_PHOTO_MODULES:default=1)
+
+// Info.plist is run through the C preprocessor only to drop CFBundleURLTypes for brands
+// without a URL scheme (NWEB_HAS_URL_SCHEME = 1 in the brand file turns it on).
+INFOPLIST_PREPROCESS = YES
+INFOPLIST_PREPROCESSOR_DEFINITIONS = NWEB_HAS_URL_SCHEME=$(NWEB_HAS_URL_SCHEME:default=0)
+
+// Optional rule for the direct (IPv6) upload host: with NWEB_DIRECT_DOMAIN = example.com (set it in the
+// brand's brand.xcconfig or in Local.xcconfig), https://xxx.example.com is tried as https://xxx6.example.com.
+// Empty/unset = no derivation, only the server's explicit directBase is used.
+// (read as Info.plist NWEBDirectDomain; an unset variable expands to empty.)

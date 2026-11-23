@@ -1,0 +1,72 @@
+<section class="lib-sec" data-g="1" data-title="分段与标签">
+<h2>分段与标签</h2><p class="lead">分段用来在同一处内容的几种看法之间切换，一次只选一个；标签用来筛选或标记，可以选好几个。</p>
+
+<article class="demo"><h3>分段选择</h3><p class="note">放在面板和表单里的分段，选中的那段是白底小块。切换后下面的数字跟着变。</p>
+<div class="stage col dq-sg-c"><div class="seg dq-sg-seg" role="group" aria-label="统计范围"><button aria-pressed="false" data-v="日">日</button><button aria-pressed="true" data-v="周">周</button><button aria-pressed="false" data-v="月">月</button><button aria-pressed="false" data-v="年">年</button></div><div class="dq-sg-stat"><b>6.2 小时</b><span>本周平均每天使用</span></div></div></article>
+
+<article class="demo"><h3>玻璃分段</h3><p class="note">浮在内容上的分段用玻璃胶囊，选中底会滑到点的那一段，带一点回弹。</p>
+<div class="stage photo"><div class="glass cap dq-sg-g" role="tablist" aria-label="相簿" style="--i:0;--n:4"><span class="dq-sg-pill"></span><button role="tab" aria-selected="true">全部</button><button role="tab" aria-selected="false">照片</button><button role="tab" aria-selected="false">视频</button><button role="tab" aria-selected="false">收藏</button></div><span class="tone dq-sg-cnt">共 2,384 项</span></div></article>
+
+<article class="demo"><h3>筛选标签</h3><p class="note">可以同时选好几个，选中的用强调色。结果数量即时更新，一个都不选就是不筛。</p>
+<div class="stage col"><div class="chips dq-sg-chips"><button aria-pressed="true" data-n="38">拉面</button><button aria-pressed="false" data-n="21">寿司</button><button aria-pressed="false" data-n="17">烧肉</button><button aria-pressed="false" data-n="12">咖啡</button><button aria-pressed="false" data-n="9">甜品</button><button aria-pressed="false" data-n="26">居酒屋</button></div><p class="dq-sg-res">附近有 38 家符合条件</p></div></article>
+
+<article class="demo"><h3>可删除的标签</h3><p class="note">已经加上的标签右边带一个叉，点叉删掉。在框里输入后按回车添加。</p>
+<div class="stage col"><div class="dq-sg-tags"><span class="dq-sg-tag">Sample City<button aria-label="删除「Sample City」">{{i:x}}</button></span><span class="dq-sg-tag">美食<button aria-label="删除「美食」">{{i:x}}</button></span><span class="dq-sg-tag">周末出行<button aria-label="删除「周末出行」">{{i:x}}</button></span><input class="dq-sg-add" placeholder="添加标签" aria-label="添加标签" enterkeyhint="done" maxlength="8"></div></div></article>
+
+<article class="demo"><h3>横向可滚动的标签行</h3><p class="note">标签多到一行放不下时，横着滑，两头渐隐提示还有更多。点一个，它会滚到看得见的位置。</p>
+<div class="stage photo"><div class="dq-sg-rw"><div class="dq-sg-row" role="tablist" aria-label="频道"><button class="glass cap dq-sg-ch" role="tab" aria-selected="true">推荐</button><button class="glass cap dq-sg-ch" role="tab" aria-selected="false">关注</button><button class="glass cap dq-sg-ch" role="tab" aria-selected="false">Sample City</button><button class="glass cap dq-sg-ch" role="tab" aria-selected="false">数码</button><button class="glass cap dq-sg-ch" role="tab" aria-selected="false">摄影</button><button class="glass cap dq-sg-ch" role="tab" aria-selected="false">旅行</button><button class="glass cap dq-sg-ch" role="tab" aria-selected="false">美食</button><button class="glass cap dq-sg-ch" role="tab" aria-selected="false">动漫</button><button class="glass cap dq-sg-ch" role="tab" aria-selected="false">健身</button><button class="glass cap dq-sg-ch" role="tab" aria-selected="false">读书</button></div><i class="dq-sg-fd"></i><i class="dq-sg-fd dq-sg-r"></i></div></div></article>
+
+<style>
+.stage.dq-sg-c{align-items:center;gap:18px}
+.dq-sg-seg button{min-width:52px}
+.dq-sg-stat{text-align:center}.dq-sg-stat b{display:block;font-size:28px;font-variant-numeric:tabular-nums}.dq-sg-stat span{font-size:14px;color:var(--ink2)}
+.dq-sg-g{display:flex;padding:4px;position:relative;width:min(100%,340px)}
+.dq-sg-g button{flex:1;height:40px;border-radius:999px;font-weight:600;font-size:15px;position:relative;z-index:1;transition:color .2s}
+.dq-sg-g button[aria-selected=true]{color:var(--accent)}
+.dq-sg-pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n));border-radius:999px;background:var(--sel);transform:translateX(calc(var(--i)*100%));transition:transform .34s cubic-bezier(.2,1.2,.4,1)}
+.dq-sg-cnt{width:100%;text-align:center;font-size:14px;font-weight:600}
+.dq-sg-chips{justify-content:center;padding:0}
+.dq-sg-chips button{height:44px;border-radius:22px;padding:0 16px;transition:background .18s,color .18s}
+.dq-sg-res{margin:14px 0 0;text-align:center;font-size:14px;color:var(--ink2)}
+.dq-sg-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:min(100%,440px);margin:0 auto;padding:8px;border-radius:22px;background:var(--page);box-shadow:inset 0 0 0 1px rgba(120,120,128,.2)}
+.dq-sg-tag{display:inline-flex;align-items:center;height:36px;padding:0 0 0 14px;border-radius:18px;background:rgba(10,132,255,.14);color:var(--accent);font-size:15px;font-weight:600;animation:dq-sg-in .26s cubic-bezier(.2,1.2,.4,1)}
+.dq-sg-tag button{width:36px;height:44px;margin:-4px 0;display:grid;place-items:center}
+.dq-sg-tag .ic{width:16px;height:16px;stroke-width:2.6}
+.dq-sg-tag.dq-sg-out{transition:opacity .18s,transform .18s;opacity:0;transform:scale(.7)}
+@keyframes dq-sg-in{from{opacity:0;transform:scale(.7)}}
+.dq-sg-add{flex:1;min-width:110px;height:36px;border:0;outline:0;background:none;font:inherit;font-size:15px;color:inherit;padding:0 6px}
+.dq-sg-rw{position:relative;width:calc(100% + 48px);margin:0 -24px}
+.dq-sg-row{display:flex;gap:8px;padding:6px 24px 14px;overflow-x:auto;scrollbar-width:none;scroll-padding:0 24px}
+.dq-sg-fd{position:absolute;top:0;bottom:8px;left:0;width:36px;pointer-events:none;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);transition:opacity .2s;
+  -webkit-mask:linear-gradient(90deg,#000,transparent),linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,#000,transparent),linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-composite:intersect}
+.dq-sg-fd.dq-sg-r{left:auto;right:0;-webkit-mask:linear-gradient(270deg,#000,transparent),linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);-webkit-mask-composite:source-in;
+  mask:linear-gradient(270deg,#000,transparent),linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-composite:intersect}
+.dq-sg-fd.dq-sg-no{opacity:0}
+.dq-sg-row::-webkit-scrollbar{display:none}
+.dq-sg-ch{height:44px;padding:0 18px;font-weight:600;font-size:15px;white-space:nowrap;flex:none}
+.dq-sg-ch[aria-selected=true]{background:var(--accent) !important;color:#fff !important}
+@media (prefers-reduced-motion:reduce){.dq-sg-pill{transition:none}.dq-sg-tag{animation:none}}
+</style>
+<script>(function(){
+ var S=document.currentScript.closest("section"),Q=function(s){return S.querySelector(s)};
+ var stat={"日":["5.4 小时","今天已使用"],"周":["6.2 小时","本周平均每天使用"],"月":["5.9 小时","本月平均每天使用"],"年":["2,146 小时","今年累计使用"]};
+ var cnt=["共 2,384 项","照片 2,106 张","视频 278 个","收藏 64 项"];
+ S.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  if(b.closest(".dq-sg-seg")){b.parentNode.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});var v=stat[b.dataset.v];Q(".dq-sg-stat").innerHTML="<b>"+v[0]+"</b><span>"+v[1]+"</span>";return}
+  if(b.closest(".dq-sg-g")){var bs=[].slice.call(b.parentNode.querySelectorAll("button")),i=bs.indexOf(b);bs.forEach(function(x){x.setAttribute("aria-selected",x===b)});b.parentNode.style.setProperty("--i",i);Q(".dq-sg-cnt").textContent=cnt[i];return}
+  if(b.closest(".dq-sg-chips")){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");
+   var on=[].filter.call(S.querySelectorAll(".dq-sg-chips button"),function(x){return x.getAttribute("aria-pressed")==="true"}),n=on.reduce(function(a,x){return a+ +x.dataset.n},0);
+   Q(".dq-sg-res").textContent=on.length?"附近有 "+n+" 家符合条件":"附近共 156 家餐厅（未筛选）";return}
+  if(b.closest(".dq-sg-tag")){var t=b.parentNode;t.classList.add("dq-sg-out");setTimeout(function(){t.remove()},180);return}
+  if(b.classList.contains("dq-sg-ch")){S.querySelectorAll(".dq-sg-ch").forEach(function(x){x.setAttribute("aria-selected",x===b)});
+   var row=b.parentNode,l=b.offsetLeft-row.offsetLeft,target=l-(row.clientWidth-b.offsetWidth)/2;row.scrollTo({left:target,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return}
+ });
+ Q(".dq-sg-add").addEventListener("keydown",function(e){if(e.key!=="Enter"||e.isComposing)return;var v=this.value.trim();if(!v)return;
+  var have=[].some.call(S.querySelectorAll(".dq-sg-tag"),function(t){return t.firstChild.textContent===v});if(have){DQ.toast("已经有「"+v+"」了");this.value="";return}
+  var s=document.createElement("span");s.className="dq-sg-tag";s.textContent=v;var x=document.createElement("button");x.setAttribute("aria-label","删除「"+v+"」");x.innerHTML={{I:x}};s.appendChild(x);this.parentNode.insertBefore(s,this);this.value=""});
+ var row=Q(".dq-sg-row"),fds=S.querySelectorAll(".dq-sg-fd");
+ function ends(){var m=row.scrollWidth-row.clientWidth;fds[0].classList.toggle("dq-sg-no",row.scrollLeft<=2);fds[1].classList.toggle("dq-sg-no",row.scrollLeft>=m-2)}
+ row.addEventListener("scroll",function(){ends();window.dqTone&&dqTone()},{passive:true});new ResizeObserver(ends).observe(row);ends();
+})();</script>
+</section>

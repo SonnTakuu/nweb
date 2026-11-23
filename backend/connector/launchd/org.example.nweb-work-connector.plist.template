@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NWEB 聊天里的「项目」：Mac 上的只读看板连接器（docs/18b「部署」）。模板，没有安装。
+     运维把 {{…}} 换成实际值后放到 ~/Library/LaunchAgents/org.example.nweb-work-connector.plist，
+     launchctl bootstrap gui/$(id -u) <这个文件> 装上。这里不写任何令牌：令牌在 NWC_TOKEN_FILE 指的文件里（权限 600），
+     文件内容由运维从 shared configuration 取出写入。 -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>org.example.nweb-work-connector</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>{{NODE_BIN}}</string>
+    <string>{{CONNECTOR_DIR}}/bin/nweb-work-connector.mjs</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>{{CONNECTOR_DIR}}</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>{{HOME}}</string>
+    <key>PATH</key>
+    <string>/opt/homebrew/opt/node@22/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>NWC_NWEB_URL</key>
+    <string>{{NWEB_URL}}</string>
+    <key>NWC_TOKEN_FILE</key>
+    <string>{{HOME}}/.config/nweb-work-connector/token</string>
+    <key>NWC_HERMES_BIN</key>
+    <string>{{HERMES_BIN}}</string>
+    <key>NWC_HERMES_HOME</key>
+    <string>{{HERMES_HOME}}</string>
+    <key>NWC_INTERVAL_SEC</key>
+    <string>10</string>
+    <key>NWC_WATCH</key>
+    <string>on</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>LowPriorityIO</key>
+  <true/>
+  <key>Nice</key>
+  <integer>5</integer>
+  <key>StandardOutPath</key>
+  <string>{{HOME}}/Library/Logs/nweb-work-connector.log</string>
+  <key>StandardErrorPath</key>
+  <string>{{HOME}}/Library/Logs/nweb-work-connector.log</string>
+</dict>
+</plist>

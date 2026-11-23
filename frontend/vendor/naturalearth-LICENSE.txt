@@ -1,0 +1,15 @@
+Natural Earth — land outlines used by the photo map fill (frontend/vendor/md/assets/land.bin)
+
+Source files: ne_10m_land, ne_10m_minor_islands, ne_10m_lakes (version 5.1.1),
+https://www.naturalearthdata.com/downloads/10m-physical-vectors/
+
+Terms of use (https://www.naturalearthdata.com/about/terms-of-use/):
+"All versions of Natural Earth raster + vector map data found on this website
+are in the public domain. You may use the maps in any manner, including modifying
+the content and design, electronic dissemination, and offset printing. [...]
+No permission is needed to use Natural Earth. Crediting the authors is unnecessary."
+Suggested citation: "Made with Natural Earth."
+
+land.bin is a simplified (Douglas-Peucker, 0.002 degrees for the fine set, 0.04 for
+the coarse set) and delta/varint-quantised (1e-4 degree) derivative made by
+frontend/vendor/land/build_land.py.

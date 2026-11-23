@@ -1,0 +1,129 @@
+<section class="lib-sec" data-g="4" data-title="列表">
+<h2>列表</h2><p class="lead">一行一件事的地方都用列表：设置项、消息、账单、文件。同类的行放进一个圆角分组，组上方写一行小标题。</p>
+
+<article class="demo"><h3>分组列表</h3><p class="note">分组用 <code>.grp</code>，每行用 <code>.li</code>，组名用 <code>.gt</code>。行高至少 50 点，右侧灰字是当前值。</p>
+<div class="stage col" data-dq="ls-grp"><div class="dq-ls-w">
+<div class="gt">账号</div>
+<div class="grp"><button class="li dq-ls-b" data-v="Demo Member K">名字<small>Demo Member K</small></button><button class="li dq-ls-b" data-v="member@example.com">邮箱<small>member@example.com</small></button><button class="li dq-ls-b" data-v="Sample City">地区<small>日本 · Sample City</small></button></div>
+<div class="gt">会员</div>
+<div class="grp"><button class="li dq-ls-b" data-v="年度会员">方案<small>年度会员</small></button><button class="li dq-ls-b" data-v="2027年3月1日">到期<small>2027年3月1日</small></button></div>
+</div></div></article>
+
+<article class="demo"><h3>带图标和箭头的行</h3><p class="note">左边彩色方块图标帮人一眼找到项目，右边箭头表示点进去还有下一页。压在照片上时整组用玻璃底。</p>
+<div class="stage photo" data-dq="ls-ico"><div class="glass dq-ls-gl">
+<button class="li dq-ls-b"><span class="dq-ls-l"><span class="dq-ls-ico" style="background:#0a84ff">{{i:wifi}}</span>无线局域网</span><span class="dq-ls-r">NWEB-5G{{i:chevron-right}}</span></button>
+<button class="li dq-ls-b"><span class="dq-ls-l"><span class="dq-ls-ico" style="background:#007aff">{{i:bluetooth}}</span>蓝牙</span><span class="dq-ls-r">已打开{{i:chevron-right}}</span></button>
+<button class="li dq-ls-b"><span class="dq-ls-l"><span class="dq-ls-ico" style="background:#ff3b30">{{i:bell}}</span>通知</span><span class="dq-ls-r">{{i:chevron-right}}</span></button>
+<button class="li dq-ls-b"><span class="dq-ls-l"><span class="dq-ls-ico" style="background:#5856d6">{{i:moon}}</span>专注模式</span><span class="dq-ls-r">睡眠{{i:chevron-right}}</span></button>
+<button class="li dq-ls-b"><span class="dq-ls-l"><span class="dq-ls-ico" style="background:#8e8e93">{{i:hard-drive}}</span>存储空间</span><span class="dq-ls-r">已用 186 GB{{i:chevron-right}}</span></button>
+</div></div></article>
+
+<article class="demo"><h3>带说明文字的行</h3><p class="note">选项本身说不清时，在标题下加一行灰色说明。单选时打勾的那行是当前选择，点哪行勾就跟到哪行。</p>
+<div class="stage col" data-dq="ls-desc"><div class="dq-ls-w"><div class="gt">照片上传</div><div class="grp" role="radiogroup" aria-label="照片上传">
+<button class="li dq-ls-b dq-ls-two" role="radio" aria-checked="true"><span><b>上传原图</b><small>保留完整画质，每张约 3 到 5 MB</small></span>{{i:check}}</button>
+<button class="li dq-ls-b dq-ls-two" role="radio" aria-checked="false"><span><b>优化存储</b><small>空间不足时把手机里的原图换成小图，原图留在云端</small></span>{{i:check}}</button>
+<button class="li dq-ls-b dq-ls-two" role="radio" aria-checked="false"><span><b>只在无线网下上传</b><small>用流量时先排队，连上无线网再传</small></span>{{i:check}}</button>
+</div><p class="dq-ls-foot">当前：<span data-o>上传原图</span>。改了之后下次同步生效。</p></div></div></article>
+
+<article class="demo"><h3>带开关和右侧数值的行</h3><p class="note">开关行点开关本身就生效，不用再点保存。数值行点一下换到下一个值。打开省电模式后，自动锁定固定为 30 秒并变灰。</p>
+<div class="stage col" data-dq="ls-sw"><div class="dq-ls-w"><div class="grp">
+<div class="li">省电模式<button class="sw" role="switch" aria-checked="false" aria-label="省电模式" data-k="save"></button></div>
+<div class="li">深色外观<button class="sw" role="switch" aria-checked="true" aria-label="深色外观" data-k="dark"></button></div>
+<button class="li dq-ls-b" data-cyc="30 秒,1 分钟,2 分钟,5 分钟,永不" data-i="1" data-k="lock">自动锁定<small>1 分钟</small></button>
+<button class="li dq-ls-b" data-cyc="小,标准,大,特大" data-i="1">文字大小<small>标准</small></button>
+<div class="li">电池电量<small class="dq-ls-num">82%</small></div>
+</div></div></div></article>
+
+<article class="demo"><h3>左滑露出操作</h3><p class="note">向左拖一行露出「置顶」和「删除」；用鼠标也可以拖，或点右侧的 … 按钮。同一时间只开一行，点别处收回。</p>
+<div class="stage col" data-dq="ls-swipe"><div class="dq-ls-w"><div class="dq-ls-card" data-list></div><button class="dq-ls-reset" data-reset>{{i:rotate-ccw}}恢复示例</button></div></div></article>
+
+<article class="demo"><h3>可展开的行</h3><p class="note">点行展开下面的明细，箭头跟着转。适合账单、问答这类先看摘要再看细节的内容。</p>
+<div class="stage col" data-dq="ls-exp"><div class="dq-ls-w"><div class="gt">2026年11月 · 账单</div><div class="grp">
+<div class="dq-ls-x"><button class="li dq-ls-b" aria-expanded="false"><span class="dq-ls-l">餐饮</span><span class="dq-ls-r">¥ 3,486{{i:chevron-down}}</span></button><div class="dq-ls-xd"><div><p><span>11月10日 · 一兰拉面 难波店</span><b>¥ 1,180</b></p><p><span>11月8日 · 全家便利店</span><b>¥ 426</b></p><p><span>11月5日 · 蓝瓶咖啡 Sample District</span><b>¥ 1,880</b></p></div></div></div>
+<div class="dq-ls-x"><button class="li dq-ls-b" aria-expanded="false"><span class="dq-ls-l">交通</span><span class="dq-ls-r">¥ 9,200{{i:chevron-down}}</span></button><div class="dq-ls-xd"><div><p><span>11月1日 · ICOCA 充值</span><b>¥ 5,000</b></p><p><span>11月6日 · 新干线 新Sample City到Sample City</span><b>¥ 4,200</b></p></div></div></div>
+<div class="dq-ls-x"><button class="li dq-ls-b" aria-expanded="false"><span class="dq-ls-l">订阅</span><span class="dq-ls-r">¥ 2,580{{i:chevron-down}}</span></button><div class="dq-ls-xd"><div><p><span>11月3日 · 云存储 2 TB</span><b>¥ 1,300</b></p><p><span>11月3日 · 音乐会员</span><b>¥ 1,280</b></p></div></div></div>
+</div></div></div></article>
+
+<style>
+.dq-ls-w{width:100%;max-width:440px;margin:0 auto}
+.dq-ls-w .grp,.dq-ls-w .dq-ls-card{margin:0}.dq-ls-w .gt{margin:14px 16px 6px}.dq-ls-w .gt:first-child{margin-top:0}
+.dq-ls-b{width:100%;text-align:left;transition:background .18s}.dq-ls-b:active,.dq-ls-b.dq-ls-hit{background:var(--sel)}
+.dq-ls-l{display:flex;align-items:center;gap:12px;min-width:0}
+.dq-ls-r{display:flex;align-items:center;gap:4px;color:var(--ink2);font-size:15px;white-space:nowrap}.dq-ls-r .ic{width:18px;height:18px;opacity:.6}
+.dq-ls-ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}.dq-ls-ico .ic{width:18px;height:18px}
+.dq-ls-gl{width:100%;max-width:400px;border-radius:24px;overflow:hidden}
+.dq-ls-gl .dq-ls-r{color:inherit;opacity:.7}.dq-ls-gl .li+.li{box-shadow:inset 0 .5px 0 rgba(255,255,255,.35)}
+.dq-ls-two{padding:10px 16px}.dq-ls-two span{display:block;min-width:0}.dq-ls-two b{display:block;font-weight:400}.dq-ls-two small{display:block;font-size:13px;line-height:1.35;margin-top:2px}
+.dq-ls-two .ic{color:var(--accent);width:20px;height:20px;flex:none;visibility:hidden}.dq-ls-two[aria-checked=true] .ic{visibility:visible}
+.dq-ls-foot{font-size:13px;color:var(--ink2);margin:8px 16px 0}
+.dq-ls-off{opacity:.4;pointer-events:none}
+.dq-ls-num{font-variant-numeric:tabular-nums}
+.dq-ls-card{background:var(--page);border-radius:20px;overflow:hidden;box-shadow:0 0 0 .5px rgba(120,120,128,.2)}
+.dq-ls-row{position:relative;overflow:hidden;max-height:80px;transition:max-height .28s cubic-bezier(.3,.9,.3,1),opacity .2s}
+.dq-ls-row+.dq-ls-row{box-shadow:inset 0 .5px 0 rgba(120,120,128,.3)}
+.dq-ls-row.dq-ls-gone{max-height:0;opacity:0}
+.dq-ls-acts{position:absolute;top:0;right:0;bottom:0;display:flex}
+.dq-ls-acts button{width:76px;color:#fff;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.dq-ls-acts .ic{width:20px;height:20px}
+.dq-ls-pin{background:#ff9500}.dq-ls-del{background:#ff3b30}
+.dq-ls-fg{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:10px 6px 10px 16px;background:var(--page);touch-action:pan-y;user-select:none;cursor:grab;transition:transform .3s cubic-bezier(.2,1.2,.4,1)}
+.dq-ls-fg.dq-ls-drag{transition:none}
+.dq-ls-av{width:44px;height:44px;border-radius:50%;flex:none}
+.dq-ls-tx{flex:1;min-width:0}.dq-ls-tx b{display:flex;justify-content:space-between;gap:8px;font-size:16px}.dq-ls-tx b small{font-weight:400;color:var(--ink2);font-size:13px}
+.dq-ls-tx p{margin:2px 0 0;color:var(--ink2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dq-ls-tx .ic{display:inline-block;width:14px;height:14px;vertical-align:-2px;color:#ff9500;margin-right:3px}
+.dq-ls-more{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink2);flex:none}.dq-ls-more .ic{width:20px;height:20px}
+.dq-ls-reset{display:flex;align-items:center;gap:6px;margin:12px auto 0;height:44px;padding:0 16px;border-radius:22px;color:var(--accent);font-weight:600;font-size:15px}.dq-ls-reset .ic{width:18px;height:18px}
+.dq-ls-x .dq-ls-r .ic{transition:transform .26s cubic-bezier(.3,.9,.3,1)}.dq-ls-x [aria-expanded=true] .dq-ls-r .ic{transform:rotate(180deg)}
+.dq-ls-x+.dq-ls-x{box-shadow:inset 0 .5px 0 rgba(120,120,128,.3)}
+.dq-ls-xd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s cubic-bezier(.3,.9,.3,1)}.dq-ls-xd>div{overflow:hidden}
+.dq-ls-x.dq-ls-open .dq-ls-xd{grid-template-rows:1fr}
+.dq-ls-xd p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:8px 16px 8px 28px;font-size:14px;color:var(--ink2)}.dq-ls-xd p b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dq-ls-xd p:last-child{padding-bottom:14px}
+@media (prefers-reduced-motion:reduce){.dq-ls-fg,.dq-ls-row,.dq-ls-xd,.dq-ls-x .dq-ls-r .ic{transition:none}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode,q=function(s){return sec.querySelector('[data-dq="'+s+'"]')};
+/* 分组列表、图标行：点一下高亮并提示 */
+[q("ls-grp"),q("ls-ico")].forEach(function(st){st.addEventListener("click",function(e){var b=e.target.closest(".dq-ls-b");if(!b)return;
+ b.classList.add("dq-ls-hit");setTimeout(function(){b.classList.remove("dq-ls-hit")},220);
+ DQ.toast("打开「"+(b.dataset.v||b.querySelector(".dq-ls-l").textContent)+"」")})});
+/* 单选 */
+var d=q("ls-desc");d.addEventListener("click",function(e){var b=e.target.closest("[role=radio]");if(!b)return;
+ [].forEach.call(d.querySelectorAll("[role=radio]"),function(x){x.setAttribute("aria-checked",x===b)});d.querySelector("[data-o]").textContent=b.querySelector("b").textContent});
+/* 开关和数值 */
+var s=q("ls-sw"),lock=s.querySelector('[data-k=lock]'),bat=s.querySelector(".dq-ls-num");
+function setCyc(b,i){var o=b.dataset.cyc.split(",");b.dataset.i=i;b.querySelector("small").textContent=o[i]}
+s.addEventListener("click",function(e){var w=e.target.closest(".sw");
+ if(w){var on=w.getAttribute("aria-checked")!=="true";w.setAttribute("aria-checked",on);
+  if(w.dataset.k==="save"){lock.classList.toggle("dq-ls-off",on);if(on){lock.dataset.was=lock.dataset.i;setCyc(lock,0)}else setCyc(lock,+lock.dataset.was||1);bat.textContent=on?"82% · 省电中":"82%"}return}
+ var b=e.target.closest("[data-cyc]");if(b)setCyc(b,(+b.dataset.i+1)%b.dataset.cyc.split(",").length)});
+/* 左滑 */
+var DATA=[["c1","林晓雯","10:42","周六去Sample City的车票我已经订好了"],["c6","陈嘉禾","09:15","照片我传到共享相簿里了，你看看"],["c9","王一鸣","昨天","下周的组会改到周三下午三点"],["c4","佐藤美咲","昨天","ありがとう！明天见"],["c7","产品群","周一","刘洋：新版本的图标稿发群里了"]],
+ sw=q("ls-swipe"),L=sw.querySelector("[data-list]"),open=null,W=152,PIN={{I:pin}},TR={{I:trash-2}},MO={{I:ellipsis}};
+function fill(){L.innerHTML=DATA.map(function(r){return'<div class="dq-ls-row"><div class="dq-ls-acts"><button class="dq-ls-pin" data-a="pin">'+PIN+'置顶</button><button class="dq-ls-del" data-a="del">'+TR+'删除</button></div><div class="dq-ls-fg"><i class="dq-ls-av '+r[0]+'"></i><div class="dq-ls-tx"><b><span class="dq-ls-nm">'+r[1]+'</span><small>'+r[2]+'</small></b><p>'+r[3]+'</p></div><button class="dq-ls-more" aria-label="更多操作">'+MO+'</button></div></div>'}).join("");open=null}
+function shut(){if(open){open.querySelector(".dq-ls-fg").style.transform="";open=null}}
+function openRow(r){shut();r.querySelector(".dq-ls-fg").style.transform="translateX(-"+W+"px)";open=r}
+fill();
+var st=null;
+L.addEventListener("pointerdown",function(e){var fg=e.target.closest(".dq-ls-fg");if(!fg||e.target.closest(".dq-ls-more"))return;var r=fg.parentNode;
+ st={fg:fg,r:r,x:e.clientX,y:e.clientY,b:r===open?-W:0,m:false}});
+L.addEventListener("pointermove",function(e){if(!st)return;var dx=e.clientX-st.x;if(!st.m){if(Math.abs(dx)<6)return;if(Math.abs(e.clientY-st.y)>Math.abs(dx)){st=null;return}st.m=true;if(open&&open!==st.r)shut();st.fg.classList.add("dq-ls-drag");try{st.fg.setPointerCapture(e.pointerId)}catch(_){}}
+ var x=Math.max(-W-30,Math.min(0,st.b+dx));st.fg.style.transform="translateX("+x+"px)"});
+function end(e){if(!st)return;var s0=st;st=null;if(!s0.m)return;s0.fg.classList.remove("dq-ls-drag");var dx=e.clientX-s0.x,x=s0.b+dx;s0.fg.dataset.moved=1;setTimeout(function(){delete s0.fg.dataset.moved},120);
+ if(x<-W/2.5)openRow(s0.r);else{s0.fg.style.transform="";if(open===s0.r)open=null}}
+L.addEventListener("pointerup",end);L.addEventListener("pointercancel",end);
+L.addEventListener("click",function(e){var fg=e.target.closest(".dq-ls-fg");
+ if(e.target.closest(".dq-ls-more")){var r=e.target.closest(".dq-ls-row");r===open?shut():openRow(r);return}
+ var a=e.target.closest("[data-a]");
+ if(a){var row=a.closest(".dq-ls-row"),nm=row.querySelector(".dq-ls-nm").textContent;
+  if(a.dataset.a==="del"){row.classList.add("dq-ls-gone");open=null;setTimeout(function(){row.remove()},300);DQ.toast("已删除和"+nm+"的对话")}
+  else{var p=row.querySelector("p"),pinned=!!p.querySelector(".ic");shut();
+   if(!pinned){p.insertAdjacentHTML("afterbegin",PIN);L.insertBefore(row,L.firstChild);a.lastChild.textContent="取消置顶"}else{p.querySelector(".ic").remove();a.lastChild.textContent="置顶"}}
+  return}
+ if(fg){if(fg.dataset.moved){delete fg.dataset.moved;return}if(open){shut();return}DQ.toast("打开和"+fg.querySelector(".dq-ls-nm").textContent+"的对话")}});
+document.addEventListener("pointerdown",function(e){if(open&&!open.contains(e.target))shut()});
+sw.querySelector("[data-reset]").addEventListener("click",fill);
+/* 可展开 */
+q("ls-exp").addEventListener("click",function(e){var b=e.target.closest("[aria-expanded]");if(!b)return;var x=b.parentNode,on=!x.classList.contains("dq-ls-open");x.classList.toggle("dq-ls-open",on);b.setAttribute("aria-expanded",on)});
+})();</script>
+</section>

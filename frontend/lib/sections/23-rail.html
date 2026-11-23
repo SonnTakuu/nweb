@@ -1,0 +1,109 @@
+<section class="lib-sec" data-g="2" data-title="右侧竖栏">
+<h2>右侧竖栏</h2><p class="lead">「图库」这类只有几个一级项目的简单页面，在折叠屏竖着拿时把控件挪到右边：右侧留出一整列，内容不伸到它下面。自上而下是工具按钮、竖着的标签栏、搜索。</p>
+
+<article class="demo"><h3>图库竖栏</h3><p class="note">工具按钮从右上角起排，不给系统控件留空；标签栏竖着放，选中底上下滑；搜索在最下面，按下在内容区顶上展开。带文字的「选择」留在内容区右上角，不进竖栏。</p>
+<div class="stage screen dq-rl"><div class="dq-rl-v"><div class="grid" data-n="27"></div></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
+<div class="title tone dq-rl-ttl"><b>图库</b><small>2026年11月12日</small></div>
+<div class="top"><span class="grow"></span><button class="glass cap txt press" data-rl="sel">选择</button></div>
+<div class="glass cap dq-rl-find" role="search">{{i:search}}<input type="search" placeholder="搜索照片" aria-label="搜索照片"><button data-rl="unfind" aria-label="关闭搜索">{{i:x}}</button></div>
+<div class="dq-rl-col"></div>
+<div class="dq-rl-tools"><button class="glass round press" data-rl="menu" aria-label="更多" aria-haspopup="menu">{{i:ellipsis}}</button></div>
+<div class="dq-rl-nav"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true" aria-label="图库">{{i:images}}图库</button><button role="tab" aria-selected="false" aria-label="回忆">{{i:heart}}回忆</button><button role="tab" aria-selected="false" aria-label="相簿">{{i:folder}}相簿</button></div><button class="glass round press" data-rl="find" aria-label="搜索">{{i:search}}</button></div>
+<div class="glass menu dq-rl-menu" role="menu" hidden><button role="menuitemradio" aria-checked="true">按拍摄时间{{i:check}}</button><button role="menuitemradio" aria-checked="false">按添加时间{{i:check}}</button><hr><button role="menuitem" data-rl="toast" data-t="已切换为大图">切换为大图{{i:check}}</button></div></div></article>
+
+<article class="demo"><h3>竖栏和底部标签栏对照</h3><p class="note">同一个页面的两种摆法。竖栏时右边一列归控件；换成普通布局，标签栏和搜索回到底部，工具按钮回到右上角，排在「选择」右边。</p>
+<div class="stage col dq-rl-cmp"><div class="seg dq-rl-seg" role="group" aria-label="摆法"><button data-rl="rail" aria-pressed="true">竖栏</button><button data-rl="flat" aria-pressed="false">底部标签栏</button></div>
+<div class="dq-rl dq-rl-scr"><div class="dq-rl-v"><div class="grid" data-n="27"></div></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
+<div class="title tone dq-rl-ttl"><b>图库</b><small>391 张照片</small></div>
+<div class="top"><span class="grow"></span><button class="glass cap txt press" data-rl="toast" data-t="选择">选择</button></div>
+<div class="dq-rl-col"></div>
+<div class="dq-rl-tools"><button class="glass round press" data-rl="toast" data-t="筛选" aria-label="筛选">{{i:sliders-horizontal}}</button><button class="glass round press" data-rl="toast" data-t="更多" aria-label="更多">{{i:ellipsis}}</button></div>
+<div class="dq-rl-nav"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true" aria-label="图库">{{i:images}}图库</button><button role="tab" aria-selected="false" aria-label="回忆">{{i:heart}}回忆</button><button role="tab" aria-selected="false" aria-label="相簿">{{i:folder}}相簿</button></div><button class="glass round press" data-rl="toast" data-t="搜索" aria-label="搜索">{{i:search}}</button></div></div></div></article>
+
+<article class="demo"><h3>多个工具按钮</h3><p class="note">工具按钮一个接一个往下排，最多三个。按下去的状态（比如筛选开着）用强调色填满；菜单从按钮左边弹出，不盖住竖栏。</p>
+<div class="stage screen dq-rl"><div class="dq-rl-v"><div class="grid" data-n="27"></div></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
+<div class="title tone dq-rl-ttl"><b>相簿</b><small>24 个相簿</small></div>
+<div class="dq-rl-col"></div>
+<div class="dq-rl-tools"><button class="glass round press" data-rl="menu" aria-label="排序" aria-haspopup="menu">{{i:arrow-up-down}}</button><button class="glass round press" data-rl="filter" aria-label="只看收藏" aria-pressed="false">{{i:heart}}</button><button class="glass round press" data-rl="toast" data-t="新建相簿" aria-label="新建相簿">{{i:plus}}</button></div>
+<div class="dq-rl-nav"><div class="glass cap tabs" role="tablist" style="--n:3;--i:2"><span class="pill"></span><button role="tab" aria-selected="false" aria-label="图库">{{i:images}}图库</button><button role="tab" aria-selected="false" aria-label="回忆">{{i:heart}}回忆</button><button role="tab" aria-selected="true" aria-label="相簿">{{i:folder}}相簿</button></div><button class="glass round press" data-rl="toast" data-t="搜索" aria-label="搜索">{{i:search}}</button></div>
+<div class="glass menu dq-rl-menu" role="menu" hidden><button role="menuitemradio" aria-checked="true">最近更新{{i:check}}</button><button role="menuitemradio" aria-checked="false">按名称{{i:check}}</button><button role="menuitemradio" aria-checked="false">照片最多{{i:check}}</button></div></div></article>
+
+<style>
+.dq-rl{--rail:84px}
+.stage.screen.dq-rl,.dq-rl-scr{width:100%;max-width:440px;margin:0 auto}
+.dq-rl-v .grid{grid-template-columns:repeat(3,1fr)}
+.dq-rl-scr{position:relative;height:520px;border-radius:20px;overflow:hidden;background:var(--page);box-shadow:inset 0 0 0 .5px rgba(120,120,128,.3)}
+.stage.dq-rl-cmp{gap:12px;align-items:center}
+.dq-rl-v{position:absolute;top:0;left:0;bottom:0;right:var(--rail);overflow-y:auto;padding-bottom:24px;scrollbar-width:none;transition:right .3s cubic-bezier(.3,.9,.3,1)}.dq-rl-v::-webkit-scrollbar{display:none}
+.dq-rl .edge{right:var(--rail)}
+.lib-sec .dq-rl.dq-rl .top{right:calc(var(--rail) + 14px);opacity:1;transition:right .3s cubic-bezier(.3,.9,.3,1),opacity .18s}
+.lib-sec .dq-rl.dq-rl .top *{pointer-events:auto}
+.dq-rl-ttl{transition:opacity .18s}
+.dq-rl-col{position:absolute;top:0;right:0;bottom:0;width:var(--rail);background:var(--page);box-shadow:-.5px 0 0 rgba(120,120,128,.25);transition:width .3s cubic-bezier(.3,.9,.3,1)}
+.dq-rl-tools{position:absolute;z-index:10;top:var(--top);right:calc((var(--rail) - var(--ctl))/2);display:flex;flex-direction:column;gap:14px;transition:right .3s cubic-bezier(.3,.9,.3,1)}
+.dq-rl-nav{position:absolute;z-index:10;right:calc((var(--rail) - var(--ctl))/2);bottom:22px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.dq-rl .tabs{flex-direction:column;width:var(--ctl);padding:3px}
+.dq-rl .tabs button{width:auto;height:54px;font-size:0;gap:0}
+.dq-rl .pill{left:3px;right:3px;width:auto;top:3px;bottom:auto;height:54px;transform:translateY(calc(var(--i)*100%))}
+.dq-rl-tools [aria-pressed=true]{background:var(--accent) !important;color:#fff !important}.dq-rl-tools [aria-pressed=true] .ic{fill:currentColor}
+.lib-sec .dq-rl.dq-rl .dq-rl-menu{top:var(--top);left:auto;right:calc(var(--rail) + 6px);transform-origin:100% 0;opacity:1}
+.lib-sec .dq-rl.dq-rl .dq-rl-menu[hidden]{opacity:0;transform:scale(.9);pointer-events:none}
+.dq-rl-find{position:absolute;z-index:11;top:var(--top);left:16px;right:calc(var(--rail) + 6px);height:var(--ctl);display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;opacity:0;pointer-events:none;
+  transform-origin:100% 100%;transform:scale(.3,.6);transition:opacity .16s,transform .3s cubic-bezier(.2,1.15,.35,1)}
+.dq-rl-find input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;color:inherit}.dq-rl-find input::placeholder{color:inherit;opacity:.55}.dq-rl-find input::-webkit-search-cancel-button{display:none}
+.dq-rl-find .ic{width:19px;height:19px}.dq-rl-find button{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;opacity:.6}
+.dq-rl-finding .dq-rl-find{opacity:1;pointer-events:auto;transform:none}
+.lib-sec .dq-rl.dq-rl-finding .top,.dq-rl-finding .dq-rl-ttl{opacity:0;pointer-events:none}
+.dq-rl-sel .grid i{position:relative;cursor:pointer}
+.dq-rl-sel .grid i:after{content:"";position:absolute;right:6px;bottom:6px;width:22px;height:22px;border-radius:50%;border:1.5px solid #fff;background:rgba(0,0,0,.18);box-shadow:0 0 0 .5px rgba(0,0,0,.2)}
+.dq-rl-sel .grid i.on{opacity:.72}
+.dq-rl-sel .grid i.on:after{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/15px no-repeat}
+/* 换成普通布局：右侧那一列收回，标签栏和搜索回到底部，工具按钮回到右上角 */
+.dq-rl.dq-rl-flat{--rail:0px}
+.dq-rl-flat .dq-rl-col{width:0}
+.dq-rl-flat .dq-rl-tools{right:16px;flex-direction:row;gap:10px}
+.lib-sec .dq-rl.dq-rl-flat .top{right:124px}
+.dq-rl-flat .dq-rl-nav{left:16px;right:16px;bottom:14px;flex-direction:row;justify-content:center}
+.dq-rl-flat .dq-rl-nav .round{position:absolute;right:0;width:56px;height:56px}
+.dq-rl-flat .tabs{flex-direction:row;width:auto;padding:4px}
+.dq-rl-flat .tabs button{width:76px;font-size:11px;gap:2px}
+.dq-rl-flat .pill{left:4px;right:auto;top:4px;bottom:4px;height:auto;width:calc((100% - 8px)/var(--n));transform:translateX(calc(var(--i)*100%))}
+.dq-rl-flat .dq-rl-v{padding-bottom:96px}
+@container (max-width:420px){.dq-rl-flat .dq-rl-nav{justify-content:flex-start}}
+.dq-rl-cmp{container-type:inline-size}
+@media (prefers-reduced-motion:reduce){.dq-rl-v,.dq-rl-col,.dq-rl-tools,.lib-sec .dq-rl.dq-rl .top,.dq-rl-find{transition:none}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode;
+function tint(g,off){var n=+g.dataset.n,h="";for(var i=0;i<n;i++)h+='<i class="c'+(1+((i*7+Math.floor(i/3)+off)%9))+'"></i>';g.innerHTML=h}
+function up(){setTimeout(function(){window.DQ&&DQ.glassUp()},40);setTimeout(function(){window.dqTone&&dqTone()},360)}
+[].forEach.call(sec.querySelectorAll(".grid[data-n]"),function(g){tint(g,0)});
+function scr(el){return el.closest(".dq-rl")}
+function menu(s,on){var m=s.querySelector(".dq-rl-menu");if(m)m.hidden=!on}
+function find(s,on){s.classList.toggle("dq-rl-finding",on);var i=s.querySelector(".dq-rl-find input");if(on)setTimeout(function(){i.focus({preventScroll:true})},180);else{i.value="";i.blur()}up()}
+function count(s){var n=s.querySelectorAll(".grid i.on").length;s.querySelector(".dq-rl-ttl small").textContent=n?"已选 "+n+" 项":"轻点照片来选择"}
+sec.addEventListener("click",function(e){if(!e.target.closest(".stage"))return;var b=e.target.closest("button"),s=scr(e.target)||(b&&b.closest(".stage").querySelector(".dq-rl"));
+ if(!b){var t=e.target.closest(".grid i");if(s&&t&&s.classList.contains("dq-rl-sel")){t.classList.toggle("on");count(s);return}
+  if(s){menu(s,false);if(s.classList.contains("dq-rl-finding")&&!e.target.closest(".dq-rl-find"))find(s,false)}return}
+ var a=b.dataset.rl;
+ if(b.closest(".dq-rl-menu")){if(b.getAttribute("role")==="menuitemradio")[].forEach.call(b.parentNode.querySelectorAll("[role=menuitemradio]"),function(x){x.setAttribute("aria-checked",x===b)});
+  tint(s.querySelector(".grid"),[].indexOf.call(b.parentNode.children,b)*3);DQ.toast(b.dataset.t||b.textContent);menu(s,false);return}
+ if(a!=="menu"&&s)menu(s,false);
+ if(a==="rail"||a==="flat"){var sc=b.closest(".stage").querySelector(".dq-rl");sc.classList.toggle("dq-rl-flat",a==="flat");
+  [].forEach.call(b.parentNode.children,function(x){x.setAttribute("aria-pressed",x===b)});up();return}
+ if(a==="toast"){DQ.toast(b.dataset.t);return}
+ if(a==="menu"){var m=s.querySelector(".dq-rl-menu");m.style.top=b.offsetTop+"px";menu(s,m.hidden);return}
+ if(a==="find"){find(s,!s.classList.contains("dq-rl-finding"));return}
+ if(a==="unfind"){find(s,false);return}
+ if(a==="filter"){var on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);var g=s.querySelector(".grid");g.dataset.n=on?9:27;tint(g,on?4:0);
+  s.querySelector(".dq-rl-ttl small").textContent=on?"只看收藏 · 9 个相簿":"24 个相簿";return}
+ if(a==="sel"){var sel=!s.classList.contains("dq-rl-sel");s.classList.toggle("dq-rl-sel",sel);b.textContent=sel?"完成":"选择";
+  [].forEach.call(s.querySelectorAll(".grid i.on"),function(x){x.classList.remove("on")});if(sel)count(s);else s.querySelector(".dq-rl-ttl small").textContent="2026年11月12日";up();return}
+ if(b.getAttribute("role")==="tab"){var tb=b.closest(".tabs"),bs=[].slice.call(tb.querySelectorAll("button")),i=bs.indexOf(b);tb.style.setProperty("--i",i);
+  bs.forEach(function(x){x.setAttribute("aria-selected",x===b)});s.querySelector(".dq-rl-ttl b").textContent=b.getAttribute("aria-label");tint(s.querySelector(".grid"),i*2);if(s.classList.contains("dq-rl-sel"))count(s);s.querySelector(".dq-rl-v").scrollTop=0;up();return}
+});
+})();</script>
+</section>

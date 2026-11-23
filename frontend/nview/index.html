@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NView</title>
+<!-- NWEB WebApp Preview（NView）：多设备模拟外壳。与具体项目无关：默认把同源的 / 装进机型框，?u=地址 可以装任意（内网）地址。
+     放在每个通道站点的 /nview/ 下；自己的 manifest、图标、service worker 都用相对路径（作用域 /nview/）。 -->
+<script>/* /nview 少了结尾的斜杠时补上，否则下面的相对路径会落到站点根目录 */(function(p){if(!/\/$/.test(p)&&!/\.html?$/.test(p))location.replace(p+"/"+location.search+location.hash)})(location.pathname)</script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NView"><meta name="application-name" content="NView"><meta name="theme-color" content="#1C1C1E">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<style>
+:root{--bg:#e9eaee;--ink:#111;--ink2:#555;--panel:rgba(255,255,255,.72);--line:rgba(0,0,0,.1);--accent:#0a84ff;--frame:#111}
+@media (prefers-color-scheme:dark){:root{--bg:#17181c;--ink:#f3f3f5;--ink2:#a7a9b0;--panel:rgba(44,45,52,.72);--line:rgba(255,255,255,.12);--frame:#000}}
+[hidden]{display:none!important}*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}
+body{font:13px/1.4 -apple-system,"PingFang SC","Hiragino Sans","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);background:var(--bg);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
+#stage{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+#fr{position:absolute;inset:0;filter:drop-shadow(0 24px 34px rgba(0,0,0,.28));pointer-events:none}#fr i{position:absolute;inset:0;background:linear-gradient(145deg,#3a3a3e,#0c0c0e 30%,#0c0c0e 70%,#2a2a2e)}
+/* 参照官方模拟器的 iPhone 机身：外面一圈深色金属边，里面黑边框，左侧三个键、右侧一个键 */
+#fr i#frj{background:#000;display:none}#fr b{position:absolute;background:#1c1c1e;border-radius:2px;display:none}
+#dev{position:relative;border-radius:calc(46px*var(--s,1));padding:calc(10px*var(--s,1));}
+#view{position:relative;overflow:hidden;isolation:isolate;transform:translateZ(0);border-radius:calc(38px*var(--s,1));background:#fff;width:100%;height:100%}
+/* opacity:.999 让被测页面自成一层：否则页面里的毛玻璃会把屏幕圆角外面的黑边框也算进模糊，圆角内侧发黑 */
+#app{border:0;transform-origin:0 0;display:block;background:#fff;position:absolute;left:0;top:0;opacity:.999}
+#fold{position:absolute;top:0;bottom:0;left:50%;width:0;border-left:1px dashed rgba(255,60,60,.8);pointer-events:none;display:none}
+#fold.h{top:50%;bottom:auto;left:0;right:0;width:auto;height:0;border-left:0;border-top:1px dashed rgba(255,60,60,.8)}
+#cam{position:absolute;z-index:3;width:calc(12px*var(--s,1));height:calc(12px*var(--s,1));border-radius:50%;background:#000;pointer-events:none;display:none}
+#who{position:absolute;left:50%;transform:translateX(-50%);top:-34px;display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--ink2);font-weight:600;max-width:calc(100vw - 40px);overflow:hidden;text-overflow:ellipsis}#who b{color:var(--ink)}#who i{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.5px;padding:2px 8px;border-radius:999px;background:#1C1C1E;color:#fff}#who i.canary{background:#FFD60A;color:#1C1C1E}#who i.proto{background:#fff;color:#0A5AD6;outline:1.5px dashed #0A5AD6;outline-offset:-1.5px}#who i.ext{background:var(--line);color:var(--ink)}body.fullwin #who{display:none}
+#size{position:absolute;left:50%;transform:translateX(-50%);bottom:-26px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.corner{position:absolute;right:-12px;bottom:-12px;width:calc(46px*var(--s,1) + 12px);height:calc(46px*var(--s,1) + 12px);cursor:nwse-resize;touch-action:none}.corner i{position:absolute;inset:0;border-right:4px solid rgba(140,140,150,.95);border-bottom:4px solid rgba(140,140,150,.95);border-bottom-right-radius:calc(46px*var(--s,1) + 9px);-webkit-mask:conic-gradient(from 100deg at 0 0,#000 0 70deg,transparent 70deg);mask:conic-gradient(from 100deg at 0 0,#000 0 70deg,transparent 70deg);transition:border-color .15s}.corner:hover i,.corner.on i{border-color:var(--accent)}#size{bottom:-34px}
+/* 悬浮面板：都能拖 */
+/* 和套件同一套通透材质：填充 .16、模糊 20、饱和 190%、细亮边、柔和投影 */
+.pan{position:absolute;z-index:20;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(20px) saturate(190%);backdrop-filter:blur(20px) saturate(190%);border:0;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.14), inset 0 0 0 .5px rgba(255,255,255,.28), inset 0 .5px 0 rgba(255,255,255,.45);user-select:none;touch-action:none}
+@media (prefers-color-scheme:dark){.pan{background:rgba(58,58,62,.14)}}
+.pan .grip{height:30px;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;cursor:grab;color:var(--ink2);font-size:11px;font-weight:600}.pan .grip span{flex:1;white-space:nowrap}.pan .grip button{width:24px;height:24px;border:0;border-radius:8px;background:none;cursor:pointer;color:inherit;font-size:14px;line-height:1}.pan .grip button:hover{background:var(--line)}.pan.min{border-radius:999px}.pan.min .body{display:none}.pan.min .grip{padding:0 4px 0 12px}
+.pan .body{padding:2px 10px 10px}
+.pan h4{margin:6px 0 4px;font-size:11px;color:var(--ink2);font-weight:600}
+button,input{font:inherit;color:inherit}
+.chip{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.chip:hover{background:var(--line)}.chip[aria-pressed=true]{background:var(--accent);color:#fff}
+.chip small{opacity:.7;margin-left:6px;font-variant-numeric:tabular-nums}
+.rowb{display:flex;gap:6px;flex-wrap:wrap}
+.tool{border:1px solid var(--line);background:none;border-radius:10px;padding:6px 10px;cursor:pointer}.tool[aria-pressed=true]{background:var(--accent);color:#fff;border-color:transparent}
+#url{width:250px;border:1px solid var(--line);background:transparent;border-radius:10px;padding:6px 8px}
+#note{color:var(--ink2);max-width:270px;margin-top:6px}
+
+.dv{display:flex;align-items:center;gap:6px}.dv .chip{flex:1}
+.forms{display:flex;gap:4px;align-items:center;margin:2px 0 6px 6px;padding:3px;border-radius:999px;background:var(--line);width:max-content}
+.forms button{width:34px;height:28px;border:0;border-radius:999px;background:none;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.forms button svg{width:20px;height:20px;stroke:currentColor;fill:rgba(127,127,135,.35);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.forms button.rot svg{fill:none}.forms button[aria-pressed=true]{color:var(--accent)}.forms button[aria-pressed=true] svg{fill:rgba(10,132,255,.25)}
+.forms hr{width:1px;height:18px;border:0;background:var(--line);margin:0 2px}
+#stat{position:absolute;left:0;right:0;top:0;pointer-events:none;display:none;color:#fff;font-weight:600;text-shadow:0 0 6px rgba(0,0,0,.35);z-index:2}
+#stat b{position:absolute;left:0;width:calc((100% - 125px*var(--s,1))/2);text-align:center;font-size:calc(17px*var(--s,1));top:calc(21px*var(--s,1))}
+#stat span{position:absolute;right:0;width:calc((100% - 125px*var(--s,1))/2);top:calc(22px*var(--s,1));display:flex;justify-content:center;gap:calc(6px*var(--s,1))}
+#stat svg{height:calc(13px*var(--s,1));width:auto;fill:#fff}
+#home{position:absolute;left:50%;bottom:calc(8px*var(--s,1));width:calc(139px*var(--s,1));height:calc(5px*var(--s,1));margin-left:calc(-69.5px*var(--s,1));border-radius:9px;background:rgba(0,0,0,.75);pointer-events:none;display:none;z-index:2}
+#sys{position:absolute;top:0;bottom:0;right:0;pointer-events:none;display:none;color:#000;font-weight:700;text-align:center}
+#sys b{display:block;margin-top:calc(80px*var(--s,1));font-size:calc(15px*var(--s,1))}#sys svg{width:calc(30px*var(--s,1));height:calc(30px*var(--s,1));stroke:#000;fill:none;stroke-width:2.2;stroke-linecap:round;margin-top:calc(6px*var(--s,1))}
+/* Full Window：不模拟设备，被测页面铺满整个窗口；设备和工具面板照样浮着 */
+body.fullwin #dev{position:absolute;inset:0;width:auto!important;height:auto!important;padding:0!important;border-radius:0;box-shadow:none!important}
+body.fullwin #fr,body.fullwin #fold,body.fullwin #cam,body.fullwin #stat,body.fullwin #home,body.fullwin #sys,body.fullwin #corner,body.fullwin #size{display:none!important}
+body.fullwin #view{border-radius:0!important;background:#fff!important}
+body.fullwin #app{transform:none!important;width:100%!important;height:100%!important;left:0!important;top:0!important}
+</style>
+</head>
+<body>
+<div id="stage"><div id="dev"><div id="fr"><b></b><b></b><b></b><b></b><i id="fri"></i><i id="frj"></i></div><div id="view"><iframe id="app" title="被测页面" allow="fullscreen; picture-in-picture; autoplay; microphone; geolocation; clipboard-read; clipboard-write; web-share"></iframe><div id="fold"></div><div id="cam"></div><div id="stat"><b id="clock2">9:41</b><span><svg viewBox="0 0 18 13"><path d="M9 2.200c2.700 0 5.100 1 6.900 2.700l1.100-1.200C14.900 1.700 12.100.500 9 .500S3.100 1.700 1 3.700l1.100 1.200C3.900 3.200 6.300 2.200 9 2.200zm0 3.900c1.600 0 3 .6 4.100 1.600l1.100-1.200C12.800 5.200 11 4.400 9 4.400s-3.800.8-5.200 2.100l1.100 1.200C6 6.700 7.400 6.100 9 6.100zm0 3.800c-.9 0-1.700.4-2.300.9L9 13l2.300-2.200c-.6-.5-1.400-.9-2.300-.9z"/></svg><svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.500" fill="none" stroke="#fff" opacity=".5"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.500v4c.8-.3 1.500-1.100 1.500-2s-.7-1.700-1.500-2z" opacity=".5"/></svg></span></div><div id="home"></div><div id="sys"><b id="clock">9:41</b><svg viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0"/><circle cx="12" cy="18.5" r=".6"/></svg></div></div><div class="corner" id="corner" title="拖动调整窗口尺寸"><i></i></div><div id="size"></div><div id="who"></div></div></div>
+<div class="pan" id="p-dev" style="left:14px;top:14px"><div class="grip" title="拖动；双击收起"><span>设备</span><button aria-label="收起或展开" data-min>–</button></div><div class="body" id="devlist"></div></div>
+<div class="pan" id="p-tool" style="right:14px;top:14px"><div class="grip" title="拖动；双击收起"><span>工具</span><button aria-label="收起或展开" data-min>–</button></div><div class="body">
+  <h4>被测地址</h4><form id="f" class="rowb"><input id="url" list="pages" placeholder="/ 或 https://内网地址" aria-label="被测地址"><datalist id="pages"></datalist><button class="tool">打开</button></form>
+  <div class="rowb" style="margin-top:6px"><button class="tool" id="home0" title="装本站的首页（同源的 /）">本站</button><button class="tool" id="newwin" title="在新标签页直接打开被测地址">新标签打开</button></div>
+  <h4>显示</h4><div class="rowb"><button class="tool" id="fit" aria-pressed="true">匹配屏幕</button><button class="tool" id="one">真实尺寸</button><button class="tool" id="recal">重置校准</button><button class="tool" id="rel">刷新</button></div>
+  <h4>浏览方式</h4><div class="rowb" id="bmode"><button class="tool" id="bmode0" title="装成 PWA（全屏）：可用区按屏幕尺寸（没有模拟器实测的会标「未实测」）">安装版（PWA）</button><button class="tool" id="bmode1" title="在 Safari 里打开：可用区按模拟器实测扣掉状态栏和 Safari 的地址栏 / 工具栏">Safari 内</button></div>
+  <h4 id="hcol">系统侧边列</h4><div class="rowb" id="bcol"><button class="tool" id="bcol0" aria-pressed="true" title="现状：网页只拿到左边，右边一列归系统">只用左边（现状）</button><button class="tool" id="bcol1" title="内容能显示在右列，但真机上点不到">画进右列（点不到）</button></div>
+  <h4>标记</h4><div class="rowb"><button class="tool" id="bfold" aria-pressed="false">折痕</button><button class="tool" id="bcam" aria-pressed="false">摄像头</button></div>
+  <div id="cal" hidden><h4>校准真实尺寸</h4><div style="color:var(--ink2);max-width:270px">拿一张银行卡贴在屏幕上，拖滑块让下面这条蓝线和卡的长边一样宽（85.6 毫米）。</div><div id="calbar" style="height:10px;background:var(--accent);border-radius:5px;margin:8px 0"></div><input id="calr" type="range" min="200" max="600" step="1" style="width:270px" aria-label="校准"><div class="rowb" style="margin-top:6px"><button class="tool" id="calok">好了</button><span id="calv" style="align-self:center;color:var(--ink2)"></span></div></div>
+  <div id="note"></div>
+</div></div>
+<script>
+/* 设备清单。尺寸是 CSS 点（竖向）；ppi 是每英寸多少个 CSS 点。forms 是形态；rail 是系统占掉的侧边列宽度。
+   来源写在 src 里；带「待核实」「假设」的不要当验收依据。 */
+var I={rot:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="9" height="9" rx="2"/><path d="M5 12V8a3 3 0 0 1 3-3h1M7 3l2 2-2 2M19 12v4a3 3 0 0 1-3 3h-1M17 21l-2-2 2-2"/></svg>',
+ closed:'<svg viewBox="0 0 24 24"><path d="M8 4h6a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg>',
+ half:'<svg viewBox="0 0 24 24"><path d="M4 6c3-1 5-1 8 0 3-1 5-1 8 0v12c-3-1-5-1-8 0-3-1-5-1-8 0z"/><path d="M12 6v12"/></svg>',
+ open:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/></svg>',
+ /* Galaxy Z Fold：合上是又窄又高的一条（左侧是转轴），展开接近正方、中间一道竖折痕 */
+ fold_closed:'<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1.6"/><path d="M8 3v18"/><circle cx="13" cy="5.6" r=".9" fill="currentColor" stroke="none"/></svg>',
+ fold_half:'<svg viewBox="0 0 24 24"><path d="M3 6.2 12 5l9 1.200v12.600L12 20l-9-1.200z"/><path d="M12 5v15"/><circle cx="17.6" cy="7.600" r=".9" fill="currentColor" stroke="none"/></svg>',
+ fold_open:'<svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="1.6"/><path d="M11.300 4.500h1.400M11.300 19.500h1.400" stroke-width="2.600"/><circle cx="17.600" cy="7" r=".9" fill="currentColor" stroke="none"/></svg>'};
+var DEV=[
+ {id:"duo",n:"iPhone Duo",ppi:153.3,forms:[
+   {id:"closed",t:"合上（外屏）",w:466,h:678,r:[8,59,59,8],cam:[417,45,39],rail:[84,84],saf:{p:[0,84,98,0],l:null,src:"模拟器实测（iOS 27.2 Safari，竖向）：screen 466×678，网页 382×580——右侧 84 是系统 / Safari 的按钮列，底部 98 是 Safari 地址栏"},pwaReal:1,safe:[[0,0,34,0],null],pwa:"真机实测（device layout note,2026-11-14，竖向 standalone）：screen 466×678，网页布局视口 382×678——右侧 84 列可以溢出绘制（照片、视频画面、背景铺进去）但不可交互；env(safe-area-inset) 上 0 右 0 下 34 左 0（底部横条）。横向未实测",src:"模拟器设备文件：1398×2034 @3x，460 ppi，圆角左 8 右 59。右侧 84 点是系统那一列（时间、信号、摄像头），模拟器实测：竖向网页 382×678，横向 594×466。摄像头按模拟器量：圆心 (417,45)，直径约 39"},
+   {id:"half",t:"半开（书本，内屏中间有折痕）",w:951,h:669,r:[55,55,55,55],fold:1,forceFold:1,rail:[60,0],saf:{p:null,l:null,src:"Duo 内屏的 Safari 未实测（模拟器折叠态黑屏，展开需在界面里操作）"},src:"模拟器实测：内屏自然方向是横的，951×669，右侧 60 点归系统，网页 891×669；转成竖向是 669×951，状态栏在顶部，没有侧边列。设备文件 2007×2853 @3x，圆角 55"},
+   {id:"open",t:"展开（内屏）",w:951,h:669,r:[55,55,55,55],fold:1,rail:[60,0],saf:{p:null,l:null,src:"Duo 内屏的 Safari 未实测（模拟器折叠态黑屏，展开需在界面里操作）"},src:"模拟器实测：和半开同一块屏，951×669，右侧 60 点归系统，网页 891×669；竖向 669×951 无侧边列。设备文件 2007×2853 @3x，圆角 55"}]},
+ {id:"i17",n:"iPhone 17 Pro",ppi:153,forms:[{id:"x",w:402,h:874,r:[62,62,62,62],cam:[201,32,37,125],safe:[[62,0,34,0],[0,62,21,62]],fr:15,ring:2,saf:{p:[62,0,98,0],l:null,src:"模拟器实测（iOS 27.2 Safari，竖向）：screen 402×874，网页 402×714，合计占用 160；按上 62（状态栏，等于灵动岛的安全区）＋下 98（Safari 底栏）分配"},src:"1206×2622 @3x，460 ppi。黑药丸（灵动岛）约 125×37，顶边留 14"}]},
+ {id:"ipp",n:"iPad Pro 13 英寸 (M4)",ppi:132,forms:[{id:"x",w:1032,h:1376,saf:{p:[86,0,0,0],l:null,src:"模拟器实测（M5 代替 M4，iOS 27.2 Safari，竖向）：screen 1032×1376，网页 1032×1290，上 86 是状态栏＋Safari 顶栏"},src:"2064×2752 @2x，264 ppi。多窗口任意尺寸拖右下角"}]},
+ {id:"ipm",n:"iPad mini",ppi:163,forms:[{id:"x",w:744,h:1133,saf:{p:[86,0,0,0],l:null,src:"模拟器实测（iPad mini A17 Pro，iOS 27.2 Safari，竖向）：screen 744×1133，网页 744×1047，上 86 是状态栏＋Safari 顶栏"},src:"1488×2266 @2x，326 ppi"}]},
+ {id:"fold",n:"Galaxy Z Fold 8",ppi:165,forms:[
+   {id:"closed",t:"合上（外屏）",w:555,h:877,r:[7,7,7,7],fr:5,rc:1,hinge:1,cam:[277,30,18],ins:[[50,0,0,0],[15,47,16,0]],src:"真机实测（安装版 PWA，2026-11-12）：外屏 555×877，网页竖向 554×827、横向 830×524，系统栏不上报安全区。竖向时系统栏和摄像头都在顶部 50 点里，网页画不进去（真机截图确认，底部手势条浮在网页上不占高度）；横向右侧 47 点固定黑边、上下 31 点平分（网页上下居中，设备尺寸确认）；圆角、摄像头位置（按官方产品图）和每英寸点数是估的"},
+   {id:"half",t:"半开（书本，内屏中间有折痕）",w:1088,h:822,r:[7,7,7,7],fr:5,rc:1,fold:1,forceFold:1,cam:[826,27,22],ins:[[48,0,0,0],[39,0,0,0]],src:"和展开同一块屏。真机实测：内屏自然方向是横的 1088×822，网页 1088×774；竖向 822×1088，网页 821×1049。系统栏按外屏的规律全放在顶部（估）、圆角、摄像头位置（按官方产品图）是估的"},
+   {id:"open",t:"展开（内屏）",w:1088,h:822,r:[7,7,7,7],fr:5,rc:1,fold:1,cam:[826,27,22],ins:[[48,0,0,0],[39,0,0,0]],src:"真机实测（安装版 PWA，2026-11-12）：内屏自然方向是横的 1088×822，网页 1088×774；竖向 822×1088，网页 821×1049。系统栏按外屏的规律全放在顶部（估）、圆角、摄像头位置（按官方产品图）和每英寸点数是估的"}]}
+];
+var $=function(id){return document.getElementById(id)},dev=$("dev"),view=$("view"),app=$("app"),
+ st={d:"duo",f:"closed",land:false,fit:true,w:0,h:0,fold:false,cam:true,col:false,url:"/",host:0,recent:[],mode:"pwa"};
+try{var sv=JSON.parse(localStorage.getItem("nview-st1")||"{}");for(var k in sv)st[k]=sv[k]}catch(e){}
+/* 地址里带 ?u=页面 时直接打开那一页 */
+try{var u1=new URLSearchParams(location.search).get("u");if(u1)st.url=u1}catch(e){}   /* ?u=地址（相对本站或完整的 http(s) 地址） */
+function save(){try{localStorage.setItem("nview-st1",JSON.stringify(st))}catch(e){}}
+function cur(){var D=DEV.filter(function(x){return x.id===st.d})[0]||DEV[0],F=D.forms.filter(function(x){return x.id===st.f})[0]||D.forms[0];return{D:D,F:F,w:st.land?F.h:F.w,h:st.land?F.w:F.h}}
+function list(){var c=cur(),h="";DEV.forEach(function(D){var on=D.id===c.D.id;
+  h+='<div class="dv"><button class="chip" data-d="'+D.id+'" aria-pressed="'+(on&&!st.free&&!st.full)+'">'+D.n+"</button></div>";
+  /* 选中的设备才展开一行：横竖切换（全局，换设备保持）＋这台设备的形态 */
+  if(on&&!st.full){h+='<div class="forms"><button class="rot" data-rot="1" title="横竖切换" aria-label="横竖切换" aria-pressed="'+!!st.land+'">'+I.rot+"</button>";
+   if(D.forms.length>1){h+="<hr>";D.forms.forEach(function(F){h+='<button data-d="'+D.id+'" data-f="'+F.id+'" title="'+F.t+'" aria-label="'+F.t+'" aria-pressed="'+(F.id===c.F.id&&!st.free)+'">'+(I[D.id+"_"+F.id]||I[F.id])+"</button>"})}
+   h+="</div>"}});
+ h+='<div class="dv"><button class="chip" data-full="1" aria-pressed="'+!!st.full+'">Full Window</button></div>';
+ $("devlist").innerHTML=h}
+var lastSrc="";
+/* 圆角裁切路径：标准圆弧，半径就是设备文件里的数（左上、右上、右下、左下）。
+   试过超椭圆的「连续曲率」，角会显得更方，整台设备的轮廓就不对了，所以不用。 */
+function sq(w,h,r){var m=Math.min(w,h)/2,a=Math.min(r[0],m),b=Math.min(r[1],m),c=Math.min(r[2],m),d=Math.min(r[3],m),f=function(v){return v.toFixed(2)};
+ return'path("M'+f(a)+' 0H'+f(w-b)+'A'+f(b)+' '+f(b)+' 0 0 1 '+f(w)+' '+f(b)+'V'+f(h-c)+'A'+f(c)+' '+f(c)+' 0 0 1 '+f(w-c)+' '+f(h)+'H'+f(d)+'A'+f(d)+' '+f(d)+' 0 0 1 0 '+f(h-d)+'V'+f(a)+'A'+f(a)+' '+f(a)+' 0 0 1 '+f(a)+' 0Z")'}
+function layout(){
+  document.body.classList.toggle("fullwin",!!st.full);
+  if(st.full){var u0=url(0,false,null);if(u0!==lastSrc){lastSrc=u0;load(u0)}app.dataset.q="0,0,0,0";list();save();return}
+  var c=cur(),D=c.D,F=c.F;if(!st.w){st.w=c.w;st.h=c.h}
+  var w=st.w,h=st.h;st.free=(w!==c.w||h!==c.h);
+  var pad=120,s=st.fit?Math.min(1,(innerWidth-pad)/(w+20),(innerHeight-pad)/(h+20)):(st.host?st.host/D.ppi:1);
+  /* 圆角按设备文件里的数值画（左上、右上、右下、左下）。Duo 外屏是 D 字形：转轴一侧 8，另一侧 59。
+     横向按顺时针转 90°（侧边列仍在右、摄像头到右下、转轴朝上）。尺寸被拖动后恢复四角同样的圆角。 */
+  var q=(!st.free&&F.r)?F.r.slice():[46,46,46,46];if(st.land&&!st.free&&F.r)q=[q[3],q[0],q[1],q[2]];
+  var fr=(!st.free&&F.fr)||10,ins0=(!st.free&&F.ins),hg=(!st.free&&F.hinge)?14*s:0;$("fri").style.clipPath=sq((w+2*fr)*s,(h+2*fr)*s,q.map(function(v){return (v+fr)*s}));
+  var ring=(!st.free&&F.ring)||0,fj=$("frj"),bs=$("fr").querySelectorAll("b");fj.style.display=ring?"block":"none";$("fri").style.background=ring?"#2e2e31":"";
+  if(ring){fj.style.inset=ring*s+"px";fj.style.clipPath=sq((w+2*fr-2*ring)*s,(h+2*fr-2*ring)*s,q.map(function(v){return (v+fr-ring)*s}))}
+  /* 侧键：按竖向机身的比例摆，横向时顺时针转过去 */
+  var K=ring?[[0,.205,.036],[0,.285,.068],[0,.37,.068],[1,.315,.11]]:[];[].forEach.call(bs,function(b,i){var k=K[i];b.style.display=k?"block":"none";if(!k)return;var Hh=(h+2*fr)*s,Ww=(w+2*fr)*s,t=3.5*s;
+   if(!st.land){b.style.cssText="display:block;width:"+t+"px;height:"+k[2]*Hh+"px;top:"+k[1]*Hh+"px;"+(k[0]?"right:"+(-t*.7)+"px":"left:"+(-t*.7)+"px")}
+   else{b.style.cssText="display:block;height:"+t+"px;width:"+k[2]*Ww+"px;right:"+k[1]*Ww+"px;"+(k[0]?"bottom:"+(-t*.7)+"px":"top:"+(-t*.7)+"px")}});
+  /* 合上的 Fold：转轴一侧多一条机身（竖向在左，顺时针转到横向后在上） */
+  dev.style.boxShadow=hg?(st.land?"0 -"+hg+"px 0 #8f8a9c":"-"+hg+"px 0 0 #8f8a9c"):"none";/* 屏幕只用 border-radius 裁，不用 clip-path：clip-path 会让里面页面的渐变模糊失效（整块糊、下端一刀切），四角还会发黑 */
+  view.style.clipPath="none";view.style.borderRadius=q.map(function(v){return v*s+"px"}).join(" ");
+  /* 被测页面自己也按同样的圆角裁一次（它是缩放过的，光靠外层裁，四角会发虚、漏边） */
+  app.dataset.q=(ins0?[0,0,0,0]:q).join(",");
+  dev.style.setProperty("--s",s);dev.style.padding=fr*s+"px";dev.style.width=(w*s+2*fr*s)+"px";dev.style.height=(h*s+2*fr*s)+"px";
+  app.style.transform="scale("+s+")";
+  var SM=st.mode==="safari"&&!st.free&&!st.full,SB=SM&&F.saf?(st.land?F.saf.l:F.saf.p):null,MN=SM?(SB?"Safari 内（实测）":"Safari 内（未实测，按安装版显示）"):(st.free||st.full?"":(F.ins||F.pwaReal)?"安装版（PWA，真机实测）":"安装版（PWA，未实测：按屏幕尺寸）");
+  var rail=(!st.free&&F.rail&&!SB)?F.rail[st.land?1:0]:0,sys=$("sys"),np=false,left=rail&&(!st.col||np);$("bcol1").disabled=!!np;$("bcol1").title="内容能显示在右列，但真机上点不到";   /* Duo 外屏 PWA：右列可画不可点（device layout note），「画进右列」可用 */sys.style.display=rail?"block":"none";sys.style.width=(rail*s)+"px";sys.style.background=left?"#fff":"none";
+  var ins=SB?SB.slice():(!st.free&&F.ins)?F.ins[st.land?1:0]:[0,0,0,0];
+  app.style.width=((left?w-rail:w)-ins[1]-ins[3])+"px";app.style.height=(h-ins[0]-ins[2])+"px";app.style.left=ins[3]*s+"px";view.style.background=SB?"repeating-linear-gradient(45deg,#d6d6db 0 6px,#cdcdd3 6px 12px)":(ins[0]+ins[1]+ins[2]+ins[3])?"#000":"#fff";$("bmode0").setAttribute("aria-pressed",st.mode!=="safari");$("bmode1").setAttribute("aria-pressed",st.mode==="safari");app.style.top=ins[0]*s+"px";$("bcol").hidden=$("hcol").hidden=!rail;$("bcol0").setAttribute("aria-pressed",!st.col);$("bcol1").setAttribute("aria-pressed",!!st.col);
+  var t=new Date();$("clock").textContent=t.getHours()+":"+("0"+t.getMinutes()).slice(-2);
+  $("size").textContent=w+" × "+h+" 点　"+(st.fit?"匹配屏幕 ":"真实尺寸 ")+Math.round(s*100)+"%　"+(st.free?"自由尺寸":D.n+(F.t?" "+F.t:"")+(w>h?" 横向":" 竖向"))+(MN?"　"+MN:"")+((ins[0]+ins[1]+ins[2]+ins[3])?"　网页 "+(w-ins[1]-ins[3])+" × "+(h-ins[0]-ins[2])+(SB?"（斜纹是状态栏 / Safari 栏）":"（黑边是系统栏）"):"")+(rail?"　网页 "+(w-rail)+" × "+h+"，系统列 "+rail+(st.col?"（画进去，仅显示）":"（留白）"):"");
+  var f=$("fold"),showFold=!st.free&&F.fold&&(st.fold||F.forceFold);f.style.display=showFold?"block":"none";f.className=st.land?"h":"";
+  var cm=$("cam"),C=(!st.free&&F.cam)||null;cm.style.display=st.cam&&C?"block":"none";
+  if(C){var cx=st.land?(F.h-C[1]):C[0],cy=st.land?C[0]:C[1],cw=C[3]||C[2],ch=C[2];if(st.land){var t2=cw;cw=ch;ch=t2}cm.style.width=cw*s+"px";cm.style.height=ch*s+"px";cm.style.borderRadius=Math.min(cw,ch)*s+"px";cm.style.left=(cx-cw/2)*s+"px";cm.style.top=(cy-ch/2)*s+"px";cm.style.right="auto";cm.style.bottom="auto"}
+  $("bfold").setAttribute("aria-pressed",st.fold);$("bcam").setAttribute("aria-pressed",st.cam);$("fit").setAttribute("aria-pressed",st.fit);$("one").setAttribute("aria-pressed",!st.fit);
+  $("note").textContent="尺寸来源："+F.src+(SM?"。Safari 内："+(F.saf?F.saf.src:"未实测")+(st.land&&SB===null&&F.saf&&F.saf.p?"（横向未实测）":""):"。安装版（PWA）："+(F.pwa||"未实测，按屏幕尺寸与已知的系统列 / 栏"))+"。拖设备右下角连续调整窗口尺寸。「真实尺寸」按设备和这台显示器的像素密度换算，让控件和真机一样大。外壳只模拟窗口大小，不模拟键盘和真实触摸；最终验收仍以模拟器或真机为准。";
+  var sf=(!st.free&&F.safe&&!SB)?F.safe[st.land?1:0]:null;   /* Safari 内实测安全区都是 0（状态栏、地址栏占掉的部分已经扣在斜纹里） */$("stat").style.display=(sf&&sf[0])?"block":"none";$("home").style.display=sf?"block":"none";$("clock2").textContent=$("clock").textContent;
+  var aq=app.dataset.q.split(",");if(left){aq[1]=0;aq[2]=0}
+  var src=url(rail,left,sf);if(src!==lastSrc){lastSrc=src;load(src)}
+  list();save();
+}
+/* 有系统侧边列的形态：默认「只用左边」，被测页面窗口就是网页实得的宽度，右边留白（带 ?dqsys=1）。
+   「画进右列」把窗口放到整屏宽并带 ?dqgap=宽度，只用来看画面；真机上那一列点不到。 */
+/* 被测页面会把自己当前的界面地址（# 后面那段）告诉外壳；外壳重新载入它时带回去，这样刷新、换设备都留在原来的界面。
+   每次载入加一个时间戳参数：只有 # 不同的话浏览器不会真的重新载入。 */
+function load(u){app.src=u+(u.indexOf("?")<0?"?":"&")+"dqt="+Date.now()+(st.route&&st.routeFor===st.url?st.route:"")}
+addEventListener("message",function(e){if(e.source!==app.contentWindow||!e.data)return;var A=e.data.dqApp;if(A&&typeof A==="object"&&typeof A.name==="string"){var o=APPI;if(!o||o.name!==A.name||o.tag!==A.tag||o.ver!==A.ver)who({name:A.name,ch:typeof A.ch==="string"?A.ch:"",tag:typeof A.tag==="string"?A.tag:"",ver:typeof A.ver==="string"?A.ver:""})}if(typeof e.data.dqRoute!=="string")return;st.route=e.data.dqRoute;st.routeFor=st.url;save()});
+function url(rail,left,sf){var u=st.url||"/",q=[];if(rail)q.push(left?"dqsys=1":"dqgap="+rail);
+  /* 外壳没法替被测页面设置真正的安全区，所以用 ?dqsafe=上,右,下,左 告诉它；套件里的页面会照这个数让开状态条和底部横条 */
+  if(sf)q.push("dqsafe="+sf.join(","));var c0=cur();if(c0.F.rc&&!st.free&&!st.full)q.push("dqrail=1");   /* Fold 8：告诉被测页面这台设备用控件右置 */return q.length?u+(u.indexOf("?")<0?"?":"&")+q.join("&"):u}
+function pick(d,f){var D=DEV.filter(function(x){return x.id===d})[0];st.f=f||((st.d===d&&D.forms.some(function(x){return x.id===st.f}))?st.f:D.forms[0].id);st.d=d;var c=cur();st.w=c.w;st.h=c.h;layout()}
+$("devlist").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.full){st.full=!st.full;layout();return}
+  st.full=false;
+  if(b.dataset.rot){st.land=!st.land;var c=cur();st.w=c.w;st.h=c.h;layout();return}
+  if(b.dataset.f){st.d=b.dataset.d;st.f=b.dataset.f;var c2=cur();st.w=c2.w;st.h=c2.h;layout();return}
+  if(b.dataset.d)pick(b.dataset.d)});
+function go(u){u=(u||"").trim()||"/";st.url=u;$("url").value=u;st.recent=[u].concat((st.recent||[]).filter(function(x){return x!==u})).slice(0,8);recent();who(null);layout()}
+function recent(){$("pages").innerHTML=["/"].concat(st.recent||[]).filter(function(x,i,a){return a.indexOf(x)===i}).map(function(x){var o=document.createElement("option");o.value=x;return o.outerHTML}).join("")}
+$("home0").onclick=function(){go("/")};$("newwin").onclick=function(){open(new URL(st.url||"/",location.href).href,"_blank","noopener")};
+/* 外壳上方显示当前装的是哪个项目的哪个通道：
+   ① 被测页面自己报（NWEB 及以后的 NWEB 项目经 postMessage 发 {dqApp:{name, ch, tag, ver}}）；
+   ② 同源页面没报：读它的 <title>（PWA 主屏幕名 apple-mobile-web-app-title 优先）；③ 跨源：只显示主机名。 */
+var APPI=null;
+function who(a){var el=$("who"),u;try{u=new URL(st.url||"/",location.href)}catch(e){u=null}var host=u?(u.origin===location.origin?"本站 "+location.host:u.host):st.url;
+ if(a===null){APPI=null}else if(a)APPI=a;var h="";
+ if(APPI&&APPI.name){h="<b>"+esc(APPI.name)+"</b>"+(APPI.tag?'<i class="'+esc(APPI.ch||"")+'">'+esc(String(APPI.tag).toUpperCase())+"</i>":"")+(APPI.ver?"<span>"+esc(APPI.ver)+"</span>":"")+"<span>· "+esc(host)+"</span>"}
+ else h='<i class="ext">外部</i><span>'+esc(host)+"</span>";
+ el.innerHTML=h;document.title="NView — "+(APPI&&APPI.name?APPI.name+(APPI.tag?" "+APPI.tag:""):host)}
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+/* 同源地址却读不到框里的文档：多半是对方用 X-Frame-Options / CSP frame-ancestors 禁止了被嵌入，给一句说明 */
+function blocked(){var el=$("who");el.innerHTML='<i class="ext">打不开</i><span>'+esc(st.url)+" 不允许被嵌入（X-Frame-Options / frame-ancestors），需要该站放行</span>"}
+app.addEventListener("load",function(){var same=false;try{same=new URL(st.url||"/",location.href).origin===location.origin}catch(e){}
+ if(same){var ok=false;try{var d0=app.contentDocument;ok=!!(d0&&d0.location&&d0.location.href!=="about:blank"&&d0.documentElement&&d0.documentElement.innerHTML.length>200)}catch(e){}if(!ok){blocked();return}}
+ setTimeout(function(){if(APPI)return;try{var d=app.contentDocument;if(!d)return;var m=d.querySelector('meta[name="apple-mobile-web-app-title"]'),n=(m&&m.content)||d.title;if(n)who({name:n})}catch(e){}},1500)});   /* 先等被测页面自己报（启动完会发 dqApp），1.5 秒没报再读标题 */
+$("fit").onclick=function(){st.fit=true;layout()};
+function calShow(){var px=st.host?st.host*85.6/25.4:323;$("calr").value=Math.round(px);calUpd();$("cal").hidden=false}
+function calUpd(){var px=+$("calr").value;$("calbar").style.width=px+"px";$("calv").textContent="这台显示器每英寸 "+Math.round(px*25.4/85.6)+" 像素"}
+$("calr").addEventListener("input",calUpd);
+$("calok").onclick=function(){st.host=+$("calr").value*25.4/85.6;$("cal").hidden=true;st.fit=false;layout()};
+$("one").onclick=function(){if(!st.host){calShow();return}st.fit=false;layout()};
+$("recal").onclick=function(){st.host=0;st.fit=true;layout();calShow()};
+$("rel").onclick=function(){lastSrc="";layout()};
+$("bmode0").onclick=function(){st.mode="pwa";layout()};$("bmode1").onclick=function(){st.mode="safari";layout()};
+$("bcol0").onclick=function(){st.col=false;layout()};$("bcol1").onclick=function(){st.col=true;layout()};
+$("bfold").onclick=function(){st.fold=!st.fold;layout()};$("bcam").onclick=function(){st.cam=!st.cam;layout()};
+$("f").addEventListener("submit",function(e){e.preventDefault();go($("url").value)});
+addEventListener("resize",layout);
+/* 拖动面板；点「–」或双击标题收成一个小胶囊 */
+[].forEach.call(document.querySelectorAll(".pan"),function(p){var g=p.querySelector(".grip"),sx,sy,ox,oy,mb=p.querySelector("[data-min]");
+  function setMin(v){p.classList.toggle("min",v);mb.textContent=v?"+":"–";try{localStorage.setItem("dq-min-"+p.id,v?"1":"")}catch(e){}}
+  try{setMin(localStorage.getItem("dq-min-"+p.id)==="1")}catch(e){}
+  mb.addEventListener("click",function(e){e.stopPropagation();setMin(!p.classList.contains("min"))});mb.addEventListener("pointerdown",function(e){e.stopPropagation()});g.addEventListener("dblclick",function(){setMin(!p.classList.contains("min"))});
+  try{var pos=JSON.parse(localStorage.getItem("dq-pos-"+p.id)||"null");if(pos){p.style.left=pos.x+"px";p.style.top=pos.y+"px";p.style.right="auto"}}catch(e){}
+  g.addEventListener("pointerdown",function(e){var r=p.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;g.setPointerCapture(e.pointerId);
+    function mv(ev){var x=Math.max(0,Math.min(innerWidth-60,ox+ev.clientX-sx)),y=Math.max(0,Math.min(innerHeight-30,oy+ev.clientY-sy));p.style.left=x+"px";p.style.top=y+"px";p.style.right="auto"}
+    function up(){g.removeEventListener("pointermove",mv);g.removeEventListener("pointerup",up);var r2=p.getBoundingClientRect();try{localStorage.setItem("dq-pos-"+p.id,JSON.stringify({x:r2.left,y:r2.top}))}catch(e){}}
+    g.addEventListener("pointermove",mv);g.addEventListener("pointerup",up)})});
+
+/* 自由尺寸：像 iPad 窗口那样拖右下角 */
+(function(){var c=$("corner");c.addEventListener("pointerdown",function(e){e.preventDefault();var s0=parseFloat(getComputedStyle(dev).getPropertyValue("--s"))||1,sx=e.clientX,sy=e.clientY,w0=st.w,h0=st.h;c.setPointerCapture(e.pointerId);c.classList.add("on");app.style.pointerEvents="none";dev.style.transition="none";
+  function mv(ev){st.w=Math.max(280,Math.round(w0+(ev.clientX-sx)*2/s0));st.h=Math.max(280,Math.round(h0+(ev.clientY-sy)*2/s0));layout()}
+  function up(){c.removeEventListener("pointermove",mv);c.removeEventListener("pointerup",up);c.removeEventListener("pointercancel",up);c.classList.remove("on");app.style.pointerEvents="";dev.style.transition=""}
+  c.addEventListener("pointermove",mv);c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up)})})();
+
+$("url").value=st.url||"/";recent();who(null);layout();
+try{if("serviceWorker" in navigator&&window.isSecureContext!==false)navigator.serviceWorker.register("sw.js",{scope:"./"}).then(null,function(){})}catch(e){}
+</script>
+</body>
+</html>

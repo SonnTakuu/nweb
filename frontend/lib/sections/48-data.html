@@ -1,0 +1,142 @@
+<section class="lib-sec" data-g="4" data-title="数据展示">
+<h2>数据展示</h2><p class="lead">把数字讲清楚：最重要的数字放最大，旁边写它比上次多了还是少了；一串属性用键值对，一堆数字用表格。</p>
+
+<article class="demo"><h3>统计卡</h3><p class="note">大数字加涨跌。涨跌的颜色看好坏而不是看方向：收入涨是绿的，支出涨是红的。切换时间范围，数字会滚到新值。</p>
+<div class="stage col" data-dq="da-stat"><div class="dq-da-w"><div class="dq-da-top"><b>11 月账本</b><div class="seg" role="group" aria-label="时间范围"><button aria-pressed="false" data-r="0">本周</button><button aria-pressed="true" data-r="1">本月</button><button aria-pressed="false" data-r="2">今年</button></div></div><div class="dq-da-cards"></div></div></div></article>
+
+<article class="demo"><h3>键值对信息表</h3><p class="note">像照片信息卡：左边灰字是名称，右边是值，一行一项。压在照片上时整张卡是玻璃。左右按钮换一张看。</p>
+<div class="stage photo tall" data-dq="da-kv"><div class="glass dq-da-info"><div class="dq-da-ih"><i data-th></i><div><b data-fn></b><small data-dt></small></div></div><dl class="dq-da-dl"></dl>
+<div class="dq-da-nv"><button class="glass round press" data-d="-1" aria-label="上一张">{{i:chevron-left}}</button><span data-pg></span><button class="glass round press" data-d="1" aria-label="下一张">{{i:chevron-right}}</button></div></div></div></article>
+
+<article class="demo"><h3>简单表格</h3><p class="note">数字列右对齐、等宽数字，方便上下比较。点表头按这一列排序，再点一次倒过来。窄屏时表格自己横向滑动。</p>
+<div class="stage col" data-dq="da-tbl"><div class="dq-da-tw"><table class="dq-da-t"><thead><tr><th scope="col"><button data-c="0">月份</button></th><th scope="col"><button data-c="1">收入</button></th><th scope="col"><button data-c="2">支出</button></th><th scope="col"><button data-c="3">结余</button></th></tr></thead><tbody></tbody><tfoot></tfoot></table></div></div></article>
+
+<article class="demo"><h3>时间线</h3><p class="note">按时间从新到旧排，左边一条竖线串起圆点，最新那条用强调色。点「显示更早」接着往下加。</p>
+<div class="stage col" data-dq="da-tl"><div class="dq-da-w"><ol class="dq-da-tl"></ol><button class="dq-da-lk" data-more>{{i:chevron-down}}显示更早</button></div></div></article>
+
+<article class="demo"><h3>标签云</h3><p class="note">用得越多的标签字越大。点标签选中，可以多选，下面实时显示命中的照片数。</p>
+<div class="stage col" data-dq="da-tag"><div class="dq-da-w"><div class="dq-da-cloud" role="group" aria-label="标签"></div><p class="dq-da-sum"><span data-s>点标签筛选照片</span><button class="dq-da-lk dq-da-clr" data-clr hidden>清除</button></p></div></div></article>
+
+<article class="demo"><h3>存储占用条</h3><p class="note">一根条按比例分段，下面是图例。点图例高亮对应的一段并显示明细；「清理缓存」会把「其他」那段缩小。</p>
+<div class="stage col" data-dq="da-sto"><div class="dq-da-w"><div class="dq-da-sh"><b data-used></b><small>共 256 GB</small></div><div class="dq-da-bar" role="img"></div><div class="dq-da-lg"></div><p class="dq-da-det" data-det>点上面的分类看明细</p><button class="dq-da-btn" data-clean>{{i:sparkles}}清理缓存</button></div></div></article>
+
+<style>
+.dq-da-w{width:100%;max-width:520px;margin:0 auto}
+.dq-da-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.dq-da-top b{font-size:20px}
+.dq-da-top .seg button{min-height:32px}
+.dq-da-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.dq-da-card{background:var(--page);border-radius:20px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.dq-da-card small{display:block;font-size:13px;color:var(--ink2);font-weight:600}
+.dq-da-card b{display:block;font-size:28px;font-weight:700;letter-spacing:-.01em;margin:4px 0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dq-da-card b sup{font-size:15px;font-weight:600;vertical-align:6px;margin-right:2px}
+.dq-da-ch{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:600;padding:2px 8px 2px 6px;border-radius:10px}
+.dq-da-ch .ic{width:15px;height:15px;stroke-width:2.4}
+.dq-da-ch.good{color:#248a3d;background:rgba(52,199,89,.14)}.dq-da-ch.bad{color:#d70015;background:rgba(255,59,48,.12)}
+@media (prefers-color-scheme:dark){.dq-da-ch.good{color:#30d158}.dq-da-ch.bad{color:#ff6961}}
+.dq-da-card em{font-style:normal;font-size:12px;color:var(--ink2);margin-left:6px}
+.dq-da-info{width:100%;max-width:360px;border-radius:28px;padding:16px}
+.dq-da-ih{display:flex;align-items:center;gap:12px;margin-bottom:10px}.dq-da-ih i{width:56px;height:56px;border-radius:12px;flex:none;box-shadow:0 0 0 .5px rgba(0,0,0,.1)}.dq-da-ih b{display:block;font-size:17px}.dq-da-ih small{font-size:13px;opacity:.7}
+.dq-da-dl{margin:0;display:grid;grid-template-columns:auto 1fr;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.22)}
+.glass.on-dark .dq-da-dl{background:rgba(0,0,0,.14)}
+.dq-da-dl dt,.dq-da-dl dd{margin:0;padding:11px 14px;font-size:15px;min-height:44px;display:flex;align-items:center}
+.dq-da-dl dt{opacity:.65;padding-right:6px;white-space:nowrap}.dq-da-dl dd{justify-content:flex-end;text-align:right;font-weight:500;font-variant-numeric:tabular-nums;word-break:break-all}
+.dq-da-dl dt:not(:first-of-type),.dq-da-dl dt:not(:first-of-type)+dd{box-shadow:inset 0 .5px 0 rgba(255,255,255,.35)}
+.dq-da-nv{display:flex;align-items:center;justify-content:space-between;margin-top:12px}.dq-da-nv span{font-size:13px;opacity:.7}
+.dq-da-tw{width:100%;overflow-x:auto;border-radius:18px;background:var(--page);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.dq-da-t{width:100%;min-width:400px;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.dq-da-t th{padding:0;text-align:right;font-size:13px;color:var(--ink2);border-bottom:.5px solid rgba(120,120,128,.3)}.dq-da-t th:first-child,.dq-da-t td:first-child{text-align:left}
+.dq-da-t th button{display:inline-flex;align-items:center;gap:3px;height:44px;padding:0 14px;font-weight:600;color:inherit}
+.dq-da-t th button:after{content:"";width:0;height:0;border:4px solid transparent;opacity:0;transition:transform .2s}
+.dq-da-t th[aria-sort] button{color:var(--accent)}
+.dq-da-t th[aria-sort=ascending] button:after{border-bottom:5px solid currentColor;border-top-width:0;opacity:1}
+.dq-da-t th[aria-sort=descending] button:after{border-top:5px solid currentColor;border-bottom-width:0;opacity:1}
+.dq-da-t td{padding:11px 14px;text-align:right;white-space:nowrap}
+.dq-da-t tbody tr:nth-child(even){background:rgba(120,120,128,.06)}
+.dq-da-t tbody tr{animation:dq-da-in .26s cubic-bezier(.3,.9,.3,1) both}
+.dq-da-t .neg{color:#ff3b30}
+.dq-da-t tfoot td{font-weight:700;border-top:.5px solid rgba(120,120,128,.3)}
+.dq-da-tl{list-style:none;margin:0;padding:0 0 0 4px}
+.dq-da-tl li{position:relative;padding:0 0 18px 28px;animation:dq-da-in .3s cubic-bezier(.3,.9,.3,1) both}
+.dq-da-tl li:before{content:"";position:absolute;left:5px;top:16px;bottom:-4px;width:2px;background:rgba(120,120,128,.25)}
+.dq-da-tl li:last-child:before{display:none}
+.dq-da-tl li:after{content:"";position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;background:var(--page);box-shadow:inset 0 0 0 2.5px rgba(120,120,128,.5)}
+.dq-da-tl li:first-child:after{box-shadow:inset 0 0 0 6px var(--accent)}
+.dq-da-tl time{font-size:13px;color:var(--ink2)}.dq-da-tl b{display:block;font-size:16px;margin:2px 0}.dq-da-tl p{margin:0;font-size:14px;color:var(--ink2);line-height:1.4}
+.dq-da-lk{display:flex;align-items:center;gap:4px;height:44px;padding:0 6px;color:var(--accent);font-weight:600;font-size:15px}.dq-da-lk .ic{width:18px;height:18px}
+.dq-da-lk[hidden]{display:none}
+@keyframes dq-da-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dq-da-cloud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:6px 0}
+.dq-da-cloud button{min-height:36px;padding:2px 12px;border-radius:999px;background:var(--sel);line-height:1.2;transition:background .2s,color .2s,transform .2s cubic-bezier(.2,1.2,.4,1)}
+.dq-da-cloud button:active{transform:scale(.95)}
+.dq-da-cloud button[aria-pressed=true]{background:var(--accent);color:#fff}
+.dq-da-cloud small{font-size:11px;opacity:.6;margin-left:3px}
+.dq-da-sum{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 0;font-size:14px;color:var(--ink2);min-height:44px}
+.dq-da-sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}.dq-da-sh b{font-size:20px;font-variant-numeric:tabular-nums}.dq-da-sh small{color:var(--ink2);font-size:14px}
+.dq-da-bar{display:flex;height:22px;border-radius:7px;overflow:hidden;background:rgba(120,120,128,.16);gap:2px}
+.dq-da-bar i{display:block;height:100%;transition:width .5s cubic-bezier(.3,.9,.3,1),opacity .2s}
+.dq-da-bar.dq-da-foc i:not(.on){opacity:.25}
+.dq-da-lg{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:10px}
+.dq-da-lg button{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;border-radius:18px;font-size:14px;transition:background .2s}
+.dq-da-lg button[aria-pressed=true]{background:var(--sel);font-weight:600}
+.dq-da-lg button i{width:10px;height:10px;border-radius:50%}
+.dq-da-lg button small{color:var(--ink2);font-variant-numeric:tabular-nums}
+.dq-da-det{margin:8px 4px 0;font-size:14px;color:var(--ink2);min-height:20px;line-height:1.45}
+.dq-da-btn{display:flex;align-items:center;gap:6px;height:44px;padding:0 18px;border-radius:22px;background:var(--sel);font-weight:600;font-size:15px;margin-top:12px;color:var(--accent)}.dq-da-btn .ic{width:18px;height:18px}.dq-da-btn:disabled{opacity:.4}
+@media (prefers-reduced-motion:reduce){.dq-da-bar i{transition:none}.dq-da-t tbody tr,.dq-da-tl li{animation:none}}
+</style>
+<script>(function(){
+var sec=document.currentScript.parentNode,q=function(s){return sec.querySelector('[data-dq="'+s+'"]')},UP={{I:trending-up}},DN={{I:trending-down}},
+ RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function yen(n){return Math.round(n).toLocaleString("zh-CN")}
+/* 1 统计卡：[名称, [周,月,年], [涨跌%...], 越大越好?, 单位, 对比说明] */
+var SD=[["收入",[96000,412000,4870000],[4.2,8.5,12.1],1,"¥"],["支出",[61800,268400,3105000],[12.3,-6.4,3.8],0,"¥"],["结余",[34200,143600,1765000],[-9.6,41.7,29.4],1,"¥"],["储蓄率",[35.6,34.9,36.2],[-5.1,9.2,4.4],1,"%"]],CMP=["比上周","比上月","比去年"],
+ sc=q("da-stat"),cards=sc.querySelector(".dq-da-cards"),rng=1;
+cards.innerHTML=SD.map(function(d){return'<div class="dq-da-card"><small>'+d[0]+'</small><b data-v="0"></b><span class="dq-da-ch"></span><em></em></div>'}).join("");
+function show(r,anim){rng=r;[].forEach.call(cards.children,function(el,j){var d=SD[j],to=d[1][r],from=+el.querySelector("b").dataset.v,ch=d[2][r],good=(ch>=0)===!!d[3],b=el.querySelector("b"),pct=d[4]==="%";
+  var c=el.querySelector(".dq-da-ch");c.className="dq-da-ch "+(good?"good":"bad");c.innerHTML=(ch>=0?UP:DN)+(ch>=0?"+":"")+ch+"%";el.querySelector("em").textContent=CMP[r];
+  function put(v){b.innerHTML=pct?v.toFixed(1)+"<sup style=\"margin-left:2px\">%</sup>":"<sup>¥</sup>"+yen(v)}
+  b.dataset.v=to;if(!anim||RM){put(to);return}var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/500),e=1-Math.pow(1-k,3);put(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)})}
+show(1,false);
+sc.querySelector(".seg").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)});show(+b.dataset.r,true)});
+/* 2 键值对 */
+var PH=[["c7","IMG_2048.HEIC","2026年11月8日 星期六 17:42",[["尺寸","4032 × 3024"],["大小","3.2 MB"],["相机","iPhone 17 Pro"],["镜头","主摄 24 mm  f/1.78"],["参数","ISO 80 · 1/120 秒"],["地点","Sample City · Sample River"]]],
+ ["c1","DSC_0917.JPG","2026年11月3日 星期一 08:15",[["尺寸","6000 × 4000"],["大小","11.8 MB"],["相机","Nikon Z6 II"],["镜头","24-70 mm  f/4"],["参数","ISO 200 · 1/250 秒"],["地点","Sample City · Sample Hills"]]],
+ ["c9","IMG_1932.HEIC","2026年10月28日 星期二 16:58",[["尺寸","3024 × 4032"],["大小","2.7 MB"],["相机","iPhone Duo"],["镜头","超广角 13 mm  f/2.2"],["参数","ISO 50 · 1/500 秒"],["地点","Sample City · 若草山"]]]],
+ kv=q("da-kv"),pi=0;
+function ph(n){pi=(n+PH.length)%PH.length;var p=PH[pi];kv.querySelector("[data-th]").className=p[0];kv.querySelector("[data-fn]").textContent=p[1];kv.querySelector("[data-dt]").textContent=p[2];
+ kv.querySelector("dl").innerHTML=p[3].map(function(r){return"<dt>"+r[0]+"</dt><dd>"+r[1]+"</dd>"}).join("");kv.querySelector("[data-pg]").textContent=(pi+1)+" / "+PH.length}
+ph(0);kv.addEventListener("click",function(e){var b=e.target.closest("[data-d]");if(b)ph(pi+ +b.dataset.d)});
+/* 3 表格 */
+var TB=[["6 月",398000,301200],["7 月",405000,356800],["8 月",412000,447300],["9 月",398000,288900],["10 月",452000,312400],["11 月",412000,268400]],
+ tw=q("da-tbl"),tb=tw.querySelector("tbody"),sortC=-1,dir=1;
+function row(r){var s=r[1]-r[2];return"<tr><td>"+r[0]+"</td><td>"+yen(r[1])+"</td><td>"+yen(r[2])+'</td><td class="'+(s<0?"neg":"")+'">'+(s<0?"−":"")+yen(Math.abs(s))+"</td></tr>"}
+function tbl(){var d=TB.slice();if(sortC>=0)d.sort(function(a,b){var x=sortC===0?TB.indexOf(a):sortC===3?a[1]-a[2]:a[sortC],y=sortC===0?TB.indexOf(b):sortC===3?b[1]-b[2]:b[sortC];return(x-y)*dir});
+ tb.innerHTML=d.map(row).join("");[].forEach.call(tw.querySelectorAll("th"),function(th,j){if(j===sortC)th.setAttribute("aria-sort",dir>0?"ascending":"descending");else th.removeAttribute("aria-sort")})}
+var ti=TB.reduce(function(a,r){return[a[0]+r[1],a[1]+r[2]]},[0,0]);
+tw.querySelector("tfoot").innerHTML="<tr><td>合计</td><td>"+yen(ti[0])+"</td><td>"+yen(ti[1])+"</td><td>"+yen(ti[0]-ti[1])+"</td></tr>";
+tbl();tw.querySelector("thead").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var c=+b.dataset.c;if(c===sortC)dir=-dir;else{sortC=c;dir=c===0?1:-1}tbl()});
+/* 4 时间线 */
+var TL=[["今天 10:31","会议纪要已同步","「会议纪要 1112.md」上传到云端，3 台设备已更新。"],["今天 08:12","记了一笔支出","全家便利店 ¥426，分类：餐饮。"],["昨天 21:40","组会汇报已共享","共享给Demo Member J和 2 位同学，可以评论。"],["昨天 19:02","新增 36 张照片","来自 iPhone Duo，地点：Sample City · Sample District。"],["11月10日","完成第 12 课","经营学入门：企业的目标与利益相关者。"],["11月9日","备份完成","照片和文稿共 2.4 GB，用时 6 分钟。"],["11月6日","买了新干线票","新Sample City到Sample City，¥4,200。"],["11月3日","创建相簿「Sample City红叶」","放入 128 张照片。"],["11月1日","开始 11 月预算","本月预算 ¥280,000。"]],
+ tl=q("da-tl"),ol=tl.querySelector("ol"),shown=0;
+function more(){var add=TL.slice(shown,shown+3);ol.insertAdjacentHTML("beforeend",add.map(function(t,j){return'<li style="animation-delay:'+j*.05+'s"><time>'+t[0]+"</time><b>"+t[1]+"</b><p>"+t[2]+"</p></li>"}).join(""));shown+=add.length;tl.querySelector("[data-more]").hidden=shown>=TL.length}
+more();tl.querySelector("[data-more]").addEventListener("click",more);
+/* 5 标签云 */
+var TG=[["Sample City",186],["Sample City",128],["红叶",96],["美食",64],["家人",312],["猫",41],["夜景",58],["咖啡",23],["樱花",46],["海边",17],["朋友",142],["地铁",9],["书",12],["山",34]],
+ tg=q("da-tag"),cl=tg.querySelector(".dq-da-cloud"),mx=312;
+cl.innerHTML=TG.map(function(t){var s=14+Math.round(Math.sqrt(t[1]/mx)*14);return'<button aria-pressed="false" style="font-size:'+s+'px" data-n="'+t[1]+'">'+t[0]+"<small>"+t[1]+"</small></button>"}).join("");
+cl.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");sum()});
+function sum(){var on=cl.querySelectorAll("[aria-pressed=true]"),n=0;[].forEach.call(on,function(b){n+=+b.dataset.n});
+ tg.querySelector("[data-s]").textContent=on.length?"已选 "+on.length+" 个标签 · 约 "+Math.round(n*(on.length>1?.35:1))+" 张照片":"点标签筛选照片";tg.querySelector("[data-clr]").hidden=!on.length}
+tg.querySelector("[data-clr]").addEventListener("click",function(){[].forEach.call(cl.children,function(b){b.setAttribute("aria-pressed",false)});sum()});
+/* 6 存储 */
+var SG=[["照片","#ff9500",97,"共 18,432 张照片，其中 2,416 张只在本机。"],["视频","#5856d6",46,"共 312 个视频，最大的一个 4.1 GB。"],["应用","#34c759",26,"58 个应用，最大的是地图（3.2 GB）。"],["系统","#8e8e93",17,"系统文件，不能删除。"],["其他","#c7c7cc",14.6,"缓存、日志和临时文件，可以放心清理。"]],
+ so=q("da-sto"),bar=so.querySelector(".dq-da-bar"),lgd=so.querySelector(".dq-da-lg"),foc=-1;
+function sto(){var tot=SG.reduce(function(a,s){return a+s[2]},0);so.querySelector("[data-used]").textContent="已用 "+tot.toFixed(1).replace(/\.0$/,"")+" GB";bar.setAttribute("aria-label","已用 "+tot.toFixed(1)+" GB，共 256 GB");
+ if(!bar.children.length){bar.innerHTML=SG.map(function(s){return'<i style="background:'+s[1]+'"></i>'}).join("");lgd.innerHTML=SG.map(function(s,j){return'<button aria-pressed="false" data-j="'+j+'"><i style="background:'+s[1]+'"></i>'+s[0]+"<small></small></button>"}).join("")}
+ SG.forEach(function(s,j){bar.children[j].style.width=(s[2]/256*100)+"%";bar.children[j].classList.toggle("on",j===foc);lgd.children[j].querySelector("small").textContent=s[2].toFixed(1).replace(/\.0$/,"")+" GB";lgd.children[j].setAttribute("aria-pressed",j===foc)});
+ bar.classList.toggle("dq-da-foc",foc>=0);so.querySelector("[data-det]").textContent=foc>=0?SG[foc][0]+"："+SG[foc][3]:"点上面的分类看明细"}
+sto();
+lgd.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var j=+b.dataset.j;foc=foc===j?-1:j;sto()});
+so.querySelector("[data-clean]").addEventListener("click",function(){var o=SG[4][2];SG[4][2]=1.2;foc=4;sto();this.disabled=true;DQ.toast("清理了 "+(o-1.2).toFixed(1)+" GB")});
+})();</script>
+</section>

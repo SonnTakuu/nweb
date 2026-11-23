@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>I6 picker test</title>
+<style>body{font:14px -apple-system;padding:60px 12px;background:#fff}img{width:80px;height:80px;object-fit:cover;margin:2px;border:1px solid #ccc}pre{white-space:pre-wrap;font-size:10px}</style></head>
+<body><h3>I6 原生相册多选 测试页</h3><button id="go" style="font-size:20px">选照片</button><div id="th"></div><pre id="log"></pre>
+<script>
+var L=document.getElementById('log');function log(o){L.textContent+=JSON.stringify(o)+"\n";return fetch('/report',{method:'POST',body:JSON.stringify(o)}).catch(function(){})}
+function sum(u8){var s=0;for(var i=0;i<u8.length;i++)s=(s+u8[i]*(i%251+1))>>>0;return s}
+function hex(u8){return Array.prototype.map.call(u8.slice(0,12),function(b){return('0'+b.toString(16)).slice(-2)}).join('')}
+function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function readBridge(it){var parts=[],off=0,t0=Date.now();for(;;){var r=await NWEB_NATIVE_CALL('photos.read',{id:it.id,offset:off,length:65536});var u=b64(r.base64);parts.push(u);off+=u.length;if(r.eof||!u.length)break}
+ var all=new Uint8Array(off),p=0;parts.forEach(function(u){all.set(u,p);p+=u.length});return{len:off,sum:sum(all),head:hex(all),ms:Date.now()-t0,blob:new Blob([all],{type:it.mime})}}
+function imgLoad(src){return new Promise(function(res){var i=new Image();i.onload=function(){res({ok:true,w:i.naturalWidth,h:i.naturalHeight})};i.onerror=function(){res({ok:false})};i.src=src;document.getElementById('th').appendChild(i);setTimeout(function(){res({timeout:true})},5000)})}
+function vidLoad(src){return new Promise(function(res){var v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.onloadedmetadata=function(){res({ok:true,dur:v.duration,w:v.videoWidth,h:v.videoHeight})};v.onerror=function(){res({ok:false,err:v.error&&v.error.code})};v.src=src;setTimeout(function(){res({timeout:true})},8000)})}
+async function run(){
+ await log({stage:'start',href:location.href,caps:(window.NWEB_NATIVE||{}).caps});
+ window.addEventListener('nwebnative',function(e){if(e.detail.type==='photos.progress')log({stage:'progress',p:e.detail.payload})});
+ var r;try{r=await NWEB_NATIVE_CALL('photos.pick',{limit:10,types:['image','video']})}catch(e){return log({stage:'pickerr',e:String(e)})}
+ await log({stage:'pick',cancelled:r.cancelled,errors:r.errors,items:r.items.map(function(x){var y=Object.assign({},x);y.thumb=x.thumb?('data… '+x.thumb.length+' chars'):null;return y})});
+ for(const it of r.items){var o={stage:'item',name:it.name,kind:it.kind};
+  o.thumbData=await imgLoad(it.thumb);
+  o.thumbScheme=it.thumbUrl?await imgLoad(it.thumbUrl):null;
+  if(it.size>50e6){try{var t1=Date.now();var rs=await fetch(it.fileUrl);var rd=rs.body.getReader(),n=0,c=0;for(;;){var q=await rd.read();if(q.done)break;n+=q.value.length;c++}o.stream={status:rs.status,len:n,chunks:c,ms:Date.now()-t1}}catch(e){o.stream={err:String(e)}}
+   try{var g2=await fetch(it.fileUrl,{headers:{Range:'bytes=100000000-104194303'}});var b2=await g2.blob();o.bigRange={status:g2.status,cr:g2.headers.get('content-range'),len:b2.size}}catch(e){o.bigRange={err:String(e)}}
+   var r1=await NWEB_NATIVE_CALL('photos.read',{id:it.id,offset:0,length:4194304});o.bridge4m={len:r1.length,size:r1.size,eof:r1.eof};o.videoScheme=await vidLoad(it.fileUrl);await log(o);continue}
+  try{var t0=Date.now();var f=await fetch(it.fileUrl);var u=new Uint8Array(await f.arrayBuffer());o.fetch={status:f.status,type:f.headers.get('content-type'),len:u.length,sum:sum(u),head:hex(u),ms:Date.now()-t0}}catch(e){o.fetch={err:String(e)}}
+  try{var g=await fetch(it.fileUrl,{headers:{Range:'bytes=10-109'}});var gu=new Uint8Array(await g.arrayBuffer());o.range={status:g.status,cr:g.headers.get('content-range'),len:gu.length}}catch(e){o.range={err:String(e)}}
+  var b=await readBridge(it);o.bridge={len:b.len,sum:b.sum,head:b.head,ms:b.ms};o.match=o.fetch&&o.fetch.sum===b.sum&&o.fetch.len===b.len;
+  var file=new File([b.blob],it.name,{type:it.mime});o.file={name:file.name,size:file.size,type:file.type};
+  if(it.kind==='video'){o.videoScheme=await vidLoad(it.fileUrl);o.videoBlob=await vidLoad(URL.createObjectURL(file))}else{o.imgBlob=await imgLoad(URL.createObjectURL(file));o.imgScheme=await imgLoad(it.fileUrl)}
+  await log(o)}
+ var rel=await NWEB_NATIVE_CALL('photos.release',{all:true});var after=null;
+ if(r.items[0]){var b2=await NWEB_NATIVE_CALL('photos.read',{id:r.items[0].id}).then(function(){return'still there'},function(e){return String(e)});after=b2}
+ await log({stage:'release',rel:rel,readAfter:after,list:await NWEB_NATIVE_CALL('photos.list')});
+ await log({stage:'done'})}
+window.__i6run=run;document.getElementById('go').onclick=run;
+</script></body></html>

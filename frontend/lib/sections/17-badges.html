@@ -1,0 +1,114 @@
+<section class="lib-sec" data-g="1" data-title="徽标与头像">
+<h2>徽标与头像</h2><p class="lead">徽标是贴在别的东西角上的小提醒：有几条没看、有没有更新、是什么状态。头像代表一个人，没有照片时用名字首字加渐变色圆。</p>
+
+<article class="demo"><h3>数字角标</h3><p class="note">红底白字，一位数是正圆，两位数变成胶囊，超过 99 写「99+」。数字变化时轻轻弹一下。</p>
+<div class="stage col"><div class="dq-bd-row"><span class="dq-bd-ico">{{i:mail}}<em class="dq-bd-n">3</em></span><span class="dq-bd-ico">{{i:message-circle}}<em class="dq-bd-n">28</em></span><span class="dq-bd-ico">{{i:bell}}<em class="dq-bd-n">99+</em></span></div><div class="dq-bd-ctl"><button class="dq-bd-b" data-a="add">收到 1 条</button><button class="dq-bd-b" data-a="lot">收到 30 条</button><button class="dq-bd-b" data-a="clr">全部已读</button></div></div></article>
+
+<article class="demo"><h3>红点</h3><p class="note">只想说「这里有新东西」、不用说几条时，用一个小红点。点进去看过就消失。</p>
+<div class="stage"><button class="dq-bd-dotb" aria-label="设置，有可用更新">{{i:settings}}<i class="dq-bd-dot"></i><span>设置</span></button><button class="dq-bd-dotb" aria-label="礼物，有新活动">{{i:gift}}<i class="dq-bd-dot"></i><span>活动</span></button><button class="dq-bd-dotb" aria-label="我的">{{i:user}}<i class="dq-bd-dot" hidden></i><span>我的</span></button><button class="dq-bd-b dq-bd-again">模拟新通知</button></div></article>
+
+<article class="demo"><h3>状态点</h3><p class="note">头像右下角的小圆点说明对方现在方不方便：绿色在线、黄色离开、红色勿扰、灰色离线。点自己的头像换状态。</p>
+<div class="stage col"><div class="dq-bd-row"><button class="dq-bd-st" data-s="0" aria-label="我的状态"><i class="dq-bd-av" style="--a:#0a84ff;--b:#5ac8fa">我</i><em></em></button><span class="dq-bd-st" data-s="1"><i class="dq-bd-av" style="--a:#ff9500;--b:#ffcc00">林</i><em></em></span><span class="dq-bd-st" data-s="2"><i class="dq-bd-av" style="--a:#af52de;--b:#ff2d55">王</i><em></em></span><span class="dq-bd-st" data-s="3"><i class="dq-bd-av" style="--a:#8e8e93;--b:#c7c7cc">佐</i><em></em></span></div><p class="dq-bd-cap">我：在线</p></div></article>
+
+<article class="demo"><h3>文字徽标</h3><p class="note">一两个字的小标签，说明内容的属性。颜色有固定含义：红是热门、强调色是新、黑底是画质。点开看过的视频「新」会去掉。</p>
+<div class="stage col"><div class="grp dq-bd-list"><button class="li dq-bd-vi"><i class="c1"><em class="dq-bd-tg dq-bd-k">4K</em></i><span>Sample City夜景延时摄影<small>12 分钟 · 3.2 万次观看</small></span><em class="dq-bd-tg dq-bd-new">新</em></button><button class="li dq-bd-vi"><i class="c7"><em class="dq-bd-tg dq-bd-k">HDR</em></i><span>Sample City红叶最佳观赏路线<small>8 分钟 · 18 万次观看</small></span><em class="dq-bd-tg dq-bd-hot">热</em></button><button class="li dq-bd-vi"><i class="c9"></i><span>Sample Park喂鹿指南<small>5 分钟 · 6,021 次观看</small></span><em class="dq-bd-tg dq-bd-new">新</em></button></div></div></article>
+
+<article class="demo"><h3>头像</h3><p class="note">没有照片时，取名字第一个字放在渐变色圆里，同一个名字永远是同一种颜色。在框里改名字试试。</p>
+<div class="stage"><i class="dq-bd-av dq-bd-xl"></i><i class="dq-bd-av dq-bd-l"></i><i class="dq-bd-av"></i><i class="dq-bd-av dq-bd-s"></i><input class="dq-bd-in" value="Demo Member D" aria-label="名字" maxlength="12"></div></article>
+
+<article class="demo"><h3>头像组叠放</h3><p class="note">好几个人一起出现时，头像叠着排，每个带一圈底色描边隔开；放不下的写「+几」。点「加入」把自己加进去。</p>
+<div class="stage col"><div class="dq-bd-stack"></div><p class="dq-bd-cap dq-bd-sc"></p><button class="dq-bd-b dq-bd-join">加入</button></div></article>
+
+<article class="demo"><h3>带角标的图标按钮</h3><p class="note">玻璃圆按钮的右上角挂角标，角标稍微探出按钮边缘。点按钮就当作看过，角标消失。</p>
+<div class="stage photo"><button class="glass round press dq-bd-gb" aria-label="消息，5 条未读">{{i:message-circle}}<em class="dq-bd-n">5</em></button><button class="glass round press dq-bd-gb" aria-label="购物车，2 件商品">{{i:shopping-cart}}<em class="dq-bd-n">2</em></button><button class="glass round press dq-bd-gb" aria-label="通知，有新内容">{{i:bell}}<i class="dq-bd-dot"></i></button><button class="glass cap txt press dq-bd-more">再来一条</button></div></article>
+
+<style>
+.dq-bd-row{display:flex;justify-content:center;gap:28px;align-items:center}
+.dq-bd-ico{position:relative;width:44px;height:44px;display:grid;place-items:center}
+.dq-bd-ico .ic{width:28px;height:28px;stroke-width:1.7}
+.dq-bd-n{position:absolute;top:-4px;left:calc(100% - 16px);min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff3b30;color:#fff;font:600 12px/20px -apple-system,system-ui,sans-serif;font-style:normal;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--page)}
+.dq-bd-n[hidden]{display:block;transform:scale(0);opacity:0}
+.dq-bd-n{transition:transform .26s cubic-bezier(.2,1.2,.4,1),opacity .2s}
+.dq-bd-n.dq-bd-pop{animation:dq-bd-pop .32s cubic-bezier(.2,1.2,.4,1)}
+@keyframes dq-bd-pop{40%{transform:scale(1.3)}}
+.dq-bd-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.dq-bd-b{height:44px;padding:0 16px;border-radius:22px;background:var(--sel);font-size:15px;font-weight:600}
+.dq-bd-b:active{transform:scale(.96)}
+.dq-bd-dotb{position:relative;width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;font-size:12px;font-weight:600}
+.dq-bd-dotb:active{background:var(--sel)}
+.dq-bd-dotb .ic{width:26px;height:26px;stroke-width:1.7}
+.dq-bd-dot{position:absolute;width:10px;height:10px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2px var(--page);transition:transform .22s cubic-bezier(.2,1.2,.4,1)}
+.dq-bd-dot[hidden]{display:block;transform:scale(0)}
+.dq-bd-dotb .dq-bd-dot{top:10px;right:16px}
+.dq-bd-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;font-style:normal;font-weight:600;font-size:18px;
+  background:linear-gradient(145deg,var(--a,#5ac8fa),var(--b,#0a84ff));text-shadow:0 1px 2px rgba(0,0,0,.15)}
+.dq-bd-xl{width:88px;height:88px;font-size:36px}.dq-bd-l{width:64px;height:64px;font-size:26px}.dq-bd-s{width:32px;height:32px;font-size:14px}
+.dq-bd-in{height:44px;width:140px;border:0;outline:0;border-radius:14px;background:rgba(120,120,128,.14);padding:0 14px;font:inherit;color:inherit}
+.dq-bd-in:focus{box-shadow:0 0 0 2px var(--accent)}
+.dq-bd-st{position:relative;width:52px;height:52px;display:grid;place-items:center;border-radius:50%}
+.dq-bd-st .dq-bd-av{width:48px;height:48px}
+.dq-bd-st em{position:absolute;right:1px;bottom:1px;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2.5px var(--page);transition:background .2s}
+.dq-bd-st[data-s="0"] em{background:#34c759}.dq-bd-st[data-s="1"] em{background:#ffcc00}
+.dq-bd-st[data-s="2"] em{background:#ff3b30}.dq-bd-st[data-s="2"] em:after{content:"";position:absolute;left:3px;right:3px;top:6px;height:2px;border-radius:1px;background:#fff}
+.dq-bd-st[data-s="3"] em{background:#aeaeb2}
+.dq-bd-cap{margin:12px 0 0;text-align:center;font-size:14px;color:var(--ink2)}
+.dq-bd-list{width:min(100%,440px);margin:0 auto}
+.dq-bd-vi{width:100%;text-align:left;gap:12px;justify-content:flex-start;min-height:72px}
+.dq-bd-vi>i{position:relative;width:88px;aspect-ratio:16/9;border-radius:10px;flex:none}
+.dq-bd-vi>span{flex:1;min-width:0;display:flex;flex-direction:column;font-size:15px;font-weight:600}
+.dq-bd-vi small{font-weight:400;font-size:12px !important}
+.dq-bd-tg{display:inline-grid;place-items:center;height:20px;padding:0 6px;border-radius:6px;font:700 12px/1 -apple-system,system-ui,sans-serif;font-style:normal;flex:none;transition:opacity .2s,transform .2s}
+.dq-bd-new{background:var(--accent);color:#fff}
+.dq-bd-hot{background:#ff3b30;color:#fff}
+.dq-bd-k{position:absolute;left:4px;top:4px;background:rgba(0,0,0,.62);color:#fff;height:16px;font-size:10px;padding:0 4px;border-radius:4px}
+.dq-bd-tg.dq-bd-gone{opacity:0;transform:scale(.5)}
+.dq-bd-stack{display:flex;justify-content:center;padding-left:12px;min-height:52px;align-items:center}
+.dq-bd-stack>*{margin-left:-12px;box-shadow:0 0 0 3px var(--page);transition:transform .3s cubic-bezier(.2,1.2,.4,1)}
+.dq-bd-stack .dq-bd-av{width:48px;height:48px}
+.dq-bd-stack .dq-bd-new2{animation:dq-bd-in .34s cubic-bezier(.2,1.2,.4,1)}
+@keyframes dq-bd-in{from{transform:translateX(-20px) scale(.5);opacity:0}}
+.dq-bd-plus{background:var(--sel) !important;color:var(--ink);text-shadow:none;font-size:15px}
+.stage .dq-bd-plus{background:#e5e5ea !important}
+@media (prefers-color-scheme:dark){.stage .dq-bd-plus{background:#3a3a3c !important}}
+.dq-bd-join{margin:14px auto 0}
+.dq-bd-gb{position:relative}
+.dq-bd-gb .dq-bd-n{top:-5px;left:auto;right:-7px;box-shadow:none}
+.dq-bd-gb .dq-bd-dot{top:4px;right:4px;box-shadow:none}
+.dq-bd-more{margin-left:6px}
+@media (prefers-reduced-motion:reduce){.dq-bd-n,.dq-bd-dot,.dq-bd-stack>*{transition:none;animation:none !important}}
+</style>
+<script>(function(){
+ var S=document.currentScript.closest("section"),Q=function(s){return S.querySelector(s)};
+ function setN(el,n){var t=n>99?"99+":String(n);el.hidden=n<=0;if(n>0&&el.textContent!==t){el.textContent=t;el.classList.remove("dq-bd-pop");void el.offsetWidth;el.classList.add("dq-bd-pop")}el.dataset.v=n}
+ /* 数字角标 */
+ var ns=Q(".dq-bd-row").querySelectorAll(".dq-bd-n");[3,28,120].forEach(function(v,i){ns[i].dataset.v=v});
+ Q(".dq-bd-ctl").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  ns.forEach(function(n,i){var v=+n.dataset.v;if(b.dataset.a==="add"&&i===0)setN(n,v+1);if(b.dataset.a==="lot"&&i===1)setN(n,v+30);if(b.dataset.a==="clr")setN(n,0)})});
+ /* 红点 */
+ S.querySelectorAll(".dq-bd-dotb").forEach(function(b){b.addEventListener("click",function(){var d=b.querySelector(".dq-bd-dot");if(!d.hidden){d.hidden=true;b.setAttribute("aria-label",b.querySelector("span").textContent)}DQ.toast("打开「"+b.querySelector("span").textContent+"」")})});
+ Q(".dq-bd-again").addEventListener("click",function(){var bs=S.querySelectorAll(".dq-bd-dotb"),b=bs[Math.floor(Math.random()*bs.length)];b.querySelector(".dq-bd-dot").hidden=false;b.setAttribute("aria-label",b.querySelector("span").textContent+"，有新内容")});
+ /* 状态点 */
+ var SN=["在线","离开","勿扰","离线"],me=Q("button.dq-bd-st");
+ me.addEventListener("click",function(){var s=(+me.dataset.s+1)%4;me.dataset.s=s;me.setAttribute("aria-label","我的状态："+SN[s]);me.closest(".stage").querySelector(".dq-bd-cap").textContent="我："+SN[s]});
+ S.querySelectorAll("span.dq-bd-st").forEach(function(s){s.setAttribute("role","img");s.setAttribute("aria-label",s.textContent+"："+SN[s.dataset.s])});
+ /* 文字徽标 */
+ S.querySelectorAll(".dq-bd-vi").forEach(function(v){v.addEventListener("click",function(){var n=v.querySelector(".dq-bd-new");if(n){n.classList.add("dq-bd-gone");setTimeout(function(){n.remove()},200)}DQ.toast("播放「"+v.querySelector("span").firstChild.textContent+"」")})});
+ /* 头像 */
+ var PAL=[["#ff9500","#ffcc00"],["#ff2d55","#ff9f0a"],["#af52de","#ff2d55"],["#5856d6","#5ac8fa"],["#0a84ff","#64d2ff"],["#34c759","#a8e063"],["#30b0c7","#34c759"],["#8e8e93","#c7c7cc"]];
+ function hue(name){var h=0;for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;return PAL[h%PAL.length]}
+ function paint(el,name){var p=hue(name||"?");el.style.setProperty("--a",p[0]);el.style.setProperty("--b",p[1]);el.textContent=(name||"?").trim().charAt(0).toUpperCase()||"?";el.setAttribute("role","img");el.setAttribute("aria-label",name)}
+ var inp=Q(".dq-bd-in");function av(){inp.parentNode.querySelectorAll(".dq-bd-av").forEach(function(a){paint(a,inp.value.trim())})}inp.addEventListener("input",av);av();
+ /* 叠放 */
+ var people=["Demo Member A","Demo Member B","Demo Member C","Demo Member E","Demo Member F","Demo Member G","Demo Member H"],joined=false,stk=Q(".dq-bd-stack");
+ function stack(fresh){var all=joined?["我"].concat(people):people,show=all.slice(0,4),rest=all.length-4,h="";stk.innerHTML="";
+  show.forEach(function(n,i){var a=document.createElement("i");a.className="dq-bd-av"+(fresh&&i===0?" dq-bd-new2":"");paint(a,n);a.style.zIndex=10-i;stk.appendChild(a)});
+  if(rest>0){var m=document.createElement("i");m.className="dq-bd-av dq-bd-plus";m.textContent="+"+rest;m.setAttribute("aria-label","还有 "+rest+" 人");stk.appendChild(m)}
+  Q(".dq-bd-sc").textContent=(joined?"你和"+people[0]+"等 "+people.length+" 人":people[0]+"、"+people[1]+"等 "+people.length+" 人")+"参加「周六爬生驹山」";
+  var jb=Q(".dq-bd-join");jb.textContent=joined?"退出":"加入"}
+ Q(".dq-bd-join").addEventListener("click",function(){joined=!joined;stack(joined)});stack();
+ /* 玻璃按钮角标 */
+ S.querySelectorAll(".dq-bd-gb").forEach(function(b){b.addEventListener("click",function(){var n=b.querySelector(".dq-bd-n,.dq-bd-dot");if(n.classList.contains("dq-bd-n"))setN(n,0);else n.hidden=true;b.setAttribute("aria-label",b.getAttribute("aria-label").split("，")[0])})});
+ S.querySelectorAll(".dq-bd-gb .dq-bd-n").forEach(function(n){n.dataset.v=n.textContent});
+ Q(".dq-bd-more").addEventListener("click",function(){var n=Q(".dq-bd-gb .dq-bd-n");setN(n,+n.dataset.v+1);n.parentNode.setAttribute("aria-label","消息，"+n.dataset.v+" 条未读")});
+})();</script>
+</section>

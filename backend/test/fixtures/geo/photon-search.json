@@ -1,0 +1,10 @@
+{
+  "_note": "按 Photon api-v1 文档（GeoJSON FeatureCollection）的形状手写的夹具，未对真实服务验证。",
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [135.5000, 34.7080] }, "properties": { "osm_type": "N", "osm_id": 3001, "osm_key": "amenity", "osm_value": "cafe", "type": "house", "name": "例示町 例示カフェ", "city": "例示市", "district": "中央区", "locality": "例示町", "country": "日本", "countrycode": "JP" } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [135.4962, 34.7030] }, "properties": { "osm_type": "N", "osm_id": 1004, "osm_key": "amenity", "osm_value": "cafe", "type": "house", "name": "例示カフェ", "city": "例示市", "district": "中央区", "street": "例示街", "country": "日本", "countrycode": "JP" } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [139.7000, 35.6900] }, "properties": { "osm_type": "W", "osm_id": 3003, "osm_key": "amenity", "osm_value": "cafe", "type": "house", "name": "例示カフェ二", "city": "東京都", "district": "新宿区", "country": "日本", "countrycode": "JP" } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [135.4960, 34.7020] }, "properties": { "osm_type": "X", "osm_id": 3004, "osm_key": "amenity", "osm_value": "cafe", "name": "不认识的 osm_type" } }
+  ]
+}

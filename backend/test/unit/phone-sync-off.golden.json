@@ -1,0 +1,345 @@
+{
+  "dad/api/media/config": {
+    "status": 200,
+    "headers": [
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "photos": {
+        "enabled": true,
+        "libraryName": "Immich",
+        "source": "immich",
+        "features": {
+          "timeline": true,
+          "scrub": true,
+          "albums": true,
+          "albumsWrite": true,
+          "folders": true,
+          "sharedAlbums": true,
+          "search": {
+            "text": true,
+            "smart": true,
+            "ocr": false,
+            "filters": [
+              "kind",
+              "fav",
+              "date",
+              "place",
+              "camera",
+              "album",
+              "people",
+              "tags"
+            ]
+          },
+          "partners": true,
+          "live": true,
+          "ocr": false,
+          "upload": false,
+          "backup": true,
+          "picker": true,
+          "people": true,
+          "peopleEdit": true,
+          "faces": true,
+          "map": true,
+          "memories": true,
+          "memoryHide": false,
+          "trash": false,
+          "archive": true,
+          "archiveWrite": true,
+          "stacks": true,
+          "stacksWrite": true,
+          "searchPeople": true,
+          "searchPlaces": true,
+          "tags": true,
+          "tagsWrite": true,
+          "duplicates": true,
+          "duplicatesWrite": true,
+          "trashEmpty": false,
+          "rating": false,
+          "sharedLinks": false,
+          "locked": true,
+          "recent": true,
+          "metadataWrite": true,
+          "similar": true,
+          "panorama": true,
+          "download": true,
+          "profileImage": true,
+          "read": "local"
+        }
+      },
+      "videos": {
+        "libraries": [],
+        "upload": {
+          "enabled": false,
+          "chunkSize": 8388608,
+          "resumeHours": 24,
+          "libraries": []
+        },
+        "clip": {
+          "enabled": false
+        },
+        "capture": {
+          "enabled": false,
+          "capsuleSec": 3,
+          "delaySec": 4
+        }
+      },
+      "bound": false,
+      "canBrowse": false,
+      "bindings": {
+        "emby": {
+          "configured": false,
+          "bound": false,
+          "userName": null
+        },
+        "immich": {
+          "configured": true,
+          "bound": true,
+          "status": "ok",
+          "userName": "Owner A",
+          "email": "owner-a@example.invalid"
+        }
+      },
+      "me": {
+        "immichUserId": "12345678-1234-4234-8234-123456789def"
+      }
+    }
+  },
+  "dad/api/photos/backup/config": {
+    "status": 200,
+    "headers": [
+      [
+        "cache-control",
+        "no-store"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "enabled": true,
+      "accountId": "12345678-1234-4234-8234-123456789def",
+      "accountName": "Owner A",
+      "maxCheck": 200,
+      "maxConcurrent": 4,
+      "resumable": true,
+      "maxBytes": 107374182400,
+      "serverTime": "2026-11-18T00:00:00.000Z",
+      "supported": {
+        "image": [
+          ".avif",
+          ".dng",
+          ".gif",
+          ".heic",
+          ".heif",
+          ".jpeg",
+          ".jpg",
+          ".png",
+          ".tif",
+          ".tiff",
+          ".webp"
+        ],
+        "video": [
+          ".3gp",
+          ".avi",
+          ".m4v",
+          ".mkv",
+          ".mov",
+          ".mp4",
+          ".webm"
+        ]
+      },
+      "quota": {
+        "used": 1024,
+        "total": null
+      },
+      "reason": null
+    }
+  },
+  "kid/api/media/config": {
+    "status": 200,
+    "headers": [
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "photos": {
+        "enabled": false,
+        "libraryName": "Immich",
+        "source": "immich",
+        "features": {
+          "timeline": true,
+          "scrub": true,
+          "albums": true,
+          "albumsWrite": true,
+          "folders": true,
+          "sharedAlbums": false,
+          "search": {
+            "text": true,
+            "smart": true,
+            "ocr": false,
+            "filters": [
+              "kind",
+              "fav",
+              "date",
+              "place",
+              "camera",
+              "album"
+            ]
+          },
+          "partners": true,
+          "live": true,
+          "ocr": false,
+          "upload": false,
+          "backup": true,
+          "picker": true,
+          "people": false,
+          "peopleEdit": false,
+          "faces": false,
+          "map": false,
+          "memories": false,
+          "memoryHide": false,
+          "trash": false,
+          "archive": false,
+          "archiveWrite": false,
+          "stacks": false,
+          "stacksWrite": false,
+          "searchPeople": false,
+          "searchPlaces": false,
+          "tags": false,
+          "tagsWrite": false,
+          "duplicates": false,
+          "duplicatesWrite": false,
+          "trashEmpty": false,
+          "rating": false,
+          "sharedLinks": false,
+          "locked": false,
+          "recent": true,
+          "metadataWrite": false,
+          "similar": false,
+          "panorama": true,
+          "download": false,
+          "profileImage": false,
+          "read": "local"
+        }
+      },
+      "videos": {
+        "libraries": [],
+        "upload": {
+          "enabled": false,
+          "chunkSize": 8388608,
+          "resumeHours": 24,
+          "libraries": []
+        },
+        "clip": {
+          "enabled": false
+        },
+        "capture": {
+          "enabled": false,
+          "capsuleSec": 3,
+          "delaySec": 4
+        }
+      },
+      "bound": false,
+      "canBrowse": false,
+      "bindings": {
+        "emby": {
+          "configured": false,
+          "bound": false,
+          "userName": null
+        },
+        "immich": {
+          "configured": true,
+          "bound": false,
+          "status": null,
+          "userName": null,
+          "email": null
+        }
+      },
+      "me": {
+        "immichUserId": null
+      }
+    }
+  },
+  "kid/api/photos/backup/config": {
+    "status": 200,
+    "headers": [
+      [
+        "cache-control",
+        "no-store"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "enabled": false,
+      "reason": "not_bound",
+      "accountId": null,
+      "accountName": null,
+      "maxCheck": 200,
+      "maxConcurrent": 4,
+      "resumable": true,
+      "maxBytes": 107374182400,
+      "serverTime": "2026-11-18T00:00:00.000Z",
+      "supported": null,
+      "quota": null
+    }
+  },
+  "check": {
+    "status": 200,
+    "headers": [
+      [
+        "cache-control",
+        "no-store"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "results": [
+        {
+          "id": "synthetic",
+          "action": "skip",
+          "assetId": "12345678-1234-4234-8234-123456789abc",
+          "trashed": false,
+          "reason": "duplicate"
+        }
+      ]
+    }
+  },
+  "upload": {
+    "status": 200,
+    "headers": [
+      [
+        "cache-control",
+        "no-store"
+      ],
+      [
+        "content-type",
+        "application/json; charset=UTF-8"
+      ],
+      [
+        "x-nweb-asset-id",
+        "12345678-1234-4234-8234-123456789abc"
+      ],
+      [
+        "x-nweb-status",
+        "duplicate"
+      ]
+    ],
+    "body": {
+      "assetId": "12345678-1234-4234-8234-123456789abc",
+      "status": "duplicate"
+    }
+  }
+}

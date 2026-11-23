@@ -1,0 +1,104 @@
+<section class="lib-sec" data-g="1" data-title="滑杆与步进">
+<h2>滑杆与步进</h2><p class="lead">在一段连续的范围里挑一个值用滑杆；要精确到个位、而且数不大时用步进器，一下一下加减。</p>
+
+<article class="demo"><h3>滑杆</h3><p class="note">按住圆点左右拖，左边填上强调色，右上角即时显示数值。圆点按住时略微放大。</p>
+<div class="stage col"><div class="dq-sl-box"><div class="dq-sl-hd"><span>屏幕亮度</span><b class="dq-sl-v">60%</b></div><input type="range" class="dq-sl-r" min="0" max="100" value="60" aria-label="屏幕亮度" data-u="%"></div></div></article>
+
+<article class="demo"><h3>音量滑杆</h3><p class="note">两头放图标说明方向。拖到最左变成静音图标；点左边的喇叭一键静音，再点恢复原来的音量。</p>
+<div class="stage photo"><div class="glass cap dq-sl-vol"><button class="dq-sl-mute" aria-label="静音">{{i:volume}}</button><input type="range" class="dq-sl-r dq-sl-thin" min="0" max="100" value="45" aria-label="音量"><span class="dq-sl-ic">{{i:volume-2}}</span></div></div></article>
+
+<article class="demo"><h3>带刻度的滑杆</h3><p class="note">只有几档可选时，滑杆会吸到刻度上。下面的文字跟着变大变小，点刻度名字也能直接跳过去。</p>
+<div class="stage col"><div class="dq-sl-box"><div class="dq-sl-hd"><span>{{i:a-arrow-down}}</span><b class="dq-sl-v">标准</b><span>{{i:a-arrow-up}}</span></div><div class="dq-sl-tk"><input type="range" class="dq-sl-r" min="0" max="4" step="1" value="2" aria-label="文字大小" aria-valuetext="标准"><div class="dq-sl-marks"><i></i><i></i><i></i><i></i><i></i></div></div><div class="dq-sl-lbs"><button data-v="0">小</button><button data-v="1">较小</button><button data-v="2">标准</button><button data-v="3">较大</button><button data-v="4">特大</button></div><p class="dq-sl-prev">今天Sample City晴，最高 19 度，适合去Sample Park公园散步。</p></div></div></article>
+
+<article class="demo"><h3>步进器</h3><p class="note">点加减一下变一个。到了上限或下限，那一头的按钮变淡点不动。</p>
+<div class="stage col"><div class="grp dq-sl-w"><div class="li"><span>成人<small class="dq-sl-sm">12 岁以上</small></span><div class="dq-sl-step" data-min="1" data-max="9"><button aria-label="减少成人">{{i:minus}}</button><output>2</output><button aria-label="增加成人">{{i:plus}}</button></div></div><div class="li"><span>儿童<small class="dq-sl-sm">2 到 11 岁</small></span><div class="dq-sl-step" data-min="0" data-max="6"><button aria-label="减少儿童" disabled>{{i:minus}}</button><output>0</output><button aria-label="增加儿童">{{i:plus}}</button></div></div></div><p class="dq-sl-tot">共 2 人，合计 ¥18,400</p></div></article>
+
+<article class="demo"><h3>范围双滑块</h3><p class="note">选一个区间：两个圆点各管一头，不会互相越过。上方显示当前的价格范围。</p>
+<div class="stage col"><div class="dq-sl-box"><div class="dq-sl-hd"><span>每晚价格</span><b class="dq-sl-rv">¥8,000 到 ¥24,000</b></div><div class="dq-sl-dual" style="--a:16%;--b:48%"><i class="dq-sl-tr"></i><input type="range" class="dq-sl-r dq-sl-lo" min="0" max="50000" step="1000" value="8000" aria-label="最低价格"><input type="range" class="dq-sl-r dq-sl-hi" min="0" max="50000" step="1000" value="24000" aria-label="最高价格"></div><p class="dq-sl-tot">Sample City有 214 家酒店符合</p></div></div></article>
+
+<style>
+.dq-sl-box{width:min(100%,420px);margin:0 auto}
+.dq-sl-hd{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-bottom:2px}
+.dq-sl-hd b{font-variant-numeric:tabular-nums;color:var(--accent)}
+.dq-sl-hd .ic{width:20px;height:20px;color:var(--ink2)}
+.dq-sl-r{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:transparent;--p:50%;cursor:pointer;touch-action:pan-y}
+.dq-sl-r:focus{outline:0}
+.dq-sl-r::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--p),rgba(120,120,128,.22) var(--p))}
+.dq-sl-r::-moz-range-track{height:6px;border-radius:3px;background:rgba(120,120,128,.22)}
+.dq-sl-r::-moz-range-progress{height:6px;border-radius:3px;background:var(--accent)}
+.dq-sl-r::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.08);transition:transform .2s cubic-bezier(.2,1.2,.4,1)}
+.dq-sl-r::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.22)}
+.dq-sl-r:active::-webkit-slider-thumb{transform:scale(1.18)}
+.dq-sl-r:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--accent)}
+.dq-sl-vol{display:flex;align-items:center;gap:6px;width:min(100%,340px);height:56px;padding:0 16px 0 6px}
+.dq-sl-mute{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.dq-sl-ic{flex:none;display:grid;place-items:center}
+.dq-sl-vol .ic{width:22px;height:22px}
+.dq-sl-thin::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,currentColor var(--p),rgba(120,120,128,.28) var(--p))}
+.dq-sl-thin::-webkit-slider-thumb{width:24px;height:24px;margin-top:-8px}
+.dq-sl-thin::-moz-range-progress{background:currentColor}
+.dq-sl-tk{position:relative}
+.dq-sl-marks{position:absolute;left:14px;right:14px;top:50%;margin-top:9px;display:flex;justify-content:space-between;pointer-events:none}
+.dq-sl-marks i{width:2px;height:6px;border-radius:1px;background:rgba(120,120,128,.45)}
+.dq-sl-lbs{display:flex;justify-content:space-between;margin:2px 0 0}
+.dq-sl-lbs button{min-width:44px;height:36px;font-size:13px;color:var(--ink2);border-radius:18px}
+.dq-sl-lbs button[aria-current=true]{color:var(--accent);font-weight:600}
+.dq-sl-lbs button:first-child{margin-left:-6px}.dq-sl-lbs button:last-child{margin-right:-6px}
+.dq-sl-prev{margin:12px 0 0;padding:14px 16px;border-radius:18px;background:var(--page);line-height:1.45;font-size:17px;transition:font-size .2s cubic-bezier(.3,.9,.3,1)}
+.dq-sl-w{width:min(100%,420px);margin:0 auto}
+.dq-sl-w .li>span{display:flex;flex-direction:column;padding:8px 0}
+.dq-sl-sm{font-size:13px !important}
+.dq-sl-step{display:flex;align-items:center;border-radius:22px;background:rgba(120,120,128,.14);height:44px}
+.dq-sl-step button{width:48px;height:44px;display:grid;place-items:center;border-radius:22px;color:var(--accent);transition:opacity .2s,background .15s}
+.dq-sl-step button:active:not(:disabled){background:var(--sel)}
+.dq-sl-step button:disabled{opacity:.3;cursor:default;color:var(--ink)}
+.dq-sl-step .ic{width:20px;height:20px;stroke-width:2.4}
+.dq-sl-step output{min-width:26px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.dq-sl-step output.dq-sl-bump{animation:dq-sl-bump .26s cubic-bezier(.2,1.2,.4,1)}
+@keyframes dq-sl-bump{50%{transform:scale(1.3)}}
+.dq-sl-tot{margin:12px 0 0;text-align:center;font-size:14px;color:var(--ink2)}
+.dq-sl-dual{position:relative;height:44px}
+.dq-sl-tr{position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(120,120,128,.22) var(--a),var(--accent) var(--a),var(--accent) var(--b),rgba(120,120,128,.22) var(--b))}
+.dq-sl-dual .dq-sl-r{position:absolute;inset:0;pointer-events:none}
+.dq-sl-dual .dq-sl-r::-webkit-slider-runnable-track{background:none}
+.dq-sl-dual .dq-sl-r::-moz-range-track,.dq-sl-dual .dq-sl-r::-moz-range-progress{background:none}
+.dq-sl-dual .dq-sl-r::-webkit-slider-thumb{pointer-events:auto}
+.dq-sl-dual .dq-sl-r::-moz-range-thumb{pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.dq-sl-r::-webkit-slider-thumb{transition:none}.dq-sl-prev{transition:none}.dq-sl-step output.dq-sl-bump{animation:none}}
+</style>
+<script>(function(){
+ var S=document.currentScript.closest("section"),Q=function(s){return S.querySelector(s)},VX={{I:volume-x}},V1={{I:volume}},V2={{I:volume-1}};
+ function fill(r){var p=(r.value-r.min)/(r.max-r.min);r.style.setProperty("--p","calc("+p*100+"% + "+(14-28*p)+"px)")}
+ [].forEach.call(S.querySelectorAll(".dq-sl-r"),fill);
+ /* 普通滑杆 */
+ var b1=S.querySelector(".demo .dq-sl-r");b1.addEventListener("input",function(){fill(this);this.closest(".dq-sl-box").querySelector(".dq-sl-v").textContent=this.value+"%"});
+ /* 音量 */
+ var vol=Q(".dq-sl-thin"),mute=Q(".dq-sl-mute"),keep=45;
+ function vIcon(){var v=+vol.value;mute.innerHTML=v===0?VX:v<50?V1:V2;mute.setAttribute("aria-label",v===0?"取消静音":"静音")}
+ vol.addEventListener("input",function(){fill(vol);vIcon()});
+ mute.addEventListener("click",function(){if(+vol.value>0){keep=+vol.value;vol.value=0}else vol.value=keep||45;fill(vol);vIcon()});
+ vIcon();
+ /* 刻度 */
+ var names=["小","较小","标准","较大","特大"],sizes=[14,15.5,17,19.5,22],tk=Q(".dq-sl-tk .dq-sl-r");
+ function setT(v){tk.value=v;fill(tk);var box=tk.closest(".dq-sl-box");box.querySelector(".dq-sl-v").textContent=names[v];tk.setAttribute("aria-valuetext",names[v]);
+  box.querySelector(".dq-sl-prev").style.fontSize=sizes[v]+"px";box.querySelectorAll(".dq-sl-lbs button").forEach(function(b){b.setAttribute("aria-current",+b.dataset.v===+v)})}
+ tk.addEventListener("input",function(){setT(+tk.value)});
+ Q(".dq-sl-lbs").addEventListener("click",function(e){var b=e.target.closest("button");if(b)setT(+b.dataset.v)});setT(2);
+ /* 步进器 */
+ function tot(){var o=S.querySelectorAll(".dq-sl-step output"),a=+o[0].textContent,c=+o[1].textContent;Q(".dq-sl-w").parentNode.querySelector(".dq-sl-tot").textContent="共 "+(a+c)+" 人，合计 ¥"+(a*9200+c*4600).toLocaleString("en-US")}
+ S.querySelectorAll(".dq-sl-step").forEach(function(st){st.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;
+  var o=st.querySelector("output"),bs=st.querySelectorAll("button"),n=+o.textContent+(b===bs[1]?1:-1),mn=+st.dataset.min,mx=+st.dataset.max;n=Math.max(mn,Math.min(mx,n));
+  o.textContent=n;o.classList.remove("dq-sl-bump");void o.offsetWidth;o.classList.add("dq-sl-bump");bs[0].disabled=n<=mn;bs[1].disabled=n>=mx;
+  if(n>=mx)DQ.toast("最多 "+mx+" 位");tot()})});
+ /* 双滑块 */
+ var d=Q(".dq-sl-dual"),lo=Q(".dq-sl-lo"),hi=Q(".dq-sl-hi");
+ function fmt(v){return "¥"+(+v).toLocaleString("en-US")}
+ function dual(e){var gap=2000;if(+lo.value>+hi.value-gap){if(e&&e.target===lo)lo.value=+hi.value-gap;else hi.value=+lo.value+gap}
+  var pa=lo.value/50000,pb=hi.value/50000;
+  d.style.setProperty("--a","calc("+pa+" * (100% - 28px) + 14px)");d.style.setProperty("--b","calc("+pb+" * (100% - 28px) + 14px)");
+  lo.style.zIndex=+lo.value>45000?2:1;
+  d.parentNode.querySelector(".dq-sl-rv").textContent=fmt(lo.value)+" 到 "+(+hi.value>=50000?"不限":fmt(hi.value));
+  var n=Math.max(0,Math.round(420*(pb-pa)*(1-pa*.6)));d.parentNode.querySelector(".dq-sl-tot").textContent=n?"Sample City有 "+n+" 家酒店符合":"这个价格区间暂时没有空房"}
+ lo.addEventListener("input",dual);hi.addEventListener("input",dual);dual();
+})();</script>
+</section>
