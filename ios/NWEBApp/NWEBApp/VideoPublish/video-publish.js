@@ -10,7 +10,7 @@
         }
         if (opening || !vxUpOn()) return;
         opening = true;
-        const libraries = vxLibs().map(({id, name}) => ({id, name}));
+        const libraries = vxLibs().map(({id, name, type}) => ({id, name, type}));
         window.NWEB_NATIVE_CALL("video.publish.open", {libraries})
             .catch(error => toast(error.message))
             .finally(() => { opening = false; });

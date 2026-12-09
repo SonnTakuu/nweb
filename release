@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 用法：./release <新版本>     例：./release 0.6.49
+# 用法：./release <新版本>     例：./release 0.6.51
 # 只认 git：工作区必须干净、当前在 main、tag 不能已存在、版本只能比 VERSION 升 patch 位（x.y.z → x.y.z+1）。
 # 通过后：改版本号、提交、打 tag v<版本>，再从该 tag 的干净检出构建两个镜像：
-#   nweb-oss:<版本>（本机架构 arm64，Mac 用）  和  nweb-oss:<版本>-amd64 → 存成 dist/nweb-oss-<版本>-amd64.tar（DXP 用）
+#   nweb-oss:<版本>（本机架构 arm64，Mac 用）  和 DXP 上的 nweb-oss:<版本>-amd64（原生构建，12-02 起不再导出 tar）
 # 不 push，不碰线上实例。设 RELEASE_OUT=目录 可改 tar 输出位置；RELEASE_BRANCH=名 可改允许的分支（测试用）。
 set -euo pipefail
 new="${1:-}"; [[ "$new" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "用法：release <x.y.z>" >&2; exit 2; }
@@ -30,10 +30,9 @@ echo "已提交并打 tag：v$new → $commit"
 # 2. 从 tag 的干净检出构建（不用工作区）
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 git archive "v$new" | tar -x -C "$work"
-out="${RELEASE_OUT:-$PWD/dist}"; mkdir -p "$out"
 docker build --platform linux/arm64 --build-arg GIT_COMMIT="$commit" -t "nweb-oss:$new" "$work"
-docker build --platform linux/amd64 --build-arg GIT_COMMIT="$commit" -t "nweb-oss:$new-amd64" "$work"
-tar_file="$out/nweb-oss-$new-amd64.tar"
-docker save "nweb-oss:$new-amd64" -o "$tar_file"; (cd "$out" && shasum -a 256 "$(basename "$tar_file")" > "$(basename "$tar_file").sha256")
-echo "完成 v${new}（提交 ${commit}）：镜像 nweb-oss:${new}（arm64）；amd64 包 ${tar_file}（载入后镜像名 nweb-oss:$new-amd64，部署时改标签为 nweb-oss:${new}）"
+# amd64 不在 Mac 上模拟构建：流式送到 DXP 原生构建，镜像留在 DXP（见 tools/versioning/dxp-build.sh；deploy-all 在 DXP 上直接打标签）
+. "$PWD/tools/versioning/dxp-build.sh"
+dxp_native_build "nweb-oss:$new-amd64" "$commit" "$work" nweb-oss
+echo "完成 v${new}（提交 ${commit}）：本机镜像 nweb-oss:${new}（arm64）；DXP 上镜像 nweb-oss:${new}-amd64（部署时改标签为 nweb-oss:${new}）"
 echo "还没 push；需要时手动 git push origin main v$new"

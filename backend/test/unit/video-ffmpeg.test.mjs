@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseProbe, planEncode, targetBitrate, buildEncodeArgs, buildCopyArgs, buildFrameArgs, buildSnapArgs, parseSnapLog, chooseSnap, progressSeconds, createFfmpeg } from '../../src/video/ffmpeg.mjs';
+import { parseProbe, planEncode, targetBitrate, buildEncodeArgs, buildCopyArgs, buildFrameArgs, buildSnapArgs, parseSnapLog, buildSoundArgs, parseSoundLog, chooseSnap, progressSeconds, createFfmpeg } from '../../src/video/ffmpeg.mjs';
 import { fmtTime, watchUrl, mdLink, parseVideoLinks, parseCards, parseEmbedQuery, safeFileBase, sourceTitle } from '../../src/video/links.mjs';
 import { parsePathMap } from '../../src/video/path-map.mjs';
 import { loadConfig, ConfigError } from '../../src/config.mjs';
@@ -66,7 +66,7 @@ test('直接截取、取帧、吸附分析的命令；进度、吸附日志的�
   assert.ok(buildFrameArgs({ input: 'i', atSec: 12.5, width: 640 }).join(' ').includes('-ss 12.500 -i i -frames:v 1 -an -sn -vf scale=640:-2'));
   assert.ok(!buildFrameArgs({ input: 'i', atSec: 1 }).includes('-vf'));
   const snap = buildSnapArgs({ input: 'i', fromSec: 751.2, durationSec: 6 });
-  assert.ok(snap.join(' ').startsWith('-hide_banner -nostdin -loglevel info -ss 751.200 -i i -t 6.000'));
+  assert.ok(snap.join(' ').startsWith('-hide_banner -nostdin -loglevel info -threads 0 -skip_loop_filter all -flags2 fast -ss 751.200 -i i -t 6.000'));
   assert.ok(snap.includes('-filter_complex'));
   assert.equal(progressSeconds('frame=1\nout_time_us=1500000\nprogress=continue\nout_time_us=2500000\n'), 2.5);
   assert.equal(progressSeconds('progress=end'), null);
@@ -129,4 +129,30 @@ test('NWEB_MEDIA_PATH_MAP 等环境变量：默认值、写法检查', () => {
   const c = loadConfig({ ...env, NWEB_FFMPEG_PATH: '/usr/lib/jellyfin-ffmpeg/ffmpeg', NWEB_MEDIA_PATH_MAP: '/mnt/emby=/library' });
   assert.deepEqual([c.videoEnv.ffmpegPath, c.videoEnv.pathMap], ['/usr/lib/jellyfin-ffmpeg/ffmpeg', [{ from: '/mnt/emby', to: '/library' }]]);
   assert.throws(() => loadConfig({ ...env, NWEB_MEDIA_PATH_MAP: 'x' }), ConfigError);
+});
+
+test('T-344 声音起止：静音检测日志读成 sound_start / sound_end', () => {
+  const log = '[silencedetect @ 0x1] silence_start: 2.5\n[silencedetect @ 0x1] silence_end: 4.1 | silence_duration: 1.6\n[silencedetect @ 0x1] silence_start: 9.75';
+  assert.deepEqual(parseSoundLog(log, 100), [{ t: 102.5, kind: 'sound_end' }, { t: 104.1, kind: 'sound_start' }, { t: 109.75, kind: 'sound_end' }]);
+  assert.deepEqual(parseSoundLog('', 5), []);
+  assert.ok(buildSoundArgs({ input: '/x.mp4', fromSec: 3, durationSec: 12 }).includes('-vn'));
+});
+
+test('T-344 真 ffmpeg：窗口里没有场景突变也能读出声音起止（没装 ffmpeg 就跳过）', async (t) => {
+  const { spawnSync } = await import('node:child_process');
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  if (spawnSync('ffmpeg', ['-version']).status !== 0) return t.skip('没有 ffmpeg');
+  const dir = mkdtempSync(join(tmpdir(), 't344-'));
+  try {
+    const f = join(dir, 'a.mp4');
+    const made = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=160x90:r=10:d=8', '-f', 'lavfi', '-i', 'sine=f=440:d=8', '-af', "volume='if(between(t,3,5),0,1)':eval=frame", '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', f]);
+    assert.equal(made.status, 0, String(made.stderr));
+    const a = await createFfmpeg({}).analyze(f, { fromSec: 0, durationSec: 8 });
+    assert.ok(a, '没有场景突变时分析不该失败');
+    assert.deepEqual(a.scenes, []);
+    const near = (k, v) => a.sounds.some((s) => s.kind === k && Math.abs(s.t - v) < 0.2);
+    assert.ok(near('sound_end', 3) && near('sound_start', 5), JSON.stringify(a.sounds));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -418,7 +418,7 @@ export function createImmichService({ store, config, media, now = () => Date.now
       map: !!s && immichConfig()?.features?.map === true && has('map.read'),
       memories: cap.memories && has('memory.read') && has('memory.statistics'),
       memoryHide: false,
-      trash: s?.allowTrash === true && immichConfig()?.features?.trash === true,
+      trash: !!s && immichConfig()?.features?.trash === true,
       archive: rest && has('timeline.read'),
       archiveWrite: rest && has('asset.update'),
       stacks,
@@ -1937,6 +1937,32 @@ export function createImmichService({ store, config, media, now = () => Date.now
       },
       forget: (id) => dropItem(v, id),
       call: (fn) => call(fn, { viewer: v }),
+      // T-423：刷完一套后「删掉没收藏的」。能不能删 = 管理员开了回收站 + 这位成员的密钥有 asset.delete（和资料库整理同一套判断）；
+      // 只进 Immich 回收站（force:false），保留天数读 Immich 的 /server/config.trashDays，读不到就是未知，不猜。
+      trash: {
+        can: () => features(userId).trash === true && canTrash(v),
+        // 一张照片只归一类，优先级：不是自己的 > 发过动态的 > 收藏（含评分 5）；剩下的才能删。（发动态会把评分写成 5，先认「发过动态」更说得清为什么没删。）
+        classify(items) {
+          const ids = items.map((it) => it.id);
+          const refs = store.photoProtect.referencedBy(STATE_SOURCE, v.serverId, ids);
+          const committed = store.mediaRefs.referencedAmong(STATE_SOURCE, v.serverId, ids);
+          const out = { del: [], keep: { foreign: 0, fav: 0, posted: 0 } };
+          for (const it of items) {
+            if (it.ownerId !== v.me) out.keep.foreign++;
+            else if (refs.has(it.id) || committed.has(it.id)) out.keep.posted++;
+            else if (sc.favOf(it)) out.keep.fav++;
+            else out.del.push(it.id);
+          }
+          return out;
+        },
+        run: (ids) => trash(v, ids),
+        async retentionDays() {
+          try {
+            const cfg = await call(() => v.src.serverConfig(v.cred), { viewer: v });
+            return Number.isSafeInteger(cfg?.trashDays) && cfg.trashDays >= 0 ? cfg.trashDays : null;
+          } catch { return null; }
+        },
+      },
     };
   }
 

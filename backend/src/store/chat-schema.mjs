@@ -227,6 +227,66 @@ export const CHAT_MIGRATION_6 = Object.freeze({
   ],
 });
 
+// v104（T-372；v103 归 T-373 许愿池）：中间人模式（聊天共用规格 §3 的简化版，会话级开关）。
+// - nweb_chat_mediation：一行 = 某个成员在某个会话里的一批「待转达」消息。original 是 JSON 数组 [{c: clientId, t: text}]，永不覆盖；
+//   state：collecting（收集中，等静默满 120 秒）| summarizing（Sora 在整理）| confirming（等发送者确认）| fallback（整理失败，60 秒后发原话）| sent | cancelled。
+// - nweb_chat_mediation_pref：会话级开关（两人共用一个）；pending_off = 关开关时对方还有一批在 confirming，等它结束后再关。
+export const CHAT_MIGRATION_8 = Object.freeze({
+  version: 104,
+  statements: [
+    `CREATE TABLE nweb_chat_mediation (
+      id INTEGER PRIMARY KEY,
+      uid TEXT NOT NULL UNIQUE,
+      conv_id INTEGER NOT NULL,
+      sender_user INTEGER NOT NULL,
+      state TEXT NOT NULL CHECK (state IN ('collecting','summarizing','confirming','fallback','sent','cancelled')),
+      original TEXT NOT NULL DEFAULT '[]',
+      summary TEXT,
+      draft TEXT,
+      due_ms INTEGER,
+      created_ms INTEGER NOT NULL,
+      updated_ms INTEGER NOT NULL
+    )`,
+    `CREATE INDEX nweb_idx_chat_mediation_conv ON nweb_chat_mediation (conv_id, id)`,
+    `CREATE INDEX nweb_idx_chat_mediation_due ON nweb_chat_mediation (state, due_ms)`,
+    `CREATE TABLE nweb_chat_mediation_pref (
+      conv_id INTEGER PRIMARY KEY,
+      enabled INTEGER NOT NULL DEFAULT 0,
+      pending_off INTEGER NOT NULL DEFAULT 0,
+      updated_ms INTEGER NOT NULL
+    )`,
+  ],
+});
+
+// v105（T-372 补两步）：「不是这个意思」「Sora 先问你」。state 加 asking（SQLite 改不了 CHECK，整表重建）；
+// 新列 question（asking 时 Sora 的问题）、notes（JSON 数组，他说过的「哪里不对／回答」，只给本人看）。v104 已上站，不改它。
+export const CHAT_MIGRATION_9 = Object.freeze({
+  version: 105,
+  statements: [
+    `CREATE TABLE nweb_chat_mediation_new (
+      id INTEGER PRIMARY KEY,
+      uid TEXT NOT NULL UNIQUE,
+      conv_id INTEGER NOT NULL,
+      sender_user INTEGER NOT NULL,
+      state TEXT NOT NULL CHECK (state IN ('collecting','summarizing','confirming','asking','fallback','sent','cancelled')),
+      original TEXT NOT NULL DEFAULT '[]',
+      summary TEXT,
+      draft TEXT,
+      due_ms INTEGER,
+      created_ms INTEGER NOT NULL,
+      updated_ms INTEGER NOT NULL,
+      question TEXT,
+      notes TEXT NOT NULL DEFAULT '[]'
+    )`,
+    `INSERT INTO nweb_chat_mediation_new (id, uid, conv_id, sender_user, state, original, summary, draft, due_ms, created_ms, updated_ms)
+      SELECT id, uid, conv_id, sender_user, state, original, summary, draft, due_ms, created_ms, updated_ms FROM nweb_chat_mediation`,
+    `DROP TABLE nweb_chat_mediation`,
+    `ALTER TABLE nweb_chat_mediation_new RENAME TO nweb_chat_mediation`,
+    `CREATE INDEX nweb_idx_chat_mediation_conv ON nweb_chat_mediation (conv_id, id)`,
+    `CREATE INDEX nweb_idx_chat_mediation_due ON nweb_chat_mediation (state, due_ms)`,
+  ],
+});
+
 // v91（T-070）：助手的「处理过程」（chat/activity.mjs）。一行 = 助手为一条用户消息做的一轮工具步骤；不是消息：不推送、不计未读。
 //   msg_uid：这一轮在回答的用户消息；reply_uid：助手回复到了以后的那条回复。state：running | answered | completed | failed。
 //   steps：JSON 数组 [{id, kind, state, at}]，kind 是固定的类别（照片、网页…），不存工具名、参数、命令、输出。保留 14 天。

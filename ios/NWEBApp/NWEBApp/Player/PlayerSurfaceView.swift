@@ -1,6 +1,7 @@
 import AVFoundation
 import AVKit
 import UIKit
+import DigitaqShellKit
 
 /// 页面内播放器的画面＋画在画面上的按钮（T-037 第一步原型）。
 /// 同一个视图在三种形态里用：页面内（inline）、迷你窗（mini）、全屏（full）。
@@ -14,6 +15,10 @@ final class PlayerSurfaceView: UIView, UIGestureRecognizerDelegate {
         case miniDragged(CGPoint), miniDropped
         /// NP3: full-screen「下一集」「选集」. The page decides what they do (player.intent next / episodes).
         case nextEpisode, episodes
+        /// 字幕按钮菜单里选了一项（序号；-1 = 关）。网页来换字幕。
+        case subtitle(Int)
+        /// T-332：「更多」菜单里切声音模式（同时播放／独占）
+        case audioMode(AudioMode)
     }
 
     struct Chrome: Equatable {
@@ -39,6 +44,9 @@ final class PlayerSurfaceView: UIView, UIGestureRecognizerDelegate {
         /// NP3: what the page said about this item (player.episodes); the two buttons only show in full screen
         var canPlayNext = false
         var canSelect = false
+        /// 页面报的这一集的字幕（player.subtitles）；空 = 不显示字幕按钮
+        var subtitles: [(index: Int, title: String)] = []
+        var subtitleSelected = -1
     }
 
     /// 画面由可换的渲染层显示（PlayerRenderer.swift）：AVPlayerLayer，或逐帧送进 AVSampleBufferDisplayLayer
@@ -85,6 +93,10 @@ final class PlayerSurfaceView: UIView, UIGestureRecognizerDelegate {
     private lazy var fwdB = button("goforward.15", "前进 15 秒", .seekBy(15), size: 20)
     private lazy var nextB = button("forward.end.fill", "下一集", .nextEpisode)
     private lazy var episodesB = button("list.bullet.rectangle", "选集", .episodes)
+    private lazy var subsB = button("captions.bubble", "字幕", nil)
+    /// T-332：「更多」——素材库 ui.menu（原生 UIMenu，单选两项）；和网页设置「视频 › 声音」读写同一个值
+    private lazy var moreB = button("ellipsis", "更多", nil)
+    private var lastAudioMode: AudioMode?
     private let bar = UIVisualEffectView(effect: UIGlassEffect(style: .clear))
     private let timeL = UILabel()
     private let durL = UILabel()
@@ -99,6 +111,7 @@ final class PlayerSurfaceView: UIView, UIGestureRecognizerDelegate {
     private var scrubbing = false
     private var dragStart = CGPoint.zero
     private var lastEpisodeButtons = (false, false)
+    private var lastSubtitleKey = ""
 
     init(renderer: PlayerRenderer) {
         self.renderer = renderer
@@ -167,7 +180,7 @@ final class PlayerSurfaceView: UIView, UIGestureRecognizerDelegate {
         miniProgress.isUserInteractionEnabled = false
         addSubview(miniProgress)
 
-        [closeB, miniB, expandB, pipB, fullB, nextB, episodesB, speakerB, backB, playB, fwdB, bar, volPanel].forEach { osd.addSubview($0) }
+        [closeB, miniB, expandB, pipB, fullB, nextB, episodesB, subsB, moreB, speakerB, backB, playB, fwdB, bar, volPanel].forEach { osd.addSubview($0) }
 
         let tap = UITapGestureRecognizer(target: self, action: #selector(tapped(_:)))
         let dbl = UITapGestureRecognizer(target: self, action: #selector(doubleTapped(_:)))
@@ -225,6 +238,19 @@ final class PlayerSurfaceView: UIView, UIGestureRecognizerDelegate {
         pipB.accessibilityLabel = s.pipActive ? "退出画中画" : "画中画"
         let episodeButtons = (s.canPlayNext, s.canSelect)
         if episodeButtons != lastEpisodeButtons { lastEpisodeButtons = episodeButtons; setNeedsLayout() }
+        let subtitleKey = "\(s.subtitleSelected)|" + s.subtitles.map { "\($0.index):\($0.title)" }.joined(separator: "|")
+        if subtitleKey != lastSubtitleKey {
+            lastSubtitleKey = subtitleKey
+            let off = UIAction(title: "关闭字幕", state: s.subtitleSelected < 0 ? .on : .off) { [weak self] _ in self?.fire(.subtitle(-1)) }
+            let rows = s.subtitles.map { t in
+                UIAction(title: t.title, state: s.subtitleSelected == t.index ? .on : .off) { [weak self] _ in self?.fire(.subtitle(t.index)) }
+            }
+            subsB.menu = UIMenu(children: [off] + rows)
+            subsB.showsMenuAsPrimaryAction = true
+            setIcon(subsB, s.subtitleSelected < 0 ? "captions.bubble" : "captions.bubble.fill", size: 17)
+            setNeedsLayout()
+        }
+        refreshMoreMenu()
         if s.buffering && s.failed == nil && !s.pipActive { spinner.startAnimating() } else { spinner.stopAnimating() }
         if let f = s.failed {
             note.text = "无法播放\n" + f
@@ -240,6 +266,22 @@ final class PlayerSurfaceView: UIView, UIGestureRecognizerDelegate {
         }
         osd.isHidden = s.pipActive && chrome.mode != .mini
         if !s.playing { if !osdVisible { setOSD(true, animated: true) } } else if osdVisible && hideTimer == nil { scheduleHide() }
+    }
+
+    /// 「更多」菜单：一节「声音」，两项单选。值变了（这里切、或网页设置切）才重建。
+    func refreshMoreMenu() {
+        let cur = AudioSessionExperiment.shared.mode
+        guard cur != lastAudioMode else { return }
+        lastAudioMode = cur
+        let rows = [AudioMode.mix, .exclusive].map { m in
+            let a = UIAction(title: m.label, subtitle: m == .mix ? "和音乐等别的 App 一起响" : "别的 App 会停，锁屏上能控制",
+                             state: m == cur ? .on : .off) { [weak self] _ in self?.fire(.audioMode(m)) }
+            a.accessibilityIdentifier = "nweb.audioMode.\(m.rawValue)"
+            return a
+        }
+        moreB.menu = UIMenu(children: [UIMenu(title: "声音", options: [.displayInline, .singleSelection], children: rows)])
+        moreB.showsMenuAsPrimaryAction = true
+        moreB.accessibilityValue = cur.label
     }
 
     /// 画面本身在本视图里的范围（没有画面时是整块）。
@@ -300,7 +342,8 @@ final class PlayerSurfaceView: UIView, UIGestureRecognizerDelegate {
         note.frame = b.insetBy(dx: 12, dy: 12)
         let mini = chrome.mode == .mini
 
-        [miniB, pipB, fullB, speakerB, backB, fwdB, bar].forEach { $0.isHidden = mini }
+        [miniB, pipB, fullB, speakerB, backB, fwdB, bar, moreB].forEach { $0.isHidden = mini }
+        subsB.isHidden = mini || state.subtitles.isEmpty
         let full = chrome.mode == .full
         nextB.isHidden = !(full && state.canPlayNext)
         episodesB.isHidden = !(full && state.canSelect)
@@ -355,12 +398,12 @@ final class PlayerSurfaceView: UIView, UIGestureRecognizerDelegate {
         // NP3: full screen only — 下一集、选集 sit in the top row, right-aligned, left of 画中画 / 全屏 (or at the content edge
         // when those two moved into the Duo control column)
         var x = columnActive ? c.maxX - pad : pipB.frame.minX - gap
-        for v in [nextB, episodesB] where !v.isHidden {
+        for v in [moreB, subsB, nextB, episodesB] where !v.isHidden {
             v.frame = CGRect(x: x - side, y: c.minY + pad, width: side, height: side)
             x -= side + gap
         }
         bar.layer.cornerRadius = barH / 2
-        volPanel.layer.cornerRadius = 22
+        volPanel.layer.cornerRadius = KitShape.card
         let bw = bar.bounds.width
         let tw: CGFloat = state.duration >= 3600 ? 58 : 42
         timeL.frame = CGRect(x: 14, y: 0, width: tw, height: barH)

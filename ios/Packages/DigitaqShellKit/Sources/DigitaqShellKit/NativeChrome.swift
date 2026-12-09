@@ -5,7 +5,7 @@ import UIKit
 /// 网页用 `chrome.set` 把返回／关闭键、页面级圆钮、标签栏交给外壳；外壳用液态玻璃按钮盖在 WKWebView 上画，
 /// 点了发 `chrome.tap`，位置变了发 `chrome.layout`。不在这里做任何业务动作。
 /// 三种摆法：verticalBar（`traitCollection.verticalBarEdge` 不是 unspecified，Duo 外屏、分屏窗口）、
-/// bars（普通 iPhone：nav 左上、items 右上、tabs 底部）、topCapsule（宽 >644：tabs 顶部居中胶囊）。
+/// bars（普通 iPhone 与 Duo 内屏竖屏：nav 左上、items 右上、tabs 底部）、topCapsule（宽 >644 且不是手机竖屏：tabs 顶部居中胶囊）。
 /// 数值按 rules/设计规范.md §8 的 Duo 实测：圆钮 50、同组间距 6、组间 10、竖排标签每格 44、下缘离底部安全区 12。
 /// 标签栏：横排两种（底部、顶部胶囊）用系统 `UITabBar`，按住选中块拖动的液态玻璃镜片是系统自带的；
 /// 竖排没有系统控件，`TabStrip` 用公开的 `UIGlassEffect` 自己做同样的镜片。
@@ -16,7 +16,8 @@ public final class NativeChrome: NSObject, UITabBarDelegate {
     /// v1.1（约定 §8）：`minor`＝1，`placement`／`edge` 与回执同义，加载即有、随 NWEB_NATIVE 刷新。
     public func capability() -> [String: Any] {
         let (placement, edge) = placementNow()
-        return ["version": 1, "minor": 1, "placement": placement, "edge": edge ?? NSNull()]
+        // tabsAlign：本外壳认声明里的 tabsAlign:"leading"（顶部胶囊靠左），并在回执／chrome.layout 里报 tabFrame:{x,y,w,h}；旧外壳没有这两个字段。
+        return ["version": 1, "minor": 1, "placement": placement, "edge": edge ?? NSNull(), "tabsAlign": ["center", "leading"]]
     }
 
     struct MenuRow { let id, label: String; let icon, subtitle: String?; let destructive, checked: Bool }
@@ -28,7 +29,7 @@ public final class NativeChrome: NSObject, UITabBarDelegate {
     struct Tab { let id, icon, label: String; let badge: String? }
     struct Decl {
         var page = "", navID: String?, navRole = "back", navLabel = ""
-        var items: [Item] = [], tabs: [Tab]?, selectedTab: String?, hidden = false
+        var items: [Item] = [], tabs: [Tab]?, selectedTab: String?, hidden = false, tabsLeading = false
     }
 
     private weak var host: UIViewController?
@@ -48,12 +49,12 @@ public final class NativeChrome: NSObject, UITabBarDelegate {
     private(set) var current: [String: Any] = ["rendered": [String]()]   // 最近一次的回执（不含 insets）
     private(set) var missingIcons: [String] = []
 
-    static let size: CGFloat = 50, inGroup: CGFloat = 6, betweenGroups: CGFloat = 10, margin: CGFloat = 16
-    static let barHeight: CGFloat = 62, capsuleHeight: CGFloat = 44   // 底部标签栏、顶部胶囊的玻璃底板高
+    static let size = KitChrome.buttonSize, inGroup = KitChrome.gapInGroup, betweenGroups = KitChrome.gapBetweenGroups, margin = KitChrome.margin
+    static let barHeight = KitChrome.tabBarHeight, capsuleHeight = KitChrome.capsuleHeight   // 底部标签栏、顶部胶囊的玻璃底板高（数值取自素材库 KitTokens）
 
     /// 顶部胶囊的宽度：每个标签按文字宽度，左右各留 14，两端各 3。
     static func capsuleWidth(_ tabs: [Tab]) -> CGFloat {
-        tabs.reduce(6) { $0 + ceil(($1.label as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 15, weight: .semibold)]).width) + 28 }
+        tabs.reduce(KitChrome.capsuleEndPadding * 2) { $0 + ceil(($1.label as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: KitChrome.tabLabelFontSize, weight: .semibold)]).width) + KitChrome.capsuleTabPadding * 2 }
     }
 
     public init(host: UIViewController, onEvent: @escaping (String, [String: Any]) -> Void, onLayoutChange: @escaping () -> Void) {
@@ -103,6 +104,7 @@ public final class NativeChrome: NSObject, UITabBarDelegate {
             }
             d.selectedTab = t["selected"] as? String
         }
+        d.tabsLeading = p["tabsAlign"] as? String == "leading"
         d.hidden = p["hidden"] as? Bool ?? false
         // v1.1 §8.6：tint＝#RRGGBB，设在整层的 tintColor 上（prominent 按钮底、选中按钮与选中标签跟它）；没带或格式不对＝系统默认
         overlay.tintColor = (p["tint"] as? String).flatMap(Self.hexColor)
@@ -199,8 +201,8 @@ public final class NativeChrome: NSObject, UITabBarDelegate {
             let a = UITabBarAppearance()
             if textOnly {   // 顶部胶囊：15 号半粗文字（与原胶囊一致），按宽屏的横排样式排，文字居中
                 for l in [a.stackedLayoutAppearance, a.inlineLayoutAppearance, a.compactInlineLayoutAppearance] {
-                    l.normal.titleTextAttributes = [.font: UIFont.systemFont(ofSize: 15, weight: .semibold)]
-                    l.selected.titleTextAttributes = [.font: UIFont.systemFont(ofSize: 15, weight: .semibold)]
+                    l.normal.titleTextAttributes = [.font: UIFont.systemFont(ofSize: KitChrome.tabLabelFontSize, weight: .semibold)]
+                    l.selected.titleTextAttributes = [.font: UIFont.systemFont(ofSize: KitChrome.tabLabelFontSize, weight: .semibold)]
                 }
                 tabBar.traitOverrides.horizontalSizeClass = .regular
             } else if tabBar.traitOverrides.contains(UITraitHorizontalSizeClass.self) {
@@ -216,7 +218,7 @@ public final class NativeChrome: NSObject, UITabBarDelegate {
     private func configure(_ b: UIButton, icon: String, label: String, prominent: Bool, selected: Bool, disabled: Bool, badge: String?) {
         var c: UIButton.Configuration = prominent ? .prominentGlass() : .glass()
         c.image = symbol(icon)
-        c.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 19, weight: .medium)
+        c.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: KitChrome.buttonSymbolSize, weight: .medium)
         c.cornerStyle = .capsule
         c.contentInsets = .zero
         if selected, !prominent { c.baseForegroundColor = overlay.tintColor }
@@ -253,7 +255,11 @@ public final class NativeChrome: NSObject, UITabBarDelegate {
             default: edge = nil
             }
         }
-        return (edge != nil ? "verticalBar" : (host.view.bounds.width > 644 ? "topCapsule" : "bars"), edge)
+        // 宽 >644 → 顶部胶囊；但手机形态（Duo 内屏）竖屏照 iPhone 的做法标签栏在底（规范 8.2 第 2 条、产品决定 选 a）：
+        // idiom 是 phone 且高 > 宽 → bars。iPad、内屏横屏仍是 topCapsule。
+        let b = host.view.bounds
+        let phonePortrait = host.traitCollection.userInterfaceIdiom == .phone && b.height > b.width
+        return (edge != nil ? "verticalBar" : (b.width > KitChrome.wideThreshold && !phonePortrait ? "topCapsule" : "bars"), edge)
     }
 
     /// 每次宿主布局（旋转、分屏、内外屏切换、窗口改大小）和竖轴特征变化时调用。
@@ -264,7 +270,9 @@ public final class NativeChrome: NSObject, UITabBarDelegate {
         let W = view.bounds.width, H = view.bounds.height, safe = view.safeAreaInsets
         let (placement, edge) = placementNow()
         var insets = UIEdgeInsets.zero
+        var reportedCapsule: CGRect?, capsuleLeading = false, reportedItemsX: CGFloat?
         var rendered: [String] = [], overflow: [String] = []
+        var verticalBackRect: CGRect?
 
         if let d = decl {
             rendered = (d.navID.map { [$0] } ?? []) + d.items.map(\.id) + (d.tabs != nil ? ["tabs"] : [])
@@ -282,7 +290,7 @@ public final class NativeChrome: NSObject, UITabBarDelegate {
                 let col = columnRect(view: view, edge: edge, safe: safe)
                 let cx = col.midX
                 let top = topOfColumn(view: view, col: col)
-                var bottom = col.maxY - 12
+                var bottom = col.maxY - KitChrome.stripBottomGap
                 if hasTabs {
                     let th = TabStrip.cell * CGFloat(d.tabs!.count) + TabStrip.pad * 2
                     tabFrame = CGRect(x: cx - s / 2, y: bottom - th, width: s, height: th)
@@ -312,9 +320,19 @@ public final class NativeChrome: NSObject, UITabBarDelegate {
                 var capsule: CGRect?
                 if hasTabs, placement == "topCapsule" {
                     let w = Self.capsuleWidth(d.tabs!)
-                    capsule = CGRect(x: (W - w) / 2, y: rowY + (s - Self.capsuleHeight) / 2, width: w, height: Self.capsuleHeight)
+                    // tabsAlign:"leading"：胶囊靠左（让开窗口控制钮与返回钮），否则居中；放不下（靠左后右边装不下）时仍居中。
+                    let lead = left + (nav != nil ? s + Self.betweenGroups : 0)
+                    let leads = d.tabsLeading && lead + w <= right
+                    let x = leads ? lead : (W - w) / 2
+                    capsuleLeading = leads
+                    capsule = CGRect(x: x, y: rowY + (s - Self.capsuleHeight) / 2, width: w, height: Self.capsuleHeight)
                     tabFrame = capsule
+                    reportedCapsule = capsule
                 }
+                // 手机竖屏的宽内屏（Duo 内屏竖屏，bars 摆法且宽 >644）：网页把边栏钮留在左上、页头标题紧跟在它右边（原生接管后只是隐藏、位置照留），
+                // 其余圆钮靠右；边栏钮跟着靠右就会压住网页自己画的圆钮（T-327 右上重叠）。没有返回／关闭键时，边栏钮放在左上原位。
+                var sideLeft: Item?
+                if placement == "bars", W > KitChrome.wideThreshold, nav == nil, let i = shown.firstIndex(where: { $0.id == "sidebar" }) { sideLeft = shown.remove(at: i) }
                 let maxX = right, minX = capsule.map { $0.maxX + Self.betweenGroups } ?? (left + (nav != nil ? s + Self.betweenGroups : 0))
                 func row(_ items: [Item], withMore: Bool) -> CGFloat {
                     var w: CGFloat = 0; var prev: Int?
@@ -324,6 +342,7 @@ public final class NativeChrome: NSObject, UITabBarDelegate {
                 }
                 while !shown.isEmpty, row(shown, withMore: !overflow.isEmpty) > maxX - minX { drop() }
                 if let id = d.navID { frames[id] = CGRect(x: left, y: rowY, width: s, height: s) }
+                if let it = sideLeft { frames[it.id] = CGRect(x: left, y: rowY, width: s, height: s) }
                 var x = maxX
                 if !overflow.isEmpty { moreFrame = CGRect(x: x - s, y: rowY, width: s, height: s); x -= s }
                 var next: Int? = overflow.isEmpty ? nil : shown.last?.group   // 「更多」与最后一颗同组间距
@@ -331,10 +350,11 @@ public final class NativeChrome: NSObject, UITabBarDelegate {
                     if let n = next { x -= n == it.group ? Self.inGroup : Self.betweenGroups }
                     frames[it.id] = CGRect(x: x - s, y: rowY, width: s, height: s); x -= s; next = it.group
                 }
-                if !frames.isEmpty || moreFrame != nil || capsule != nil { insets.top = rowY + s + 8 }
+                if capsule != nil { reportedItemsX = (shown.compactMap { frames[$0.id]?.minX } + [moreFrame?.minX].compactMap { $0 }).min() }   // 右侧圆钮组的左缘，网页据此让开
+                if !frames.isEmpty || moreFrame != nil || capsule != nil { insets.top = rowY + s + KitChrome.insetBelowButtons }
                 if hasTabs, placement == "bars" {
-                    let h = Self.barHeight, bottom = H - max(safe.bottom - 13, 8)
-                    tabFrame = CGRect(x: safe.left + 21, y: bottom - h, width: W - safe.left - safe.right - 42, height: h)
+                    let h = Self.barHeight, bottom = H - max(safe.bottom - KitChrome.tabBarBottomLift, KitChrome.tabBarBottomMin)
+                    tabFrame = CGRect(x: safe.left + KitChrome.systemTabBarGlassInset, y: bottom - h, width: W - safe.left - safe.right - KitChrome.systemTabBarGlassInset * 2, height: h)
                     insets.bottom = H - tabFrame!.minY
                 }
             }
@@ -355,11 +375,16 @@ public final class NativeChrome: NSObject, UITabBarDelegate {
                 if edge != nil { tabStrip.frame = f }
                 else {
                     setTabBar(d.tabs!, selected: d.selectedTab, textOnly: placement == "topCapsule")
-                    tabBar.frame = CGRect(x: f.minX - 21, y: f.minY, width: f.width + 42, height: f.height + 21)
+                    tabBar.frame = CGRect(x: f.minX - KitChrome.systemTabBarGlassInset, y: f.minY, width: f.width + KitChrome.systemTabBarGlassInset * 2, height: f.height + KitChrome.systemTabBarGlassInset)
                 }
             }
             overlay.isHidden = d.hidden
             if d.hidden { insets = .zero }
+            // The overlay and the full-screen WKWebView share the host's bounds.
+            if edge != nil, d.navRole == "back", !d.hidden, let nav, !nav.isHidden {
+                let visible = nav.frame.intersection(overlay.bounds)
+                if !visible.isEmpty { verticalBackRect = visible }
+            }
         } else {
             overlay.isHidden = true
         }
@@ -369,9 +394,13 @@ public final class NativeChrome: NSObject, UITabBarDelegate {
         if leftColumn != leftBefore { onLayoutChange() }                  // 网页的 NWEB_NATIVE.column 随之更新
 
         current = ["rendered": rendered, "placement": placement, "edge": edge ?? NSNull(), "overflow": overflow]
+        if let f = reportedCapsule { current["tabFrame"] = ["x": f.minX, "y": f.minY, "w": f.width, "h": f.height]; if capsuleLeading { current["tabsAlign"] = "leading" }; if let x = reportedItemsX { current["itemsX"] = x } }   // 只在顶部胶囊时报（回执与 chrome.layout 同义）
         var lay = current
         lay.removeValue(forKey: "overflow")
         lay["insets"] = ["top": insets.top, "right": insets.right, "bottom": insets.bottom, "left": insets.left]
+        if let rect = verticalBackRect {
+            lay["verticalBackRect"] = ["x": rect.minX, "y": rect.minY, "width": rect.width, "height": rect.height]
+        }
         let json = ShellJSON.encode(lay)
         if json != lastLayoutJSON, decl != nil || !lastLayoutJSON.isEmpty {
             lastLayoutJSON = json
@@ -431,18 +460,18 @@ enum Badge {
         let tag = 0x0BAD
         let l = v.viewWithTag(tag) as? UILabel ?? {
             let l = UILabel(); l.tag = tag
-            l.font = .systemFont(ofSize: 11, weight: .bold); l.textColor = .white; l.textAlignment = .center
-            l.backgroundColor = .systemRed; l.layer.cornerRadius = 9; l.layer.masksToBounds = true
+            l.font = .systemFont(ofSize: KitBadge.fontSize, weight: .bold); l.textColor = .white; l.textAlignment = .center
+            l.backgroundColor = .systemRed; l.layer.cornerRadius = KitBadge.height / 2; l.layer.masksToBounds = true
             l.isUserInteractionEnabled = false
             v.addSubview(l); return l
         }()
         l.isHidden = text == nil
         let isDot = text == dot                       // 点状角标：只画底色不放内容
         l.text = isDot ? nil : text
-        let h: CGFloat = isDot ? 10 : 18
-        let w = isDot ? h : max(18, l.intrinsicContentSize.width + 10)
+        let h: CGFloat = isDot ? KitBadge.dotSize : KitBadge.height
+        let w = isDot ? h : max(KitBadge.minWidth, l.intrinsicContentSize.width + KitBadge.horizontalPadding)
         l.layer.cornerRadius = h / 2
-        let c = corner ?? CGPoint(x: v.bounds.width - w / 2 + (isDot ? 0 : 4), y: isDot ? 6 : 5)
+        let c = corner ?? CGPoint(x: v.bounds.width - w / 2 + (isDot ? 0 : KitBadge.cornerOffsetX), y: isDot ? KitBadge.dotOffsetY : KitBadge.cornerOffsetY)
         l.frame = CGRect(x: c.x - w / 2, y: c.y - h / 2, width: w, height: h)
     }
 }
@@ -456,8 +485,8 @@ enum Badge {
 // 读屏（VoiceOver）不走手势，激活的是各格按钮本身。
 
 final class TabStrip: UIView {
-    static let cell: CGFloat = 44, pad: CGFloat = 3
-    static let lensScale: CGFloat = 1.3          // 按住时镜片放大、凸出底板（系统横排标签栏实测约 1.25–1.35 倍）
+    static let cell = KitChrome.stripCell, pad = KitChrome.stripPad
+    static let lensScale = KitChrome.stripLensScale          // 按住时镜片放大、凸出底板（系统横排标签栏实测约 1.25–1.35 倍）
 
     var onTap: ((String) -> Void)?
     private let glass: UIVisualEffectView = {
@@ -480,7 +509,7 @@ final class TabStrip: UIView {
         addSubview(glass)
         glass.contentView.addSubview(pill)
         glass.contentView.addSubview(icons)
-        pill.backgroundColor = UIColor.label.withAlphaComponent(0.08)
+        pill.backgroundColor = UIColor.label.withAlphaComponent(KitChrome.stripPillAlpha)
         pill.isUserInteractionEnabled = false
         hole.fillRule = .evenOdd
         addSubview(lens)
@@ -517,7 +546,7 @@ final class TabStrip: UIView {
 
     private func restyle() {
         let on = tabs.firstIndex { $0.id == selected }
-        let cfg = UIImage.SymbolConfiguration(pointSize: 18, weight: .medium)
+        let cfg = UIImage.SymbolConfiguration(pointSize: KitChrome.stripSymbolSize, weight: .medium)
         for (i, (b, t)) in zip(cells, tabs).enumerated() {
             var c = UIButton.Configuration.plain()
             c.baseForegroundColor = i == on && pressing == nil ? tintColor : .label   // 按住时选中色只在镜片里
@@ -546,7 +575,7 @@ final class TabStrip: UIView {
         icons.frame = bounds
         lensIcons.bounds.size = bounds.size
         for (i, b) in cells.enumerated() {
-            let f = frame(at: i), corner = CGPoint(x: f.width / 2 + 13, y: 10)   // 角标贴在图标右上角
+            let f = frame(at: i), corner = CGPoint(x: f.width / 2 + KitBadge.stripCornerX, y: KitBadge.stripCornerY)   // 角标贴在图标右上角
             b.frame = f
             Badge.set(tabs[i].badge, on: b, corner: corner)
             let iv = lensIcons.subviews[i]
@@ -590,7 +619,7 @@ final class TabStrip: UIView {
             lens.transform = CGAffineTransform(scaleX: TabStrip.lensScale, y: TabStrip.lensScale)
             followLens()
             icons.layer.mask = hole
-            UIView.animate(springDuration: 0.3, bounce: 0.3) {
+            UIView.animate(springDuration: KitMotion.lensSpringDuration, bounce: KitMotion.lensSpringBounce) {
                 let e = UIGlassEffect(style: .clear); e.isInteractive = true
                 lens.effect = e
                 lensIcons.alpha = 1
@@ -608,7 +637,7 @@ final class TabStrip: UIView {
             if commit { selected = tabs[target].id }   // 先在本地选中，网页随后 chrome.set 同一个；网页不切时会改回
             restyle()
             placePill()
-            UIView.animate(springDuration: 0.35, bounce: 0.25) {
+            UIView.animate(springDuration: KitMotion.pillSpringDuration, bounce: KitMotion.pillSpringBounce) {
                 lens.center = CGPoint(x: bounds.midX, y: frame(at: target).midY)
                 lens.transform = .identity
                 lens.effect = nil

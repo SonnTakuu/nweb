@@ -4,7 +4,7 @@ import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { makeNweb, browser, login, post, PNG, JPG, MP4, PDF, leaves } from './helpers.mjs';
+import { makeNweb, browser, login, post, PNG, JPG, MP4, PDF, leaves, SHARP } from './helpers.mjs';
 import { PUBLIC_LIMIT_PER_MIN } from '../../src/routes/public.mjs';
 
 let nweb, alice, bob, admin, A, B, M, anon;
@@ -464,6 +464,37 @@ describe('匿名公开接口', () => {
     const p2 = await anon.req('GET', `/api/public/posts?cursor=${p1.body.nextCursor}`);
     assert.equal(p2.body.items.length, 2);
     assert.equal(p2.body.nextCursor, null);
+  });
+
+  test('同一匿名访客可连续读取 300 张公开图片，且不占用列表额度', async () => {
+    const paths = [];
+    const bytes = await SHARP({ create: { width: 32, height: 24, channels: 3, background: 'orange' } }).jpeg().toBuffer();
+    for (let i = 0; i < 50; i++) {
+      const files = Array.from({ length: 6 }, (_, j) => ({ bytes, name: `${i}-${j}.jpg`, type: 'image/jpeg' }));
+      const p = await mk(A, '公开图片', { visibility: 'public', files });
+      paths.push(...p.attachments.map(a => `/api/public/att/${a.id}`));
+    }
+    assert.equal(new Set(paths).size, 300);
+    for (const [i, path] of paths.entries()) {
+      const res = await anon.req('GET', path + (i % 2 ? '?thumbnail=true' : ''));
+      assert.equal(res.status, 200, `图片 ${i + 1}`);
+      assert.match(res.headers.get('content-type'), /^image\//);
+    }
+    for (let i = 0; i < 120; i++) assert.equal((await anon.req('GET', '/api/public/posts')).status, 200);
+    const limited = await anon.req('GET', '/api/public/posts');
+    assert.equal(limited.status, 429);
+    assert.match(limited.headers.get('content-type'), /charset=utf-8/i);
+    assert.equal(limited.body.error.message, '请求太频繁了，请稍后再试');
+    assert.match(limited.headers.get('retry-after'), /^[1-9]\d*$/);
+    const hidden = await mk(A, '私有图片', { visibility: 'private', files: [{ bytes, name: 'private.jpg', type: 'image/jpeg' }] });
+    const doc = await mk(A, '公开文件', { visibility: 'public', files: [{ bytes: PDF, name: 'test.pdf', type: 'application/pdf' }] });
+    for (const id of [hidden.attachments[0].id, doc.attachments[0].id]) {
+      assert.equal((await anon.req('GET', `/api/public/att/${id}`)).status, 429);
+    }
+    for (let i = 300; i < 600; i++) assert.equal((await anon.req('GET', paths[0])).status, 200);
+    const imageLimited = await anon.req('GET', paths[0] + '?thumbnail=true');
+    assert.equal(imageLimited.status, 429);
+    assert.match(imageLimited.headers.get('retry-after'), /^[1-9]\d*$/);
   });
 
   test(`限速：同一来源每分钟 ${PUBLIC_LIMIT_PER_MIN} 次`, async () => {

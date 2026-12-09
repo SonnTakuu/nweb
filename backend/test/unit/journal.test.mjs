@@ -7,9 +7,11 @@ let alice;
 let bob;
 let A;
 let B;
+let now;
 
 beforeEach(async () => {
-  nweb = makeNweb({ now: () => 1_900_000_000_000 });
+  now = 1_900_000_000_000;
+  nweb = makeNweb({ now: () => now });
   alice = await nweb.addUser({ username: 'alice', password: 'alice-password-1' });
   bob = await nweb.addUser({ username: 'bob', password: 'bob-password-1' });
   A = await login(nweb, 'alice', 'alice-password-1');
@@ -18,11 +20,12 @@ beforeEach(async () => {
 
 afterEach(() => nweb.cleanup());
 
-async function createPost(browser, content, { visibility = 'workspace', draft = false } = {}) {
+async function createPost(browser, content, { visibility = 'workspace', draft = false, displayTime } = {}) {
   const form = new FormData();
   form.set('content', content);
   form.set('visibility', visibility);
   if (draft) form.set('draft', 'true');
+  if (displayTime) form.set('displayTime', displayTime);
   return browser.req('POST', '/api/posts', { form });
 }
 
@@ -116,6 +119,44 @@ test('limit=1 跨来源翻页无重复且会读完动态和候选', async () => 
   }
   assert.equal(seen.has(`candidate:${candidate.id}`), true);
   assert.ok(seen.size >= 4);
+});
+
+test('回忆只从当前账号可看的已发布旧动态里选；同一批稳定，下一批换顺序', async () => {
+  now = Date.now();
+  const date = '2022-11-23T04:00:00.000Z';
+  const old = async (browser, options) => {
+    const response = await createPost(browser, '旧日记录', { displayTime: date, ...options });
+    assert.equal(response.status, 201, JSON.stringify(response.body));
+    assert.equal(response.body.post.displayTime, date);
+    return response.body.post.id;
+  };
+  const path = '/api/journal?scope=home';
+  const batch = async (browser, seed) => {
+    const result = await browser.req('GET', `${path}&memorySeed=${seed}`);
+    assert.equal(result.status, 200);
+    assert.deepEqual(result.body.items, (await browser.req('GET', path)).body.items);
+    return result.body.memories.map((row) => {
+      assert.equal(row.type, 'post');
+      assert.equal(row.at, Date.parse(date));
+      return row.post.id;
+    });
+  };
+
+  assert.equal((await createPost(A, '新动态')).status, 201);
+  assert.deepEqual(await batch(B, 0), []);
+  const privateId = await old(A, { visibility: 'private' });
+  await old(A, { draft: true, visibility: 'private' });
+  const archived = await old(A);
+  assert.equal((await A.req('PUT', `/api/posts/${archived}/archive`, { json: { archived: true } })).status, 200);
+  const shared = [await old(A), await old(B)];
+
+  const first = await batch(B, 0);
+  assert.deepEqual(new Set(first), new Set(shared));
+  assert.deepEqual(await batch(B, 0), first);
+  assert.deepEqual(await batch(B, 1), first.toReversed());
+  assert.deepEqual(new Set(await batch(A, 0)), new Set([...shared, privateId]));
+  assert.equal((await A.req('GET', `${path}&memorySeed=-1`)).status, 400);
+  assert.equal((await A.req('GET', '/api/journal?scope=journal&memorySeed=0')).body.memories, undefined);
 });
 
 

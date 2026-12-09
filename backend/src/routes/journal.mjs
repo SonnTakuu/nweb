@@ -118,13 +118,17 @@ function advanceSource(state, page, sourceItems, selected, cursorOf) {
   }
 }
 
-export function journalRoutes({ sessions, store, presentPost, presentPosts, sora }) {
+export function journalRoutes({ sessions, store, presentPost, presentPosts, sora, now = Date.now }) {
   const r = new Hono();
   r.use('*', requireLogin({ sessions }));
 
   r.get('/', (c) => {
     const scope = c.req.query('scope') || 'home';
     if (!SCOPES.has(scope)) return apiError(c, 400, 'bad_scope', 'scope 只能是 home 或 journal');
+    const memorySeed = scope === 'home' && !c.req.query('cursor') ? c.req.query('memorySeed') : undefined;
+    if (memorySeed !== undefined && !/^\d{1,9}$/.test(memorySeed)) {
+      return apiError(c, 400, 'bad_memory_seed', '回忆批次无效');
+    }
     let limit;
     let cursor;
     try {
@@ -178,7 +182,10 @@ export function journalRoutes({ sessions, store, presentPost, presentPosts, sora
     const nextCursor = !nextPosts.done || !nextCandidates.done
       ? encodeCursor({ posts: nextPosts, candidates: nextCandidates })
       : null;
-    return c.json({ items: selected.map((entry) => entry.item), nextCursor });
+    const memories = memorySeed === undefined ? undefined : presentPosts(store.memos.journalMemories({
+      viewer, before: Math.floor(now() / 1000) - 30 * 86400, seed: Number(memorySeed),
+    }), viewer).map(postItem);
+    return c.json({ items: selected.map((entry) => entry.item), nextCursor, memories });
   });
 
   return r;

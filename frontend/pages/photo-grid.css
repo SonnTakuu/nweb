@@ -1,0 +1,78 @@
+/* photo-grid.css —— NWEB 照片网格组（照片时间线、文件夹视图、收藏、最近、相册、多选条）的页面代码。
+   从 nweb.tpl.html 原样抽出（T-411 第一步，产物逐字节不变）；构建时 pages_inline.py 按 /*{{PAGE:photo-grid.css#段名}}*/ 原位换回。
+   结构树：~/DigitaqAgent/kit-staging/handover/sdk-round-1206/NWEB-照片网格组/结构树.md */
+/*@@seg:crumb*/
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;padding:2px 10px 6px;font-size:15px}.crumb button{padding:7px 6px;border-radius:8px;color:var(--accent);font-weight:600}.crumb b{padding:7px 6px}.crumb span{color:var(--ink2)}
+.albs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px;padding:6px 16px 10px}.alb{cursor:pointer;min-width:0}
+.cov{aspect-ratio:1;border-radius:16px;overflow:hidden;display:grid;gap:2px;background:rgba(120,120,128,.14)}.cov i{display:block;min-height:0}
+.cov.n2{grid-template-columns:1fr 1fr}.cov.n3{grid-template-columns:1.62fr 1fr;grid-template-rows:1fr 1fr}.cov.n3 i:first-child{grid-row:1/3}.cov.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.alb b{display:block;font-size:15px;margin:8px 2px 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.alb small{display:block;color:var(--ink2);font-size:12px;margin:0 2px}
+/*@@seg:timeline*/
+/* ===== b56 → 底座（T-411）：照片时间线和文件夹／收藏／最近的照片格是 LazyGrid（按段虚拟化、段头吸顶、列数行高由容器算），滚动区是 main 借的 ScrollView[data-bare]，滑块是 ScrubBar；
+   这里只剩样式：最小格宽、一格里的字和图、角标颜色、选中圈颜色，不定位、不写死宽高 ===== */
+#view[data-bare]{--dq-bare-top:var(--hd)}
+#tlsb{--dq-inset-top:var(--hd)}   /* 滑块的轨道从顶栏下沿开始，不压在顶栏右侧的按钮上（容器默认从 66px 起，比两行顶栏矮） */   /* 顶栏高度：main 自己的 padding-top 已经留好，scroll-padding 与保锚也要认它 */
+.tl,.pglz{--dq-lg-min:88;--dq-lg-gap:2;--dq-lg-head:52;--dq-lg-overscan:1;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}   /* 窄档约 3～4 列 */
+html:not(.tier-n) .tl,html:not(.tier-n) .pglz{--dq-lg-min:120}   /* 中、宽档格放大，列数随宽 */
+.tlc{display:block;font-style:normal;cursor:pointer}
+.tlc>img{-webkit-user-drag:none;pointer-events:none;transition:opacity .2s,transform .14s}
+.tlph{pointer-events:none;cursor:default}
+.tlm{--dq-slot-icon:17px}
+.tlm em{font-style:normal;font-size:12px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;filter:drop-shadow(0 0 2px rgba(0,0,0,.6));color:#fff}
+.tlc.photo-found{outline:3px solid var(--accent);outline-offset:-3px}.tlm b{font-weight:600}.tlm u{display:flex;text-decoration:none}
+.tlm .ic{stroke:#fff;stroke-width:2;fill:none}
+.tlm .tp{font-size:11px;letter-spacing:.2px}
+.tlm [data-slot=bl]{--dq-slot-icon:15px}.tlm [data-slot=bl] .ic{stroke-width:2.4}.tlm .hf .ic{fill:#fff}
+html.nobadge main .tlm [data-slot=bl]{display:none}
+.tlsel{--dq-slot-pad:6px;--dq-slot-icon:22px}
+html:not(.sel) .tlc .tlsel{display:none}
+.tlsel circle{fill:rgba(0,0,0,.18);stroke:#fff;stroke-width:1.5}.tlsel path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+:is(.tlc,[data-pxadd]).on .tlsel circle{fill:var(--accent-fill,var(--accent));stroke:var(--accent-fill,var(--accent))}:is(.tlc,[data-pxadd]).on .tlsel path{opacity:1}
+html.sel .tlc.on>img{transform:scale(.84);border-radius:8px}
+html.sel .tlc .tlm [data-slot=tr]{opacity:.9}
+@media (prefers-reduced-motion:reduce){.tlc>img{transition:none}}
+/*@@seg:albums*/
+/* ---- b60 / b61 (FI4): Immich albums, bulk bar, viewer extensions ---- */
+.pxa{padding:6px var(--dq-inset-trailing) 24px var(--dq-inset-leading)}
+.pxat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 16px}
+.pxanew{margin-left:auto}
+.pxa,.pxah{--pxic:17px}.pxanew .ic,.pxab .ic{inline-size:var(--pxic);block-size:var(--pxic)}   /* 胶囊里的图标尺寸：素材库还没有这个参数，先用一个变量，不写死宽高 */
+.pxat .pxanew,.pxab>button{display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.pxal{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 14px}
+.pxac{display:block;min-width:0;text-align:left;color:var(--ink)}
+.pxcv{display:grid;place-items:center;aspect-ratio:1;width:100%;border-radius:12px;overflow:hidden;background-color:rgba(120,120,128,.14);color:var(--ink2)}
+.pxcv img{width:100%;height:100%;object-fit:cover}.pxcv>.ic{width:34%;height:34%;opacity:.5}
+.pxac>b{display:block;margin-top:8px;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pxac>small{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}
+.pxac:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:12px}
+.pxap{padding-left:0;padding-right:0}
+.pxah{padding:4px var(--dq-inset-trailing) 16px var(--dq-inset-leading)}
+.pxah>h1{margin:0;font-size:28px;line-height:1.15;font-weight:700;overflow-wrap:anywhere}
+.pxah>p{margin:6px 0 0;color:var(--ink2);font-size:14px}.pxah>p.pxad{color:var(--ink);font-size:15px;line-height:1.4;white-space:pre-wrap}
+.pxab{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.pxab>.red{color:var(--red-ink)}
+.pxae{padding-top:10vh}
+/* sheet: album picker and the name form */
+.pxp .pxpl{max-height:min(62vh,520px);overflow-y:auto;padding:4px 0 calc(env(safe-area-inset-bottom,0px) + 12px)}
+.pxpr{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:7px 16px;text-align:left;color:var(--ink)}
+.pxpr+.pxpr{box-shadow:inset 76px .5px 0 -76px var(--sxsep,rgba(120,120,128,.3))}
+.pxpr>.pxcv{flex:0 0 3rem;border-radius:8px}.pxpr>span{flex:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pxpr>span>small{display:block;font-size:13px;color:var(--ink2)}.pxpnew{color:var(--accent)}.pxpnew>.pxcv{color:var(--accent)}
+.pxpr:active{background:rgba(120,120,128,.14)}
+.pxf{padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 16px)}.pxfl{display:block;margin-bottom:12px}
+.pxfl>span{display:block;font-size:13px;color:var(--ink2);margin:0 0 6px 4px}
+.pxfl>input,.pxfl>textarea{display:block;width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:0;background:rgba(120,120,128,.14);color:var(--ink);font:inherit;font-size:17px;resize:vertical}
+.pxf .lgb{width:100%;margin-top:4px}.pxf .lge:not(:empty){padding:0 4px 10px}
+/* add-photos page */
+.pxadd .pxaddg{padding:0 calc(var(--dq-inset-trailing) - 16px) 0 calc(var(--dq-inset-leading) - 16px)}
+.pxaddg .tlsel{--dq-slot-pad:8px;--dq-slot-icon:27px}
+.pxaddg i[data-pxadd].on{opacity:.72}
+.pxadd .pmore{padding:18px 0;text-align:center}
+#pxaddgo:disabled{opacity:.5}
+.pxtoast{max-width:min(520px,calc(100% - 32px));white-space:normal;text-align:center;line-height:1.35}
+/*@@seg:selbar*/
+/* ===== b47-merge-fix (b60 x b50): with "post to feed" registered, b60's Immich bulk bar has 6 actions, wider than a 402 phone. The bar had
+   no width limit (it only ever held 3), so the b11 fold never saw an overflow; now it is capped to the screen and its buttons keep their
+   size, so the extra ones go into "…" ===== */
+/* T-083: centred in the content beside a pinned sidebar (--sw), not across the whole window over the sidebar */
+html.sel:not(.rail) .selbar{max-width:calc(100% - var(--sw) - 16px);overflow:hidden;box-sizing:border-box}
+html.sel:not(.rail) .selbar button{flex:none}

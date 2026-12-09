@@ -5,7 +5,7 @@ const fs = require("fs");
 const vm = require("vm");
 
 const path = require("node:path");
-const source = fs.readFileSync(path.join(__dirname, "..", "nweb.tpl.html"), "utf8");
+const source = require('./tpl-src.cjs')();
 const readerStart = source.indexOf("var b88draw = lrdraw;");
 const start = source.indexOf("var b88translate = t;");
 const end = source.indexOf("/* Capture before the viewer");
@@ -61,8 +61,8 @@ assert.strictEqual(context.drawCalls, 0, "reader wrapper does not call ordinary 
 assert.strictEqual(context.__test.draw(), "draw", "shelf wrapper returns the original draw result");
 assert.strictEqual(context.drawCalls, 1, "shelf wrapper calls the saved draw once");
 
-assert.deepStrictEqual(context.__test.shelf(), "live", "ordinary Immich route remains the Live-only shelf");
-assert.strictEqual(context.__test.label("photos.view.swipe"), "b88.title", "dedicated Live route keeps its label");
+assert.deepStrictEqual(context.__test.shelf(), "surprise|random|mixed|live", "ordinary Immich route shows the ordinary rows plus Live");
+assert.strictEqual(context.__test.label("photos.view.swipe"), "photos.view.swipe", "ordinary Immich route keeps the normal swipe label");
 
 const row = context.__test.rows().find(item => item.key === "smartShelf");
 assert(row, "Library exposes the ordinary smart shelf entry");
@@ -74,6 +74,7 @@ assert.strictEqual(context.__test.label("photos.view.swipe"), "swipe.mode.smart"
 
 context.clickHandler({target: {closest: () => ({dataset: {g: "0", k: "2"}})}});
 context.__test.go("swipe");
-assert.strictEqual(context.B88.smartShelf, false, "directly selecting the dedicated route restores Live-only mode");
-assert.strictEqual(context.__test.shelf(), "live", "dedicated route shows Live only");
+assert.strictEqual(context.B88.smartShelf, false, "directly selecting the swipe route restores the ordinary shelf");
+assert.strictEqual(context.__test.shelf(), "surprise|random|mixed|live", "swipe route shows the ordinary rows plus Live");
+assert(/\.endc button\[hidden\]\s*\{\s*display:\s*none\s*\}/.test(source), "T-423: hidden end-card trash button must stay hidden (display:flex on .endc button would show an empty red icon)");
 console.log("b88 real shelf behavior: PASS");

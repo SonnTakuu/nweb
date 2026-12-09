@@ -1,9 +1,10 @@
 // 管理员接口，全部要求登录且是管理员（角色每次从 user 表读）：
 //   GET   /api/admin/users                 → { items: [user...], nextCursor: null }（包括停用的；不分页）
-//   POST  /api/admin/users                 {username, displayName, password, role?, lang?} → 201 { user }
-//   PATCH /api/admin/users/:id             {displayName?, lang?, role?, disabled?} → { user }
+//   POST  /api/admin/users                 {username, displayName, password, animal, birthday?, role?, lang?} → 201 { user }（T-368：animal 必填）
+//   PATCH /api/admin/users/:id             {displayName?, lang?, role?, disabled?, animal?, birthday?} → { user }（birthday: null 清空）
+//   PUT   /api/admin/family/mascot         {name, animal} | null → { mascot }（T-368：家庭固定形象，如猫 Sora）
 //   POST  /api/admin/users/:id/password    {password} → { ok: true }（管理员重置，不需要旧密码）
-// user = { id, username, displayName, role: 'admin'|'user', disabled, lang }
+// user = { id, username, displayName, role: 'admin'|'user', disabled, lang, animal, birthday }（animal / birthday 契约见 vendor/digitaq-core/src/festive/README.md）
 //
 // 规则：
 //   - 用户名照 Memos 规则（字母数字开头结尾、中间可有连字符、1–32 位），查重不区分大小写（修 §4.1-14）；
@@ -26,6 +27,11 @@ import { SettingInvalid } from '../effective-config.mjs';
 import * as webPush from 'web-push';
 import { seal, resealIfPlain } from '../secret-box.mjs';
 import { requireLogin, requireAdmin, passwordError } from './auth.mjs';
+import { isAnimal, parseBirthday } from '#digitaq-core/festive/index.mjs';
+import { MASCOT_KEY } from '../store/member-profile.mjs';
+
+const BAD_ANIMAL = '请选一个动物形象';
+const BAD_BIRTHDAY = '生日要写成 月-日（MM-DD）或 年-月-日';
 
 export const MAX_DISPLAY_NAME = 64;
 export const USERNAME_RULE = '用户名只能用字母、数字和连字符（不能以连字符开头或结尾），最多 32 位';
@@ -45,6 +51,8 @@ export function adminRoutes({ store, sessions, settings, config, sso, live, medi
   const r = new Hono();
   r.use('*', requireLogin({ sessions }));
   r.use('*', requireAdmin());
+  // T-422：家庭系总开关（features.family，缺省关）。关着时建号、改资料都不要求也不写动物／生日；库里已有的资料不动。
+  const familyOn = config?.features?.family === true;
 
   // push.apnsConfigError() is an optional runtime signal from the delivery layer.
   r.get('/diagnostics', (c) => {
@@ -52,7 +60,7 @@ export function adminRoutes({ store, sessions, settings, config, sso, live, medi
     return c.json({ items: invalid ? [{ code: 'apns_config_invalid', message: '苹果推送：配置无效' }] : [] });
   });
 
-  const present = (u) => ({ id: u.id, username: u.username, displayName: u.displayName, role: u.role, disabled: u.disabled, lang: settings.getAll(u.id).lang });
+  const present = (u) => ({ id: u.id, username: u.username, displayName: u.displayName, role: u.role, disabled: u.disabled, lang: settings.getAll(u.id).lang, ...store.memberProfiles.get(u.id) });
   const userNotFound = (c) => apiError(c, 404, 'user_not_found', '没有这个用户');
 
   r.get('/users', (c) => c.json({ items: store.users.list().map(present), nextCursor: null }));
@@ -70,12 +78,16 @@ export function adminRoutes({ store, sessions, settings, config, sso, live, medi
     if (!ROLES.includes(role)) return apiError(c, 400, 'bad_role', '角色只能是 admin 或 user');
     const lang = body.lang === undefined || body.lang === null || body.lang === '' ? config.defaultLang : body.lang;
     if (!LANGS.includes(lang)) return apiError(c, 400, 'bad_lang', `界面语言只能是 ${LANGS.join('、')}`);
+    if (familyOn && !isAnimal(body.animal)) return apiError(c, 400, 'bad_animal', BAD_ANIMAL);
+    const birthday = familyOn ? (body.birthday ?? null) : null;
+    if (birthday !== null && !parseBirthday(birthday)) return apiError(c, 400, 'bad_birthday', BAD_BIRTHDAY);
 
     const passwordHash = await hashPassword(password);
     // 用户行和 lang 在同一个事务里写：不会出现「用户建好了、语言没写上」。
     const id = writeTx(store.db, () => {
       const uid = store.users.insertInTx({ username, displayName, passwordHash, role });
       settings.update(uid, { lang }, { inTx: true });
+      if (familyOn) store.memberProfiles.set(uid, { animal: body.animal, birthday }, c.get('userId'));
       store.coedit.joinedFamily(uid);
       return uid;
     });
@@ -87,7 +99,7 @@ export function adminRoutes({ store, sessions, settings, config, sso, live, medi
     if (id === null) return userNotFound(c);
     const body = await c.req.json().catch(() => null);
     if (!isPlainObject(body)) return apiError(c, 400, 'bad_request', '请提交要修改的内容');
-    const allowed = ['displayName', 'lang', 'role', 'disabled'];
+    const allowed = ['displayName', 'lang', 'role', 'disabled', 'animal', 'birthday'];
     const keys = Object.keys(body);
     if (keys.length === 0) return apiError(c, 400, 'bad_request', '请提交要修改的内容');
     const unknown = keys.find((k) => !allowed.includes(k));
@@ -108,10 +120,13 @@ export function adminRoutes({ store, sessions, settings, config, sso, live, medi
       if (typeof body.disabled !== 'boolean') return apiError(c, 400, 'bad_request', '请说明是停用还是启用');
       changes.disabled = body.disabled;
     }
+    if (familyOn && Object.hasOwn(body, 'animal') && !isAnimal(body.animal)) return apiError(c, 400, 'bad_animal', BAD_ANIMAL);
+    if (familyOn && Object.hasOwn(body, 'birthday') && body.birthday !== null && !parseBirthday(body.birthday)) return apiError(c, 400, 'bad_birthday', BAD_BIRTHDAY);
     if (!store.users.getById(id)) return userNotFound(c);
 
     const wasFamily = store.users.isFamily(id);
     const { user, disabledChanged } = store.users.update(id, changes, { actorId: c.get('userId') });
+    if (familyOn && (Object.hasOwn(body, 'animal') || Object.hasOwn(body, 'birthday'))) store.memberProfiles.set(id, { animal: body.animal, birthday: body.birthday }, c.get('userId'));
     if (!wasFamily) store.coedit.joinedFamily(id); // 之前不是家人、现在是（访客升家人、停用恢复）：自动进「默认全员参与的作者」的动态名单；成员↔管理员改角色不算
     if (Object.hasOwn(body, 'lang')) settings.update(id, { lang: body.lang });
     // 停用：已有会话立即失效（修 §4.1-8；requireLogin 每次也会查状态，这里是把行删干净）。
@@ -120,6 +135,18 @@ export function adminRoutes({ store, sessions, settings, config, sso, live, medi
       await media.backup.invalidateUploads(id);
     }
     return c.json({ user: present(user) });
+  });
+
+  // T-368：家庭固定形象（不是账号的家庭成员，如猫 Sora）。null ＝清除。
+  r.put('/family/mascot', async (c) => {
+    const body = await c.req.json().catch(() => undefined);
+    if (body === null) { store.instanceSettings.remove(MASCOT_KEY); return c.json({ mascot: null }); }
+    const name = cleanDisplayName(body?.name);
+    if (!name) return apiError(c, 400, 'bad_display_name', `名字不能是空的，最多 ${MAX_DISPLAY_NAME} 个字`);
+    if (!isAnimal(body.animal)) return apiError(c, 400, 'bad_animal', BAD_ANIMAL);
+    const mascot = { name, animal: body.animal };
+    store.instanceSettings.set(MASCOT_KEY, mascot, c.get('userId'));
+    return c.json({ mascot });
   });
 
   // ---- 实例设置（第三批：全部分组；登记表、校验、生效情况在 src/instance-schema.mjs）----

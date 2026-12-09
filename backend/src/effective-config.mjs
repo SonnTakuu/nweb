@@ -96,6 +96,7 @@ function baseValue(f, b) {
     case 'postVisibility': return b.postVisibility;
     case 'readState': return b.media?.readState;
     case 'theme': return b.brandTheme;
+    case 'playGroups': return b.playGroups;
     case 'order': return b.nav?.order;
     default: return undefined; // 没有环境变量的项（助手头像与简介…）；appearance.theme 由品牌初始值单独提供
   }
@@ -143,7 +144,7 @@ export function createLiveConfig({ config, store, log = () => {} }) {
     postVisibility: config.postVisibility, defaultLang: config.defaultLang, services: config.services, slugs: config.slugs, nav: config.nav, assistantAgent: config.assistantAgent,
     chat: config.chat, push: config.push, media: config.media, geo: config.geo, imgProxy: config.imgProxy, outboundHttp: config.outboundHttp,
     patAdminScope: config.patAdminScope, corsOrigins: config.corsOrigins, nviewFrameSrc: config.nviewFrameSrc, brandTheme: config.brandTheme,
-    photoai: config.photoai,
+    photoai: config.photoai, playGroups: config.features?.playGroups === true,
   };
   BASES.set(config, base);
   const listeners = [];

@@ -65,7 +65,7 @@ const USER_PW = 'bob-password-123';
 let nweb, admin, bob, host;
 
 beforeEach(async () => {
-  nweb = makeNweb();
+  nweb = makeNweb({ features: { family: true } });
   admin = await nweb.addUser({ username: 'admin', password: ADMIN_PW, role: 'admin', nickname: '管理员' });
   bob = await nweb.addUser({ username: 'bob', password: USER_PW });
   host = await nweb.addUser({ username: 'host', password: 'host-password-123' });
@@ -132,7 +132,7 @@ describe('GET /api/config', () => {
   test('不泄露其他配置（密钥、库路径、数据目录、助手 agent……）；停用的用户也算「有用户」', async () => {
     nweb.setUser(admin.id, { rowStatus: 'ARCHIVED' });
     const r = await browser(nweb).req('GET', '/api/config');
-    assert.deepEqual(Object.keys(r.body).sort(), ['auth', 'chat', 'defaultLang', 'geo', 'instance', 'langs', 'nav', 'needsSetup', 'posts', 'product', 'publicMedia', 'push', 'routing', 'services', 'theme', 'video', 'workspace']);
+    assert.deepEqual(Object.keys(r.body).sort(), ['auth', 'chat', 'defaultLang', 'features', 'geo', 'instance', 'langs', 'nav', 'needsSetup', 'posts', 'product', 'publicMedia', 'push', 'routing', 'services', 'theme', 'video', 'workspace']);
     assert.equal(r.body.needsSetup, false);
     const text = JSON.stringify(r.body);
     for (const s of [nweb.config.secretKey.toString('base64'), nweb.config.secretKey.toString('hex'), nweb.config.dbPath, nweb.config.dataDir]) {
@@ -181,7 +181,7 @@ describe('管理员接口', () => {
   test('未登录 401；非管理员 403，什么都没改', async () => {
     const calls = [
       ['GET', '/api/admin/users'],
-      ['POST', '/api/admin/users', { json: { username: 'x1', displayName: 'X', password: 'pw-x-12345', lang: 'en' } }],
+      ['POST', '/api/admin/users', { json: { animal: 'animal.bear', username: 'x1', displayName: 'X', password: 'pw-x-12345', lang: 'en' } }],
       ['PATCH', `/api/admin/users/${bob.id}`, { json: { displayName: '改名' } }],
       ['POST', `/api/admin/users/${admin.id}/password`, { json: { password: 'hijacked-pw-1' } }],
     ];
@@ -206,18 +206,18 @@ describe('管理员接口', () => {
     assert.equal(r.status, 200);
     assert.equal(r.body.nextCursor, null);
     const byName = Object.fromEntries(r.body.items.map((u) => [u.username, u]));
-    assert.deepEqual(byName.admin, { id: admin.id, username: 'admin', displayName: '管理员', role: 'admin', disabled: false, lang: 'en' });
-    assert.deepEqual(byName.bob, { id: bob.id, username: 'bob', displayName: 'bob', role: 'user', disabled: true, lang: 'ja' });
+    assert.deepEqual(byName.admin, { id: admin.id, username: 'admin', displayName: '管理员', role: 'admin', disabled: false, lang: 'en', animal: null, birthday: null });
+    assert.deepEqual(byName.bob, { id: bob.id, username: 'bob', displayName: 'bob', role: 'user', disabled: true, lang: 'ja', animal: null, birthday: null });
     assert.equal(byName.host.role, 'admin');
   });
 
   test('建用户：直写 user 表（bcrypt $2a$10$），lang 同一事务写入；新用户能登录；管理员角色', async () => {
     const a = await login('admin', ADMIN_PW);
     const pw = 'carol-new-password-9';
-    const r = await a.req('POST', '/api/admin/users', { json: { username: 'carol', displayName: ' 卡罗尔 ', password: pw, lang: 'zh' } });
+    const r = await a.req('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: 'carol', displayName: ' 卡罗尔 ', password: pw, lang: 'zh' } });
     assert.equal(r.status, 201, JSON.stringify(r.body));
     const row = nweb.db.prepare(`SELECT * FROM user WHERE username = 'carol'`).get();
-    assert.deepEqual(r.body.user, { id: row.id, username: 'carol', displayName: '卡罗尔', role: 'user', disabled: false, lang: 'zh' });
+    assert.deepEqual(r.body.user, { id: row.id, username: 'carol', displayName: '卡罗尔', role: 'user', disabled: false, lang: 'zh', animal: 'animal.bear', birthday: null });
     assert.equal(row.role, 'USER');
     assert.equal(row.nickname, '卡罗尔');
     assert.equal(row.row_status, 'NORMAL');
@@ -227,7 +227,7 @@ describe('管理员接口', () => {
     const c = await login('carol', pw);
     assert.equal((await c.req('GET', '/api/auth/me')).body.user.lang, 'zh');
 
-    const adm = await a.req('POST', '/api/admin/users', { json: { username: 'dave', displayName: 'Dave', password: 'dave-pw-1234', role: 'admin', lang: 'ja' } });
+    const adm = await a.req('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: 'dave', displayName: 'Dave', password: 'dave-pw-1234', role: 'admin', lang: 'ja' } });
     assert.equal(adm.status, 201);
     assert.equal(adm.body.user.role, 'admin');
     assert.equal(nweb.db.prepare(`SELECT role FROM user WHERE username = 'dave'`).get().role, 'ADMIN');
@@ -239,11 +239,11 @@ describe('管理员接口', () => {
       await other.addUser({ username: 'admin', password: ADMIN_PW, role: 'admin' });
       await other.addUser({ username: 'bob', password: USER_PW });
       const a = await login('admin', ADMIN_PW, other);
-      const r = await a.req('POST', '/api/admin/users', { json: { username: 'erin', displayName: 'Erin', password: 'erin-pw-1234' } });
+      const r = await a.req('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: 'erin', displayName: 'Erin', password: 'erin-pw-1234' } });
       assert.equal(r.status, 201);
       assert.equal(r.body.user.lang, 'ja');
       for (const name of ['Bob', 'BOB', 'erin', 'ERIN']) {
-        const dup = await a.req('POST', '/api/admin/users', { json: { username: name, displayName: 'B', password: 'x-pw-12345' } });
+        const dup = await a.req('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: name, displayName: 'B', password: 'x-pw-12345' } });
         assert.equal(dup.status, 409, name);
         assert.equal(dup.body.error.code, 'username_taken');
       }
@@ -256,7 +256,7 @@ describe('管理员接口', () => {
         [{ password: '密'.repeat(25) }, 'password_too_long'],
         [{ role: 'root' }, 'bad_role'], [{ role: 'ADMIN' }, 'bad_role'], [{ lang: 'fr' }, 'bad_lang'],
       ]) {
-        const res = await a.req('POST', '/api/admin/users', { json: { ...good, ...patch } });
+        const res = await a.req('POST', '/api/admin/users', { json: { animal: 'animal.bear', ...good, ...patch } });
         assert.equal(res.status, 400, JSON.stringify(patch));
         assert.equal(res.body.error.code, code, JSON.stringify(patch));
       }
@@ -272,7 +272,7 @@ describe('管理员接口', () => {
     const b = await login('bob', USER_PW);
     const r = await a.req('PATCH', `/api/admin/users/${bob.id}`, { json: { displayName: '鲍勃', lang: 'ja' } });
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.deepEqual(r.body.user, { id: bob.id, username: 'bob', displayName: '鲍勃', role: 'user', disabled: false, lang: 'ja' });
+    assert.deepEqual(r.body.user, { id: bob.id, username: 'bob', displayName: '鲍勃', role: 'user', disabled: false, lang: 'ja', animal: null, birthday: null });
 
     const off = await a.req('PATCH', `/api/admin/users/${bob.id}`, { json: { disabled: true } });
     assert.equal(off.body.user.disabled, true);
@@ -359,9 +359,9 @@ describe('管理员接口', () => {
       const a = browser(loud);
       await a.req('POST', '/api/auth/signin', { json: { username: 'admin', password: 'wrong-admin-pw-77' } });
       await a.req('POST', '/api/auth/signin', { json: { username: 'admin', password: ADMIN_PW } });
-      await a.req('POST', '/api/admin/users', { json: { username: 'gina', displayName: 'Gina', password: pw, lang: 'ja' } });
-      await a.req('POST', '/api/admin/users', { json: { username: 'gina', displayName: 'Gina', password: pw, lang: 'ja' } }); // 409
-      await a.req('POST', '/api/admin/users', { json: { username: '-x-', displayName: 'X', password: pw } }); // 400
+      await a.req('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: 'gina', displayName: 'Gina', password: pw, lang: 'ja' } });
+      await a.req('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: 'gina', displayName: 'Gina', password: pw, lang: 'ja' } }); // 409
+      await a.req('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: '-x-', displayName: 'X', password: pw } }); // 400
       await a.req('GET', '/api/admin/users');
       const g = browser(loud);
       await g.req('POST', '/api/auth/signin', { json: { username: 'gina', password: pw } });

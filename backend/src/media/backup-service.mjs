@@ -73,13 +73,13 @@ const hashToken = (t) => createHash('sha256').update(t).digest('hex');
 // 带 x-nweb-error 头的错误：扩展只读得到状态码和响应头（17 §1），把错误码也放进头里，扩展的日志里能看到原因。
 const bErr = (status, code, message, headers = {}, extra) => new MediaError(status, code, message, { 'x-nweb-error': code, 'cache-control': 'no-store', ...headers }, extra);
 export const BACKUP_ERR = {
-  notImmich: () => bErr(404, 'feature_unavailable', '照片来源不是 Immich，不能备份'),
+  notImmich: () => bErr(404, 'feature_unavailable', '照片来源不是 Immich，不能同步'),
   notBound: () => bErr(403, 'immich_not_bound', '请先在设置里绑定你的 Immich 账号'),
   keyInsufficient: () => bErr(403, 'immich_key_insufficient', '绑定的 Immich 密钥没有上传权限，请在设置里重新绑定 Immich 账号'),
-  accountChanged: () => bErr(409, 'account_changed', '绑定的 Immich 账号变了，请在备份页确认后重新开始'),
-  badToken: () => bErr(401, 'bad_token', '设备备份令牌无效、已吊销或已失效'),
+  accountChanged: () => bErr(409, 'account_changed', '绑定的 Immich 账号变了，请在相册同步页确认后重新开始'),
+  badToken: () => bErr(401, 'bad_token', '设备同步令牌无效、已吊销或已失效'),
   unauthenticated: () => bErr(401, 'unauthenticated', '请先登录'),
-  tokenNotAllowed: () => bErr(403, 'token_not_allowed', '设备备份令牌只能用于备份上传'),
+  tokenNotAllowed: () => bErr(403, 'token_not_allowed', '设备同步令牌只能用于相册同步上传'),
   tokenScope: () => bErr(403, 'token_scope', '这个访问令牌没有照片的写权限（photos:write）'),
   rateLimited: (ms) => bErr(429, 'rate_limited', '尝试次数太多了，请稍后再试', { 'retry-after': String(Math.ceil(ms / 1000)) }),
   busy: () => bErr(503, 'media_busy', '正在传的太多了，请稍后再试', { 'retry-after': '5' }),
@@ -422,9 +422,11 @@ export function createBackupService({ store, config, media, log = () => {}, now 
   }
 
   const phoneOn = () => config.phoneSync === true;
+  // 开着跟随手机相册时，没有本机照片标识的上传（网页选择上传）是普通上传：不走协议 2、不登记绑定（docs/34 §7 末段）。
+  const phoneUp = (meta) => phoneOn() && !meta?.plain;
   const phoneReceipts = () => {
     const r = media.phoneSync?.receipts;
-    if (!r) throw bErr(503, 'phone_sync_unavailable', '手机备份暂不可用');
+    if (!r) throw bErr(503, 'phone_sync_unavailable', '手机相册同步暂不可用');
     return r;
   };
   function phoneMeta(auth, meta, get, length = null) {
@@ -584,7 +586,8 @@ export function createBackupService({ store, config, media, log = () => {}, now 
   async function uploadDirect(auth, { get, body, length, signal }) {
     const { v, up } = ready(auth);
     const meta = parseMeta(get);
-    if (phoneOn()) phoneMeta(auth, meta, get, length);
+    if (phoneOn() && meta.localId === null) meta.plain = true;
+    if (phoneUp(meta)) phoneMeta(auth, meta, get, length);
     assertAccount(v, meta);
     if (length === null) throw BACKUP_ERR.lengthRequired();
     await precheck(v, up, meta, length);
@@ -599,11 +602,11 @@ export function createBackupService({ store, config, media, log = () => {}, now 
         await pairLive(v, meta, dup.id, { sentVideoId: null });
         res = { assetId: dup.id, status: 'duplicate', code: 200 };
         // Protocol 2: a claimed checksum is no evidence by itself; hash what the phone actually sent.
-        if (phoneOn()) proven = await sentBytesMatch(body, length, meta.phone.sha1);
+        if (phoneUp(meta)) proven = await sentBytesMatch(body, length, meta.phone.sha1);
       } else {
         if (!body) throw BACKUP_ERR.empty();
         let stream = body, observed = 0, ended = false;
-        const countExt = phoneOn() && meta.phone.bytes === null;
+        const countExt = phoneUp(meta) && meta.phone.bytes === null;
         const hash = countExt ? createHash('sha1') : null;
         if (countExt) stream = body.pipeThrough(new TransformStream({
           transform(chunk, controller) { observed += chunk.byteLength; hash.update(chunk); controller.enqueue(chunk); },
@@ -617,7 +620,7 @@ export function createBackupService({ store, config, media, log = () => {}, now 
         }
       }
       // Created or proven duplicate: the receipt still needs the server-side check of owner, checksum and size.
-      if (phoneOn() && proven) await recordPhone(auth, meta, res);
+      if (phoneUp(meta) && proven) await recordPhone(auth, meta, res);
       if (!phoneOn()) await bindPhoto(auth, v, meta, res.assetId);
       return { status: res.code, body: { assetId: res.assetId, status: res.status }, headers: resultHeaders(res) };
     } finally {
@@ -780,8 +783,8 @@ export function createBackupService({ store, config, media, log = () => {}, now 
     try {
       const meta = s.meta;
       const sha1 = await sha1File(path);
-      if (phoneOn()) {
-        if (!meta.phone) throw bErr(426,'backup_upgrade_required','请升级备份客户端');
+      if (phoneUp(meta)) {
+        if (!meta.phone) throw bErr(426,'backup_upgrade_required','请升级同步客户端');
         if ((meta.phone.bytes !== null && size !== meta.phone.bytes) || size === 0 || sha1 !== meta.phone.sha1) throw BACKUP_ERR.lengthMismatch();
         if (meta.phone.bytes === null) meta.phone.bytes = size;
         phoneReceipts().device(auth.userId,meta.phone.deviceId,meta.phone.epoch);
@@ -797,7 +800,7 @@ export function createBackupService({ store, config, media, log = () => {}, now 
       } else {
         res = await forward(v, up, meta, { stream: Readable.toWeb(createReadStream(path)), size, sha1, signal: auth.uploadSignal });
       }
-      if (phoneOn()) await phoneReceipts().recordSealed(auth.userId,meta.phone,res.assetId,res.status);
+      if (phoneUp(meta)) await phoneReceipts().recordSealed(auth.userId,meta.phone,res.assetId,res.status);
       if (!phoneOn()) await bindPhoto(auth, v, meta, res.assetId);
       bs.uploads.update(s.id, { offset: size, length: size, result: res });
       try { rmSync(path, { force: true }); } catch {}
@@ -841,8 +844,9 @@ export function createBackupService({ store, config, media, log = () => {}, now 
     const { v, up } = ready(auth);
     const flags = resumableFlags(get);
     const meta = parseMeta(get);
-    if (phoneOn()) phoneMeta(auth, meta, get);
-    if (phoneOn()) { meta.phone = phoneReceipts().seal(auth.userId,meta.phone,{allowMissingBytes:meta.driver === 'ext'}); meta.localId = null; }
+    if (phoneOn() && meta.localId === null) meta.plain = true;
+    if (phoneUp(meta)) phoneMeta(auth, meta, get);
+    if (phoneUp(meta)) { meta.phone = phoneReceipts().seal(auth.userId,meta.phone,{allowMissingBytes:meta.driver === 'ext'}); meta.localId = null; }
     assertAccount(v, meta);
     let total = null;
     const ulRaw = get('upload-length');
@@ -854,7 +858,7 @@ export function createBackupService({ store, config, media, log = () => {}, now 
       if (total !== null && total !== length) throw BACKUP_ERR.lengthMismatch();
       total = length;
     }
-    if (phoneOn() && total !== null && meta.phone.bytes !== null && total !== meta.phone.bytes) throw BACKUP_ERR.lengthMismatch();
+    if (phoneUp(meta) && total !== null && meta.phone.bytes !== null && total !== meta.phone.bytes) throw BACKUP_ERR.lengthMismatch();
     await precheck(v, up, meta, total);
     requireUpload(auth);
     if (bs.uploads.countOpen(auth.userId) >= BACKUP_MAX_OPEN_UPLOADS) throw BACKUP_ERR.tooManyUploads();
@@ -886,14 +890,14 @@ export function createBackupService({ store, config, media, log = () => {}, now 
   // PATCH /uploads/:id：从 Upload-Offset 接着收。
   async function uploadAppend(auth, id, { get, body, length }) {
     let s = ownUpload(auth, id);
-    if (phoneOn() && !s.meta?.phone) {
+    if (phoneOn() && !s.meta?.phone && !s.meta?.plain) {
       const w = writers.get(id);
       if (w) { w.abort(); await w.done; }
       dropUpload(id);
-      throw bErr(426,'backup_upgrade_required','请升级备份客户端');
+      throw bErr(426,'backup_upgrade_required','请升级同步客户端');
     }
-    if (phoneOn()) {
-      if (get('x-nweb-backup-protocol') !== '2') throw bErr(426,'backup_upgrade_required','请升级备份客户端');
+    if (phoneUp(s.meta)) {
+      if (get('x-nweb-backup-protocol') !== '2') throw bErr(426,'backup_upgrade_required','请升级同步客户端');
       const p = s.meta.phone, receipts = phoneReceipts();
       receipts.device(auth.userId,p.deviceId,p.epoch);
       if (receipts.scope(auth.userId) !== p.sealedScope) throw BACKUP_ERR.accountChanged();

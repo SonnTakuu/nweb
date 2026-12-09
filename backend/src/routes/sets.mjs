@@ -8,6 +8,8 @@
 //   GET    /api/sets/:id          一套的全部成员（≤ 40，一次给全）
 //   PUT    /api/sets/:id {pos?, state?}   阅读位置（只增不减）/ state:"reading" | "done"（done = 标记为已读完）
 //   DELETE /api/sets/:id          放弃一套（不改照片的已读状态）
+//   GET    /api/sets/:id/trash    刷完删掉没收藏的：能不能删、会删几张（n）、不删的几类（keep）、回收站保留天数 → { available, total, n, keep:{foreign,fav,posted}, retentionDays|null }
+//   POST   /api/sets/:id/trash {n?}  只在使用者点确认后调用。服务端重算可删的（不是自己的、收藏的、发过动态的不删）→ 进来源回收站，并把这套标为已读完；n 与服务端算的不符 → 409 trash_plan_changed
 // 业务在 media/photo-sets.mjs；这里只做参数校验。
 
 import { Hono } from 'hono';
@@ -62,6 +64,16 @@ export function setRoutes(deps) {
     if (state !== undefined && state !== 'reading' && state !== 'done') throw bad('state 只能是 reading 或 done');
     if (pos === undefined && state === undefined) throw bad('请给出 pos 或 state');
     return c.json(await photoSets.update(c.get('userId'), id, { pos, state }));
+  }));
+
+  r.get('/:id/trash', handle(async (c) => c.json(await photoSets.trashInfo(c.get('userId'), setId(c)))));
+
+  r.post('/:id/trash', handle(async (c) => {
+    const id = setId(c);
+    const body = await c.req.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some((k) => k !== 'n')) throw bad('请求内容不对');
+    if (body.n !== undefined && (!Number.isInteger(body.n) || body.n < 0 || body.n > 10_000)) throw bad('n 要是不小于 0 的整数');
+    return c.json(await photoSets.trashSet(c.get('userId'), id, { n: body.n }));
   }));
 
   r.delete('/:id', handle(async (c) => c.json(await photoSets.abandon(c.get('userId'), setId(c)))));

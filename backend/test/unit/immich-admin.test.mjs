@@ -23,7 +23,7 @@ describe('Immich：管理员测试连接', () => {
 
   test('三种失败：地址不合规则 bad_media_url、连不上 immich_unreachable、不是 Immich not_immich', async () => {
     const admin = await t.login('boss');
-    for (const url of ['ftp://10.0.0.2:2283', 'http://169.254.169.254', 'http://user:pw@10.0.0.2:2283', 'http://nweb.test']) {
+    for (const url of ['ftp://10.0.0.1:2283', 'http://169.254.169.254', 'http://user:pw@10.0.0.1:2283', 'http://nweb.test']) {
       const r = await admin.req('POST', '/api/admin/media/immich/test', { json: { url } });
       assert.equal(r.status, 400, url);
       assert.equal(r.body.error.code, 'bad_media_url', url);

@@ -17,7 +17,7 @@
 
 export const PUSH_DICT = Object.freeze({
   en: {
-    svc: { chat: 'Chat', posts: 'Posts', photos: 'Photos' },
+    svc: { chat: 'Chat', posts: 'Posts', photos: 'Photos', videos: 'Videos' },
     someone: 'Someone',
     attachment: '[Attachment]',
     image: '[Photo]',
@@ -36,11 +36,12 @@ export const PUSH_DICT = Object.freeze({
     'posts.coedit': { title: '{sender} edited a post', hidden: '{sender} edited a post' },
     'photos.album.invite': { title: '{sender} invited you to an album', hidden: '{sender} invited you to a shared album' },
     'photos.album.new': { title: 'New photos in a shared album', hidden: 'A shared album has new photos' },
+    'videos.group': { title: '{sender} added you to a watch group', hidden: '{sender} added you to a watch group' },
     'sora.candidate': { title: 'Sora', hidden: 'Sora put together a post. Share it?' },
     test: { title: 'Test notification', hidden: 'Notifications are working on this device.' },
   },
   zh: {
-    svc: { chat: '聊天', posts: '动态', photos: '照片' },
+    svc: { chat: '聊天', posts: '动态', photos: '照片', videos: '视频' },
     someone: '有人',
     attachment: '[附件]',
     image: '[图片]',
@@ -59,11 +60,12 @@ export const PUSH_DICT = Object.freeze({
     'posts.coedit': { title: '{sender} 编辑了动态', hidden: '{sender} 编辑了动态' },
     'photos.album.invite': { title: '{sender} 邀请你加入共享相册', hidden: '{sender} 邀请你加入了一个共享相册' },
     'photos.album.new': { title: '共享相册有新照片', hidden: '共享相册里有新照片' },
+    'videos.group': { title: '{sender} 把你加进了播放小组', hidden: '{sender} 把你加进了播放小组' },
     'sora.candidate': { title: 'Sora', hidden: 'Sora 整理好了一条动态，要发吗？' },
     test: { title: '测试通知', hidden: '这台设备已经能收到推送了。' },
   },
   ja: {
-    svc: { chat: 'チャット', posts: '投稿', photos: '写真' },
+    svc: { chat: 'チャット', posts: '投稿', photos: '写真', videos: 'ビデオ' },
     someone: 'だれか',
     attachment: '[添付ファイル]',
     image: '[写真]',
@@ -82,6 +84,7 @@ export const PUSH_DICT = Object.freeze({
     'posts.coedit': { title: '{sender}さんが投稿を編集しました', hidden: '{sender}さんが投稿を編集しました' },
     'photos.album.invite': { title: '{sender}さんが共有アルバムに招待しました', hidden: '{sender}さんが共有アルバムに招待しました' },
     'photos.album.new': { title: '共有アルバムに新しい写真があります', hidden: '共有アルバムに新しい写真があります' },
+    'videos.group': { title: '{sender}さんが視聴グループに追加しました', hidden: '{sender}さんが視聴グループに追加しました' },
     'sora.candidate': { title: 'Sora', hidden: 'Soraが投稿の下書きをまとめました。投稿しますか？' },
     test: { title: 'テスト通知', hidden: 'このデバイスで通知を受け取れます。' },
   },

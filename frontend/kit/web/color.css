@@ -1,0 +1,33 @@
+/* Digitaq Kit 设计基础：文字用语义色（token.color 的 *-ink），T-317，2026-11-30。
+   这一份是唯一定义：各产品照抄进自己的主题段（:root／prefers-color-scheme:dark／html.th-d／深色下的 html.th-l 四处，照 --ink 的写法），变量名不改。
+   用法：红、绿、橙的文字和单独成义的图标一律写 color:var(--red-ink) 这类变量，不写死 #ff3b30／#34c759／#ff9500／#ff9f0a／#ff375f
+   （kit check 会报错）。底色填充 rgba(255,59,48,.12) 这类、实心红底白字按钮、地图大头针等图形不在此列。
+   浅色值在最暗的浅色玻璃底 #d5d5d9 与白底上都 ≥4.5:1；深色值在 #1c1c1e、#2c2c2e 上 ≥4.5:1（--red-ink 在 #3a3a3c 上 4.02:1，那一档底上只放 17pt 以上或加粗的字）。 */
+:root{--red-ink:#b20900;--green-ink:#1a6630;--orange-ink:#8f4200}
+@media (prefers-color-scheme:dark){:root{--red-ink:#ff6961;--green-ink:#30d158;--orange-ink:#ff9f0a}}
+html.th-d{--red-ink:#ff6961;--green-ink:#30d158;--orange-ink:#ff9f0a}
+@media (prefers-color-scheme:dark){html.th-l{--red-ink:#b20900;--green-ink:#1a6630;--orange-ink:#8f4200}}
+
+/* 主题蓝与头像底色按 WCAG AA（Sora webkit-duo，2026-12-01）：
+   --accent-ink 蓝字（链接、选中图标）：浅色 #0055c4 在白底 6.78、#d5d5d9 上 4.63；深色 #3b9bff 在 #1c1c1e 5.93、#2c2c2e 4.86。
+   --accent-fill 蓝底白字（主按钮、选中格、勾选）：浅色 #0055c4 白字 6.78；深色 #0062cc 白字 5.80（深色下的 #3b9bff 作底白字只有 2.9，不够）。
+   原 #0a84ff 白底蓝字／蓝底白字都只有 3.65。各产品主题段写 --accent:var(--accent-ink)，蓝底白字写 background:var(--accent-fill,var(--accent))。
+   --av1a…--av7b 头像渐变（橙、蓝、绿、紫、红、靛、黄 七组，前浅后深）：白色首字在浅端也 ≥4.5（原橙 #ff9f0a 2.06、黄 #ffd60a 1.41）。
+   受影响：Sora（已引用）；NWEB、TYDD、Developer 同一套主题段与头像色板，待各自引用（见规则库问题台账 12-01）。 */
+:root{--accent-ink:#0055c4;--accent-fill:#0055c4;
+ --av1a:#c25400;--av1b:#9c3f00;--av2a:#0071a4;--av2b:#0058d0;--av3a:#1a7f37;--av3b:#0f6b2c;--av4a:#8e44d0;--av4b:#6a2fc0;
+ --av5a:#c8003a;--av5b:#a00030;--av6a:#5352d6;--av6b:#3a36c4;--av7a:#8a6100;--av7b:#6e4d00}
+@media (prefers-color-scheme:dark){:root{--accent-ink:#3b9bff;--accent-fill:#0062cc}}
+html.th-d{--accent-ink:#3b9bff;--accent-fill:#0062cc}
+@media (prefers-color-scheme:dark){html.th-l{--accent-ink:#0055c4;--accent-fill:#0055c4}}
+
+/* 浅灰字（次要文字 --ink2）按 WCAG AA（12-01 T-341，Sora 12-01 已用的值收进素材库，三 App 同一份）：
+   --ink2-ink 浅色 rgba(60,60,67,.8)（原 .6 只有 3.44／3.30；
+     12-02 AUD 验收样张页：.73 在面板底只有 4.48、在 #e9e9eb 填充底只有 4.39，不过 AA，改 .75；
+     12-02 t_14e6ea8f NWEB 三屏显示检查：.75 在灰玻璃底 #d5d5d9 只有 4.12、#e3e3e4 4.47，改 .80：白底 5.97、#f2f2f7 5.56、#e9e9eb 5.26、#d5d5d9 4.63）；
+   深色 rgba(235,235,245,.6) 不变：黑底 6.36、#1c1c1e 5.95、#2c2c2e 5.27。
+   各产品主题段写 --ink2:var(--ink2-ink)；局部为了压暗再叠透明（opacity:.6 一类）的灰字不许再叠，改用 --ink2 本身。 */
+:root{--ink2-ink:rgba(60,60,67,.8)}
+@media (prefers-color-scheme:dark){:root{--ink2-ink:rgba(235,235,245,.6)}}
+html.th-d{--ink2-ink:rgba(235,235,245,.6)}
+@media (prefers-color-scheme:dark){html.th-l{--ink2-ink:rgba(60,60,67,.8)}}

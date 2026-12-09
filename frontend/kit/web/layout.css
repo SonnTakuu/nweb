@@ -1,0 +1,599 @@
+/* layout.css —— 苹果式布局容器（照 SwiftUI）的运行时摆放规则。纯 CSS；页面只写 data-c 结构，不量位置（接口约定.md 第〇、一节，12-03）。
+   容器：TabView、TabAccessory、NavigationStack、ScrollView、SafeAreaInset、Overlay、Inspector、ViewThatFits、VStack、HStack、ZStack、Spacer、List、Sheet，
+   以及底座第一张（t_9d63dc49）补的四个：Form、Grid、NavigationSplitView、FullScreenCover（见文末 12–15）。
+   量位置的事只在 layout.js 和 tier.js；这里把外壳的安全区、竖轴、标签栏、附件条、键盘算成四个变量交给内容：
+   --dq-inset-top／bottom／leading／trailing。页面只许读这四个，不读 --sr、--sl、--sb、--tabb、--kb、--top 这些原始值（tools/measure_check.py 查）。
+   外壳根（<html>）就是 TabView：档位类（.tier-n/m/w）、html.rail、html.topbar、html.tabtop 由外壳给，固定尺寸（顶行 44、标签栏 54＋内距 8＝62、附件条 44＋间距 8）写在下面。
+   VStack／HStack／ZStack／Spacer／List／Sheet 与 web/render.css 同名同参数，只是不限定在 [data-c=page] 下面（验证通过后两份合一）。 */
+
+/* ===== 0 TabView：四个 inset（外壳→内容） =====
+   声明在 :root 和每个 [data-c] 容器上，各自按所在位置的 --sl／--sr／--sb 重新算（外壳在 Duo 控件列模式下会在 main 里把 --sr 置 0，容器要读到那一份，不能只在根上算一次）。 */
+:root{--dq-acc:0px}
+:root,[data-c]{
+  --dq-inset-leading:calc(var(--sl,0px) + 16px);
+  --dq-inset-trailing:calc(var(--sr,0px) + 16px);
+  --dq-inset-top:calc(var(--top,14px) + var(--ctl,44px) + 8px + var(--dq-top-extra,0px));   /* 顶行下面还有别的条（提示条、顶行被挤低）时，容器上写 --dq-top-extra 加这一段 */
+  --dq-inset-bottom:calc(var(--tabb,14px) + 62px + 8px + var(--dq-acc));
+}
+:root{--dq-col-reserve-top:0px}   /* 控件列顶端的返回／关闭键占的高度（含键下缘到内容的 8 间距），缺省 0＝没有；角标槽 tr／tc 顶边让开它（§27 ⑥）。有控件列的外壳（html.dqcb）下面给值 */
+html.dqcb{--dq-col-reserve-top:calc(var(--colTop,160px) + 12px + 50px + 8px)}   /* 返回／关闭键：控件列 top＝--colTop＋12、50×50，键下缘＋8 */
+html.topbar,html.topbar [data-c],html.tabtop,html.tabtop [data-c],html.rail,html.rail [data-c]{--dq-inset-bottom:calc(var(--sb,0px) + 24px)}
+html.rail,html.rail [data-c]{--dq-inset-bottom:calc(var(--sb,0px) + 24px + var(--dq-acc))}   /* 竖轴：附件条（若有）占在内容区右下，底部 inset 再加它的高度 */
+html [data-inset-bottom=safe][data-c],html [data-inset-bottom=safe] [data-c]{--dq-inset-bottom:var(--tabb,14px)}   /* 页面盖住标签栏（二级页、对话线程）：底部只让开系统安全区，不为标签栏留位；键盘照 SafeAreaInset 的 max(inset, kb+8) */
+/* Duo 内屏（外壳报了窗口控制区：html.wctl，系统安全区上缘 ＝ 状态栏行下缘＋12）：页面有 NavigationStack 时顶行上提到状态栏那一行（照原生；AUD 12-03 定），顶行上缘＝安全区上缘－顶行高－12；
+   只对 tier-m 且带 NavigationStack 的页面生效，别的页照旧 */
+html.nat.wctl.tier-m:has([data-c=NavigationStack]){--top:max(calc(var(--st,0px) - var(--ctl,44px) - 12px),14px)}
+/* 标签栏在顶（html.tabtop）时外壳已把 --top 改成标签栏下缘，顶行在它下面，公式不变；标签栏在底时底部留 tabb＋62＋8，附件条再加 52 */
+
+/* ===== 1 TabAccessory（tabViewBottomAccessory）＋ tabBarMinimizeBehavior(.onScrollDown) ===== */
+[data-c=TabAccessory]{display:none;position:absolute;z-index:9;left:var(--dq-inset-leading);right:var(--dq-inset-trailing);bottom:calc(var(--tabb,14px) + 62px + 8px);height:44px;box-sizing:border-box;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 0 18px;border-radius:999px;transition:bottom .3s cubic-bezier(.3,.9,.3,1),left .3s cubic-bezier(.3,.9,.3,1),opacity .2s}
+html.tier-n:not(.rail):not(.topbar):not(.tabtop) [data-c=TabAccessory]{display:flex}
+/* 竖轴里没有底部标签栏，也没有放附件条的位置（接口约定 2）：附件条贴内容区底部一整条（左右对齐内容区，AUD 12-03 定：不缩成小胶囊），「待排」点得到 */
+html.tier-n.rail:not(.topbar):not(.tabtop) [data-c=TabAccessory]{display:flex;bottom:calc(var(--sb,0px) + 16px)}
+html.tier-n.rail:not(.topbar):not(.tabtop):has([data-c=TabAccessory]){--dq-acc:52px}
+html.tier-n:not(.rail):not(.topbar):not(.tabtop):has([data-c=TabAccessory]){--dq-acc:52px}   /* 附件条在不在由 :has() 判断，高度 44＋间距 8 自动计入底部 inset */
+/* 标签栏收起（layout.js 按滚动方向给根加 .dq-tab-min，照 tabBarMinimizeBehavior(.onScrollDown)）：标签栏缩成只有选中那一格的圆钮（无字），附件条并到它右边同一行；
+   选中底（.pill，外壳脚本按整条标签栏排的位置）不再用，选中格自带底色；附件条右边让开栏上的圆钮（.bar .round，56＋间距 8），不压在它下面 */
+html.dq-tab-min:not(.rail):not(.topbar):not(.tabtop){--dq-acc:0px!important}
+html.dq-tab-min:not(.rail):not(.topbar):not(.tabtop) .bar{justify-content:flex-start}
+html.dq-tab-min:not(.rail):not(.topbar):not(.tabtop) .bar>.tabs{flex:none;width:auto;max-width:none;margin-right:auto}   /* 栏上别的圆钮（对话）留在右边 */
+html.dq-tab-min:not(.rail):not(.topbar):not(.tabtop) .tabs>.pill{display:none}
+html.dq-tab-min:not(.rail):not(.topbar):not(.tabtop) .tabs>button:not([aria-selected=true]){display:none}
+html.dq-tab-min:not(.rail):not(.topbar):not(.tabtop) .tabs>button[aria-selected=true]{flex:none;width:54px;background:var(--sel)}
+html.dq-tab-min:not(.rail):not(.topbar):not(.tabtop) .tabs>button>span{display:none}
+html.dq-tab-min:not(.rail):not(.topbar):not(.tabtop) [data-c=TabAccessory]{bottom:calc(var(--tabb,14px) + 9px);left:calc(var(--dq-inset-leading) + 62px + 8px)}
+html.dq-tab-min:not(.rail):not(.topbar):not(.tabtop):has(.bar>.round) [data-c=TabAccessory]{right:calc(var(--dq-inset-trailing) + 56px + 8px)}
+
+/* ===== 2 NavigationStack ＋ navigationTitle ===== */
+[data-c=NavigationStack]{position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;align-self:stretch}
+[data-c=NavTitle]{margin:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-c=NavTitleInline]{display:none;font-size:17px;line-height:var(--ctl,44px);font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}   /* 行内标题永远一行，放不下尾部省略 */
+/* data-title-lines="N"（2～4）：大标题最多 N 行，超出尾部省略；收成行内标题时变一行（上面） */
+[data-c=NavigationStack][data-title-lines] [data-c=NavTitle]{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;-webkit-line-clamp:2}
+[data-c=NavigationStack][data-title-lines="1"] [data-c=NavTitle]{-webkit-line-clamp:1}
+[data-c=NavigationStack][data-title-lines="3"] [data-c=NavTitle]{-webkit-line-clamp:3}
+[data-c=NavigationStack][data-title-lines="4"] [data-c=NavTitle]{-webkit-line-clamp:4}
+:root:has([data-c=NavigationStack].dq-title-inline:not([data-title-follow=self])) [data-c=NavTitleInline],:root:has([data-c=NavigationStack][data-title-mode=inline]) [data-c=NavTitleInline]{display:inline-block}
+/* data-title-follow="self"：只跟自己里面的滚动区，只切自己里面的行内标题（NavTitleInline 要写在这个 NavigationStack 里面）；嵌在 Inspector／窗口里的 NavigationStack 用它，收起时不带动外面页面的标题 */
+[data-c=NavigationStack][data-title-follow=self].dq-title-inline [data-c=NavTitleInline]{display:inline-block}   /* data-title-mode=inline：固定行内小标题，不出大标题（AUD 12-03 定今天页） */   /* 大标题滚出视野（layout.js 切 .dq-title-inline），顶行出现行内标题 */
+
+/* ===== 3 Toolbar ===== */
+[data-c=Toolbar]{flex:none;display:flex;align-items:center;gap:10px;padding:0}
+[data-c=Toolbar]>[data-placement=principal]{flex:1 1 0;min-width:0;display:flex;justify-content:center}
+[data-c=Toolbar]>[data-placement=trailing],[data-c=Toolbar]>[data-placement=primary]{margin-left:auto}
+/* 带 data-tiers 的子项只在这些档出现（n／m／w），按外壳的档位类显隐，不读宽度 */
+html.tier-n [data-tiers]:not([data-tiers~=n]),html.tier-m [data-tiers]:not([data-tiers~=m]),html.tier-w [data-tiers]:not([data-tiers~=w]){display:none!important}
+
+/* ===== 4 ScrollView（＋ scrollPosition：data-scroll-id） ===== */
+[data-c=ScrollView]{flex:1 1 0;min-width:0;min-height:0;align-self:stretch;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;overflow-anchor:auto;
+  scroll-padding:var(--dq-inset-top) 0 var(--dq-inset-bottom) 0;
+  -webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--dq-inset-top) - 14px),#000 calc(var(--dq-inset-top) - 2px),#000 calc(100% - var(--dq-inset-bottom) - 6px),transparent calc(100% - var(--dq-inset-bottom) + 2px));
+  mask-image:linear-gradient(to bottom,transparent calc(var(--dq-inset-top) - 14px),#000 calc(var(--dq-inset-top) - 2px),#000 calc(100% - var(--dq-inset-bottom) - 6px),transparent calc(100% - var(--dq-inset-bottom) + 2px))}   /* 边缘渐隐（ui.edge-fade 的遮罩写法），起止位置取 inset：栏下不露字 */
+[data-c=ScrollView]:not([data-bare]){padding:0 var(--dq-inset-trailing) 0 var(--dq-inset-leading)}
+/* 上缘的 inset 用一块占位而不是 padding：WebKit 里 sticky 的 top 从滚动区内容盒量起（padding 计入），用 padding 的话 SafeAreaInset 会停在 2×inset 处 */
+[data-c=ScrollView]::before{content:"";flex:none;height:var(--dq-inset-top);margin-bottom:-12px}
+/* 下缘同理用占位块（order 最大，排在底边 SafeAreaInset 之后），让 sticky 的 bottom 也从滚动区边缘量起 */
+[data-c=ScrollView]::after{content:"";flex:none;order:10000;height:var(--dq-inset-bottom);margin-top:-12px}
+[data-c=ScrollView][data-axis=horizontal]::before,[data-c=ScrollView][data-axis=horizontal]::after{display:none}
+/* data-bare（T-411）：外层本来就是页面的滚动区（NWEB 的 main：自己留好了顶栏高度、底栏高度、侧栏的内边距），只借容器的绑定（保锚、吸顶段头、LazyGrid、ScrubBar、近底加载）：
+   不再加 inset 占位块、不改内边距、不画边缘渐隐、不改成 flex 排布；顶栏高度由宿主写 --dq-bare-top（scroll-padding 与保锚用），底栏高度写 --dq-bare-bottom。吸顶段头的 top 里 inset 记 0（宿主自己的内边距已经把内容推到顶栏下面）。 */
+[data-c=ScrollView][data-bare]{display:block;flex:none;gap:0;scroll-padding:var(--dq-bare-top,0px) 0 var(--dq-bare-bottom,0px) 0;-webkit-mask-image:none;mask-image:none;--dq-inset-top:0px;--dq-inset-bottom:0px}
+[data-c=ScrollView][data-bare]::before,[data-c=ScrollView][data-bare]::after{display:none}
+[data-c=ScrollView][data-bare][hidden]{display:none}   /* 宿主把滚动区收起（hidden）时照样收起：display:block 不能盖掉 hidden */
+[data-c=ScrollView][data-bare] [data-c]{--dq-inset-top:0px;--dq-inset-bottom:0px}   /* 里面的容器（Section、LazyGrid…）各自重算 inset，bare 里一并记 0：吸顶段头的 top 才是 0＋--dq-sticky-top */
+/* 横向 ScrollView（T-093）：铺到屏幕两边（有竖轴的一边铺到竖轴边上，不进竖轴），首尾内容留 inset：用 padding 留、用负 margin 抵掉上层竖向滚动区的 inset，只留竖轴一侧 */
+[data-c=ScrollView][data-axis=horizontal]{flex:none;flex-direction:row;align-items:center;gap:8px;padding:0 var(--dq-inset-trailing) 0 var(--dq-inset-leading);margin:0 calc(var(--sr,0px) - var(--dq-inset-trailing)) 0 calc(var(--sl,0px) - var(--dq-inset-leading));align-self:stretch;max-width:none;scroll-padding:0 var(--dq-inset-trailing) 0 var(--dq-inset-leading);overflow-x:auto;overflow-y:hidden;-webkit-mask-image:none;mask-image:none;scrollbar-width:none}
+/* data-paging：横向分页（看板列、翻页），每项停靠在起点；翻到哪项由 layout.js 回报（scrollPosition 双向，见 layout.js 6） */
+[data-c=ScrollView][data-axis=horizontal][data-paging]{scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+[data-c=ScrollView][data-axis=horizontal][data-paging]>*{scroll-snap-align:start}
+/* data-snap="center"（T-411 缩略条）：横向 ScrollView 的项停靠在视口中心（中心取位）。首尾各留半屏空位（::before／::after），首尾项也能滚到中心；
+   不再铺到屏幕两边（宿主给宽）；细滚动条露出，不藏（显示预检：横向滚动＋藏滚动条＋内容被边缘切＝错）。layout.js 22 回报离中心最近的一项（dqcenter）、DQLayout.center 程序居中、鼠标按住拖动。 */
+[data-c=ScrollView][data-axis=horizontal][data-snap=center]{padding:0;margin:0;scroll-padding:0;--dq-inset-top:inherit;--dq-inset-bottom:inherit;--dq-inset-leading:inherit;--dq-inset-trailing:inherit;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;user-select:none;-webkit-user-select:none}
+[data-c=ScrollView][data-axis=horizontal][data-snap=center]>*{scroll-snap-align:center;max-width:none}   /* 容器内容宽被两侧半屏空位占满，max-width:100% 会把项压成 0 */
+[data-c=ScrollView][data-axis=horizontal][data-snap=center]::before,[data-c=ScrollView][data-axis=horizontal][data-snap=center]::after{display:block;content:"";flex:0 0 50%;height:1px;margin:0}   /* 首尾各半屏的空位（取自容器自己的宽，不是父级的宽：用 padding 百分比会取父级宽） */
+[data-c=ScrollView][data-axis=horizontal][data-snap=center].dq-mdrag{scroll-snap-type:none;cursor:grabbing}
+/* 跟手叠层翻页（T-411 刷图；layout.js 23 DQLayout.turnSet）：宿主 [data-turn-host] 铺满定位父级，里面两层纸 [data-turn=cur|next] 叠在一起、各自铺满、内容居中；位移与透明度由 DQLayout.turn* 写 */
+[data-turn-host]{position:absolute;inset:0}
+[data-turn-host]>[data-turn]{position:absolute;inset:0;display:grid;place-items:center;container-type:size}
+[data-c=ScrollView]>*{flex:none;max-width:100%}
+[data-c=ScrollView]>[data-c=VStack],[data-c=ScrollView]>[data-c=HStack]{align-self:stretch}
+[data-c=ScrollView][data-justify=bottom]{justify-content:flex-end}
+
+/* ===== 5 SafeAreaInset（edge: top｜bottom） ===== */
+[data-c=SafeAreaInset]{position:sticky;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none}
+[data-c=SafeAreaInset]>*{pointer-events:auto}
+/* 滚动边缘效果（SwiftUI 的 scroll edge effect 近似，规范 ui.edge-fade.hard 的「页面底色渐变」写法）：条后面垫一层页面底色，到条下沿渐隐；从它下面穿过的内容在到条之前就看不见，不透出叠字（玻璃条本身的填充可能很透，实测只糊不上色挡不住） */
+[data-c=SafeAreaInset]::before{content:"";position:absolute;z-index:-1;left:calc(var(--dq-inset-leading) * -1);right:calc(var(--dq-inset-trailing) * -1);top:-10px;bottom:-16px;background:linear-gradient(to bottom,color-mix(in srgb,var(--page,#fff) 94%,transparent) calc(100% - 20px),transparent);pointer-events:none}
+[data-c=SafeAreaInset][data-edge=top]{top:var(--dq-inset-top)}   /* 占自己的高度，后面的内容排在它下面；滚上去时停在 inset-top、内容从它下面穿过。sticky 的基准在 WebKit 里按滚动区边缘算（padding 不计入），所以 top 写 inset-top */
+/* edge: bottom（照 safeAreaInset(edge: .bottom)）：贴底、占自己的高度，键盘出来时跟着上移（--kb ＋ 8，外壳或 layout.js 给）。两种放法：
+   ① 写在 ScrollView 里（最后一个子项）：和上缘条一样 sticky，内容排在它上面，滚到底时它停在 inset-bottom 处，内容从它后面穿过；
+   ② 写成 ScrollView 的下一个兄弟（同在 NavigationStack／FullScreenCover 这类竖排容器里）：自己占一条，前面的滚动区自动变矮让出，不再重复留 inset-bottom */
+[data-c=SafeAreaInset][data-edge=bottom]{order:9999;flex:none;align-items:flex-end}
+[data-c=SafeAreaInset][data-edge=bottom]::before{top:-16px;bottom:-10px;background:linear-gradient(to top,color-mix(in srgb,var(--page,#fff) 94%,transparent) calc(100% - 20px),transparent)}
+[data-c=ScrollView]>[data-c=SafeAreaInset][data-edge=bottom]{bottom:max(var(--dq-inset-bottom),calc(var(--kb,0px) + 8px));margin-top:auto}
+:not([data-c=ScrollView]):not([data-c=FullScreenCover])>[data-c=SafeAreaInset][data-edge=bottom]{position:relative;align-self:stretch;margin-top:auto;margin-bottom:max(var(--dq-inset-bottom),calc(var(--kb,0px) + 8px));padding:0 var(--dq-inset-trailing) 0 var(--dq-inset-leading);box-sizing:border-box;transition:margin-bottom .25s cubic-bezier(.3,.9,.3,1)}
+[data-c=ScrollView]:has(~[data-c=SafeAreaInset][data-edge=bottom]){--dq-inset-bottom:0px}
+
+/* ===== 6 Overlay（overlay(alignment: .bottom)）：撤销提示、奖励卡；自动在标签栏和附件条之上 ===== */
+[data-c=Overlay]{position:absolute;z-index:8;left:var(--dq-inset-leading);right:var(--dq-inset-trailing);bottom:var(--dq-inset-bottom);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;transition:bottom .3s cubic-bezier(.3,.9,.3,1)}
+[data-c=Overlay]>*{pointer-events:auto;max-width:100%}
+[data-c=Overlay][data-align=top]{bottom:auto;top:var(--dq-inset-top)}
+[data-c=Overlay]:empty{display:none}
+
+/* ===== 7 Inspector（inspector ＋ inspectorColumnWidth(340)）：尾侧一栏，不浮在内容上 ===== */
+/* 有 Inspector（中宽档）：滚动区右边挨着检查器，不是屏幕边／竖轴，trailing 只留 16 */
+html:not(.tier-n) :has(>[data-c=Inspector])>[data-c=NavigationStack],html:not(.tier-n) :has(>[data-c=Inspector])>[data-c=NavigationStack] [data-c=ScrollView]{--dq-inset-trailing:16px}
+[data-c=Inspector]{position:relative;flex:none;width:var(--dq-insp-w,340px);max-width:44%;box-sizing:border-box;min-height:0;align-self:stretch;display:none;flex-direction:column;overflow:hidden;
+  margin:var(--dq-inset-top) var(--dq-inset-trailing) var(--dq-inset-bottom) 0;border-radius:var(--r-card,22px)}
+html:not(.tier-n) [data-c=Inspector]{display:flex}   /* 中、宽档常驻；窄档由附件条或「待排」按钮以 Sheet 打开 */
+/* Duo 内屏竖放（中档＋竖轴、非横向；可用宽 669，常驻一栏时间线只剩约 300）：待排栏不常驻，默认关，由页面顶栏的按钮开合（写 data-open；照原生 inspector 在 compact 下变面板）；
+   打开时是顶栏下面的覆盖面板，不盖顶栏，左边内容区的右 inset 照常 */
+html.tier-m:is(.rail,.fp):not(.wide-watch) [data-c=Inspector]{display:none;position:absolute;z-index:9;top:var(--dq-inset-top);bottom:auto;right:var(--dq-inset-trailing);margin:0;max-height:calc(100% - var(--dq-inset-top) - var(--dq-inset-bottom));max-width:calc(100% - var(--dq-inset-leading) - var(--dq-inset-trailing));box-shadow:0 10px 32px rgba(0,0,0,.18),0 0 0 .5px rgba(120,120,128,.3)}
+html.tier-m:is(.rail,.fp):not(.wide-watch) [data-c=Inspector]>[data-c=List]{flex:0 1 auto}   /* 按内容高，多了在里面滚 */
+/* data-compact-detent="medium|large"（退成面板时的高度，对应 presentationDetents）：Duo 内屏竖放的覆盖面板里 large＝撑满顶栏下到底边 inset；不写＝按内容高（原样）；min-content 退成的底部面板见文末（medium＝50%，large＝近全屏，同 Sheet） */
+html.tier-m:is(.rail,.fp):not(.wide-watch) [data-c=Inspector][data-compact-detent=large]{height:calc(100% - var(--dq-inset-top) - var(--dq-inset-bottom))}
+html.tier-m:is(.rail,.fp):not(.wide-watch) [data-c=Inspector][data-compact-detent=large]>[data-c=List]{flex:1 1 0}
+html.tier-m:is(.rail,.fp):not(.wide-watch) [data-c=Inspector][data-compact-detent=medium]{height:50%}
+html.tier-m:is(.rail,.fp):not(.wide-watch) [data-c=Inspector][data-compact-detent=medium]>[data-c=List]{flex:1 1 0}
+html.tier-m:is(.rail,.fp):not(.wide-watch) [data-c=Inspector][data-open]{display:flex}
+html.tier-m:is(.rail,.fp):not(.wide-watch) :has(>[data-c=Inspector])>[data-c=NavigationStack],html.tier-m:is(.rail,.fp):not(.wide-watch) :has(>[data-c=Inspector])>[data-c=NavigationStack] [data-c=ScrollView]{--dq-inset-trailing:calc(var(--sr,0px) + 16px)}
+[data-c=Inspector]>[data-c=List]{overflow-y:auto;flex:1 1 0;min-height:0;margin:0;padding:8px 0}
+/* data-resizable（inspectorColumnWidth(min:ideal:max:)）：左缘出一条拖柄（layout.js 12 自动加），往左拖变宽；data-width-min／data-width（ideal，起始宽）／data-width-max（不写＝280／340／520）；
+   主内容至少留多宽取 data-min-content（s／m／l＝280／360／480，不写 280），拖到顶就停；拖完派发 dqresize（detail.width），页面要记就听它 */
+[data-c=Inspector][data-resizable]{max-width:calc(100% - var(--dq-main-min,280px))}
+[data-c=Inspector][data-min-content=m]{--dq-main-min:360px}[data-c=Inspector][data-min-content=l]{--dq-main-min:480px}
+[data-c=InspectorResizer]{display:none;position:absolute;z-index:2;left:0;top:0;bottom:0;width:14px;cursor:col-resize;touch-action:none;outline:none}
+[data-c=Inspector][data-resizable]>[data-c=InspectorResizer]{display:block}
+[data-c=InspectorResizer]::after{content:"";position:absolute;left:4px;top:50%;width:4px;height:40px;margin-top:-20px;border-radius:999px;background:rgba(120,120,128,.5);opacity:0;transition:opacity .15s}
+[data-c=InspectorResizer]:hover::after,[data-c=InspectorResizer]:focus-visible::after,[data-c=InspectorResizer].dq-resizing::after{opacity:1}
+html.tier-m:is(.rail,.fp):not(.wide-watch) [data-c=InspectorResizer]{display:none!important}
+
+/* ===== 8 ViewThatFits：候选从大到小，最后一个不写 data-fit-min，是兜底；固定台阶 380／220／160／120 ===== */
+[data-c=ViewThatFits]{container-type:inline-size;flex:1 1 380px;width:380px;max-width:100%;min-width:0;display:flex;justify-content:center;align-items:center}   /* 理想宽度＝最大台阶；container-type 让它在收缩到内容宽的父级里没有内容宽，所以要写一个定宽，父级再按剩余空间收它 */
+[data-c=ViewThatFits]>:not(:last-child){display:none}   /* 抬到 (0,2,0)：候选自己写了 display（如 .gkbar）也压得住 */
+[data-c=ViewThatFits]>:last-child{display:flex}
+@container (min-width:120px){[data-c=ViewThatFits]>[data-fit-min="120"]{display:flex}}
+@container (min-width:160px){[data-c=ViewThatFits]>[data-fit-min="160"]{display:flex}}
+@container (min-width:220px){[data-c=ViewThatFits]>[data-fit-min="220"]{display:flex}}
+@container (min-width:380px){[data-c=ViewThatFits]>[data-fit-min="380"]{display:flex}}
+@container (min-width:120px){[data-c=ViewThatFits]>[data-fit-min="120"]~*{display:none}}
+@container (min-width:160px){[data-c=ViewThatFits]>[data-fit-min="160"]~*{display:none}}
+@container (min-width:220px){[data-c=ViewThatFits]>[data-fit-min="220"]~*{display:none}}
+@container (min-width:380px){[data-c=ViewThatFits]>[data-fit-min="380"]~*{display:none}}
+/* data-fit="content"（按内容宽选）：不看台阶，layout.js 在容器里逐个试候选，第一个放得下（自己和里面带省略号的文字都没被截断）的写 data-fit-on 显示，最后一个兜底。脚本没跑到之前只显示兜底（最小的）。页面不读尺寸 */
+[data-c=ViewThatFits][data-fit=content]>*{display:none}
+[data-c=ViewThatFits][data-fit=content]>:last-child:not([data-fit-on]){display:flex}
+[data-c=ViewThatFits][data-fit=content]:has(>[data-fit-on])>:last-child:not([data-fit-on]){display:none}
+[data-c=ViewThatFits][data-fit=content]>[data-fit-on]{display:flex}
+
+/* ===== 9 VStack／HStack／ZStack／Spacer（与 render.css 同名同参数，不限定 [data-c=page]） ===== */
+[data-c=VStack],[data-c=HStack]{display:flex;gap:12px;align-items:center;justify-content:center}
+[data-c=VStack]{flex-direction:column}
+[data-c=HStack]{flex-direction:row}
+[data-c=VStack][data-spacing=s],[data-c=HStack][data-spacing=s]{gap:8px}
+[data-c=VStack][data-spacing=l],[data-c=HStack][data-spacing=l]{gap:20px}
+[data-c=VStack][data-spacing="0"],[data-c=HStack][data-spacing="0"]{gap:0}
+[data-c=VStack][data-align=leading]{align-items:flex-start}[data-c=VStack][data-align=trailing]{align-items:flex-end}
+[data-c=HStack][data-align=top]{align-items:flex-start}[data-c=HStack][data-align=bottom]{align-items:flex-end}
+[data-c=HStack][data-justify=leading]{justify-content:flex-start}[data-c=HStack][data-justify=trailing]{justify-content:flex-end}[data-c=HStack][data-justify=spaceBetween]{justify-content:space-between}
+[data-c=VStack][data-justify=top]{justify-content:flex-start}[data-c=VStack][data-justify=bottom]{justify-content:flex-end}
+[data-c=VStack][data-pad=m],[data-c=HStack][data-pad=m]{padding:16px}
+[data-c=ZStack]{display:grid;place-items:center}[data-c=ZStack]>*{grid-area:1/1}
+/* 时间线用：topLeading 的叠放——子项自己用数据变量绝对定位，容器给定位基准 */
+[data-c=ZStack][data-align=topLeading]{position:relative;display:block}
+/* 按数据坐标排布（data-coords=y）：纵向位置和高度来自数据，横向分道；页面只写变量，不量位置、不写算出来的坐标。
+   容器变量：--origin（起点数值，默认 0）、--unit（每 1 数值多少 px，默认 1）、--end（终点数值；容器高度＝(--end－--origin)×--unit）。
+   子项（带 data-at）变量：--start（起点数值）、--dur（长度数值）或 --h（固定高度，如 14px）、--dy（纵向微调，如 -9px）、--min-h（最小高度）、
+   --x（左缘缩进）、--r（右缘缩进）、--w（固定宽度，不分道时用）、--lane／--lanes（第几道／共几道，默认 0／1）、--lane-gap（道间距，默认 0）、--z（叠放层，默认 auto）。
+   data-at="fill"：从容器顶铺到底（竖线）；data-at="to-end"：从 --start 铺到容器底（收工后区域）。 */
+[data-c=ZStack][data-coords=y]{display:block;height:calc((var(--end) - var(--origin,0)) * var(--unit,1) * 1px)}
+[data-c=ZStack][data-coords=y]>[data-at]{position:absolute;box-sizing:border-box;z-index:var(--z,auto);
+ --lw:calc((100% - var(--x,0px) - var(--r,0px) - (var(--lanes,1) - 1) * var(--lane-gap,0px)) / var(--lanes,1));
+ top:calc((var(--start,0) - var(--origin,0)) * var(--unit,1) * 1px + var(--dy,0px));
+ height:var(--h,calc(var(--dur,0) * var(--unit,1) * 1px));min-height:var(--min-h,0px);
+ left:calc(var(--x,0px) + var(--lane,0) * (var(--lw) + var(--lane-gap,0px)));width:var(--w,var(--lw))}
+[data-c=ZStack][data-coords=y]>[data-at=fill]{top:0;bottom:0;height:auto}
+[data-c=ZStack][data-coords=y]>[data-at=to-end]{bottom:0;height:auto}
+[data-c=Spacer]{flex:1 1 0;min-width:8px;min-height:8px;align-self:stretch}
+
+/* ===== 10 List ＋ Section（分组标题 ltitle，行用 ui.list-row 的 .grp > .li） ===== */
+[data-c=List]{align-self:stretch;display:flex;flex-direction:column;margin:0 16px}
+[data-c=List]>[data-c=ltitle]{margin:0;padding:0 16px 6px;font-size:13px;line-height:18px;font-weight:400;color:var(--ink2)}
+[data-c=List][data-style=plain]{margin:0}
+[data-c=List] [data-c=rows]{display:flex;flex-direction:column;border-radius:var(--r-card,22px);background:rgba(120,120,128,.12);overflow:hidden}
+[data-c=List][data-style=plain] [data-c=rows]{border-radius:0;background:none}
+[data-c=List] [data-c=rows]>*+*{box-shadow:inset 0 .5px 0 rgba(120,120,128,.3)}
+
+/* ===== 11 Sheet（sheet ＋ presentationDetents）：面板外观沿用 ui.sheet（sheet.css）；这里只管位置——底边让开键盘 ===== */
+[data-c=Sheet]{position:absolute;left:0;right:0;bottom:0;z-index:20;box-sizing:border-box;max-height:88%;overflow-y:auto;padding-bottom:max(var(--sb,0px),var(--kb,0px));border-radius:var(--r-sheet,30px) var(--r-sheet,30px) 0 0;transform:translateY(var(--dq-drag,0px))}
+[data-c=Sheet].sheet{left:0;right:0;transform:translateY(var(--dq-drag,0px));width:auto;animation:none}
+/* data-dismiss="drag"（presentationDragIndicator＋交互式关闭）：往下拖面板跟手（layout.js 10 写 --dq-drag），松手过阈值派发 dqdismiss，页面只听这个事件；没过阈值弹回 */
+[data-c=Sheet][data-dismiss=drag]{overscroll-behavior:contain;transition:transform .28s cubic-bezier(.3,.9,.3,1)}
+[data-c=Sheet].dq-dragging,[data-c=FullScreenCover].dq-dragging{transition:none}   /* 同时带 ui.sheet 的 .sheet 外观类时，它自己的 left:50%＋位移在窄档会把面板推出屏，位置只归容器管 */
+[data-c=Sheet][data-detent=medium]{height:50%}
+[data-c=Sheet][data-detent=large]{height:calc(100% - var(--dq-inset-top) + 8px)}
+html:not(.tier-n) [data-c=Sheet]{left:50%;right:auto;width:520px;max-width:calc(100% - var(--dq-inset-leading) - var(--dq-inset-trailing));transform:translateX(-50%) translateY(var(--dq-drag,0px))}   /* 宽屏居中；Duo 有竖轴时居中于内容区 */
+
+/* ===== 12 Form ＋ Section（Form{ Section(header,footer){…} }.formStyle(.grouped)）：设置分层页。分组标题／行／脚注；行用 ui.list-row 的 .li =======
+   外观参数（写在 Form 或它的任一祖先上；不写＝缺省，外观不变）：
+   --dq-form-bg 分组底色 rgba(120,120,128,.12)｜--dq-form-radius 分组圆角 var(--r-card,22px)｜--dq-form-sep 行间分隔线色 rgba(120,120,128,.3)
+   --dq-form-gap 组与组间距 20px｜--dq-form-max Form 最大宽（中、宽档 grouped）640px｜--dq-form-head-pad 组标题与脚注左右内边距 16px｜--dq-form-pad Form 自己的左右内边距（分组两侧留白；最大宽含它）0px */
+[data-c=Form]{align-self:stretch;display:flex;flex-direction:column;gap:var(--dq-form-gap,20px);width:100%;box-sizing:border-box;padding:0 var(--dq-form-pad,0px);margin:0 auto}
+html:not(.tier-n) [data-c=Form]{max-width:var(--dq-form-max,640px)}   /* 中、宽档：分组窄栏居中，不拉成整屏宽（iPad 的 grouped Form 同） */
+[data-c=Form]>[data-c=Section]{display:flex;flex-direction:column;min-width:0}
+[data-c=Form]>[data-c=Section]>[data-c=ltitle]{margin:0;padding:0 var(--dq-form-head-pad,16px) 6px;font-size:13px;line-height:18px;font-weight:400;color:var(--ink2);text-transform:none}
+[data-c=Form]>[data-c=Section]>[data-c=rows]{display:flex;flex-direction:column;border-radius:var(--dq-form-radius,var(--r-card,22px));background:var(--dq-form-bg,rgba(120,120,128,.12));overflow:hidden}
+[data-c=Form]>[data-c=Section]>[data-c=rows]>*+*{box-shadow:inset 0 .5px 0 var(--dq-form-sep,rgba(120,120,128,.3))}
+[data-c=Form]>[data-c=Section]>[data-c=lfoot]{margin:0;padding:6px var(--dq-form-head-pad,16px) 0;font-size:13px;line-height:18px;color:var(--ink2)}
+/* formStyle(.columns)：宽档标签在左、值在右两列（行内 .li 自己是 flex，容器只放宽行距）；窄、中档同 grouped */
+[data-c=Form][data-style=columns]{container-type:inline-size;container-name:dqf}   /* 两列看 Form 自己的宽（≥640），不看窗口档：嵌在窄容器里（面板、检查器）不会把值列挤成 32 宽（压力样例查到的） */
+html.tier-w [data-c=Form][data-style=columns]{max-width:880px}
+@container dqf (min-width:640px){
+  html.tier-w [data-c=Form][data-style=columns]>[data-c=Section]{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:24px;align-items:start}
+  html.tier-w [data-c=Form][data-style=columns]>[data-c=Section]>[data-c=ltitle]{grid-column:1;padding:12px 0 0;font-size:15px;color:var(--ink)}
+  html.tier-w [data-c=Form][data-style=columns]>[data-c=Section]>[data-c=rows]{grid-column:2}
+  html.tier-w [data-c=Form][data-style=columns]>[data-c=Section]>[data-c=lfoot]{grid-column:2}
+}
+
+/* ===== 13 Grid（LazyVGrid(columns: [GridItem(.adaptive(minimum:))], spacing:)）：照片格、卡片格 =====
+   data-columns="auto"（默认，按每格最小宽自动排列数）或 2／3／4（定列数）；data-min=s|m|l 每格最小宽 96／148／220；
+   data-spacing=s|m|l 格距 4／12／20（默认 m）；data-aspect=square|4:3|3:4|16:9 每格比例（不写则随内容）；子项写 data-span=all 横跨整行（分组标题） */
+[data-c=Grid]{--gmin:148px;--gap:12px;display:grid;gap:var(--gap);align-self:stretch;width:100%;box-sizing:border-box;grid-template-columns:repeat(auto-fill,minmax(min(var(--gmin),100%),1fr))}
+[data-c=Grid][data-min=s]{--gmin:96px}[data-c=Grid][data-min=l]{--gmin:220px}
+[data-c=Grid][data-spacing=s]{--gap:4px}[data-c=Grid][data-spacing=l]{--gap:20px}
+[data-c=Grid][data-columns="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-c=Grid][data-columns="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-c=Grid][data-columns="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* 定列数遇到窄档按一档降（4→3、3→2），Duo 竖轴里可用宽更窄时也走同一条：只看档位类，不量宽 */
+html.tier-n [data-c=Grid][data-columns="4"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.tier-n.rail [data-c=Grid][data-columns="3"],html.tier-n.rail [data-c=Grid][data-columns="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-c=Grid]>*{min-width:0;overflow:hidden}
+[data-c=Grid][data-aspect=square]>*{aspect-ratio:1}
+[data-c=Grid][data-aspect="4:3"]>*{aspect-ratio:4/3}
+[data-c=Grid][data-aspect="3:4"]>*{aspect-ratio:3/4}
+[data-c=Grid][data-aspect="16:9"]>*{aspect-ratio:16/9}
+[data-c=Grid]>[data-span=all]{grid-column:1/-1;aspect-ratio:auto;overflow:visible}
+
+/* ===== 14 NavigationSplitView（NavigationSplitView { Sidebar } content: { Content } detail: { Detail }）：列表—详情分栏 =====
+   子项 data-c=Sidebar／Content（可无）／Detail，各自里面放 NavigationStack；data-visibility=automatic|detailOnly（columnVisibility）；
+   窄档（含 Duo 外屏）收成一栈：只显示一栏，写在根上的 data-selected 表示「已选了一项，显示详情」（照 compact 下选中后 push 详情）；
+   中档：侧栏＋详情两栏（侧栏 280）；宽档：侧栏 320＋详情；≥1200（tier-w3）且有 Content：三栏（侧栏 280＋内容 340＋详情）。
+   每栏各自按所在位置重算 inset：相邻两栏之间只留 12，屏幕边／竖轴那一侧仍读外壳 */
+[data-c=NavigationSplitView]{position:relative;flex:1 1 0;min-width:0;min-height:0;align-self:stretch;display:flex;flex-direction:row;gap:0}
+[data-c=NavigationSplitView]>[data-c=Sidebar],[data-c=NavigationSplitView]>[data-c=Content],[data-c=NavigationSplitView]>[data-c=Detail]{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-self:stretch}
+[data-c=NavigationSplitView]>[data-c=Detail]{flex:1 1 0}
+[data-c=NavigationSplitView]>[data-c=Sidebar]{flex:none;width:var(--dq-sidebar-w,280px)}
+[data-c=NavigationSplitView]>[data-c=Content]{flex:none;width:340px;display:none}
+html.tier-w [data-c=NavigationSplitView]{--dq-sidebar-w:320px}
+html.tier-w3 [data-c=NavigationSplitView]{--dq-sidebar-w:280px}
+html.tier-w3 [data-c=NavigationSplitView]>[data-c=Content]{display:flex}
+html:not(.tier-n) [data-c=NavigationSplitView]>[data-c=Sidebar]{--dq-inset-trailing:12px}
+html:not(.tier-n) [data-c=NavigationSplitView]>[data-c=Sidebar] [data-c]{--dq-inset-trailing:12px}
+html:not(.tier-n) [data-c=NavigationSplitView]>[data-c=Content],html:not(.tier-n) [data-c=NavigationSplitView]>[data-c=Content] [data-c]{--dq-inset-leading:12px;--dq-inset-trailing:12px}
+html:not(.tier-n) [data-c=NavigationSplitView]>[data-c=Detail],html:not(.tier-n) [data-c=NavigationSplitView]>[data-c=Detail] [data-c]{--dq-inset-leading:12px}
+html:not(.tier-n) [data-c=NavigationSplitView][data-visibility=detailOnly]>[data-c=Sidebar],html:not(.tier-n) [data-c=NavigationSplitView][data-visibility=detailOnly]>[data-c=Content]{display:none}
+html:not(.tier-n) [data-c=NavigationSplitView][data-visibility=detailOnly]>[data-c=Detail],html:not(.tier-n) [data-c=NavigationSplitView][data-visibility=detailOnly]>[data-c=Detail] [data-c]{--dq-inset-leading:calc(var(--sl,0px) + 16px)}
+html.tier-n [data-c=NavigationSplitView]>[data-c=Sidebar]{flex:1 1 0;width:auto}
+html.tier-n [data-c=NavigationSplitView]>[data-c=Detail]{display:none}
+html.tier-n [data-c=NavigationSplitView][data-selected]>[data-c=Sidebar]{display:none}
+html.tier-n [data-c=NavigationSplitView][data-selected]>[data-c=Detail]{display:flex}
+
+/* ===== 15 FullScreenCover（fullScreenCover(isPresented:)；全屏看图、看视频）：整屏盖住标签栏，画面铺满到屏幕四边（含竖轴下面；规范 8.8：竖轴一侧只铺全屏看图、视频画面、背景），
+   控件（关闭、页面级按钮）只在 inset 以内。data-open 打开；子项：data-c=Media（画面，data-fit=fit 默认「完整显示」｜fill 铺满裁切）、
+   data-c=Toolbar data-placement=top｜bottom（控件条，沿用 Toolbar 的 leading／principal／trailing 子项）；背景黑，data-chrome=hidden 时控件淡出（点画面切换，由页面改这个属性） */
+html [data-c=FullScreenCover],html [data-c=FullScreenCover] [data-c]{--dq-inset-bottom:calc(var(--sb,0px) + 16px)}   /* 全屏层盖住标签栏，底部只让开系统安全区 */
+[data-c=FullScreenCover]{position:fixed;inset:0;z-index:var(--dq-z-cover,40);display:none;flex-direction:column;background:rgb(0 0 0/var(--dq-bg,1));color:#fff;overflow:hidden;overscroll-behavior:contain;transform:translateY(var(--dq-drag,0px)) scale(var(--dq-s,1));transition:transform .28s cubic-bezier(.3,.9,.3,1),background .28s}
+[data-c=FullScreenCover][data-open]{display:flex}
+[data-c=FullScreenCover]>[data-c=Media]{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+[data-c=FullScreenCover]>[data-c=Media]>img,[data-c=FullScreenCover]>[data-c=Media]>video,[data-c=FullScreenCover]>[data-c=Media]>canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+[data-c=FullScreenCover]>[data-c=Media][data-fit=fill]>img,[data-c=FullScreenCover]>[data-c=Media][data-fit=fill]>video{object-fit:cover}
+[data-c=FullScreenCover]>[data-c=Toolbar]{position:absolute;z-index:2;left:var(--dq-inset-leading);right:var(--dq-inset-trailing);transition:opacity .2s}
+[data-c=FullScreenCover]>[data-c=Toolbar][data-placement=top]{top:calc(var(--dq-inset-top) - var(--ctl,44px) - 8px)}   /* 顶栏落在顶行位置：inset-top 去掉顶行高和间距 */
+[data-c=FullScreenCover]>[data-c=Toolbar][data-placement=bottom]{bottom:var(--dq-inset-bottom)}
+[data-c=FullScreenCover][data-chrome=hidden]>[data-c=Toolbar]{opacity:0;pointer-events:none}
+/* ---- 底边条（SafeAreaInset edge=bottom）写在全屏层里：贴底、随键盘上移（回答面板、留言条） ---- */
+[data-c=FullScreenCover]>[data-c=SafeAreaInset][data-edge=bottom]{position:absolute;z-index:2;left:0;right:0;box-sizing:border-box;padding:0 var(--dq-inset-trailing) 0 var(--dq-inset-leading);bottom:max(var(--dq-inset-bottom),calc(var(--kb,0px) + 8px));margin:0;transition:bottom .25s cubic-bezier(.3,.9,.3,1),opacity .2s}
+[data-c=FullScreenCover][data-chrome=hidden]>[data-c=SafeAreaInset][data-edge=bottom]{opacity:0;pointer-events:none}
+
+/* ---- 横向分页（每页一个 Media，看一组图）：滚动区铺满全屏层，不留 inset、不留缝，一页一屏 ---- */
+[data-c=FullScreenCover]>[data-c=ScrollView][data-axis=horizontal]:not([data-snap=center]){position:absolute;inset:0;z-index:0;margin:0;padding:0;gap:0;width:auto;max-width:none;scroll-padding:0;align-items:stretch;scroll-snap-type:x mandatory}
+[data-c=FullScreenCover]>[data-c=ScrollView][data-axis=horizontal]>[data-c=Media]{position:relative;inset:auto;flex:0 0 100%;width:100%;height:100%;scroll-snap-align:center}
+
+/* ---- data-zoomable：捏合、双击放大、放大后拖动（layout.js 11 写 Media 上的 --dq-z／--dq-px／--dq-py；放大后根上写 data-zoomed，分页和下滑关都停） ---- */
+[data-c=FullScreenCover][data-zoomable] [data-c=Media]{touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none}
+[data-c=FullScreenCover][data-zoomable] [data-c=Media]>:is(img,video,canvas),[data-c=FullScreenCover][data-zoomable] [data-c=Media]>.tile{transform:translate(var(--dq-px,0px),var(--dq-py,0px)) scale(var(--dq-z,1));transform-origin:center;transition:transform .25s cubic-bezier(.3,.9,.3,1);-webkit-user-drag:none}
+[data-c=Media].dq-gesturing>*{transition:none!important}
+[data-c=FullScreenCover][data-zoomed] [data-c=ScrollView]{overflow-x:hidden;touch-action:none}
+[data-c=FullScreenCover][data-zoomed] [data-c=Media]{touch-action:none}
+
+/* ---- data-dismiss="swipe-down"：往下滑，整层跟手缩小、背景渐透，松手过阈值派发 dqdismiss（没人拦就关：去掉 data-open）；放大着的时候不触发（layout.js 10） ---- */
+
+/* ---- data-dock="trailing"：中档带竖轴（Duo 内屏竖放）时停靠在尾侧半屏（内容区的右半，不压竖轴）；带「全屏」键 [data-dock-toggle]，点它写 data-dock-full 铺满，再点收回 ---- */
+[data-c=FullScreenCover] [data-dock-toggle]{display:none}
+html.tier-m:is(.rail,.fp):not(.wide-watch) [data-c=FullScreenCover][data-dock=trailing]:not([data-dock-full]){inset:0 var(--sr,0px) 0 calc(var(--sl,0px) + (100% - var(--sl,0px) - var(--sr,0px))/2);box-shadow:-1px 0 0 rgba(120,120,128,.35)}
+html.tier-m:is(.rail,.fp):not(.wide-watch) [data-c=FullScreenCover][data-dock=trailing]:not([data-dock-full]),html.tier-m:is(.rail,.fp):not(.wide-watch) [data-c=FullScreenCover][data-dock=trailing]:not([data-dock-full]) [data-c]{--dq-inset-leading:16px;--dq-inset-trailing:16px}   /* 竖轴在半屏外面，里面左右各只留 16 */
+html.tier-m:is(.rail,.fp):not(.wide-watch) [data-c=FullScreenCover][data-dock=trailing]:not([data-dock-full]) [data-dock-toggle]{display:inline-grid}
+
+/* ---- 从原图放大、缩回原图（View Transitions，layout.js 12）：data-source-id 对上页面里同名的缩略图；浏览器不支持或「减少动态效果」时直接出现 ---- */
+::view-transition-group(dq-hero){animation-duration:.32s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}
+::view-transition-old(dq-hero),::view-transition-new(dq-hero){height:100%;object-fit:cover}
+@media (prefers-reduced-motion:reduce){::view-transition-group(dq-hero){animation-duration:.01s}}
+
+/* ===== Inspector 加 data-min-content（对应 inspectorColumnWidth 外加「主内容至少留多宽」）：主内容剩下的宽度不够就改成 Sheet =====
+   data-min-content="s|m|l"（主内容至少 280／360／480）。容器宽 < 340＋留白＋至少宽 时，检查器不常驻，data-open 时以底部面板打开（同 Sheet detent=medium）。
+   用 @container 台阶，不量宽；父级（放 Inspector 的那个 HStack）自动成为查询容器。 */
+:has(>[data-c=Inspector][data-min-content]){container-type:inline-size;container-name:dqi}
+[data-c=Inspector][data-compact-detent=large]{--dq-panel-h:calc(100% - var(--dq-inset-top) + 8px)}
+[data-c=Inspector][data-compact-detent=medium]{--dq-panel-h:50%}
+@container dqi (max-width:639px){[data-c=Inspector][data-min-content=s] [data-c=InspectorResizer]{display:none!important}}
+@container dqi (max-width:719px){[data-c=Inspector][data-min-content=m] [data-c=InspectorResizer]{display:none!important}}
+@container dqi (max-width:839px){[data-c=Inspector][data-min-content=l] [data-c=InspectorResizer]{display:none!important}}
+@container dqi (max-width:639px){[data-c=Inspector][data-min-content=s]{display:none}}
+@container dqi (max-width:719px){[data-c=Inspector][data-min-content=m]{display:none}}
+@container dqi (max-width:839px){[data-c=Inspector][data-min-content=l]{display:none}}
+@container dqi (max-width:639px){[data-c=Inspector][data-min-content=s][data-open]{display:flex;position:fixed;z-index:20;left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;height:var(--dq-panel-h,50%);margin:0;--glass-min-fill:.96;border-radius:var(--r-sheet,30px) var(--r-sheet,30px) 0 0;padding-bottom:max(var(--sb,0px),var(--kb,0px))}}
+@container dqi (max-width:719px){[data-c=Inspector][data-min-content=m][data-open]{display:flex;position:fixed;z-index:20;left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;height:var(--dq-panel-h,50%);margin:0;--glass-min-fill:.96;border-radius:var(--r-sheet,30px) var(--r-sheet,30px) 0 0;padding-bottom:max(var(--sb,0px),var(--kb,0px))}}
+@container dqi (max-width:839px){[data-c=Inspector][data-min-content=l][data-open]{display:flex;position:fixed;z-index:20;left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;height:var(--dq-panel-h,50%);margin:0;--glass-min-fill:.96;border-radius:var(--r-sheet,30px) var(--r-sheet,30px) 0 0;padding-bottom:max(var(--sb,0px),var(--kb,0px))}}
+
+/* ===== 16 挤的时候（T-391；契约第八行「挤的时候」，说法照 SwiftUI 的 layoutPriority／fixedSize／lineLimit）=====
+   总原则：容器里没有任何东西靠「撑开父级」或「压到邻居上」活；放不下时按下面的顺序让，谁也不被压扁到比自己的最小内容还窄。
+   样例：samples/containers.html?stress=1（中日英最长文字、子项很多／很少、最大字号、最窄宽度），tools/visual-check/stress.json 在四个形态各跑一遍，error 0 才过。 */
+[data-c]{overflow-wrap:anywhere}   /* 长词、无空格长串到边就断行（Text 默认），不撑出容器 */
+/* 纯文字胶囊（.cap.txt 里没有子元素）：lineLimit(1)，放不下尾部省略；高度不变、不撑开父级。带图标的胶囊自己是 flex，不在此列 */
+[data-c] .cap.txt:not(:has(>*)){display:block;flex:0 1 auto;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--ctl,44px)}
+/* HStack／VStack：子项最小宽 0，文字先让（换行）；data-fixed ＝ fixedSize（不收缩）；data-priority ＝ layoutPriority（高的不收缩，其余先让） */
+[data-c=HStack]>*,[data-c=VStack]>*{min-width:0;max-width:100%}
+[data-c=HStack]>[data-fixed],[data-c=HStack]>[data-priority]{flex:none;min-width:auto}
+/* Toolbar：principal 先让（里面的标题元素尾部省略，一行）；leading／trailing／primary 圆钮定尺寸不收缩 */
+[data-c=Toolbar]>*{min-width:0}
+[data-c=Toolbar]>:is([data-placement=leading],[data-placement=trailing],[data-placement=primary]){flex:none}
+[data-c=Toolbar]>[data-placement=principal]>*{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* TabAccessory：前面的文字先让（尾部省略），最后一个（箭头、数）不动 */
+[data-c=TabAccessory]>*{min-width:0}
+[data-c=TabAccessory]>:not(:last-child){flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-c=TabAccessory]>:last-child{flex:none}
+/* SafeAreaInset／ViewThatFits／ZStack 里的子项不超过容器宽；ZStack 的列不被子项撑 */
+[data-c=SafeAreaInset]>*,[data-c=ViewThatFits]>*,[data-c=ZStack]>*{min-width:0;max-width:100%}
+[data-c=ZStack]{grid-template-columns:minmax(0,1fr)}
+/* List／Form 的行：文字（.sxt）先让（换行，行变高），行尾小字（small）不收缩、不换行；分组标题、脚注换行 */
+[data-c=rows] .li .sxt{overflow-wrap:anywhere}
+[data-c=rows] .li small{flex:none;white-space:nowrap}
+
+/* ===== 17 通用参数七项（T-409；只给现有容器、组件加参数，不为哪个页面做专用件；样张 samples/params.html） =====
+   ① ScrollView 分段吸顶：Section[data-sticky]，段标题（子项 data-c=SectionHeader，或沿用 ltitle）滚到顶就顶住（停在 --dq-inset-top 下面），被下一段顶走；
+      顶上还有 SafeAreaInset 之类的条时，容器上写 --dq-sticky-top（条的高度）让出来；背景默认取页面底色（--dq-sticky-bg 可改） */
+[data-c=Section][data-sticky]{display:flex;flex-direction:column;min-width:0;align-self:stretch}
+[data-c=Section][data-sticky]>:is([data-c=SectionHeader],[data-c=ltitle]){position:sticky;z-index:2;top:calc(var(--dq-inset-top) + var(--dq-sticky-top,0px));margin:0;padding:6px 0;box-sizing:border-box;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2);background:var(--dq-sticky-bg,color-mix(in srgb,var(--page,#fff) 94%,transparent))}
+/* ② Sentinel 哨兵：不占位的一条线，放在滚动区的头或尾；到视野外 data-margin px（默认 500）就派发 dqnear（layout.js 13） */
+[data-c=Sentinel]{display:block;flex:none;align-self:stretch;height:0;margin:-6px 0;padding:0;border:0;pointer-events:none;visibility:hidden}
+[data-c=ScrollView][data-axis=horizontal]>[data-c=Sentinel]{width:0;height:auto;margin:0 -4px}
+/* ③⑥ 锚定（Popover .dq-po、Menu .menu 的 data-anchor-to＝pointer｜selection｜选择器；layout.js 14）：固定定位，位置由脚本摆 */
+.dq-po[data-anchor-to],.menu[data-anchor-to]{position:fixed;right:auto;bottom:auto}
+.dq-po[data-anchor-to][hidden]{display:none}
+/* ④ textarea[data-autogrow]：随内容长高（行数下限用 rows，上限用 --dq-grow-max，默认 40vh，超出框内滚）；不支持 field-sizing 的浏览器由 layout.js 15 兜底 */
+textarea[data-autogrow]{field-sizing:content;resize:none;overflow-y:auto;max-height:var(--dq-grow-max,40vh);box-sizing:border-box}
+/* ⑤ 容器查询缩放 data-cq-scale：容器写 --dq-cq-ref（内容按多宽设计，px 数，默认 360）；直接子项得到无量纲变量 --dq-cq＝容器宽÷ref（可用 --dq-cq-min／--dq-cq-max 夹住），
+      页面不用 ResizeObserver。子项再写 data-cq-fit 就是「整块按设计宽排好、再缩到容器宽」（缩略图）：容器高用 --dq-cq-aspect（如 4/3）给 */
+@property --dq-cq{syntax:"<number>";inherits:true;initial-value:1}
+[data-cq-scale]{container-type:inline-size;position:relative;overflow:hidden;aspect-ratio:var(--dq-cq-aspect,auto)}
+[data-cq-scale]>*{--dq-cq:clamp(var(--dq-cq-min,0),calc(tan(atan2(100cqw,1px)) / var(--dq-cq-ref,360)),var(--dq-cq-max,1000))}
+[data-cq-scale]>[data-cq-fit]{position:absolute;left:0;top:0;width:calc(var(--dq-cq-ref,360) * 1px);transform:scale(var(--dq-cq));transform-origin:0 0}
+
+
+/* ===== 18 长列表容器四项（T-411；只加新容器和参数，不改现有默认表现；样张 samples/virtual.html） =====
+   ① LazyGrid 按段虚拟化网格：data-c=LazyGrid，参数用变量 --dq-lg-min（最小格宽 px 数，默认 100）／--dq-lg-gap（缝 px 数，默认 2）／--dq-lg-head（段头高 px 数，默认 44）／--dq-lg-aspect（格宽高比，默认 1）／--dq-lg-overscan（视野上下各多画几屏，默认 1）。
+      列数由 layout.js 17 按容器宽算一次写 --dq-lg-cols，段高、格宽全由本节 CSS 按容器宽（cqw）给；段（data-lg-sec）高度固定，视野外只剩空壳，所以滚动条、data-scroll-id、DQLayout.scrollTo 都照常。
+      段头沿用 Section[data-sticky] 的吸顶（顶住 --dq-inset-top 下面）。 */
+[data-c=LazyGrid]{container-type:inline-size;display:block;position:relative;min-width:0;--dq-lg-cols:3;--dq-lg-min:100;--dq-lg-gap:2;--dq-lg-head:44;--dq-lg-aspect:1;
+ --dq-lg-row:calc(((100cqw - (var(--dq-lg-cols) - 1) * var(--dq-lg-gap) * 1px) / var(--dq-lg-cols)) / var(--dq-lg-aspect) + var(--dq-lg-gap) * 1px)}
+[data-c=LazyGrid][data-bleed=end]{margin-right:calc(-1 * var(--gx,0px))}   /* 外壳把窗口画进右侧系统列（html.dqg，--gx＝画进去的宽）时，照片格伸进那一列：规范 8.8 右列只放照片、视频画面、背景；没有 --gx 时 0，不动 */
+[data-c=LazyGrid]>[data-lg-sec]{display:flex;flex-direction:column;min-width:0;box-sizing:border-box;--hh:0px;height:calc(var(--hh) + round(up, var(--n, 0) / var(--dq-lg-cols), 1) * var(--dq-lg-row));contain:layout style}
+[data-c=LazyGrid]>[data-lg-sec][data-titled]{--hh:calc(var(--dq-lg-head) * 1px)}
+[data-c=LazyGrid]>[data-lg-sec]>[data-c=SectionHeader]{height:calc(var(--dq-lg-head) * 1px);display:flex;align-items:flex-end;padding:0 14px 10px;font-size:15px;line-height:1.2;color:var(--ink,inherit);overflow:hidden;white-space:nowrap}
+[data-c=LazyGrid]>[data-lg-sec]>[data-lg-body]{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--dq-lg-cols),minmax(0,1fr));gap:calc(var(--dq-lg-gap) * 1px);align-content:start;padding-top:calc(var(--r0, 0) * var(--dq-lg-row));overflow:hidden}
+[data-c=LazyGrid]>[data-lg-sec]>[data-lg-body]>*{position:relative;min-width:0;aspect-ratio:var(--dq-lg-aspect);overflow:hidden}
+[data-c=LazyGrid]>[data-lg-sec]>[data-lg-body]>*>img{display:block;width:100%;height:100%;object-fit:cover}
+/* ② ScrubBar 竖向滑块：放在滚动区的同一个定位父级里（页面不写位置）；刻度 [data-tick]（data-label 气泡字、data-mark 轨道上的小字、data-weight 占轨道的比例，默认 1）由数据给，
+      滑块位置写 --dq-sb-p（0～1，layout.js 18 随滚动更新）；平时不显示，滚动时或指针移上来才显示。 */
+[data-c=ScrubBar]{position:absolute;z-index:4;top:var(--dq-inset-top);bottom:var(--dq-inset-bottom);right:var(--dq-inset-trailing);width:var(--dq-sb-w,36px);display:flex;flex-direction:column;pointer-events:none;-webkit-user-select:none;user-select:none;touch-action:none;--dq-sb-p:0;--dq-sb-thumb:44px}
+[data-c=ScrubBar][data-side=leading]{right:auto;left:var(--dq-inset-leading)}
+[data-c=ScrubBar][data-hidden]{display:none}
+[data-c=ScrubBar]>[data-tick]{flex:var(--w, 1) 1 0;min-height:0;position:relative;opacity:0;transition:opacity .2s}   /* 小字（data-mark）可以比刻度高，往下溢出，不裁；页面只给年份这类稀疏的字 */
+[data-c=ScrubBar]>[data-tick]::after{content:attr(data-mark);display:block;white-space:nowrap;font-size:11px;font-weight:600;line-height:1;text-align:center;color:var(--ink2);font-variant-numeric:tabular-nums}
+[data-c=ScrubBar]>[data-sb-thumb]{position:absolute;right:2px;top:calc(var(--dq-sb-p) * (100% - var(--dq-sb-thumb)));width:calc(100% - 4px);height:var(--dq-sb-thumb);border-radius:999px;display:grid;place-items:center;box-sizing:border-box;opacity:0;cursor:grab;transition:opacity .25s;-webkit-tap-highlight-color:transparent}
+[data-c=ScrubBar]>:is([data-sb-thumb],[data-sb-label]){background:color-mix(in srgb,var(--page,#fff) 96%,transparent);color:var(--ink,inherit);box-shadow:0 1px 8px rgba(0,0,0,.28),0 0 0 .5px rgba(120,120,128,.3)}
+[data-c=ScrubBar]>[data-sb-thumb]{background:linear-gradient(color-mix(in srgb,var(--ink,#000) 55%,transparent),color-mix(in srgb,var(--ink,#000) 55%,transparent)) center/4px 18px no-repeat,color-mix(in srgb,var(--page,#fff) 96%,transparent)}   /* 握把用背景画，不占 ::before（.glass 自己用） */
+[data-c=ScrubBar]>[data-sb-label]{position:absolute;right:calc(100% + 12px);top:calc(var(--dq-sb-p) * (100% - var(--dq-sb-thumb)) + (var(--dq-sb-thumb) - 36px) / 2);height:36px;padding:0 14px;border-radius:999px;display:flex;align-items:center;box-sizing:border-box;font-size:15px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .15s}
+[data-c=ScrubBar][data-side=leading]>[data-sb-label]{right:auto;left:calc(100% + 8px)}
+[data-c=ScrubBar][data-active],[data-c=ScrubBar][data-drag],[data-c=ScrubBar]:focus-within{pointer-events:auto}
+[data-c=ScrubBar][data-active]>[data-sb-thumb],[data-c=ScrubBar][data-drag]>[data-sb-thumb],[data-c=ScrubBar]>[data-sb-thumb]:focus-visible{opacity:1}
+[data-c=ScrubBar][data-drag]>[data-sb-thumb]{cursor:grabbing}
+[data-c=ScrubBar][data-drag]>[data-sb-label]{opacity:1}
+[data-c=ScrubBar][data-drag]>[data-tick]{opacity:1}
+[data-c=ScrubBar][data-drag]{border-radius:999px;background:rgba(120,120,128,.16)}
+@media (hover:hover){[data-c=ScrubBar]{pointer-events:auto}[data-c=ScrubBar]:hover>[data-sb-thumb]{opacity:1}}
+@media (prefers-reduced-motion:reduce){[data-c=ScrubBar]>*{transition:none}}
+/* ④ Overlay 角标槽：data-align=fill 铺满父级（父级自己要是定位父级，如一格照片），子项写 data-slot=tl｜tr｜bl｜br｜c 各占一角（边距 --dq-slot-pad，默认 5px），同一角多个自己横排；不拦点击 */
+[data-c=Overlay][data-align=fill]{top:0;bottom:0;left:0;right:0;display:block;transition:none;z-index:1}
+[data-c=Overlay][data-align=fill]>*{position:absolute;display:flex;align-items:center;gap:3px;max-width:calc(100% - 2 * var(--dq-slot-pad,5px));pointer-events:none}
+[data-c=Overlay][data-align=fill] :is(svg,.ic){width:var(--dq-slot-icon,15px);height:var(--dq-slot-icon,15px);flex:none}
+[data-c=Overlay][data-align=fill]>[data-slot=tl]{top:var(--dq-slot-pad,5px);left:var(--dq-slot-pad,5px)}
+[data-c=Overlay][data-align=fill]>[data-slot=tr]{top:var(--dq-slot-pad,5px);right:var(--dq-slot-pad,5px)}
+[data-c=Overlay][data-align=fill]>[data-slot=bl]{bottom:var(--dq-slot-pad,5px);left:var(--dq-slot-pad,5px)}
+[data-c=Overlay][data-align=fill]>[data-slot=br]{bottom:var(--dq-slot-pad,5px);right:var(--dq-slot-pad,5px)}
+[data-c=Overlay][data-align=fill]>[data-slot=c]{top:0;bottom:0;left:0;right:0;max-width:none;justify-content:center}
+[data-c=Overlay][data-align=fill]>[data-slot=tc]{top:var(--dq-slot-pad,5px);left:var(--dq-inset-leading);right:var(--dq-inset-trailing);max-width:none;justify-content:center}   /* tc／bc：顶／底居中一条，左右让开 inset（编辑器的「原图」标签、底部说明条） */
+[data-c=Overlay][data-align=fill]>[data-slot=bc]{bottom:var(--dq-slot-pad,5px);left:var(--dq-inset-leading);right:var(--dq-inset-trailing);max-width:none;justify-content:center}
+
+/* ===== 20 地图容器与非模态面板（T-411 地图与搜索；只加新容器和参数，不改现有默认表现） =====
+   ① Map（data-c=Map；SwiftUI Map）：铺满父级剩下的空间（父级是竖排 flex），自己是定位父级，里面叠放用 Overlay data-align=fill＋data-slot（图例、缩放钮、状态说明）和 Sheet data-modal=false（抽屉）。
+      地图引擎（Leaflet 等）画在子项 [data-map-host]（铺满 Map）；Map 的实际宽高由 layout.js 20 写成 --dq-map-w／--dq-map-h（px），尺寸一变派发 dqmapsize（detail:{width,height}），页面只听它去通知引擎重算，不自己量、不监听 resize。
+      最小高度 --dq-map-min（默认 0）。覆盖在引擎图层里的画布（热力层）写 data-map-layer：定位在引擎图层原点，尺寸用 --dq-map-layer-scale（相对 Map 宽高的倍数，默认 1.5）× --dq-map-w／--dq-map-h 给，页面不写 style.width／height。
+   ② Sheet data-modal="false" 非模态抽屉（presentationBackgroundInteraction(.enabled)）：贴在定位父级（Map、ZStack）底边，不盖遮罩、不抢焦点，下面的地图照常能点；
+      收起只露标题条（子项 data-sheet-head，高 --dq-sheet-peek，默认 56px），写 data-open 展开到 --dq-sheet-h（默认父级高的 55%）；最大宽 --dq-sheet-max（默认 680px，居中）；展开后标题条以外是 data-sheet-body（自己滚）。
+      父级上的 --dq-sheet-peek／--dq-sheet-h 与 Sheet 共用，引擎自带的版权条等挪到抽屉上面用 [data-map-lift]（margin-bottom 随抽屉收起／展开）。 */
+[data-c=Map]{position:relative;flex:1 1 auto;min-width:0;min-height:var(--dq-map-min,0px);display:flex;flex-direction:column;isolation:isolate;--dq-sheet-peek:56px}
+[data-c=Map]>[data-map-host]{flex:1 1 auto;min-width:0;min-height:0}
+[data-map-layer]{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;width:calc(var(--dq-map-w,0px) * var(--dq-map-layer-scale,1.5));height:calc(var(--dq-map-h,0px) * var(--dq-map-layer-scale,1.5))}
+[data-c=Map] [data-map-lift]{margin-bottom:var(--dq-sheet-peek)}
+[data-c=Map]:has(>[data-c=Sheet][data-modal=false][data-open]) [data-map-lift]{margin-bottom:calc(var(--dq-sheet-peek) + var(--dq-sheet-h,55%))}
+:root [data-c=Sheet][data-modal=false]{left:0;right:0;width:auto;max-width:min(var(--dq-sheet-max,680px),100%);margin:0 auto;transform:none;z-index:6;display:flex;flex-direction:column;overflow:hidden;max-height:none;height:auto;padding-bottom:0;box-shadow:0 -2px 14px rgba(0,0,0,.18)}
+:root [data-c=Sheet][data-modal=false][data-open]{height:var(--dq-sheet-h,55%)}
+[data-c=Sheet][data-modal=false]>[data-sheet-head]{flex:none;min-height:var(--dq-sheet-peek,56px)}
+[data-c=Sheet][data-modal=false]>[data-sheet-body]{flex:1 1 0;min-height:0}
+[data-c=Sheet][data-modal=false]:not([data-open])>[data-sheet-body]{display:none}
+
+/* ===== 21 通用小参数三项（T-411 地图与搜索；只加参数，默认表现不变） =====
+   ① [data-icon]：里面的 .ic／svg 取 --dq-icon-size（容器或页面写变量，默认 18px），页面不写图标的 width／height。
+   ② [data-hit]：小控件（筛选小标签、圆钮）的点按热区向外扩，默认四边 -5px／-2px（--dq-hit 可改），外观不变。
+   ③ NavigationStack[data-covers=tabbar]：这个页面是盖住标签栏的推入页（外壳的 #ov 页），底部 inset 只让开系统安全区 + 16，不再留标签栏那一块（同 FullScreenCover 的写法）。 */
+[data-icon] :is(.ic,svg){width:var(--dq-icon-size,18px);height:var(--dq-icon-size,18px);flex:none}
+[data-hit]{position:relative}
+[data-hit]::after{content:"";position:absolute;inset:var(--dq-hit,-5px -2px)}
+html [data-c=NavigationStack][data-covers=tabbar],html [data-c=NavigationStack][data-covers=tabbar] [data-c]{--dq-inset-bottom:calc(var(--sb,0px) + 16px)}
+
+/* ===== 22 铺到边 data-bleed="inline"（T-411 地图与搜索；只加参数）=====
+   ScrollView 里的内容块（照片格、横幅）铺到屏幕两边，有竖轴的一边铺到竖轴边（不进竖轴）：抵掉 ScrollView 左右各 inset 与外壳边距（--sl／--sr）的差，页面不写负外边距。
+   横向 ScrollView 自带这件事；这条给竖向滚动区里的普通块（SwiftUI .listRowInsets(EdgeInsets()) / .ignoresSafeArea(.container, edges: .horizontal)）。 */
+[data-c=ScrollView]:not([data-bare]) [data-bleed=inline]{margin-left:calc(var(--sl,0px) - var(--dq-inset-leading));margin-right:calc(var(--sr,0px) - var(--dq-inset-trailing))}
+
+/* ===== 23 全屏层里的底栏与面板的两个参数（T-411 看图壳；只加参数，不写不改默认表现）=====
+   ① Toolbar[data-placement=bottom][data-rail=column]（写在 FullScreenCover 里的底部操作条）：竖轴（html.rail，Duo 竖放）里中间那一格（principal）改成竖排并靠 trailing 一侧（系统列在左的 html.coll 靠 leading 一侧），
+      条本身仍贴在 inset-bottom 上；不写 data-rail 的底栏不变（横排居中）。竖轴里按「竖轴一侧让位」的规则，trailing／leading 已是 inset，页面不再按列宽自己挪。
+   ② Sheet[data-slide]：面板常驻在位置上，没有 data-open 时整块滑到屏幕下沿外（translateY(100%)），写 data-open 滑进来；拖动用 --dq-drag（同 data-dismiss=drag）。
+      Sheet[data-width=full]：中、宽档也铺满父级宽（缺省宽档是 520 居中），竖轴一侧（Duo 右列）仍由 inset 让位——页面给面板自己的内边距用 --dq-inset-leading／--dq-inset-trailing。 */
+html.rail [data-c=FullScreenCover]>[data-c=Toolbar][data-placement=bottom][data-rail=column]>[data-placement=principal]{justify-content:flex-end}
+html.rail.coll [data-c=FullScreenCover]>[data-c=Toolbar][data-placement=bottom][data-rail=column]>[data-placement=principal]{justify-content:flex-start}
+html.rail [data-c=FullScreenCover]>[data-c=Toolbar][data-placement=bottom][data-rail=column]>[data-placement=principal]>*{flex-direction:column}
+html [data-c=Sheet][data-slide]{position:absolute;transition:transform .23s cubic-bezier(.3,.9,.3,1)}   /* position 写在 html 前缀下：压过同带 .glass（position:relative）的面板 */
+[data-c=Sheet][data-slide].dq-dragging{transition:none}
+html [data-c=Sheet][data-slide]:not([data-open]){transform:translateY(100%)}
+html:not(.tier-n) [data-c=Sheet][data-slide]:not([data-width=full]):not([data-open]){transform:translateX(-50%) translateY(100%)}
+html [data-c=Sheet][data-width=full]{left:0;right:0;width:auto;max-width:none}
+html [data-c=Sheet][data-width=full][data-open]{transform:translateY(var(--dq-drag,0px))}
+
+/* ===== 24 缩略条放在全屏层／叠层的底边（T-411 缩略条定位；只加参数，不写不改默认表现）=====
+   ① ScrollView[data-snap=center] 的条高缺省 52（--dq-strip-h 可改），缩略条在页面里的位置不写 position／bottom。
+   ② 加 data-placement=bottom：条贴在定位父级（FullScreenCover 等）底边，在 inset-bottom 上再抬 --dq-lift（缺省 0，条要叠在底栏上面就写底栏高加间距），左右铺到屏幕两边、竖轴一侧让到竖轴边（--sl／--sr，不进竖轴），盖在画面上面（z-index:3），随控件淡出（页面给父级写 .q 等淡出规则）。
+   ③ 加 data-covers=tabbar：条所在层盖住整个外壳（如剧照大图层：标签栏、竖轴都在它下面），底部只让开系统安全区（同 NavigationStack[data-covers=tabbar]），左右铺满不让竖轴。 */
+[data-c=ScrollView][data-axis=horizontal][data-snap=center]{height:var(--dq-strip-h,52px)}
+html [data-c=ScrollView][data-snap=center][data-covers=tabbar]{--dq-inset-bottom:calc(var(--sb,0px) + 16px)}
+html [data-c=ScrollView][data-axis=horizontal][data-snap=center][data-placement=bottom]{position:absolute;z-index:3;left:var(--sl,0px);right:var(--sr,0px);bottom:calc(var(--dq-inset-bottom) + var(--dq-lift,0px));transition:opacity .2s}
+html [data-c=ScrollView][data-axis=horizontal][data-snap=center][data-placement=bottom][data-covers=tabbar]{left:0;right:0}
+/* ===== 21 Overlay 标注槽（T-411 资料库与相册同步；只加参数，默认表现不变） =====
+   Overlay[data-align=fill] 的子项再加三种写法，给人脸框、识别框、批注框这类「按比例坐标叠在图上」的东西用，页面不写 position／left／top／width／height：
+   ① data-slot=box：子项写 style="--bx:12.5;--by:8;--bw:20;--bh:30"（相对父级宽高的百分数，数据来的），位置和尺寸由容器给；点得到（pointer-events:auto）；
+   ② data-slot=below：贴在父级下沿外侧居中（框的名字标签），间距 --dq-slot-pad；宽度上限页面自己写 max-width；
+   ③ data-raised（缺省 1，写 top 更高）：叠在同层其他槽之上（选中的框、正在画的框）。 */
+[data-c=Overlay][data-align=fill]>[data-slot=box]{display:block;left:calc(var(--bx,0) * 1%);top:calc(var(--by,0) * 1%);width:calc(var(--bw,0) * 1%);height:calc(var(--bh,0) * 1%);max-width:none;box-sizing:border-box;pointer-events:auto}
+[data-c=Overlay][data-align=fill]>[data-slot=below]{top:calc(100% + var(--dq-slot-pad,5px));left:50%;transform:translateX(-50%)}
+[data-c=Overlay][data-align=fill][data-raised]{z-index:2}
+[data-c=Overlay][data-align=fill][data-raised=top]{z-index:3}   /* Overlay 本身也认 data-raised（同名同义）：铺满层压过 FullScreenCover 里的 Toolbar（z 2）写 top；不写不变 */
+[data-c=Overlay][data-align=fill]>[data-raised]{z-index:2}
+[data-c=Overlay][data-align=fill]>[data-raised=top]{z-index:3}
+
+/* ===== 24 Grid data-flow="masonry"（瀑布流；T-411 动态列表组；只加参数，不写 data-flow 的 Grid 不变）=====
+   卡片高低不一时按「放进当时最矮的一列」排：列是真实的列元素 [data-ms-col]，由 layout.js 24 放进去，页面只写卡片（直接子项，带 data-scroll-id＝数据 id）。
+   data-flow="masonry"；列数由「父级内容宽」按最小列宽算（--dq-ms-min，默认 300；--dq-ms-gap 列距，默认 14；--dq-ms-max 最多几列，默认 4；--dq-ms-colmax 单列最宽，默认 460，都是不带单位的 px 数）；
+   data-stagger（--dq-ms-stagger，默认 26）：偶数列（第 2、4 列）整体往下错开一点，一眼看出阅读顺序（只是视觉错开，挑最矮列时不算它）；
+   一列时不动 DOM，卡片仍是直接子项（容器本身的宽度、居中、内边距由页面样式给）。data-ms-n 写当前列数。
+   DQLayout.masonry(el, {id, key})：页面重画后同步摆一次（不写也行，下一帧自动接上，但会闪一帧单列）；id＝这一个列表的名字（重画换了元素也认得，默认取父级 id），key＝列表身份（换标签／筛选／搜索就换，换了才重新排；不换时已排好的卡留在原列、只有新来的才量），列数变了也重排。
+   父级宽变了只在列数变时重排；任何宽度变化都把阅读位置（第一张露出的卡和它被顶边切掉的比例）放回去，转屏、开合侧栏、Duo 切屏不跳。 */
+[data-c=Grid][data-flow=masonry]{display:block;grid-template-columns:none;width:auto;--dq-ms-min:300;--dq-ms-gap:14;--dq-ms-max:4;--dq-ms-colmax:460;--dq-ms-stagger:26}
+[data-c=Grid][data-flow=masonry]>*{overflow:visible}
+[data-c=Grid][data-flow=masonry][data-ms-n]:not([data-ms-n="1"]){display:flex;align-items:flex-start;justify-content:center;gap:calc(var(--dq-ms-gap)*1px);max-width:none}
+[data-c=Grid][data-flow=masonry]>[data-ms-col]{flex:1 1 0;min-width:0;max-width:calc(var(--dq-ms-colmax)*1px)}
+[data-c=Grid][data-flow=masonry][data-stagger]>[data-ms-col]:nth-child(even){padding-top:calc(var(--dq-ms-stagger)*1px)}
+
+/* ===== 25 视频首页的横滚行与卡片槽（T-411 视频首页与片库；只加参数，不写参数时表现不变） =====
+   ① 横向 ScrollView[data-bleed=host]：行放在「自己已经为侧栏、右列留好内边距的页面滚动区」里（NWEB 的 main）时，宿主写 --dq-host-start／--dq-host-end（它自己留的内边距宽），
+      行用负外边距铺过这两段到屏幕边，首尾内容仍和正文对齐（起点＝宿主内边距＋inset）；首尾要留的总宽缺省＝宿主内边距＋inset；首项要让开系统列、末项要滚得出竖轴（右列）时，宿主另写 --dq-host-start-pad／--dq-host-end-pad（整段总宽，覆盖缺省）。页面不写负外边距、不读 --sl／--sr。
+   ② 横向 ScrollView 的子项 data-item=s｜m｜l｜xl：项宽取档（s 120、m 180、l 240、xl 320，--dq-item-w 可整行改），页面不写 width；不写不变。
+   ③ Overlay[data-align=fill] 子项再加：data-slot=bar（贴底整条，高 --dq-bar-h，默认 3px；宽度写在数据里 style="width:60%"，进度条）、data-slot=fill（铺满、不拦点击，模糊底图、背景层；同一 Overlay 里先写的在下）、
+      data-interactive（拦点击，圆钮用）；data-sel-slot=bl（选择模式 html.sel 里右下角标换到左下）；以及通用 [data-round]（圆形小控件，直径 --dq-round，默认 30px，图标居中）。页面不写 position／inset／width／height。 */
+[data-c=ScrollView][data-axis=horizontal][data-bleed=host]{margin-left:calc(-1 * var(--dq-host-start,0px));margin-right:calc(-1 * var(--dq-host-end,0px));--dq-bh-s:var(--dq-host-start-pad,calc(var(--dq-host-start,0px) + var(--dq-inset-leading)));--dq-bh-e:var(--dq-host-end-pad,calc(var(--dq-host-end,0px) + var(--dq-inset-trailing)));padding-left:var(--dq-bh-s);padding-right:var(--dq-bh-e);scroll-padding-left:var(--dq-bh-s);scroll-padding-right:var(--dq-bh-e)}
+[data-c=ScrollView][data-axis=horizontal]>[data-item]{width:var(--dq-item-w,240px);max-width:none}   /* 项宽是定的，不被 ScrollView>* 的 max-width:100% 压窄 */
+[data-c=ScrollView][data-axis=horizontal]>[data-item=s]{width:var(--dq-item-w,120px)}
+[data-c=ScrollView][data-axis=horizontal]>[data-item=m]{width:var(--dq-item-w,180px)}
+[data-c=ScrollView][data-axis=horizontal]>[data-item=xl]{width:var(--dq-item-w,320px)}
+[data-c=Overlay][data-align=fill]>[data-slot=bar]{left:0;right:auto;bottom:0;max-width:none;height:var(--dq-bar-h,3px);display:block}
+[data-c=Overlay][data-align=fill]>[data-slot=fill]{top:0;bottom:0;left:0;right:0;max-width:none;display:block}
+[data-c=Overlay][data-align=fill]>[data-interactive]{pointer-events:auto}
+html.sel [data-c=Overlay][data-align=fill]>[data-slot=br][data-sel-slot=bl]{right:auto;left:var(--dq-slot-pad,5px)}   /* 选择模式（html.sel）里写 data-sel-slot=bl 的右下角标换到左下，让出右下角的选中圈 */
+[data-round]{display:grid;place-items:center;flex:none;box-sizing:border-box;width:var(--dq-round,30px);height:var(--dq-round,30px);padding:0;border-radius:50%}
+
+/* ===== 25 ProgressBar 横向进度条（T-411 播放页；只加参数，不写不改默认表现）=====
+   <u data-c=ProgressBar><b data-fill></b><em data-knob></em></u>：轨道（::before，淡）＋已播段 b＋可选圆钮 em 叠在同一格里，位置全由 --dq-fill（0～1）算；页面不写 position／left／width。
+   DQLayout.fill(条, 0～1) 写 --dq-fill（layout.js 24）；拖动取时刻仍是手势（页面登记）。--dq-pb-h 条高（缺省 36）、--dq-pb-track 轨道粗（缺省 6）、--dq-pb-knob 圆钮直径（缺省 14）、--dq-pb-top 轨道离条顶（缺省居中）。 */
+[data-c=ProgressBar]{display:grid;align-items:var(--dq-pb-align,center);position:relative;height:var(--dq-pb-h,36px);box-sizing:border-box;cursor:pointer;text-decoration:none;touch-action:none;--dq-fill:0}
+[data-c=ProgressBar]::before{content:"";grid-area:1/1;height:var(--dq-pb-track,6px);margin-top:var(--dq-pb-top,0px);border-radius:calc(var(--dq-pb-track,6px)/2);background:currentColor;opacity:.3}
+[data-c=ProgressBar]>[data-fill]{grid-area:1/1;display:block;width:calc(var(--dq-fill,0)*100%);height:var(--dq-pb-track,6px);margin-top:var(--dq-pb-top,0px);border-radius:calc(var(--dq-pb-track,6px)/2);background:currentColor}
+[data-c=ProgressBar]>[data-knob]{grid-area:1/1;display:block;justify-self:start;width:var(--dq-pb-knob,14px);height:var(--dq-pb-knob,14px);margin-left:calc(var(--dq-fill,0)*100% - var(--dq-pb-knob,14px)/2);margin-top:var(--dq-pb-top,0px);border-radius:50%;background:currentColor}
+
+
+/* ===== 26 悬浮工具组与让位抽屉（T-406 t_a758a777，0.14.17；只加参数，不写不改默认表现）=====
+   ① Overlay[data-align=trailing]：页面级动作圆钮／胶囊（今天、视图切换、搜索、＋这一类），竖排一列贴 trailing 一侧，底边在 --dq-inset-bottom、右边在 --dq-inset-trailing。
+      子项就是一个个按钮（ui.round-button／胶囊），自上而下排、各自右对齐，彼此留 --dq-ov-gap（缺省 8px）；整列最高到顶部 inset，放不下时向内折出第二列（不超出、不盖顶栏）。
+      竖轴（html.rail，Duo 外屏、内屏横放）：inset 已让开竖轴，列贴在竖轴旁边的内容区里；系统竖轴在左（html.coll）时整列换到 leading 一侧，紧挨竖轴（同 23 ① 的 data-rail=column）。
+      data-rail="hide"：竖轴形态里整组不显示（这些动作已写进页首声明、由外壳放进竖轴时用，8.8 第 4 条、8.4 第 1 条），抽屉也不再让位；不写＝竖轴里留在内容区紧挨竖轴。
+      data-compact="bottom"：窄档且没有竖轴（普通手机、窄窗口）改成底部居中一行（底边仍是 --dq-inset-bottom，自动在标签栏、附件条之上）；Duo 外屏有竖轴，仍竖排。不写＝各档都竖排。
+      layout.js 26 把这一组占的宽高写到父级的 --dq-ov-w／--dq-ov-h（px），页面不量。
+   ② 同一父级里有 ① 时，Sheet[data-modal=false]（20 ②）自动让位：
+      底部一行时浮在工具组上面（底边＝--dq-inset-bottom＋--dq-ov-h＋8，左右 inset、四角 --r-sheet）；竖排一列时底边在 --dq-inset-bottom、trailing 一侧让出这一列（--dq-ov-w＋8），不盖工具组。
+      让位量放在 --dq-sheet-lift（底）／--dq-sheet-side（侧），页面别的东西要跟着让也读它们。抽屉层级自动抬到工具组之上（z-index 9＞Overlay 8），不盖遮罩、背后照常能点。
+   ③ Sheet[data-modal=false] 加 data-detent="medium|large"（只在 data-open 时生效）：medium＝可用高度一半，large＝顶部 inset 下到让位线（近全屏）；页面只切这个属性，高度变化有过渡。不写 data-detent 的仍是 --dq-sheet-h（原样）。 */
+[data-c=Overlay][data-align=trailing]{left:auto;right:var(--dq-inset-trailing);top:auto;bottom:var(--dq-inset-bottom);flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:var(--dq-ov-gap,8px);max-height:calc(100% - var(--dq-inset-top) - var(--dq-inset-bottom));flex-wrap:wrap-reverse;align-content:flex-end;transition:bottom .3s cubic-bezier(.3,.9,.3,1),right .3s cubic-bezier(.3,.9,.3,1)}
+[data-c=Overlay][data-align=trailing]>*{flex:none}
+html.rail.coll [data-c=Overlay][data-align=trailing]{right:auto;left:var(--dq-inset-leading);align-items:flex-start}
+html.rail [data-c=Overlay][data-align=trailing][data-rail=hide]{display:none}
+html.tier-n:not(.rail) [data-c=Overlay][data-align=trailing][data-compact=bottom]{left:var(--dq-inset-leading);right:var(--dq-inset-trailing);flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;max-height:none;overflow:visible}
+/* ② 让位 */
+:has(>[data-c=Overlay][data-align=trailing]){--dq-sheet-lift:0px;--dq-sheet-side:calc(var(--dq-ov-w,44px) + 8px)}
+html.tier-n:not(.rail) :has(>[data-c=Overlay][data-align=trailing][data-compact=bottom]){--dq-sheet-lift:calc(var(--dq-inset-bottom) + var(--dq-ov-h,44px) + 8px);--dq-sheet-side:0px}
+html.rail :has(>[data-c=Overlay][data-align=trailing][data-rail=hide]){--dq-sheet-lift:0px;--dq-sheet-side:0px}
+:root :has(>[data-c=Overlay][data-align=trailing])>[data-c=Sheet][data-modal=false]{top:auto;transform:none;animation:none;bottom:max(var(--dq-sheet-lift),var(--dq-inset-bottom));left:var(--dq-inset-leading);right:calc(var(--dq-inset-trailing) + var(--dq-sheet-side));max-width:min(var(--dq-sheet-max,680px),calc(100% - var(--dq-inset-leading) - var(--dq-inset-trailing) - var(--dq-sheet-side)));margin:0 auto;z-index:9;border-radius:var(--r-sheet,30px);box-shadow:0 6px 24px rgba(0,0,0,.18),0 0 0 .5px rgba(120,120,128,.3);transition:height .3s cubic-bezier(.3,.9,.3,1),bottom .3s cubic-bezier(.3,.9,.3,1),right .3s cubic-bezier(.3,.9,.3,1)}
+html.rail.coll :has(>[data-c=Overlay][data-align=trailing])>[data-c=Sheet][data-modal=false]{left:calc(var(--dq-inset-leading) + var(--dq-sheet-side));right:var(--dq-inset-trailing)}
+/* ③ 两档高度 */
+:root [data-c=Sheet][data-modal=false][data-open][data-detent=medium]{height:calc((100% - var(--dq-inset-top) - max(var(--dq-sheet-lift,0px),var(--dq-inset-bottom,0px))) / 2);transition:height .3s cubic-bezier(.3,.9,.3,1)}
+:root [data-c=Sheet][data-modal=false][data-open][data-detent=large]{height:calc(100% - var(--dq-inset-top) - max(var(--dq-sheet-lift,0px),var(--dq-inset-bottom,0px)));transition:height .3s cubic-bezier(.3,.9,.3,1)}
+
+/* ===== 27 Overlay 角标槽 data-inset=safe（T-406 t_ed1bb267，0.14.18；只加参数：不写 data-inset 的 Overlay 一像素不变）=====
+   Overlay[data-align=fill][data-inset=safe]：整屏铺满的媒体（看图、视频、地图、全景）上，角标、中间键、底边控件条让开外壳（顶栏、竖轴／rail、Duo 原生右列、底栏），只经 --dq-inset-top／bottom／leading／trailing 进来，
+   不读 --sl／--sr／--dqcw／--use 这些原始值（竖轴、原生右列、html.coll 左右翻转都已算在 leading／trailing 里；rail 档没算进去的，修在 inset 的定义处，不在这里）。
+   ① tl／tr／bl／br：偏移＝max(--dq-slot-pad, inset－媒体框到屏幕边的距离)。媒体框居中、比屏幕窄（纸比容器窄）时，这段距离由底座按 (100cqw－100%)／2、(100cqh－100%)／2 折算，页面不写。
+      前提：最近的尺寸容器（container-type）是整屏层。FullScreenCover 里带了 data-inset=safe 的 Overlay 时，底座给它补 container-type:size（它本来就是 fixed＋transform，已是定位／包含块，不引入新层叠）；
+      别的整屏承载层自己要有 container-type:size；都没有时 cq 单位退回视口，整屏层＝视口时同样成立。
+   ② tc／bc：左右让开 leading／trailing（同①折算），tc 顶边＝顶 inset＋--dq-lift，bc 底边＝底 inset＋--dq-lift（--dq-lift 缺省 0，写法同 §24 缩略条 data-placement=bottom：条要叠在底栏上面就写底栏高加间距）。
+   ③ c：左右让开 leading／trailing（在可用区里水平居中），上下仍铺满（垂直居中按整框）。
+   ⑥ 控件列返回键（T-411）：--dq-col-reserve-top（缺省 0，html.dqcb 下＝键下缘＋8）作 trailing 侧上角槽（tr，及 tc）顶边的下限，同样扣掉媒体框离屏幕顶的偏移；页面不读 --colTop，没有控件列时不变。
+   ④ 角标最大宽也扣掉两侧偏移，不会越过 inset。
+   ⑤ 旋转：槽相对 Overlay 的定位父级算，父级被 transform 旋转时整体跟着转，不另加参数。 */
+[data-c=FullScreenCover]:has([data-c=Overlay][data-align=fill][data-inset=safe]){container-type:size}
+[data-c=Overlay][data-align=fill][data-inset=safe]{
+  --dq-safe-l:max(var(--dq-slot-pad,5px),calc(var(--dq-inset-leading) - (100cqw - 100%)/2));
+  --dq-safe-r:max(var(--dq-slot-pad,5px),calc(var(--dq-inset-trailing) - (100cqw - 100%)/2));
+  --dq-safe-t:max(var(--dq-slot-pad,5px),calc(var(--dq-inset-top) - (100cqh - 100%)/2));
+  --dq-safe-b:max(var(--dq-slot-pad,5px),calc(var(--dq-inset-bottom) - (100cqh - 100%)/2));
+  --dq-safe-tt:max(var(--dq-safe-t),calc(var(--dq-col-reserve-top) - (100cqh - 100%)/2))}   /* trailing 侧上角（tr／tc）：再让开控件列的返回键 */
+[data-c=Overlay][data-align=fill][data-inset=safe]>:is([data-slot=tl],[data-slot=tr],[data-slot=bl],[data-slot=br]){max-width:calc(100% - var(--dq-safe-l) - var(--dq-safe-r))}
+[data-c=Overlay][data-align=fill][data-inset=safe]>[data-slot=tl]{top:var(--dq-safe-t);left:var(--dq-safe-l)}
+[data-c=Overlay][data-align=fill][data-inset=safe]>[data-slot=tr]{top:var(--dq-safe-tt);right:var(--dq-safe-r)}
+[data-c=Overlay][data-align=fill][data-inset=safe]>[data-slot=bl]{bottom:var(--dq-safe-b);left:var(--dq-safe-l)}
+[data-c=Overlay][data-align=fill][data-inset=safe]>[data-slot=br]{bottom:var(--dq-safe-b);right:var(--dq-safe-r)}
+[data-c=Overlay][data-align=fill][data-inset=safe]>[data-slot=tc]{top:calc(var(--dq-safe-tt) + var(--dq-lift,0px));left:var(--dq-safe-l);right:var(--dq-safe-r)}
+[data-c=Overlay][data-align=fill][data-inset=safe]>[data-slot=bc]{bottom:calc(var(--dq-safe-b) + var(--dq-lift,0px));left:var(--dq-safe-l);right:var(--dq-safe-r)}
+[data-c=Overlay][data-align=fill][data-inset=safe]>[data-slot=c]{left:max(0px,calc(var(--dq-inset-leading) - (100cqw - 100%)/2));right:max(0px,calc(var(--dq-inset-trailing) - (100cqw - 100%)/2))}
+
+/* 28 data-snap=center 纵向（T-406）：没写 data-axis 的竖向 ScrollView 也能中心取位（跟读、歌词、转写稿、滚轮式选择器）。只挂 :not([data-axis=horizontal])，横向规则（上面 89–92、469–471）一条不动；不套 52px 条高。
+   首尾占位（::before／::after，竖向本来就是 inset-top／bottom 的占位块）改成「中线到上／下沿」的高（中线＝inset 内框中心，下一条 T-411 修正），首尾项也能滚到中线；不加 scroll-snap（读行靠 dqcenterend 复位，自由滚动）。拖动时 dq-mdrag 只换光标。 */
+[data-c=ScrollView]:not([data-axis=horizontal])[data-snap=center]::before{height:calc(50% + (var(--dq-inset-top) - var(--dq-inset-bottom))/2);margin:0}   /* 中线＝去掉 inset-top／bottom 后那一段的中心：(H＋it－ib)/2，首占位恰好等于中线到顶的距离 */
+[data-c=ScrollView]:not([data-axis=horizontal])[data-snap=center]::after{height:calc(50% - (var(--dq-inset-top) - var(--dq-inset-bottom))/2);margin:0}
+[data-c=ScrollView]:not([data-axis=horizontal]):not([data-bare])[data-snap=center]{scroll-padding:0;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--dq-inset-top) - 14px),#000 calc(var(--dq-inset-top) - 2px),#000 calc(100% - var(--dq-inset-bottom) - 6px),transparent calc(100% - var(--dq-inset-bottom) + 2px));mask-image:linear-gradient(to bottom,transparent calc(var(--dq-inset-top) - 14px),#000 calc(var(--dq-inset-top) - 2px),#000 calc(100% - var(--dq-inset-bottom) - 6px),transparent calc(100% - var(--dq-inset-bottom) + 2px))}   /* 边缘渐隐明写保留（同 ScrollView 缺省，起止取 inset：栏下不露字）；页面别再写 mask:none */
+[data-c=ScrollView]:not([data-axis=horizontal])[data-snap=center].dq-mdrag{cursor:grabbing}
+
+/* 29 叠层次序（T-406）：页面 ＜ 面板 20 ＜ 全屏层 40（--dq-z-cover）＜ 全屏层之上的弹出 41（--dq-z-over-cover）。
+   通用规则（同 SwiftUI：fullScreenCover 里再弹 alert／sheet 在最上层）：全屏层打开着时，排在它后面的同级 .sheetwrap／.alertwrap（确认框、面板）高一档，页面不用传参数、不写自己的 z-index。
+   只在 [data-c=FullScreenCover][data-open] 之后的兄弟上生效；没有打开的全屏层时 .alertwrap 仍是缺省 40（alert.css）、.sheetwrap 仍无层级，现有表现不变。
+   Sheet data-modal=false 的抽屉是贴在定位父级里的非模态件，不在此列。 */
+:root{--dq-z-cover:40;--dq-z-over-cover:41}
+[data-c=FullScreenCover][data-open]~:is(.sheetwrap,.alertwrap){z-index:var(--dq-z-over-cover,41)}

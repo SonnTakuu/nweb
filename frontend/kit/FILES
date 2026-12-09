@@ -1,0 +1,32 @@
+# NWEB 引用的素材库文件（T-333 统一 SDK 第 3 步）：每行「素材库路径 [frontend/kit/web 下的文件名]」。
+# 改这里或改 KIT_PIN 后跑：python3 ~/DigitaqAgent/digitaq-kit/tools/kit_pin.py sync --repo .
+# 模板用 /*{{KIT:文件名}}*/ 引用（build.py）。各项改引用的位置见素材库 design/editor-shared-1130/两边改引用-同步清单.md。
+web/glass.css
+web/glass-variants.json
+tokens/color.css
+tokens/shape.css
+shared/attachment-composer.js
+shared/attachment-composer.css
+components/dynamic-button/dynamic-button.js
+components/dynamic-button/dynamic-button.css
+components/md-editor/md-editor.css
+web/segment.css
+web/layout.css
+web/layout.js
+web/tier.js
+web/menu-row.js
+web/avatar.css
+web/capsule.css
+components/scope-chips/scope-chips.css
+components/scope-chips/scope-chips.js
+components/view-switch/view-switch.css
+components/view-switch/view-switch.js
+components/date-field/date-field.css
+# 原生端读的设计数值（素材库生成，kit_pin.py sync 取入；不要手改）
+swift/KitTokens.swift ios/Packages/DigitaqShellKit/Sources/DigitaqShellKit/KitTokens.swift
+components/md-editor/dist/nwedit.min.js frontend/editor/dist/nwedit.min.js
+components/md-editor/dist/LICENSES.txt frontend/editor/dist/LICENSES.txt
+components/md-editor/dist/LICENSES.txt frontend/vendor/nwedit-LICENSES.txt
+web/skin.css
+web/skin-animals.css
+web/capsule-group.css

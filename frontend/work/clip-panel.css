@@ -1,0 +1,134 @@
+/* b41 v3 (12-01): the clip bar. One component, two placements (overlay on the picture / under the picture); same parts, radii, spacing, icons, words.
+   Glass only on the controls: the bar (and the adjust row when it floats on the picture) is one glass layer; buttons inside are plain tinted faces.
+   Shapes: capsules and round buttons; the side text panel uses the sheet radius 30. Nothing changes height when a choice changes (rule 4.13). */
+.vxa,.vxr,.vxsteps,#vseek{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#watch.vcon .vctl,#watch.vcon .vbub{display:none}
+#watch.vcon.q .vtop{opacity:1;pointer-events:auto}
+.vcp{-webkit-user-select:none;user-select:none}.vcp input,.vcp textarea{-webkit-user-select:text;user-select:text}
+.vcp [hidden]{display:none!important}
+.vcp .grow{flex:1}
+/* ---- the bar ---- */
+.vcbar{container-type:inline-size;display:flex;align-items:center;gap:4px;height:52px;padding:0 4px;box-sizing:border-box;min-width:0}
+.vcbar .dqb{flex:none}
+.vcp .dqbf:not(.glass){background:rgba(120,120,128,.18)}.vcp .dqb.pri .dqbf{background:var(--accent)}
+.vcbar .dqbf:not(.glass){background:none}.vcbar .vcadjb[aria-expanded=true] .dqbf{background:rgba(120,120,128,.3)}
+.vcpub{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;min-width:44px;margin-left:auto;padding:0 16px;border-radius:22px;background:var(--accent);color:#fff;font:inherit;font-size:15px;font-weight:600;white-space:nowrap}
+.vcpub .ic{width:18px;height:18px;flex:none}.vcpub span{max-width:12em;overflow:hidden;text-overflow:ellipsis}.vcpub:disabled{opacity:.5}
+/* narrow bars: the visibility capsule and the publish button keep only their icons (the full name stays in their accessible names) */
+/* ---- the adjust area: strip, times, steps, loop, snap, write ---- */
+.vcov{position:relative;height:28px;margin:4px 12px 0;cursor:pointer;touch-action:none}
+.vcov::before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:rgba(120,120,128,.28)}
+.vcov i{position:absolute;top:12px;height:4px}.vcov .vcovw{top:8px;height:12px;border-radius:6px;background:rgba(120,120,128,.22)}
+.vcov .vcovr{border-radius:2px;background:#ffd60a;min-width:3px}.vcov .vcovp{top:6px;width:2px;height:16px;margin-left:-1px;border-radius:1px;background:currentColor}
+.vcov::after{content:"";position:absolute;inset:-8px 0}
+.vcs{position:relative;height:56px;margin:6px 24px 0;border-radius:12px;background:rgba(120,120,128,.16);touch-action:none;cursor:pointer}
+.vcst{position:absolute;inset:0;overflow:hidden;border-radius:12px;pointer-events:none}
+.vcst i{position:absolute;bottom:0;width:1px;height:9px;background:rgba(120,120,128,.6)}.vcst i.m{height:18px;background:rgba(120,120,128,.95)}
+.vcst span{position:absolute;top:6px;transform:translateX(-50%);font-size:11px;opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vcdim{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.28);pointer-events:none}.vcdim.a{left:0;border-radius:12px 0 0 12px}.vcdim.b{right:0;border-radius:0 12px 12px 0}
+.vcsel{position:absolute;top:-2px;bottom:-2px;border:3px solid #ffd60a;border-left-width:0;border-right-width:0;cursor:grab}
+.vch{position:absolute;top:-2px;bottom:-2px;width:18px;background:#ffd60a;cursor:ew-resize;touch-action:none;outline:0}
+.vch.a{margin-left:-18px;border-radius:10px 2px 2px 10px}.vch.b{border-radius:2px 10px 10px 2px}
+.vch::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -4px;border:solid #000;border-width:0 0 2px 2px;transform:rotate(45deg);opacity:.75}
+.vch.b::before{transform:rotate(-135deg);margin-left:-2px}
+.vch::after{content:"";position:absolute;top:-6px;bottom:-6px;left:-13px;right:-13px}
+.vch.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #ffd60a}.vch:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--accent)}
+.vcpl{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.45);pointer-events:none}
+.vcs.vcsl .vch,.vcs.vcsl .vcsel,.vcs.vcsl .vcdim{transition:left .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
+.vctimes{display:flex;align-items:center;gap:8px;margin:4px 12px 0}
+.vctm{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:22px;color:inherit;font:inherit;font-variant-numeric:tabular-nums}
+.vctm small{font-size:13px;opacity:.7}.vctm b{font-size:16px;font-weight:600}.vctm.on{background:color-mix(in srgb,#ffd60a 28%,transparent)}
+.vcplen{flex:1;text-align:center;font-size:14px;opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vcacts{margin:4px 12px 0;gap:6px}.vcacts .dqb.busy .dqbi .ic{animation:spin .8s linear infinite}.vcacts .dqb:disabled{opacity:.4}
+.vcmsg{display:flex;align-items:center;gap:8px;height:32px;margin:0 24px;font-size:13px;opacity:.75}
+.vcmsg span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vcmsg .vxlink{flex:none;min-height:44px}
+/* ---- the text group (folded by default) ---- */
+.vctx .sxin .sxt{flex:none;max-width:46%}.vctx .sxin input{text-align:right;font-size:17px}
+.vcfirst{margin:8px 24px 0;font-size:14px}
+.vctx textarea.vxta{display:block;width:calc(100% - 32px);margin:12px 16px 0;min-height:92px;border:0;border-radius:20px;background:rgba(120,120,128,.12);padding:14px 16px;font:inherit;font-size:17px;color:inherit;outline:0;resize:none;box-sizing:border-box}
+.vctx .grp{margin-top:12px}.vcnote{margin:10px 24px 0;font-size:13px;line-height:1.45;opacity:.7}
+.vcerr{padding:6px 24px 0;color:var(--red-ink);font-size:13px}.vcerr:empty{display:none}
+/* ---- placement A: under the picture (phone portrait, Duo outer) ---- */
+.vcp.bl{flex:none;max-height:64%;overflow-y:auto;overscroll-behavior:contain;padding:8px 0 10px;display:flex;flex-direction:column}
+.vcp.bl .vcbar{order:-1;margin:0 12px}
+.vcp.bl .vcadj{padding-top:6px}
+.vcp.bl .vctx{padding-bottom:6px}
+/* ---- placement B: on the picture (landscape full screen, iPad, computer windows, Duo inner) ---- */
+.vcp.ov{position:absolute;z-index:3;display:flex;flex-direction:column;gap:6px}
+.vcp.ov .vcadj{display:flex;align-items:center;gap:4px;padding:4px;border-radius:26px;height:auto}
+.vcp.ov .vcov,.vcp.ov .vctimes,.vcp.ov .vcmsg{display:none}
+.vcp.ov .vcacts{display:contents}.vcp.ov .vcacts .grow{display:none}
+.vcp.ov .vcfb{order:1}.vcp.ov .vcff{order:2}.vcp.ov .vcs{order:3;flex:1;min-width:120px;height:44px;margin:0 16px}.vcp.ov .vclp{order:4}.vcp.ov .vcsn{order:5}.vcp.ov .vcwr{order:6}
+.vcp.ov .vcst span{display:none}
+.vcp.ov .vctx{position:fixed;z-index:5;top:calc(var(--st,0px) + 12px);right:calc(var(--sr,0px) + 12px);bottom:calc(max(var(--sb,0px),var(--vckb,0px)) + 12px);width:min(380px,46vw);overflow-y:auto;border-radius:30px;padding:0 0 16px;background:var(--page)!important;color:var(--ink);box-shadow:var(--shadow);animation:vctxin .22s cubic-bezier(.2,.8,.2,1)}
+.vctxh{flex:none;position:static;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 6px 0 20px;background:var(--page)}.vctxh b{flex:1;font-size:17px}
+@keyframes vctxin{from{opacity:0}to{opacity:1}}
+/* the job capsule */
+.vxcap.vcjob .vcring{flex:none;width:18px;height:18px;border-radius:50%;background:conic-gradient(var(--accent) var(--p,0%),rgba(120,120,128,.3) 0);-webkit-mask:radial-gradient(circle,transparent 5px,#000 5.5px);mask:radial-gradient(circle,transparent 5px,#000 5.5px)}
+.vxcap.vcjob .vcring.ind{animation:spin 1.2s linear infinite}
+.vxcap.vcjob.vcdone .ic{color:var(--green-ink)}.vxcap.vcjob.vcfail .ic{color:var(--orange-ink)}
+html.watching:not(.mini):not(.dock) .vxcap.vcjob{top:calc(var(--st,0px) + 66px)}
+@media (prefers-reduced-motion:reduce){.vcs.vcsl .vch,.vcs.vcsl .vcsel,.vcs.vcsl .vcdim{transition:none}.vxcap.vcjob .vcring.ind{animation:none}.vcp.ov .vctx{animation:none}}
+/* cut points from the server: thin marks on the strip; the one a dragged end sits on lights up */
+.vccuts{position:absolute;inset:0;pointer-events:none}
+.vccuts i{position:absolute;top:4px;bottom:4px;width:2px;margin-left:-1px;border-radius:1px;background:currentColor;opacity:.45}
+.vccuts i.hit{opacity:1;background:#ffd60a;box-shadow:0 0 0 2px rgba(255,214,10,.35)}
+/* 44-point targets in the bar */
+/* overlay: hug the bottom (never stretch to the picture's height); text and icons on the dark glass are light */
+.vcp.ov{top:auto!important;height:auto!important;justify-content:flex-end;color:#fff}
+.vcp.ov .vcbar .dqbf:not(.glass){background:none}.vcp.ov .vcbar .vcadjb[aria-expanded=true] .dqbf{background:rgba(255,255,255,.24)}
+.vcp.ov .vcs{background:rgba(255,255,255,.14)}
+/* landscape text panel ends above the bar (publish stays reachable) and above the keyboard */
+.vcp.ov .vctx{bottom:calc(max(var(--sb,0px),var(--vckb,0px)) + 72px)}
+/* portrait: the bar stays at the top of the panel while the adjust / text groups scroll under it */
+.vcp.bl{padding-top:0}.vcp.bl .vcbar{position:sticky;top:0;z-index:2;margin-top:8px}
+
+/* ================= T-344 v2 (12-02): drag-select + snap; status line; one glass row on the picture; portrait bottom card ================= */
+.vcstat{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;padding:0 8px;font-size:15px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;opacity:.92}
+.vcstat span,.vcchip span{overflow:hidden;text-overflow:ellipsis}
+.vcstat .ic,.vcchip .ic{width:16px;height:16px;flex:none}
+.dq-spin{display:inline-block;flex:none;width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+.vcrow{display:flex;align-items:center;gap:8px;margin:34px 12px 0}
+.vcrow .vcs{flex:1 1 auto;min-width:0;margin:0 10px}
+.vczones{position:absolute;inset:0;pointer-events:none;border-radius:12px;overflow:hidden}
+.vczones i{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(255,204,0,.34) 0 4px,rgba(255,204,0,.12) 4px 8px)}
+.vctags{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none}
+.vcstag{position:absolute;top:-30px;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#ffcc00;color:#000;font-size:12px;font-weight:600;white-space:nowrap}
+.vcstag.s{transform:translateX(-14px)}.vcstag.e{transform:translateX(calc(-100% + 14px))}
+.vcstag .ic{width:13px;height:13px}.vcstag em{font-style:normal}
+.vcbub{position:absolute;top:-32px;transform:translateX(-50%);padding:3px 8px;border-radius:999px;background:#ffcc00;color:#000;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
+.vcs.vcsl .vcstag{transition:left .28s cubic-bezier(.2,.8,.2,1)}
+.vcs .vcsel{transition:none}
+.vcs.drag .vcsel{cursor:grabbing}
+.vcacts .vcwr{margin-left:auto}
+/* the picture row (landscape full screen / iPad / computer): ONE glass row: close | strip | write | publish; the status is a small chip next to the close button */
+.vcp.ov{position:absolute;display:flex;flex-direction:column;justify-content:flex-end;overflow:visible;color:#fff}
+.vcp.ov .vcg{display:flex;flex-direction:row;align-items:center;gap:6px;padding:4px;min-height:52px;border-radius:999px;box-sizing:border-box}
+.vcp.bl .vcg{display:contents}
+.vcp.ov .vcadj,.vcp.ov .vcbar,.vcp.ov .vcacts,.vcp.ov .vcrow{display:contents}
+.vcp.ov .vcov,.vcp.ov .vctimes,.vcp.ov .vcmsg,.vcp.ov .vcfb,.vcp.ov .vcff,.vcp.ov .vclp,.vcp.ov .vcstat,.vcp.ov .vcacts .grow{display:none}
+.vcp.ov [data-vc=x]{order:1}.vcp.ov .vcs{order:2;flex:1 1 auto;min-width:120px;height:44px;margin:0 14px;background:rgba(255,255,255,.14)}.vcp.ov .vcwr{order:3;margin-left:0}.vcp.ov .vcbar>.vcpub{order:4}
+.vcp.ov .dqbf:not(.glass){background:rgba(255,255,255,.16)}.vcp.ov .vcbar .dqbf:not(.glass){background:none}
+.vcp.ov .vcpub{margin-left:0}
+.vcp.ov .vcerr{position:absolute;left:12px;bottom:calc(100% + 6px)}
+.vcchip{position:absolute;z-index:4;left:calc(var(--sl,0px) + 68px);top:calc(var(--st,0px) + 14px);display:flex;align-items:center;gap:6px;height:32px;max-width:calc(100% - var(--sl,0px) - var(--sr,0px) - 220px);padding:0 14px;border-radius:999px;font-size:13px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* "write something": publish moves into the card (the bar's publish is hidden while it is open: one publish per screen) */
+.vcp.wr .vcbar>.vcpub{display:none}
+.vctxh{flex:none;position:static;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 12px 0 8px}.vctxh b{flex:1;text-align:center;font-size:17px}
+.vctxh .vcpub{margin-left:0}
+.vctxb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 0 max(16px,env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+.vcwho{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 24px 0;font-size:15px}
+.vcwho span{opacity:.75}
+.vcp.ov .vctx{padding:0 0 12px;display:flex;flex-direction:column;overflow:hidden}
+.vcstag.ico em{display:none}
+.vcstag.s.ico:not(.e){}
+.vcp.ov .vctx[hidden],.vcp.bl .vctx[hidden]{display:none}
+.vcp.ov.kb .vctx{bottom:calc(var(--vckb,0px) + 8px);min-height:150px}
+/* portrait: the bottom card (detent): half the screen, grab handle pulls it to full height under the top bar; on the keyboard it sits right on it (one layer at the bottom) */
+.vcp.bl.wr .vcadj,.vcp.bl.wr .vcbar [data-vc=x]{display:none}
+.vcp.bl .vctx.vcsheet{position:fixed;z-index:40;left:0;right:0;bottom:var(--vckb,0px);height:var(--vcdet,50vh);max-height:calc(100vh - var(--st,0px) - 64px);display:flex;flex-direction:column;box-sizing:border-box;padding:0;border-radius:var(--r-sheet,30px) var(--r-sheet,30px) 0 0;background:color-mix(in srgb,var(--page) 92%,var(--ink) 8%);color:var(--ink);box-shadow:0 -6px 30px rgba(0,0,0,.18);transition:height .32s cubic-bezier(.3,.9,.3,1),bottom .2s ease;animation:vcsup .32s cubic-bezier(.3,.9,.3,1)}
+.vcp.bl .vctx.vcsheet.full{--vcdet:calc(100vh - var(--st,0px) - 64px)}
+.vcp.bl.kb .vctx.vcsheet{height:calc(100vh - var(--vckb,0px) - var(--st,0px) - 64px)}
+.vcgrab{flex:none;display:flex;justify-content:center;padding:8px 0 2px;cursor:grab;touch-action:none}.vcgrab i{width:36px;height:5px;border-radius:3px;background:rgba(120,120,128,.45)}
+@keyframes vcsup{from{transform:translateY(40%);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.vcp.bl .vctx.vcsheet{animation:none;transition:none}.dq-spin{animation:none}.vcs.vcsl .vcstag{transition:none}}

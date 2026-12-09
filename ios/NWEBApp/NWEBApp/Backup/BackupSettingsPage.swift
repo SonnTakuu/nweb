@@ -19,8 +19,8 @@ enum BackupSettingsPage {
       const ja = () => lang().startsWith('ja');
       const text = (key, value) => {
         const copy = {
-          delay: zh() ? '拍摄后多久再备份' : ja() ? '撮影後のバックアップ開始' : 'Backup delay after capture',
-          delayNote: zh() ? '只影响自动发现；手动点「现在备份」会立即上传。' : ja() ? '自動検出だけに適用。手動バックアップはすぐに開始します。' : 'Only automatic discovery is delayed; manual backup starts now.',
+          delay: zh() ? '拍摄后多久再同步' : ja() ? '撮影後のアルバム同期開始' : 'Album sync delay after capture',
+          delayNote: zh() ? '只影响自动发现；手动点「现在同步」会立即上传。' : ja() ? '自動検出だけに適用。手動アルバム同期はすぐに開始します。' : 'Only automatic discovery is delayed; manual album sync starts now.',
           now: zh() ? '立即' : ja() ? 'すぐ' : 'Now',
           minutes: zh() ? `${value} 分钟` : ja() ? `${value} 分` : `${value} min`,
           hour: zh() ? '1 小时' : ja() ? '1 時間' : '1 hour',
@@ -31,8 +31,8 @@ enum BackupSettingsPage {
           reorganize: zh() ? '重新整理历史照片进相册' : ja() ? '過去の写真をアルバムに整理' : 'Reorganize existing photos into albums',
           reorganizing: zh() ? '正在重新整理…' : ja() ? '整理中…' : 'Reorganizing…',
           reorganized: zh() ? '历史相册已重新整理' : ja() ? '過去のアルバムを整理しました' : 'Existing albums reorganized',
-          settings: zh() ? '照片备份' : ja() ? '写真バックアップ' : 'Photo backup',
-          settingsNote: zh() ? '备份、拍摄延迟和相册同步' : ja() ? 'バックアップ、撮影後の待機、アルバム同期' : 'Backup, capture delay, and album sync',
+          settings: zh() ? '相册同步' : ja() ? 'アルバム同期' : 'Album sync',
+          settingsNote: zh() ? '同步设置、拍摄延迟和手机相册同步' : ja() ? '同期設定、撮影後の待機、端末アルバムの同期' : 'Sync settings, capture delay, and phone album sync',
           failed: zh() ? '重新整理失败' : ja() ? '整理に失敗しました' : 'Reorganization failed'
         };
         return copy[key] || key;
@@ -216,7 +216,7 @@ enum BackupSettingsPage {
     })();
     """#
 
-    /// 释放手机空间（Immich 对照表 10.14）：按日期、保留收藏、保留相册，先给出「将释放 N 张」的确认框，再走系统确认删除。
+    /// 释放本地空间（Immich 对照表 10.14；名称、照片页标题菜单入口和完成说明按 docs/34 §1、§6.4-5）：按日期、保留收藏、保留相册，先给出「将释放 N 张」的确认框，再走系统确认删除。
     /// 只用网页已有的全局（BK、bkPaint、ov）、`phoneSync.release.*` 原生桥和备份页的 FI5 组件，不改网页模板。
     /// 删的只是原生核对过「服务器按内容核到」的照片（桥里已有，这里不另判断）；执行时传预览里的那批 localIds，确认框张数＝实际要删的张数。
     static let freeUpScript = #"""
@@ -238,19 +238,21 @@ enum BackupSettingsPage {
       };
       const persist = () => { try { localStorage.setItem(key, JSON.stringify({date: FR.date, keepFav: FR.keepFav, albums: FR.albums})); } catch (e) {} };
       const T = () => ({
-        title: pick('释放手机空间', '端末の空き容量を増やす', 'Free up phone space'),
-        note: pick('只释放已安全备份到服务器的照片；删除时系统还会再确认一次。', 'サーバーに安全にバックアップ済みの写真だけが対象です。削除時にシステムが再確認します。', 'Only photos safely backed up to the server. The system asks again before deleting.'),
+        title: pick('释放本地空间', '空き容量を増やす', 'Free Up Space'),
+        menu: pick('释放本地空间', 'iPhoneの空き容量を増やす', 'Free Up Space on This Phone'),
+        note: pick('只释放已安全同步到服务器的照片；删除时系统还会再确认一次。', 'サーバーに安全に同期済みの写真だけが対象です。削除時にシステムが再確認します。', 'Only photos safely synced to the server. The system asks again before deleting.'),
         before: pick('只释放早于', '次の日より前だけ', 'Only older than'),
         beforeNote: pick('不含所选这一天；清空日期 = 不限日期。', '選んだ日は含みません。空欄＝日付の制限なし。', 'The chosen day is not included. Clear it for no date limit.'),
         keepFav: pick('保留收藏', 'お気に入りを残す', 'Keep favorites'),
         keepAlbums: pick('保留这些相册里的照片', '残すアルバム', 'Keep photos in these albums'),
         go: pick('查看将释放的照片…', '解放される写真を確認…', 'Review photos to free up…'),
         checking: pick('正在核对…', '確認中…', 'Checking…'),
-        none: pick('没有符合条件、且已安全备份的照片。', '条件に合う、バックアップ済みの写真はありません。', 'No backed-up photos match these options.'),
+        none: pick('没有符合条件、且已安全同步的照片。', '条件に合う、同期済みの写真はありません。', 'No synced photos match these options.'),
         cancel: pick('取消', 'キャンセル', 'Cancel'),
         ok: pick('好', 'OK', 'OK'),
         free: pick('释放', '解放する', 'Free up'),
         done: n => pick(`已释放 ${n} 张`, `${n} 枚を解放しました`, `Freed ${n} photos`),
+        doneNote: pick('已移到「照片」的「最近删除」，系统通常保留 30 天；要马上腾出空间，请到「照片 → 最近删除」里手动清空。NWEB 不会清空「最近删除」，服务器上的照片没有动。', '「写真」の「最近削除した項目」に移りました。通常 30 日間残ります。すぐに空けるには「写真 → 最近削除した項目」で手動で削除してください。NWEB は「最近削除した項目」を空にしません。サーバー上の写真はそのままです。', 'They are now in Recently Deleted in Photos, which usually keeps them for 30 days. To free the space now, empty Photos → Recently Deleted yourself. NWEB never empties Recently Deleted, and the server album sync is untouched.'),
         cancelled: pick('没有删除任何照片', '何も削除しませんでした', 'Nothing was deleted'),
         failed: pick('释放没有完成，请稍后再试', '解放できませんでした。しばらくしてからもう一度お試しください', 'Could not free up space. Try again later.')
       });
@@ -303,21 +305,47 @@ enum BackupSettingsPage {
           const pv = await window.NWEB_NATIVE_CALL('phoneSync.release.preview', params());
           FR.busy = false; section();
           const n = Number(pv.count || 0);
-          if (!n) { await ask(T().title, T().none + (pv.keptByAlbum ? pick(` 保留相册里有 ${pv.keptByAlbum} 张没动。`, ` 残すアルバムの ${pv.keptByAlbum} 枚はそのままです。`, ` ${pv.keptByAlbum} photos in kept albums were left alone.`) : ''), null); return; }
+          // Photos the web editor manages are held back by the server (version_group_not_ready); say so instead of dropping them silently.
+          const edited = Number(pv.excludedByReason?.version_group_not_ready || 0);
+          const editedNote = edited ? pick(`有 ${edited} 张在网页里编辑过，暂时不能释放。`, `ウェブで編集した ${edited} 枚はまだ解放できません。`, `${edited} photos edited on the web can't be freed yet.`) : '';
+          if (!n) { await ask(T().title, T().none + (pv.keptByAlbum ? pick(` 保留相册里有 ${pv.keptByAlbum} 张没动。`, ` 残すアルバムの ${pv.keptByAlbum} 枚はそのままです。`, ` ${pv.keptByAlbum} photos in kept albums were left alone.`) : '') + (editedNote ? ' ' + editedNote : ''), null); return; }
           const parts = [pick(`约可腾出 ${size(Number(pv.estimatedBytes || 0))}。`, `約 ${size(Number(pv.estimatedBytes || 0))} の空きができます。`, `About ${size(Number(pv.estimatedBytes || 0))} will be freed.`)];
           if (pv.keptByAlbum) parts.push(pick(`保留相册里的 ${pv.keptByAlbum} 张不动。`, `残すアルバムの ${pv.keptByAlbum} 枚はそのままです。`, `${pv.keptByAlbum} photos in kept albums stay.`));
+          if (editedNote) parts.push(editedNote);
           if (pv.more) parts.push(pick('一次最多处理 2000 张，剩下的可以再释放一次。', '一度に最大 2000 枚です。残りはもう一度実行してください。', 'Up to 2000 photos per run; run again for the rest.'));
-          if (pv.noticeRequired) parts.push(pick('如果开着 iCloud 照片，这里删除的也会从 iCloud 照片及同步设备删除，NWEB 服务器里的备份保留。', 'iCloud 写真がオンの場合、ここで削除した写真は iCloud と同期中のデバイスからも削除されます。NWEB サーバーのバックアップは残ります。', 'With iCloud Photos on, deleted photos are also removed from iCloud and synced devices. The NWEB server copy stays.'));
+          if (pv.noticeRequired) parts.push(pick('如果开着 iCloud 照片，这里删除的也会从 iCloud 照片及同步设备删除，NWEB 服务器里的照片保留。', 'iCloud 写真がオンの場合、ここで削除した写真は iCloud と同期中のデバイスからも削除されます。NWEB サーバー上の写真は残ります。', 'With iCloud Photos on, deleted photos are also removed from iCloud and synced devices. The NWEB server copy stays.'));
           parts.push(pick('点「释放」后，系统还会再确认一次。', '「解放する」の後、システムがもう一度確認します。', 'The system asks once more after you tap Free up.'));
           const title = pick(`释放 ${n.toLocaleString()} 张照片？`, `${n.toLocaleString()} 枚の写真を解放しますか？`, `Free up ${n.toLocaleString()} photos?`);
           if (!await ask(title, parts.join(' '), T().free)) return;
           const r = await window.NWEB_NATIVE_CALL('phoneSync.release.execute', {actionId: uuid(), localIds: (pv.candidates || []).map(c => c.localId), noticeAcknowledged: true});
           const c = Number(r.count || 0);
-          toast(c > 0 ? T().done(c) : (r.error === 'system_denied' || r.state === 'cancelled' ? T().cancelled : T().failed));
+          if (c > 0) await ask(T().done(c), T().doneNote, null);
+          else toast(r.error === 'system_denied' || r.state === 'cancelled' ? T().cancelled : T().failed);
           window.__nwebFreeUpLast = {preview: n, deleted: c, state: r.state, keptByAlbum: Number(pv.keptByAlbum || 0)};
         } catch (e) { FR.busy = false; section(); toast(err(e)); }
         finally { FR.busy = false; if (typeof window.bkRead === 'function') window.bkRead().catch(() => {}); section(); }
       };
+      // 照片页标题菜单里的「释放本地空间」：打开备份页并滚到这一组（备份页底部那组仍在原处）。
+      const openFromMenu = () => {
+        try { if (typeof menu === 'function') menu(false); } catch (e) {}
+        if (!window.PHX || typeof PHX.open !== 'function') return;
+        PHX.open('backup');
+        let tries = 0;
+        const seek = () => { const el = document.querySelector('[data-nweb-freeup]'); if (el) el.scrollIntoView({block: 'start'}); else if (++tries < 40) setTimeout(seek, 100); };
+        seek();
+      };
+      const addMenuRow = () => {
+        const M = document.getElementById('menu');
+        let g = -1; try { g = S.g; } catch (e) {}
+        if (!M || g !== 0 || !hasFree() || M.querySelector('[data-nweb-fr="menu"]') || typeof mrow !== 'function') return;
+        let ic = ''; try { ic = (IC && (IC.psph || IC.upup)) || ''; } catch (e) {}
+        const hr = M.querySelectorAll(':scope>hr'), last = hr[hr.length - 1];
+        const h = '<hr>' + mrow('role="menuitem" data-nweb-fr="menu"', ic, esc(T().menu));
+        if (last) last.insertAdjacentHTML('beforebegin', h); else M.insertAdjacentHTML('beforeend', h);
+      };
+      try {
+        if (typeof menu === 'function') { const m0 = menu; menu = function (show) { const r = m0.apply(this, arguments); if (show) addMenuRow(); return r; }; }
+      } catch (e) {}
       if (typeof window.bkPaint === 'function') {
         const original = window.bkPaint;
         window.bkPaint = function () { const r = original.apply(this, arguments); section(); return r; };
@@ -333,6 +361,7 @@ enum BackupSettingsPage {
           if (i >= 0) FR.albums.splice(i, 1); else FR.albums.push(b.dataset.id);
           persist(); section();
         } else if (a === 'go') { event.preventDefault(); run(); }
+        else if (a === 'menu') { event.preventDefault(); event.stopPropagation(); openFromMenu(); }
       }, true);
       document.addEventListener('change', event => {
         const i = event.target.closest && event.target.closest('[data-nweb-fr="date"]');

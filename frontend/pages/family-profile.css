@@ -1,0 +1,46 @@
+/*@@seg:t369*/
+/* T-369 我的资料／家族成员／族谱／选动物（js 见 t369-profile.js；头像样式 .dq-av 来自素材库 avatar.css） */
+.t369hc{display:grid;justify-items:center;gap:2px}.t369hc .dq-av{margin-bottom:8px}.t369hc b{font-size:22px}
+.t369bn{margin:4px 16px 14px;padding:12px 14px;border-radius:var(--r-card);background:var(--sxcard,rgba(120,120,128,.1))}
+.t369bn div{display:grid;grid-template-columns:1fr;gap:2px}.t369bn small{white-space:normal}
+.t369em{padding:6vh 24px 8px}.t369em .cap{margin-top:14px}
+.t369th{margin-left:auto;margin-right:4px}   /* 头像：ui.avatar（.dq-av，--dq-av:36px 写在标记里） */
+.li>.t369th+small{margin-left:0}
+.t369mem{gap:12px}.t369mem .sxt{flex:1;min-width:0}.t369mem .sxt b{display:block;font-weight:600}.t369mem .sxt small{display:block;margin-top:1px}
+.t369mem .sxbd{flex:none}
+/* 族谱：两栏，中档以上内容区限宽居中 */
+.t369tree{margin:0 auto;padding:0 16px 24px;max-width:560px;display:grid;gap:0}
+.t369tree .gt{margin:20px 4px 8px}
+.t369tree .gn{margin:16px 4px 0}
+.t369r{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.t369r.t369col{margin:6px 0 0}.t369col b{font-size:13px;font-weight:600;color:var(--ink2);padding:0 4px}
+.t369c{width:100%;display:flex;justify-content:flex-start;gap:6px;padding:0 14px;min-width:0}
+.t369c>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.t369c{--dq-icon-size:18px}   /* 图标大小：data-icon＋--dq-icon-size（底座） */
+.t369c.add{color:var(--ink2)}
+.t369one{margin-top:14px;max-width:240px}
+/* 选动物面板与首次登录页 */
+.t369ang{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;padding:0 16px}
+.t369pk .gt{margin:14px 20px 8px}.t369pk{padding-bottom:8px}
+.t369an{justify-content:flex-start;gap:6px;padding:0 12px 0 8px;width:100%;min-width:0}
+.t369an[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+.t369an>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t369kinds{display:flex;gap:8px;padding:0 16px 8px;flex-wrap:wrap}.t369kind[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+.t369card{display:grid;justify-items:center;gap:4px;padding:18px 16px}.t369card b{font-size:20px}.t369card small{color:var(--ink2)}
+.t369g[data-c=FullScreenCover]{background:var(--sxbg,var(--page));color:var(--ink)}   /* 首次选动物页：FullScreenCover 容器（位置、盖满、让开竖轴归容器），只改底色和字色 */
+.t369gh h1{font-size:28px;font-weight:700;margin:0}
+.t369gb{display:block;width:100%;max-width:608px;margin:0 auto}   /* 内容栏限宽居中；滚动、四边留白归 ScrollView */
+.t369gs .offb{margin:4px 0 8px}.t369gs .gn{margin:6px 4px 0}.t369gs .gt{margin:18px 4px 8px}   /* 左右 16 的留白由 ScrollView（--dq-inset-leading／trailing）给，这里只留各自比它再缩进的部分 */
+.t369gs .grp{margin:0}.t369gs .t369ang{padding:0}
+.t369gs .gn[hidden]{display:none}
+
+.sxt{display:inline-flex;align-items:center;gap:8px}.sxt[data-icon]{--dq-icon-size:20px}
+.t369c,.t369an,.t369kind{background:var(--sxcard,#fff);box-shadow:0 1px 4px rgba(0,0,0,.1);color:var(--ink)}.t369c.add{color:var(--ink2)}.t369tree .gn{text-wrap:balance}
+.t369em .cap,.t369gh .cap,.t369gs .cap{display:inline-flex;align-items:center;justify-content:center;gap:8px}.t369em .cap,.t369gh .cap{--dq-icon-size:18px}
+.t369em [data-icon] :is(.ic,svg){width:var(--dq-icon-size,18px);height:var(--dq-icon-size,18px)}   /* 空状态里 .empty .ic 的 44 与底座 data-icon 规则同级且更晚，这里加 .t369em 提一级，大小仍取 --dq-icon-size */
+.t369c,.t369an,.t369kind{display:flex;align-items:center}
+.t369an[aria-pressed=true],.t369kind[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 14%,var(--sxcard,#fff))}
+.sheetwrap.pxpw{z-index:3}   /* 设置页（.sx z-index:2）里弹出的面板要盖在设置页上面 */
+.sheetwrap.pxpw>.sheet{background:var(--sxcard,#fff)!important}   /* 设置页里的面板不透底：别让下面的页面字透出来 */
+.t369c,.t369an,.t369kind{box-shadow:0 1px 4px rgba(0,0,0,.1),inset 0 0 0 .5px var(--sxsep,rgba(120,120,128,.3))}
+.t369tree .gn{padding:0;text-align:left}
+

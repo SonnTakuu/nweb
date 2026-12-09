@@ -14,7 +14,7 @@
 // 位置（06-定位.md §6.7）：公开动态的位置匿名也看得到——地名、分类、地址；坐标被作者隐藏（coordsHidden）时 latitude / longitude / sourceId 是 null。
 // workspace / private / 已归档 / 不存在 一律 404（不暴露存在性）。
 // 带了登录 Cookie 也按匿名处理（这组接口只给未登录页面用）。
-// 限速：同一来源地址每分钟 120 次（进程内存计数），超了 429 rate_limited。
+// 限速：每来源公开图片（含缩略图）600 次/分钟，其余 120 次/分钟，超了 429 rate_limited。
 
 import { Hono } from 'hono';
 import { apiError, AppError } from '../errors.mjs';
@@ -63,13 +63,17 @@ export function publicView(post, { reactions = [], comments = { count: 0, more: 
 export function publicRoutes({ store, config, now, imaging }) {
   const r = new Hono();
   const limiter = createLimiter({ max: PUBLIC_LIMIT_PER_MIN, windowMs: 60_000, now });
-  r.use('*', async (c, next) => {
+  const images = createLimiter({ max: 600, windowMs: 60_000, now });
+  const limit = (c, type) => {
+    const bucket = type?.startsWith('image/') ? images : limiter;
     const key = clientAddr(c, config.trustProxy);
-    const wait = limiter.blocked(key);
+    const wait = bucket.blocked(key);
     if (wait) return apiError(c, 429, 'rate_limited', '请求太频繁了，请稍后再试', { 'retry-after': String(Math.ceil(wait / 1000)) });
-    limiter.hit(key);
-    await next();
-  });
+    bucket.hit(key);
+  };
+  // 附件由文件出口在鉴权之后按实际类型计数；不可见和不存在的附件仍共用普通额度。
+  r.get('/att/:id', (c) => serveAttachment(c, store, c.req.param('id'), null, { cache: 'public, max-age=3600', imaging, limit }));
+  r.use('*', (c, next) => limit(c) ?? next());
   const notFound = () => new AppError(404, 'not_found', '这条动态不存在，或者你看不到它');
 
   // 一批公开动态的 reaction 摘要和评论数，各一条 SQL。
@@ -148,8 +152,6 @@ export function publicRoutes({ store, config, now, imaging }) {
     if (!['count', 'recent', 'name'].includes(sort)) return apiError(c, 400, 'bad_filter', 'sort 只能是 count、recent 或 name');
     return c.json(store.memos.tagList({ viewer: null, sort }));
   });
-
-  r.get('/att/:id', (c) => serveAttachment(c, store, c.req.param('id'), null, { cache: 'public, max-age=3600', imaging }));
 
   return r;
 }

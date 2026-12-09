@@ -5,6 +5,7 @@ import { createReadStream, mkdirSync, statSync, statfsSync, rmSync, renameSync, 
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { MediaError } from '../media/service.mjs';
+import { cleanWebVtt } from '../media/webvtt.mjs';
 
 export const OFFLINE_QUALITIES = ['orig', '1080', '720', '480'];
 const NATIVE_AUDIO = new Set(['aac', 'mp3', 'ac3', 'eac3', 'alac', 'flac']);
@@ -207,7 +208,7 @@ export function createOfflineService({ config, video, ff, media, log = () => {},
             chunks.push(chunk);
           }
           const subPath = path(ctx.key, `s${subs.length}.vtt`);
-          writeFileSync(subPath, Buffer.concat(chunks));
+          writeFileSync(subPath, cleanWebVtt(Buffer.concat(chunks).toString('utf8')));   // T-387：与在线播放同一套整理，否则 ffmpeg 读出 0 条
           subs.push({ path: subPath });
         }
         const res = await ff.offline({ input: ctx.input, output, mode: ctx.plan.mode,

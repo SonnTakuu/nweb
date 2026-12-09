@@ -1,0 +1,40 @@
+.t155{margin:14px 16px 0}
+.t155>.t155l{display:block;padding-left:4px;font-size:calc(13px*var(--fz,1));color:var(--ink2)}
+.t155>.t155n{margin:2px 4px 0;font-size:calc(12px*var(--fz,1));line-height:1.4;color:var(--ink2)}
+.t155>.t155n button{color:var(--accent);font-weight:600;min-height:28px}
+
+/* 选择面板：标准面板 .glass.sheet，头部三段不换行，行是整宽可点的 .li */
+#t155p{z-index:55}
+.sheet.t155s{width:min(520px,100%)}
+.sheet.t155s header{padding:0 8px}
+.sheet.t155s header b{flex:1;min-width:0;margin:0 8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet.t155s header button{flex:none;white-space:nowrap}
+.sheet.t155s header button[data-t155x]{font-weight:400}
+.sheet.t155s>.gn{padding:6px 32px 14px}
+.sheet.t155s .grp+.gt{margin-top:22px}
+.sheet.t155s button.li{width:100%;justify-content:flex-start;text-align:left;color:inherit;min-height:56px}
+.sheet.t155s button.li:active{background-color:var(--sel)}
+.sheet.t155s button.li+button.li{box-shadow:none;background:linear-gradient(rgba(120,120,128,.3),rgba(120,120,128,.3)) 64px 0/100% .5px no-repeat}
+.sheet.t155s button.li>.pav{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;overflow:hidden;color:#fff;font-style:normal;font-weight:600;font-size:calc(15px*var(--fz,1))}
+.sheet.t155s button.li>.pav img{width:100%;height:100%;object-fit:cover}
+.sheet.t155s button.li>.t155all{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(120,120,128,.16);color:var(--ink2)}
+.sheet.t155s button.li>.t155all .ic{width:19px;height:19px}
+.sheet.t155s button.li>.sxt{flex:1;min-width:0}
+.sheet.t155s button.li>.sxt b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet.t155s button.li>.sxt small{display:block;font-size:calc(13px*var(--fz,1));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 勾选圈：没选是空圈，选中是主题色实心圈加白勾 */
+.t155k{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px rgba(120,120,128,.5)}
+.t155k .ic{width:15px;height:15px;stroke-width:3;color:#fff;visibility:hidden}
+[aria-checked=true]>.t155k{background:var(--accent);box-shadow:none}
+[aria-checked=true]>.t155k .ic{visibility:visible}
+[aria-checked=mixed]>.t155k{background:var(--accent);box-shadow:none}
+[aria-checked=mixed]>.t155k::after{content:"";width:11px;height:2.5px;border-radius:2px;background:#fff}
+[aria-checked=mixed]>.t155k .ic{display:none}
+
+/* 偏好设置里的头像行 */
+.sx .li.t155li{display:block;padding:10px 10px 10px}
+.sx .li.t155li .t155avs{margin:0}
+@media (prefers-reduced-motion:reduce){.t155t,.sheet.t155s *{transition:none!important}}
+
+
+.sheet.t155s button{border-radius:999px}.natchrome #t155p [data-nch]{visibility:hidden!important}.natchrome #t155p[data-rail] .sheet{width:calc(100% - var(--nc-right,0px));max-width:520px;left:calc((100% - var(--nc-right,0px))/2);right:auto;padding-right:0}.natchrome #t155p[data-rail] .sheet>header{margin-right:0;border-right:0}

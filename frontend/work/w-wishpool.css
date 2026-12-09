@@ -1,0 +1,22 @@
+/* T-373 许愿池赞助卡片（和原型 t373 同一套版式；形状：胶囊按钮、容器圆角 --r-card） */
+.wpsheet{display:flex;flex-direction:column;overflow:hidden}.wpsheet>header{flex:none;position:relative;padding:0 16px}.wpsheet>header>button,.wpsheet>header>span{flex:0 0 76px;text-align:start}.wpsheet>header b{flex:1;text-align:center}
+.wpb{overflow:auto;min-height:0;padding:4px 0 20px}
+.wpcard{margin:8px 16px 0;padding:18px 16px;border-radius:var(--r-card,22px);background:rgba(120,120,128,.12)}
+.wptp{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink2)}.wptp>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wpcard h2{margin:10px 0 4px;font-size:22px;line-height:1.25}.wpcard p{margin:0;font-size:15px;line-height:1.45;color:var(--ink2)}
+.wpkv{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:15px}.wpkv b{font-variant-numeric:tabular-nums;text-align:end}
+.wpbar{height:8px;border-radius:999px;background:rgba(120,120,128,.2);overflow:hidden;margin-top:8px}.wpbar i{display:block;height:100%;border-radius:999px;background:var(--green-ink,#30a46c);transition:width .35s ease}
+.wpchip{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:rgba(120,120,128,.2);font-size:12px;font-weight:600;white-space:nowrap}
+.wpchip.ac{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}.wpchip.ok{background:color-mix(in srgb,var(--green-ink,#30a46c) 18%,transparent);color:var(--green-ink,#30a46c)}
+.wpnote{margin:12px 16px 0;padding:12px 14px;border-radius:var(--r-card,22px);background:color-mix(in srgb,var(--accent) 10%,transparent);font-size:14px;line-height:1.45}
+.wpnote.ok{background:color-mix(in srgb,var(--green-ink,#30a46c) 14%,transparent)}.wpnote.warn{background:color-mix(in srgb,#ff9500 14%,transparent)}
+.wpb .li small{color:var(--ink2)}.wpic{width:14px;height:14px;vertical-align:-2px}
+.wpin{display:flex;align-items:center;gap:6px;flex:1;min-width:0;justify-content:flex-end}.wpin input{width:110px;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:17px;text-align:right}.wpunit{color:var(--ink2);font-size:15px;flex:none}
+.wprow{display:flex;justify-content:center;margin:14px 16px 0}
+.wppri{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 22px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;font-size:15px}.wppri:disabled{opacity:.4}.wppri .ic{width:18px;height:18px}
+.wpalert p{white-space:pre-line}.alert button.wpok{background:var(--accent);color:#fff}.alert button.wpok:disabled{opacity:.6}
+.wpb .gn{padding:6px 32px 0;font-size:13px}.wpb .li{min-height:50px}.wpb .li+.li{box-shadow:inset 0 .5px 0 rgba(120,120,128,.3)}
+/* 卡片压在正文上：同播放小组面板的先例，底色加到 .97（读得清），模糊保留 */
+html[data-glass] #wp .glass.sheet,html[data-glass] #wpc .glass.alert{background:rgba(246,246,248,.97)!important}
+@media (prefers-color-scheme:dark){html[data-glass]:not(.th-l) #wp .glass.sheet,html[data-glass]:not(.th-l) #wpc .glass.alert{background:rgba(40,40,44,.97)!important}}
+html[data-glass].th-d #wp .glass.sheet,html[data-glass].th-d #wpc .glass.alert{background:rgba(40,40,44,.97)!important}

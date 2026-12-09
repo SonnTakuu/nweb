@@ -3,7 +3,7 @@
 
 <article class="demo"><h3>照片多选</h3><p class="note">点右上角「选择」进入，再点照片勾选。一项没选时底部按钮是灰的；选了以后可以分享、收藏、删除。删除会在舞台里弹出确认框。</p>
 <div class="stage screen dq-sl"><div class="dq-sl-v"><div class="grid" data-n="24"></div></div>
-<div class="edge"><i></i><i></i><i></i><i></i></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
 <div class="top"><span class="tone dq-sl-ttl" data-t0="最近项目">最近项目</span><span class="grow"></span><button class="glass cap txt press" data-sl="sel">选择</button></div>
 <div class="bar"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:images}}照片</button><button role="tab" aria-selected="false">{{i:folder}}相簿</button><button role="tab" aria-selected="false">{{i:star}}为你推荐</button></div></div>
 <div class="glass cap selbar"><button data-sl="share" disabled>{{i:share}}分享</button><button data-sl="fav" disabled>{{i:heart}}收藏</button><button class="red" data-sl="del" disabled>{{i:trash-2}}删除</button></div></div></article>
@@ -30,7 +30,6 @@
 .dq-sl-ttl{font-size:20px;font-weight:700;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .lib-sec .stage.dq-sl .top{opacity:1}.lib-sec .stage.dq-sl .top *{pointer-events:auto}
 .lib-sec .stage.dq-sl .bar{display:flex;opacity:1}.lib-sec .stage.dq-sl .bar *{pointer-events:auto}
-.lib-sec .stage.dq-sl .edge.bot{display:block}
 .lib-sec .stage.dq-sl.dq-sl-on .bar{display:none}
 .lib-sec .stage.dq-sl .selbar{display:flex;position:absolute;z-index:12;left:50%;bottom:14px;padding:4px;gap:2px;transform:translate(-50%,24px) scale(.9);opacity:0;pointer-events:none;
   transition:opacity .2s,transform .3s cubic-bezier(.2,1.2,.4,1),color .2s}

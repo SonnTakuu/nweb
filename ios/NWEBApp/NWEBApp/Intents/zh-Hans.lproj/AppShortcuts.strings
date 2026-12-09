@@ -7,5 +7,5 @@
 "Play a video in ${applicationName}" = "用${applicationName}播放视频";
 "Watch something in ${applicationName}" = "在${applicationName}看视频";
 "Open ${target} in ${applicationName}" = "打开${applicationName}的${target}";
-"Back up photos with ${applicationName}" = "用${applicationName}备份照片";
-"Start ${applicationName} photo backup" = "开始${applicationName}照片备份";
+"Sync photos with ${applicationName}" = "用${applicationName}同步照片";
+"Start ${applicationName} album sync" = "开始${applicationName}相册同步";

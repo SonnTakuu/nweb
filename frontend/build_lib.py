@@ -36,7 +36,7 @@ html=f'''<!DOCTYPE html>
 <main id="view">
 {secs}
 </main>
-<div class="edge bot">{E4}</div>
+
 <div class="bar"><div class="glass cap tabs" role="tablist" id="tabs" style="--n:5"><span class="pill"></span></div></div>
 <div class="glass cap tbar" role="tablist" id="tbar"></div>
 <div class="shade" id="shade"></div>

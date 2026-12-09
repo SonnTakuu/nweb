@@ -1,0 +1,11 @@
+.segm{display:inline-flex;align-items:center;gap:6px;flex:none;max-width:100%}
+.segm>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.segm .ic{width:16px;height:16px;flex:none}.segm>.ic:last-child{width:14px;height:14px;opacity:.6}.segm:disabled{opacity:.5}
+/* 选中的那一个必须一眼看得出（设计规范第 0 节第 9 条；产品决定：暗色下主题分段「深色」选中几乎看不出、设置里单选行看不出）。
+   ui.segment 页内分段 .cbseg.kit-segment：未选中字重 500、选中 700；选中底亮色用页面白底浮起，暗色用浅一档的灰（原来的 --page 在暗色是纯黑，压在深灰轨道上看不出）。 */
+.cbseg.kit-segment button{font-weight:500;color:var(--ink)}
+.cbseg.kit-segment button[aria-selected=true]{font-weight:700;color:var(--ink);background:var(--page);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+/* 暗色：未选中退成次要字色（深灰轨道上对比度仍 >7:1），选中项浅灰底＋白字，一眼看得出 */
+@media (prefers-color-scheme:dark){html:not(.th-l) .cbseg.kit-segment button{color:rgba(235,235,245,.68)}html:not(.th-l) .cbseg.kit-segment button[aria-selected=true]{background:rgba(255,255,255,.3);color:#fff;box-shadow:none}}
+html.th-d .cbseg.kit-segment button{color:rgba(235,235,245,.68)}html.th-d .cbseg.kit-segment button[aria-selected=true]{background:rgba(255,255,255,.3);color:#fff;box-shadow:none}
+/* ui.list-row 的单选写法（设置里的单选行、筛选行 role=radio）：选中行除了行尾的勾，字也加粗一档 */
+.li[role=radio][aria-checked=true],.li[role=menuitemradio][aria-checked=true]{font-weight:600}

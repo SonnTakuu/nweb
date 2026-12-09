@@ -311,3 +311,26 @@ test('file ranges, validators and invalid requests obey bounded HTTP semantics',
   assert.equal((await req({ 'if-none-match': complete.headers.get('etag') })).status, 304);
   assert.equal((await req({}, 'HEAD')).headers.get('content-length'), '10');
 });
+
+test('T-387 离线下载的外挂 WebVTT 落盘前整理（真片 ypm-s02e04：原样 ffmpeg 读 0 条，整理后读全）', async (t) => {
+  const { readFileSync } = await import('node:fs');
+  const { spawnSync } = await import('node:child_process');
+  const raw = readFileSync(new URL('../fixtures/subs/ypm-s02e04-head.emby.vtt', import.meta.url), 'utf8');
+  const f = fixture(t, { media: { call: (fn) => fn() } });
+  f.item.sources[0].streams[2].isExternal = true;
+  f.v.src.fetchSubtitle = async () => new Response(raw);
+  let text;
+  let path;
+  f.ff.offline = async (args) => { path = args.subtitles[0].path; text = readFileSync(path, 'utf8'); writeFileSync(args.output, 'mp4'); return { ok: true }; };
+  await f.service.resolve(f.v, f.item, { subtitles: '2' });
+  await f.service.idle();
+  const cues = (v) => v.trim().split(/\n{2,}/).slice(1).filter((b) => b.includes('-->')).length;
+  for (const b of text.trim().split(/\n{2,}/).slice(1)) assert.match(b, /-->\n?.*\S/s);
+  assert.equal(cues(text), cues(raw));
+  if (spawnSync('ffmpeg', ['-version']).status === 0) {
+    const sub = join(f.dir, 'kept.vtt');
+    writeFileSync(sub, text);
+    const r = spawnSync('ffmpeg', ['-v', 'error', '-i', sub, '-f', 'srt', '-'], { encoding: 'utf8' });
+    assert.equal((r.stdout.match(/-->/g) ?? []).length, cues(raw));
+  }
+});

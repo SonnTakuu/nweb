@@ -1276,8 +1276,34 @@ final class VideoStore: NSObject, URLSessionDownloadDelegate {
         q.asyncAfter(deadline: .now() + 0.3) {
             self.notifyPending = false
             let s = self.statusLocked()
+            self.postJobRowLocked(s)
             DispatchQueue.main.async { self.onChange?(s) }
         }
+    }
+
+    /// T-113：报「离线下载」那一行给 JobActivityHub。只算你手动点的那一批（智能缓存是自动补下载，不上灵动岛）。
+    /// 数＝这一批里已可离线看的集数／这次要下的总数；单部电影写百分比（已收到的字节／服务器报的总字节，没有可靠总量就不写数）。在 q 上调用。
+    private var jobBatchStart: Double?
+    private func postJobRowLocked(_ status: [String: Any]) {
+        let dead: (Item) -> Bool = { $0.state == "unsupported" || ($0.state == "failed" && ($0.tries >= Self.maxTries || $0.why == "gone")) }
+        let manual = state.items.values.filter { $0.manual && !dead($0) }
+        let pending = manual.filter { $0.state != "done" }
+        if !pending.isEmpty, jobBatchStart == nil { jobBatchStart = pending.map(\.addedAt).min() }
+        guard let start = jobBatchStart else { JobActivityHub.post(.download, nil); return }
+        let batch = manual.filter { $0.addedAt >= start || $0.state != "done" }
+            .sorted { ($0.seriesName ?? "", $0.season ?? 0, $0.episode ?? 0, $0.addedAt) < ($1.seriesName ?? "", $1.season ?? 0, $1.episode ?? 0, $1.addedAt) }
+        if pending.isEmpty { jobBatchStart = nil }
+        let names = Set(batch.compactMap(\.seriesName))
+        let input = JobRules.DownloadInput(
+            st: status["st"] as? String ?? "idle", why: status["why"] as? String ?? "",
+            batch: batch.map { it in
+                let r = received[it.id]
+                return JobRules.DownloadItem(done: it.state == "done", episode: it.kind == "episode" ? it.episode : nil, title: it.title,
+                                             progress: r.flatMap { $0.1 > 0 ? Double($0.0) / Double($0.1) : nil })
+            },
+            series: names.count == 1 ? names.first : nil,
+            at: Date().timeIntervalSince1970)
+        JobActivityHub.post(.download, JobRules.download(input))
     }
 
     private func whenIdle(_ f: @escaping () -> Void) {

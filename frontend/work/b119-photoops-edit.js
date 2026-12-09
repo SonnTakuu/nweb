@@ -104,7 +104,7 @@
     if(POE.writable.length<POE.ids.length)return poT("mixedPermission");
     return POE.field==="description"?poT("descriptionHint"):POE.field==="time"?poT("timeHint"):POE.field==="location"?poT("locationHint"):poT("ratingHint")
   }
-  function poFieldTabs(){return["description","time","location","rating"].map(function(k){return'<button type="button" data-po-field="'+k+'" aria-selected="'+(POE.field===k)+'">'+poEsc(poT(k))+'</button>'}).join("")}
+  function poFieldTabs(){return segm({id:"poef",aria:poT("editPhotos"),opts:["description","time","location","rating"].map(function(k){return{k:{"data-po-field":k},t:poEsc(poT(k)),on:POE.field===k}})})}   /* T-148 #7: the standard option capsule + menu (segm), not a segment strip */
   function poRatingButtons(){
     var values=POE.ids.length>1?["unchanged","","1","2","3","4","5"]:["","1","2","3","4","5"],r=POE.data.rating,h="";
     values.forEach(function(v){var selected=String(r==null?"":r)===v;if(v==="unchanged")selected=r==="unchanged";var label=v==="unchanged"?poT("keepUnchanged"):v===""?poT("unrated"):v+" ★";h+='<button type="button" data-po-rating="'+poEsc(v)+'" aria-pressed="'+selected+'"><span class="poe-star">'+(v===""?"—":v==="unchanged"?"↔":"★")+'</span>'+poEsc(label)+'</button>'});return h
@@ -122,8 +122,8 @@
   function poRender(){
     var w=poWrap();if(!w||!POE)return;
     var title=POE.ids.length===1?poT("editOne"):poT("editMany"),can=poCanSave();
-    w.innerHTML='<section class="glass sheet poe" role="dialog" aria-modal="true" aria-labelledby="poe-title"><header><button type="button" data-po-close="1">'+poEsc(poT("cancel"))+'</button><b id="poe-title">'+poEsc(title)+'</b><span class="grow"></span></header><div class="poe-body"><div class="poe-tabs seg" role="tablist" aria-label="'+poEsc(poT("editPhotos"))+'">'+poFieldTabs()+'</div><p class="poe-note">'+poEsc(poT("selected",{n:POE.ids.length}))+'</p>'+(POE.readonly?'<div class="poe-readonly" role="note">'+poIcon("lock","🔒")+'<span>'+poEsc(poT("readonly"))+'</span></div>':"")+poFieldBody()+'<div class="poe-status '+(POE.status?"err":"")+'" role="status" aria-live="polite">'+poEsc(poNote())+'</div><div class="poe-actions acts"><span class="grow"></span><button type="button" class="poe-save" data-po-save="1"'+(can?"":" disabled")+'>'+poEsc(poT("save"))+'</button></div></div></section>';
-    var f=w.querySelector('[data-po-field="'+POE.field+'"]');if(f)f.focus({preventScroll:true});else{var first=w.querySelector("button,input,textarea");if(first)first.focus({preventScroll:true})}
+    w.innerHTML='<section class="glass sheet poe" role="dialog" aria-modal="true" aria-labelledby="poe-title"><header><button type="button" data-po-close="1">'+poEsc(poT("cancel"))+'</button><b id="poe-title">'+poEsc(title)+'</b><span class="grow"></span></header><div class="poe-body"><div class="poe-tabs">'+poFieldTabs()+'</div><p class="poe-note">'+poEsc(poT("selected",{n:POE.ids.length}))+'</p>'+(POE.readonly?'<div class="poe-readonly" role="note">'+poIcon("lock","🔒")+'<span>'+poEsc(poT("readonly"))+'</span></div>':"")+poFieldBody()+'<div class="poe-status '+(POE.status?"err":"")+'" role="status" aria-live="polite">'+poEsc(poNote())+'</div><div class="poe-actions acts"><span class="grow"></span><button type="button" class="poe-save" data-po-save="1"'+(can?"":" disabled")+'>'+poEsc(poT("save"))+'</button></div></div></section>';
+    var f=w.querySelector('[data-segm="poef"]');if(f)f.focus({preventScroll:true});else{var first=w.querySelector("button,input,textarea");if(first)first.focus({preventScroll:true})}
     try{if(typeof glassUp==="function")glassUp()}catch(_){}
   }
   function poMount(){

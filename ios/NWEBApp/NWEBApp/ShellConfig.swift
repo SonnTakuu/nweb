@@ -198,6 +198,6 @@ enum PhotoModules {
 
     /// 这些桥消息属于照片模块。
     static func owns(_ type: String) -> Bool {
-        ["backup.", "photoai.", "phoneSync.", "localPhotos.", "photos."].contains { type.hasPrefix($0) }
+        ["backup.", "photoai.", "phoneSync.", "localPhotos.", "moment.media", "photos."].contains { type.hasPrefix($0) }
     }
 }

@@ -1,0 +1,278 @@
+/* mod.md-editor 1.x：Markdown 可视化编辑器的样式（素材库 components/md-editor/md-editor.css 是正本，产品里是同步来的镜像，不要手改）。
+   取自动态编辑器原样（NWEB 系 nweb.tpl.html）；1.1.0 起只追加新能力的样式，原有规则不动。 */
+.pmed{min-height:140px;outline:none;font-size:16px;--ed-fs:calc(16px*var(--fz,1));line-height:1.45;white-space:pre-wrap;white-space:break-spaces;word-wrap:break-word;-webkit-user-select:text;user-select:text;caret-color:var(--accent)}
+.pmed>*:first-child{margin-top:0}
+.pmed{position:relative}.pmed.pmempty::before{content:attr(data-placeholder);position:absolute;left:0;top:0;color:var(--ink2);pointer-events:none}
+.pmed ul,.pmed ol{margin:0 0 8px;padding-left:22px}
+.pmed li>.pmli>p{margin:0 0 2px}
+.pmed li.task{list-style:none;margin-left:-20px;display:flex;align-items:flex-start;gap:6px}
+.pmed li.task>.pmli{flex:1;min-width:0}
+.pmed .pmtk{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:var(--accent);cursor:pointer}
+.pmed .pmcode{background:rgba(120,120,128,.14);border-radius:12px;margin:0 0 10px}
+.pmed .pmcode .mdpre{margin:0;background:none;padding:4px 12px 10px;white-space:pre;overflow-x:auto;tab-size:4}
+.pmed .pmcode code{background:none;padding:0;font:13.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+.pmcodeh{display:flex;justify-content:flex-end;padding:6px 8px 0}
+.pmcodeh select{font:12px/1.2 inherit;color:var(--ink2);background:transparent;border:0;border-radius:6px;padding:2px 4px;cursor:pointer}
+.pmed .tableWrapper{overflow-x:auto;margin:0 0 10px;scrollbar-width:thin}
+.pmed table{border-collapse:collapse;font-size:14.5px;line-height:1.4;table-layout:auto}
+.pmed td,.pmed th{padding:6px 12px;border:1px solid rgba(120,120,128,.28);min-width:3em;vertical-align:top;position:relative}
+.pmed th{background:rgba(120,120,128,.1);font-weight:600}
+.pmed .selectedCell::after{content:"";position:absolute;inset:0;background:rgba(10,132,255,.16);pointer-events:none}
+.pmed .pmhr{padding:6px 0}.pmed .pmhr hr{margin:0}
+.pmed hr{border:0;border-top:1px solid rgba(120,120,128,.25)}
+.pmed .ProseMirror-selectednode{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.pmed img.mdimg{max-width:100%;border-radius:8px}
+.pmraw{margin:0 0 10px;border:1px dashed rgba(120,120,128,.5);border-radius:12px;padding:8px 12px;background:rgba(120,120,128,.06)}
+.pmrawh{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink2);margin-bottom:4px}.pmrawh span{flex:1}
+.pmrawh button{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;padding:2px 0;cursor:pointer;white-space:nowrap}
+.pmraw pre{margin:0;white-space:pre-wrap;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2)}
+.pmsrc{display:block;width:100%;min-height:160px;resize:vertical;border:0;outline:none;background:rgba(120,120,128,.08);border-radius:12px;padding:10px 12px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:inherit;box-sizing:border-box}
+.ProseMirror-gapcursor{display:none;pointer-events:none;position:absolute}.ProseMirror-gapcursor:after{content:"";display:block;position:absolute;top:-2px;width:20px;border-top:1px solid var(--ink);animation:pmcur 1.1s steps(2,start) infinite}
+@keyframes pmcur{to{visibility:hidden}}.ProseMirror-focused .ProseMirror-gapcursor{display:block}
+/* 工具条：宽屏在编辑区上方；手机贴在键盘上方（整张发布面板跟着 --kb 上移，工具条粘在面板底部） */
+.pmbar{display:flex;flex-direction:column;gap:4px;user-select:none;-webkit-user-select:none}
+.pmbar .pmbm,.pmbar .pmbc{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pmbar .pmbm::-webkit-scrollbar,.pmbar .pmbc::-webkit-scrollbar{display:none}
+.pmbar button{flex:none;display:inline-flex;align-items:center;gap:4px;height:36px;min-width:36px;justify-content:center;padding:0 8px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.pmbar button .ic{width:19px;height:19px}
+.pmbar button[aria-pressed=true]{background:rgba(10,132,255,.16);color:var(--accent)}
+.pmbar button:disabled{opacity:.35;cursor:default}
+.pmbar .pmsep{flex:none;width:1px;height:20px;background:rgba(120,120,128,.3);margin:0 4px}
+.pmbar .pmbc[hidden]{display:none}
+/* 工具条里是高 36 的胶囊钮、内边距 4：外框 = 18＋4 = 22，正好是 --r-card，同心（t_14e6ea8f，原 14 不在四档） */
+.pmbar.pmtop{margin:6px 14px 0;padding:4px;border-radius:var(--r-card,22px)}
+/* 1.2.1 顶栏两种形态：在白色弹窗里（默认）是灰半透明底；宿主给工具条加 .glass（放进页首一行、和同行玻璃按钮并排）时不铺灰底，
+   材质完全交给宿主的 .glass，和同一行其它按钮一样（Sora 文书 11-30：格式栏和同行按钮颜色不一样） */
+.pmbar.pmtop:not(.glass){background:rgba(120,120,128,.1)}
+.pmbar.pmbot{position:sticky;bottom:calc(-1 * (var(--sb) + 16px));z-index:3;margin:10px 0 calc(-1 * (var(--sb) + 16px));padding:6px 10px calc(6px + var(--sb));border-top:.5px solid rgba(60,60,67,.18)}
+html.imkb .pmbar.pmbot{padding-bottom:6px}
+@media (prefers-color-scheme:dark){html:not(.th-l) .pmbar.pmbot{border-top-color:rgba(255,255,255,.12)}}
+html.th-d .pmbar.pmbot{border-top-color:rgba(255,255,255,.12)}
+/* 浮层（菜单、链接气泡、标签联想、表格尺寸） */
+.pmpop{position:fixed;z-index:90;max-width:min(340px,calc(100vw - 16px))}   /* 编辑器和「;」嵌入的弹出层：外观是标准菜单 .glass.menu＋mrow() 行（T-148 #9），这里只管 fixed 定位 */
+.pmlbu{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--ink2);padding:4px 9px 6px}
+.pmlf{display:flex;flex-direction:column;gap:6px;width:min(300px,calc(100vw - 32px))}.pmlf input{font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:1px solid rgba(120,120,128,.35);background:transparent;color:inherit}
+.pmtp{padding:4px}.pmtpg{display:grid;grid-template-columns:repeat(6,26px);justify-content:center;gap:3px}.pmtpg button{display:block;width:26px;height:26px;min-height:0;padding:0;border-radius:5px;border:1px solid rgba(120,120,128,.35)}.pmtpg button.on{background:rgba(10,132,255,.3);border-color:var(--accent)}
+.pmtpl{text-align:center;font-size:13px;color:var(--ink2);margin-top:6px}
+.pmbar.pmtop .pmbm{flex-wrap:wrap;overflow:visible}
+/* 1.1.0：下划线（create({underline:true})）、查找高亮（api.find） */
+.pmed u{text-decoration:underline;text-underline-offset:.16em}
+.pmed .pmfound{background:rgba(255,204,0,.32);border-radius:3px}
+.pmed .pmfound.pmfcur{background:rgba(255,149,0,.6)}
+/* 修改建议（1.2.0 api.suggest）：改前删除线淡红底，改后紧跟淡绿底，两颗小胶囊按钮（采纳为主色） */
+.pmed .pmsugdel{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--red-ink,#ff3b30) 70%,transparent);background:color-mix(in srgb,var(--red-ink,#ff3b30) 12%,transparent);border-radius:3px}
+.pmed .pmsugins{display:inline;white-space:normal}
+.pmed .pmsugins ins{text-decoration:none;background:color-mix(in srgb,var(--ok,#34c759) 20%,transparent);border-radius:3px;padding:0 2px;margin-left:2px}
+.pmed .pmsugb{display:inline-flex;align-items:center;vertical-align:1px;height:22px;margin-left:4px;padding:0 9px;border:0;border-radius:999px;font:inherit;font-size:12.5px;line-height:1;cursor:pointer;background:rgba(120,120,128,.16);color:var(--ink,inherit)}
+.pmed .pmsugb.pmsug-ok{background:var(--accent,#0a84ff);color:#fff}
+@media (pointer:coarse){.pmed .pmsugb{height:30px;padding:0 12px}}
+/* 1.2.3：采纳／不要的图标形态改用素材库 ui.dynamic-button 小号（.dqb.sm），样式在 dynamic-button.css；这里只让它在正文里不被编辑器的行高撑开 */
+.pmed .pmsugins .dqb.sm{margin-left:4px}
+/* 协作层（1.3.0）：标题下的指导旁注块与小控件——不是正文（不可编辑、不计字数、不导出），字小一号、浅底 */
+/* 指导框里有胶囊钮（半径 17）和分段（高 50、半径 25）：框的圆角不小于里面最圆的控件（设计规范 §0.1／0.8；narrow-fix 12-01 显示检查 concentric-radius，原 12） */
+.pmguide{margin:.2em 0 .5em;padding:10px 12px;border-radius:24px;background:color-mix(in srgb,var(--ink2) 9%,transparent);font-size:13.5px;line-height:1.55;color:var(--ink);user-select:none;-webkit-user-select:none;white-space:normal}
+.pmguide .pmgbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pmguide .pmggrow{flex:1}
+.pmguide .pmgcnt{flex:none;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--ink2) 14%,transparent);font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pmguide .pmgcnt[data-level=over]{color:var(--red-ink,var(--ink))}
+.pmguide .pmgmode{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:nowrap}
+.pmguide .pmgseg{flex:none;box-sizing:border-box;height:var(--ctl,44px)}
+.pmguide .pmgslot{flex:1;min-width:0;height:var(--ctl,44px);display:flex;align-items:center;overflow:hidden}
+.pmguide .pmgslot>*{white-space:nowrap}
+.pmguide .pmgsh{font-size:12.5px;color:var(--ink2)}
+.pmguide .pmgd{margin-top:6px}
+.pmguide .pmgd>summary{cursor:pointer;font-weight:600;color:var(--ink2);font-size:12.5px}
+.pmguide .pmgt{margin-top:6px;font-size:12px;font-weight:600;color:var(--ink2)}
+.pmguide p{margin:2px 0}
+.pmguide ul{margin:2px 0;padding-left:1.3em}
+.pmguide .pmgdir{margin:4px 0}
+.pmguide details.pmgdir>summary{cursor:pointer}
+/* 字数胶囊用 --ink、段落占位字去掉 .75 透明（narrow-fix 12-01 显示检查 text-contrast：4.16、3.01 < 4.5） */
+/* 收起的思路方向不占版面（narrow-fix 12-01：新版 Chromium 收起的 details 里的段落仍有布局框、算在指导框外，显示检查报「画到容器外」；WebKit 本来就不排）——收起时内容直接不排版 */
+.pmguide details:not([open])>:not(summary){display:none}
+.pmguide .pmghint{margin:6px 0 0;padding:6px 10px 6px 24px;border-radius:10px;background:color-mix(in srgb,var(--orange-ink,#8f4200) 12%,transparent)}
+.pmsecph{color:var(--ink2);cursor:text;margin:.2em 0 .6em;user-select:none;-webkit-user-select:none}
+/* 旁注层（1.4.0）：评论处淡色底＋下划线，点了在旁注栏定位；当前选中的那条加深。Sora 起草的段落左边一道细线＋小标签 */
+.pmed .pmnote{background:color-mix(in srgb,var(--warn,#ff9f0a) 14%,transparent);border-bottom:1.5px solid color-mix(in srgb,var(--warn,#ff9f0a) 55%,transparent);cursor:pointer;border-radius:2px}
+.pmed .pmnote.on{background:color-mix(in srgb,var(--warn,#ff9f0a) 30%,transparent);border-bottom-color:var(--warn,#ff9f0a)}
+.pmed .pmnote-draft{background:color-mix(in srgb,var(--accent,#0a84ff) 8%,transparent);border-bottom:0;cursor:default}
+.pmed .pmnote-draft.on{background:color-mix(in srgb,var(--accent,#0a84ff) 18%,transparent)}
+.pmed .pmnotelb{display:inline-block;margin:0 6px 0 0;padding:0 7px;border-radius:999px;font-size:12px;line-height:20px;font-weight:600;vertical-align:1px;color:var(--accent,#0a84ff);background:color-mix(in srgb,var(--accent,#0a84ff) 14%,transparent);user-select:none;-webkit-user-select:none;white-space:nowrap}
+/* 1.4.0 块与媒体（create({blocks:true})，文书用）：块手柄、拖动落点线、块菜单、斜杠菜单、图片块、视频与文件卡、标注块与折叠块。
+   颜色只用主题 token（--accent --ink --ink2 及各色 -ink）；浮在图片上的工具条用素材库 .glass 与 ui.segment（.cbseg.kit-segment），不自写材质。 */
+.pmhost.pmblocks{position:relative;padding-left:30px}
+@media (min-width:600px){.pmhost.pmblocks{margin-left:-30px}}
+/* 窄屏触摸（手机、Duo 外屏）：不给手柄留 30px 槽，正文与标题左对齐；手柄只在点到某块时出现，浮在正文左边的页边里（主会话 12-01） */
+@media (max-width:599.98px) and (pointer:coarse){.pmhost.pmblocks{padding-left:0}.pmhost.pmblocks .pmgrip{left:auto;right:-16px;width:16px}.pmhost.pmblocks .pmgrip svg,.pmhost.pmblocks .pmgrip .ic{width:14px;height:14px}.pmhost.pmblocks .pmdropl{left:0}}
+html.rail .pmhost.pmblocks{padding-left:0}html.rail .pmhost.pmblocks .pmgrip{left:auto;right:-16px;width:16px}.pmhost.pmblocks .pmgrip svg,.pmhost.pmblocks .pmgrip .ic{width:14px;height:14px}html.rail .pmhost.pmblocks .pmdropl{left:0}
+.pmgrip{position:absolute;left:2px;z-index:2;width:24px;height:28px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:7px;background:none;color:var(--ink2);opacity:.55;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.pmgrip[hidden]{display:none}
+.pmgrip:hover,.pmgrip:focus-visible,.pmgrip[aria-expanded=true]{opacity:1;background:color-mix(in srgb,var(--ink2) 14%,transparent)}
+.pmgrip .ic,.pmgrip svg{width:18px;height:18px}
+.pmgrip::after{content:"";position:absolute;inset:-8px -4px}   /* 热区 44px 上下 */
+.pmdragging .pmgrip{cursor:grabbing}
+.pmdropl{position:absolute;left:30px;right:0;height:3px;border-radius:2px;background:var(--accent-fill,var(--accent));pointer-events:none;z-index:2}
+.pmdropl[hidden]{display:none}
+.pmbmenu{min-width:240px}
+.pmbmenu [data-pmba]:disabled{opacity:.35}
+.pmbmenu .pmbdel.armed{color:var(--red-ink,#ff3b30);background:color-mix(in srgb,var(--red-ink,#ff3b30) 12%,transparent)}
+.pmbt{font-size:12px;font-weight:600;color:var(--ink2);padding:6px 10px 2px}
+.pmbturn{max-height:min(46vh,380px);overflow-y:auto}
+.pmslash [role=listbox]{max-height:min(46vh,380px);overflow-y:auto}
+.pmslash [aria-selected=true]{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.pmslnone{padding:8px 12px;color:var(--ink2);font-size:14px}
+/* 图片块：默认居中整宽；带宽度时按百分比；靠左／靠右且没占满时浮动，文字从旁边绕过（两张都靠一侧或一左一右＝并排）；窄屏不浮动，上下排 */
+.pmed figure.pmfig{position:relative;margin:4px auto 12px;max-width:100%;clear:both;white-space:normal}
+.pmed figure.pmfig[data-align=left]{margin-left:0;margin-right:auto}
+.pmed figure.pmfig[data-align=right]{margin-left:auto;margin-right:0}
+@media (min-width:600px){
+  .pmed figure.pmfig[data-align=left][style*="width"]{float:left;clear:none;margin:4px 16px 8px 0}
+  .pmed figure.pmfig[data-align=right][style*="width"]{float:right;clear:none;margin:4px 0 8px 16px}
+  /* 两图并排（插件给相邻两张加 .pmpair）：同一行、间距 12px，各自宽度减去一半间距；下一块从两张下面接着排 */
+  .pmed figure.pmfig.pmpair.pmpair[class]{float:left;clear:none;width:calc(var(--w) - 6px)!important;margin:4px 0 12px}
+  .pmed figure.pmfig.pmpairl.pmpairl[class]{clear:both;margin-right:12px}
+  .pmed figure.pmfig.pmpairr+*{clear:both}
+  .pmed figure.pmfig.pmpair img.mdimg,.pmed figure.pmfig.pmpair .pmimgph{aspect-ratio:4/3;height:auto;object-fit:cover}   /* 并排的两张等宽等高（按 4:3 裁切显示，原图不动） */
+}
+.pmed::after{content:"";display:block;clear:both}
+.pmed figure.pmfig .pmfigw{position:relative;line-height:0}
+.pmed figure.pmfig img.mdimg{display:block;width:100%;height:auto;border-radius:10px;background:color-mix(in srgb,var(--ink2) 10%,transparent);min-height:40px}
+.pmed figure.pmfig .pmcap{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:2px 4px;border:0;background:none;color:var(--ink2);font:inherit;font-size:13.5px;text-align:center;outline:none}
+.pmed figure.pmfig:not(.pmcapon):not(.pmfsel) .pmcap{display:none}
+/* 1.6.0 图片说明必填（create({altRequired:true})）：说明行常显；空着时图框与说明行标红 */
+.pmed figure.pmfig .pmalt{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:6px 12px;border:0;border-radius:999px;background:rgba(120,120,128,.12);color:var(--ink);font:inherit;font-size:13.5px;text-align:center;outline:none}
+.pmed figure.pmfig.pmaltmiss .pmfigw{outline:2px solid var(--red,#ff3b30);outline-offset:2px;border-radius:12px}
+.pmed figure.pmfig.pmaltmiss .pmalt{background:rgba(255,59,48,.12);color:var(--red,#ff3b30)}
+.pmed figure.pmfig.pmaltmiss .pmalt::placeholder{color:inherit;opacity:.9}
+.pmed figure.pmfig .pmrsz{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:var(--accent-fill,var(--accent));border:2px solid var(--page,#fff);box-sizing:border-box;cursor:nwse-resize;touch-action:none;display:none}
+.pmed figure.pmfig[data-align=right] .pmrsz{right:auto;left:-6px;cursor:nesw-resize}
+.pmed figure.pmfig .pmrsz::after{content:"";position:absolute;inset:-11px}
+.pmed figure.pmfig .pmfigbar{position:absolute;left:8px;top:8px;z-index:3;display:none;gap:6px;padding:4px;border-radius:999px;white-space:nowrap;line-height:1.2}
+.pmed figure.pmfig.pmfsel .pmfigbar{display:flex}
+.pmed figure.pmfig.pmfsel .pmrsz{display:block}
+.pmfigbar .pmfseg{height:32px}
+.pmfigbar .pmfseg button{font-size:12.5px;padding:0 9px;min-width:32px}
+.pmfigbar .pmfseg button svg,.pmfigbar .pmfseg button .ic{width:16px;height:16px}
+.pmed figure.pmfig[data-align=right] .pmfigbar{left:auto;right:8px}
+@media (max-width:599px){.pmed figure.pmfig[style*="width"]{min-width:60%}.pmed figure.pmfig.pmpair{width:100%!important}.pmfigbar .pmfseg button{padding:0 7px;min-width:28px}}
+@media (pointer:coarse){.pmed figure.pmfig .pmrsz{width:28px;height:28px}}
+/* 视频块与文件卡 */
+.pmed .pmmedia{margin:4px 0 12px;clear:both;white-space:normal}
+.pmed .pmmedia video.pmvid{display:block;width:100%;max-height:70vh;border-radius:10px;background:#000}
+.pmed .pmmedia .pmmname{font-size:13px;color:var(--ink2);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmed .pmmedia[data-kind=file]{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink2) 10%,transparent);max-width:520px}
+.pmed .pmmedia .pmfic{flex:none;width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.pmed .pmmedia .pmfic svg,.pmed .pmmedia .pmfdl svg{width:20px;height:20px}
+.pmed .pmmedia .pmfnm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.pmed .pmmedia .pmfnm b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmed .pmmedia .pmfnm small{font-size:12px;color:var(--ink2)}
+.pmed .pmmedia .pmfdl{flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--accent)}
+.pmed .pmmedia .pmfdl:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.pmed .pmmedia.ProseMirror-selectednode{outline:2px solid var(--accent);outline-offset:2px}
+/* 标注块（> [!NOTE]）与折叠块（> [!NOTE]-）：左侧图标、可选标题行、浅色底；颜色跟类型 */
+.pmed .pmcallout{--co:var(--accent);margin:4px 0 12px;padding:8px 12px 6px;border-radius:12px;background:color-mix(in srgb,var(--co) 11%,transparent);clear:both}
+.pmed .pmcallout[data-type=TIP]{--co:var(--green-ink,#1a7f37)}
+.pmed .pmcallout[data-type=IMPORTANT]{--co:var(--purple-ink,#8250df)}
+.pmed .pmcallout[data-type=WARNING]{--co:var(--orange-ink,#9a6700)}
+.pmed .pmcallout[data-type=CAUTION]{--co:var(--red-ink,#cf222e)}
+.pmed .pmcoh{display:flex;align-items:center;gap:4px;min-height:28px;white-space:normal}
+.pmed .pmcoi,.pmed .pmcof{flex:none;width:28px;height:28px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:none;color:var(--co);cursor:pointer}
+.pmed .pmcof{color:var(--ink2)}
+.pmed .pmcof[hidden]{display:none}
+.pmed .pmcof svg{transition:transform .18s}
+.pmed .pmcof[aria-expanded=true] svg{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.pmed .pmcof svg{transition:none}}
+.pmed .pmcoi:hover,.pmed .pmcof:hover{background:color-mix(in srgb,var(--co) 14%,transparent)}
+.pmed .pmcoi svg,.pmed .pmcof svg{width:18px;height:18px}
+.pmed .pmcot{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-weight:600;color:var(--ink);padding:2px 2px}
+.pmed .pmcot::placeholder{color:var(--co);opacity:.8}
+.pmed .pmcob{padding-left:32px}
+.pmed .pmcob>*:last-child{margin-bottom:4px}
+.pmed .pmcallout.pmshut .pmcob{display:none}
+/* 图片打不开：不出破图标，换成同宽的占位（图标＋说明文字） */
+.pmed figure.pmfig .pmimgph{display:none}
+.pmed figure.pmfig.pmimgerr img.mdimg{display:none}
+.pmed figure.pmfig.pmimgerr .pmimgph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:3/2;border-radius:10px;background:color-mix(in srgb,var(--ink2) 10%,transparent);color:var(--ink2);font-size:13px;line-height:1.35;text-align:center;padding:12px;box-sizing:border-box;white-space:normal}
+.pmed figure.pmfig .pmimgphi svg{width:28px;height:28px;opacity:.7}
+/* 1.5.0 第三期（editor-extras）：分栏、@提及胶囊、提及菜单分组、页内目录、反向链接。颜色只用主题 token；菜单与行用 .glass.menu＋mrow。 */
+.pmed .pmcols{display:flex;gap:20px;margin:4px 0 12px;clear:both;white-space:normal}
+.pmed .pmcol{position:relative;min-width:0;flex:1 1 0}
+.pmed .pmcolc{min-width:0;white-space:pre-wrap}
+.pmed .pmcolc>:first-child{margin-top:0}.pmed .pmcolc>:last-child{margin-bottom:0}
+.pmed .pmcolgrip{position:absolute;top:0;bottom:0;right:-14px;width:8px;border-radius:4px;cursor:col-resize;touch-action:none;z-index:1;-webkit-user-select:none;user-select:none}
+.pmed .pmcolgrip::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;border-radius:1px;background:color-mix(in srgb,var(--ink2) 22%,transparent);opacity:0;transition:opacity .15s}
+.pmed .pmcols:hover .pmcolgrip::after,.pmed .pmcolgrip:focus-visible::after,.pmed .pmcolsdrag .pmcolgrip::after{opacity:1}
+.pmed .pmcolgrip:hover::after,.pmed .pmcolgrip:focus-visible::after{background:var(--accent-fill,var(--accent))}
+.pmed .pmcolgrip:focus-visible{outline:none}
+.pmed .pmcol:last-child>.pmcolgrip{display:none}
+.pmed .pmcolsdrag{cursor:col-resize;-webkit-user-select:none;user-select:none}
+@media (max-width:599px){.pmed .pmcols{flex-direction:column;gap:12px}.pmed .pmcol{flex:none!important}.pmed .pmcolgrip{display:none}}
+html.rail .pmed .pmcols{flex-direction:column;gap:12px}html.rail .pmed .pmcol{flex:none!important}html.rail .pmed .pmcolgrip{display:none}
+.pmed .pmmention{display:inline-flex;align-items:center;gap:3px;max-width:100%;margin:0 1px;padding:0 7px 0 5px;border-radius:999px;line-height:1.5;vertical-align:baseline;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);cursor:pointer;white-space:nowrap;-webkit-user-select:none;user-select:none}
+.pmed .pmmention:hover{background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.pmed .pmmention .pmmi{display:inline-flex}.pmed .pmmention .pmmi .ic,.pmed .pmmention .pmmi svg{width:14px;height:14px}
+.pmed .pmmention .pmmt{overflow:hidden;text-overflow:ellipsis;font-size:.94em}
+.pmed .pmmention[data-kind=user]{padding-left:7px}.pmed .pmmention[data-kind=user] .pmmi{display:none}
+.pmed .pmmention.ProseMirror-selectednode{outline:2px solid var(--accent);outline-offset:1px}
+.pmmm .pmmmg{padding:6px 12px 2px;font-size:12px;font-weight:600;color:var(--ink2)}
+.pmmm small{display:block;color:var(--ink2);font-size:12px}
+.pmed nav.pmtoc{margin:4px 0 12px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink2) 8%,transparent);white-space:normal;clear:both}
+.pmed .pmtoch{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:4px}
+.pmed .pmtoch .ic,.pmed .pmtoch svg{width:16px;height:16px}
+.pmed .pmtocl{list-style:none;margin:0;padding:0}
+.pmed .pmtocl li{margin:0;padding:0 0 0 calc(var(--lv,0) * 16px)}
+.pmed .pmtocl button{display:block;width:100%;min-height:32px;padding:4px 6px;border:0;border-radius:8px;background:none;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmed .pmtocl button:hover,.pmed .pmtocl button:focus-visible{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);outline:none}
+.pmed .pmtoce{margin:0;color:var(--ink2);font-size:14px}
+.pmbl{margin:24px 0 8px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--ink2) 20%,transparent)}
+.pmbl .pmblh{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--ink2)}
+.pmbl .pmblh .ic,.pmbl .pmblh svg{width:16px;height:16px}
+.pmbl .pmbln{min-width:18px;padding:0 6px;border-radius:999px;font-size:12px;line-height:18px;text-align:center;background:color-mix(in srgb,var(--ink2) 14%,transparent)}
+.pmbl .pmbll{display:flex;flex-direction:column}
+.pmbl .pmble{margin:0;color:var(--ink2);font-size:14px}
+.pmbl small{display:block;color:var(--ink2);font-size:12px}
+.pmed .pmcolc{position:relative}
+.pmed .pmcolc:has(>p:only-child>br.ProseMirror-trailingBreak:only-child)::before{content:attr(data-ph);position:absolute;left:0;top:0;color:var(--ink2);opacity:.6;pointer-events:none;white-space:nowrap}
+
+/* ---- 实时协作（1.5.0，collab 线）：别人的光标＝竖线＋名字小牌，选区淡色底；颜色由宿主给每人的 user.color（用主题色变量） ---- */
+.pmed .pmyc{position:relative;margin-left:-1px;margin-right:-1px;border-left:2px solid var(--yc);word-break:normal;pointer-events:none}
+.pmed .pmycn{position:absolute;left:-2px;bottom:100%;margin-bottom:1px;padding:1px 6px;border-radius:6px 6px 6px 0;background:var(--yc);color:#fff;font-size:11px;line-height:15px;font-weight:600;white-space:nowrap;user-select:none;opacity:.92}
+.pmed .pmysel{background:color-mix(in srgb,var(--yc) 20%,transparent)}
+@media print{.pmed .pmyc,.pmed .pmycn{display:none}.pmed .pmysel{background:none}}
+
+/* 1.5.3（Sora sora-rest 12-01，第三方评审第 23 条）：窄屏触摸时块手柄放在正文右边的页边（左边缘是 iOS 的返回手势），热区加宽；
+   手机上分栏改成上下排时，用左边一条细线把几栏框成一组、栏与栏之间一条虚线，看得出是「两栏」 */
+@media (max-width:599.98px) and (pointer:coarse){.pmhost.pmblocks .pmgrip::after{inset:-8px -6px -8px -10px}}
+@media (max-width:599px){.pmed .pmcols{border-left:2px solid color-mix(in srgb,var(--ink2) 28%,transparent);padding-left:10px}.pmed .pmcol+.pmcol{border-top:1px dashed color-mix(in srgb,var(--ink2) 35%,transparent);padding-top:12px}}
+html.rail .pmed .pmcols{border-left:2px solid color-mix(in srgb,var(--ink2) 28%,transparent);padding-left:10px}html.rail .pmed .pmcol+.pmcol{border-top:1px dashed color-mix(in srgb,var(--ink2) 35%,transparent);padding-top:12px}
+
+/* 1.6.0 阅读视图（NWEDIT.read 的输出放进 .mdread；规则库等先读后改的页面）。标注块颜色与编辑器 .pmcallout 同一套；
+   一行小图（.mdstrip）左右滑、按行高排；单图 <figure> 点开看大图由宿主接；<picture> 亮暗两套跟系统。 */
+.mdread{overflow-wrap:anywhere}
+/* 链接用素材库 token.color 的 --accent-ink（tokens/color.css：浅 #0055c4、深 #3b9bff，浅灰正文卡上仍 ≥4.5）；产品主题还没迁移时用同值回退 */
+.mdread a{color:var(--accent-ink,#0055c4)}
+@media (prefers-color-scheme:dark){html:not(.th-l) .mdread a{color:var(--accent-ink,#3b9bff)}}
+html.th-d .mdread a{color:var(--accent-ink,#3b9bff)}
+.mdread :is(h1,h2,h3,h4,h5,h6){position:relative;scroll-margin-top:calc(var(--cbr2,56px) + 12px)}
+.mdread .mdanchor{position:absolute;right:100%;padding-right:6px;color:var(--ink2);text-decoration:none;opacity:0;font-weight:400}
+.mdread :is(h1,h2,h3,h4,h5,h6):hover .mdanchor,.mdread .mdanchor:focus-visible{opacity:.6}
+.mdread .mdtbl{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 12px}
+.mdread .mdtbl table{margin:0}
+.mdread img.mdimg{display:block;max-width:100%;height:auto;max-height:none;border-radius:12px;margin:4px 0;cursor:zoom-in}
+.mdread figure.mdfig{margin:8px 0 14px}.mdread figure.mdfig img.mdimg{margin:0 auto}
+.mdread figure.mdfig figcaption{margin-top:6px;font-size:13.5px;line-height:1.4;color:var(--ink2);text-align:center}
+.mdread picture{display:block}.mdread picture img.mdimg{margin:4px 0}
+.mdread .mdstrip{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding:2px 0 8px;margin:6px 0 10px}
+.mdread .mdstrip>*{flex:none;scroll-snap-align:start;margin:0}
+.mdread .mdstrip img.mdimg{width:auto;height:min(220px,46vw);max-width:none;margin:0;object-fit:contain}
+.mdread .mdstrip figure{display:flex;flex-direction:column;gap:4px}.mdread .mdstrip figcaption{font-size:12.5px;color:var(--ink2);text-align:center}
+.mdread .mdco{--co:var(--accent);margin:4px 0 12px;padding:8px 12px 6px;border-radius:12px;background:color-mix(in srgb,var(--co) 11%,transparent)}
+.mdread .mdco[data-type=TIP]{--co:var(--green-ink,#1a7f37)}.mdread .mdco[data-type=IMPORTANT]{--co:var(--purple-ink,#8250df)}
+.mdread .mdco[data-type=WARNING]{--co:var(--orange-ink,#9a6700)}.mdread .mdco[data-type=CAUTION]{--co:var(--red-ink,#cf222e)}
+.mdread .mdco>.mdcot,.mdread .mdco>summary{margin:0 0 4px;font-weight:600;color:var(--co)}
+.mdread details{margin:4px 0 12px}.mdread details>summary{cursor:pointer;font-weight:600;min-height:28px;list-style-position:outside}
+.mdread details:not(.mdco){padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink2) 9%,transparent)}
+.mdread .mdcob>:last-child,.mdread details>:last-child{margin-bottom:0}
+/* T-356（NWEB 系 Duo 实测）：iOS 点进可编辑区时按「16 ÷ 编辑宿主的实际字号」放大整页。产品的字号设置（--fz，跟系统文字大小）
+   会把 16px 的正文压到 13px 左右，触屏上宿主托底 16px；--ed-fs 是宿主本来的字号，比 16 大时照旧。产品的全局样式另有同一条通用规则。 */
+@media (pointer:coarse){.pmed{font-size:max(16px,var(--ed-fs,16px))!important}}

@@ -93,7 +93,7 @@ test('§4.1-4 reaction：按实例表情列表校验；同一人重复点同一�
 test('§4.1-5 没有公开的建用户 / 注册接口：引导只在空库能用；非管理员看不到用户列表', async () => {
   const anon = browser(nweb);
   assert.equal((await anon.req('POST', '/api/setup', { json: { username: 'evil', displayName: 'E', password: 'evil-pass-1' } })).body.error.code, 'setup_done');
-  assert.equal((await anon.req('POST', '/api/admin/users', { json: { username: 'evil', displayName: 'E', password: 'evil-pass-1' } })).status, 401);
+  assert.equal((await anon.req('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: 'evil', displayName: 'E', password: 'evil-pass-1' } })).status, 401);
   for (const p of ['/api/users', '/api/auth/signup', '/api/v1/users']) assert.equal((await anon.req('POST', p, { json: { username: 'evil' } })).status, 404, p);
   assert.equal((await B.req('GET', '/api/admin/users')).status, 403);
   assert.equal(nweb.store.users.count(), 3);
@@ -193,7 +193,7 @@ test('§4.1-13 没有删除用户的接口（只能停用），不会留下孤�
 
 test('§4.1-14 用户名查重不区分大小写（Tom 和 tom 不能并存）', async () => {
   for (const name of ['Bob', 'BOB', 'bOb']) {
-    assert.equal((await M.req('POST', '/api/admin/users', { json: { username: name, displayName: 'x', password: 'xx-pass-123' } })).body.error.code, 'username_taken', name);
+    assert.equal((await M.req('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: name, displayName: 'x', password: 'xx-pass-123' } })).body.error.code, 'username_taken', name);
   }
   assert.equal(nweb.db.prepare(`SELECT count(*) AS n FROM user WHERE lower(username) = 'bob'`).get().n, 1);
 });
@@ -205,7 +205,7 @@ test('整条流程：密码、会话 ID、密码哈希不出现在访问日志�
     const setupPw = 'setup-admin-pw-77';
     await anon.req('POST', '/api/setup', { json: { username: 'root', displayName: 'Root', password: setupPw } });
     await browser(n).req('POST', '/api/auth/signin', { json: { username: 'root', password: 'wrong-pw-xyz-1' } });
-    await anon.req('POST', '/api/admin/users', { json: { username: 'u1', displayName: 'U1', password: 'u1-password-1' } });
+    await anon.req('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: 'u1', displayName: 'U1', password: 'u1-password-1' } });
     await anon.req('POST', '/api/admin/users/2/password', { json: { password: 'u1-password-2' } });
     const u = await login(n, 'u1', 'u1-password-2');
     await u.req('POST', '/api/auth/password', { json: { oldPassword: 'u1-password-2', newPassword: 'u1-password-3' } });

@@ -134,6 +134,9 @@ export function createVideoService({ store, config, media, settings, push = null
   const pathMap = config.videoEnv?.pathMap ?? [];
   const captureDir = join(config.dataDir, 'video-captures');
   const coverDir = join(config.dataDir, 'video-covers');
+  // 已发布视频的自定义封面（按 nweb_video_file.id 存）：回收后恢复时 Emby 条目号会变，靠它把封面写回新条目。
+  const keptCoverDir = join(config.dataDir, 'video-kept-covers');
+  const keepCover = (fileId, bytes) => { mkdirSync(keptCoverDir, { recursive: true }); writeFileSync(join(keptCoverDir, fileId), bytes); };
   const liveSettings = () => ({ clipMode: config.video?.clipMode ?? 'auto', clipCodec: config.video?.clipCodec ?? 'auto' });
 
   let ffOk = false;
@@ -621,11 +624,11 @@ export function createVideoService({ store, config, media, settings, push = null
     const r = await src.listItems(cred, { parentId: libraryId, recursive: true, kinds: ['video', 'movie', 'episode'], sort: 'added', order: 'desc', limit: 100, withPath: true });
     return r.items.find((it) => it.path === path) ?? null;
   }
-  async function awaitItem(libraryId, path) {
+  async function awaitItem(libraryId, path, ready = () => true) {
     await tellEmby(path, 'Created', libraryId);
     const deadline = Date.now() + importTimeoutMs;
     for (;;) {
-      try { const it = await findByPath(libraryId, path); if (it) return it; } catch {}
+      try { const it = await findByPath(libraryId, path); if (it && ready(it)) return it; } catch {}
       if (Date.now() >= deadline) return null;
       await sleep(importPollMs);
     }
@@ -634,7 +637,8 @@ export function createVideoService({ store, config, media, settings, push = null
     const job = vs.jobs.get(id);
     if (!job || job.status !== 'importing') return;
     const { fileId, libraryId, path, result } = job.state;
-    const item = await awaitItem(libraryId, path);
+    // 上传的标题、简介、封面要等 Emby 首扫探测出时长后再写：写在占位条目上会被首扫的默认值覆盖。
+    const item = await awaitItem(libraryId, path, job.kind === 'clip' ? undefined : (it) => it.durationSec > 0);
     if (!item) throw err(504, 'emby_import_timeout', '文件已经放进库文件夹，但 Emby 还没有认出它；可以稍后重试');
     vs.files.update(fileId, { itemId: item.id });
     media.clearCaches();
@@ -656,7 +660,7 @@ export function createVideoService({ store, config, media, settings, push = null
         let cover = null;
         if (u.cover?.uploaded && existsSync(join(coverDir, u.id))) cover = readFileSync(join(coverDir, u.id));
         else if (u.cover && Number.isFinite(u.cover.atSec) && ffOk) cover = await ff.frame(localPath(path), Math.max(0, u.cover.atSec - (result.mode === 'none' ? 0 : (u.trim?.startSec ?? 0))), { width: 0 });
-        if (cover) await src.setPrimaryImage(cred, item.id, cover, imageType(cover) ?? 'image/jpeg');
+        if (cover) { await src.setPrimaryImage(cred, item.id, cover, imageType(cover) ?? 'image/jpeg'); keepCover(fileId, cover); }
       } catch (e) { log(`[video] 写元数据或封面失败（文件已入库）：${e?.code ?? e?.kind ?? 'error'}`); }
       rm(join(coverDir, u.id));
       vs.uploads.update(u.id, { status: 'published', itemId: item.id, error: null, updatedAt: now() });
@@ -767,6 +771,50 @@ export function createVideoService({ store, config, media, settings, push = null
     let timer;
     const timeout = new Promise((_, rej) => { timer = setTimeout(() => { ctl.abort(); rej(err(504, 'snap_timeout', '分析超时了，请再试一次')); }, opts.snapTimeoutMs ?? 20_000); });
     try { return await Promise.race([work, timeout]); } finally { clearTimeout(timer); }
+  }
+
+  // ====================================================================================================
+  // 镜头切点（12-01）：截取一打开就在后台算当前片段附近的切点，修剪条用它做刻线和吸附。
+  // 只算局部（请求的窗口，最长 120 秒）、画面缩小后分析、结果按影片缓存（同一文件、同一段不重算）；算不出来返回空表，不报错。
+  // ====================================================================================================
+  const cutCache = new Map();   // itemId -> { key, spans: [[from,to]], marks: [{t,kind}] }，最多 200 部
+  const cutBusy = new Map();    // itemId|from|to -> Promise
+  async function cuts(v, itemId, q = {}) {
+    await ready();
+    const { item } = await itemFor(v, itemId);
+    const input = sourceFile(item);
+    let from = Number(q.from), to = Number(q.to);
+    if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from || from < 0) throw err(400, 'bad_range', '时间段不对');
+    if (to - from > 120) to = from + 120;
+    const t0 = now();
+    if (!ffOk || !input) return { fromSec: from, toSec: to, cuts: [], available: false, cached: false, elapsedMs: 0 };
+    let key = input; try { const st = statSync(input); key = `${input}|${st.size}|${st.mtimeMs}`; } catch {}
+    let c = cutCache.get(itemId);
+    if (!c || c.key !== key) { c = { key, spans: [], marks: [] }; cutCache.set(itemId, c); if (cutCache.size > 200) cutCache.delete(cutCache.keys().next().value); }
+    const covered = c.spans.some(([a, b]) => a <= from + 0.01 && b >= to - 0.01);
+    if (!covered) {
+      const k = `${itemId}|${Math.floor(from)}|${Math.ceil(to)}`;
+      let p = cutBusy.get(k);
+      if (!p) {
+        p = (async () => {
+          const a = await ff.analyze(input, { fromSec: from, durationSec: to - from, timeoutMs: opts.cutsTimeoutMs ?? 90_000 });
+          if (!a) return false;
+          const marks = [];
+          for (const seg of a.black) marks.push({ t: Math.round((seg.start + seg.end) / 2 * 1000) / 1000, kind: 'black' });
+          for (const seg of a.white) marks.push({ t: Math.round((seg.start + seg.end) / 2 * 1000) / 1000, kind: 'white' });
+          for (const t of a.scenes) marks.push({ t, kind: 'scene' });
+          for (const m of a.sounds ?? []) marks.push({ t: m.t, kind: m.kind });
+          const keep = c.marks.filter((m) => m.t < from || m.t > to);
+          c.marks = keep.concat(marks).sort((x, y) => x.t - y.t);
+          c.spans.push([from, to]);
+          return true;
+        })().finally(() => cutBusy.delete(k));
+        cutBusy.set(k, p);
+      }
+      const ok = await p.catch(() => false);
+      if (!ok) return { fromSec: from, toSec: to, cuts: [], available: false, cached: false, elapsedMs: now() - t0 };
+    }
+    return { fromSec: from, toSec: to, cuts: c.marks.filter((m) => m.t >= from && m.t <= to), available: true, cached: covered, elapsedMs: now() - t0 };
   }
 
   // ====================================================================================================
@@ -915,12 +963,13 @@ export function createVideoService({ store, config, media, settings, push = null
     return out;
   }
   async function writeCover(who, itemId, bytes) {
-    managed(who, itemId);
+    const f = managed(who, itemId);
     if (bytes.length > MAX_COVER_BYTES) throw err(413, 'too_large', '封面图片不能超过 20 MB');
     const type = imageType(bytes);
     if (!type) throw err(400, 'bad_request', '封面只能是 JPEG、PNG 或 WebP 图片');
     const { cred, src } = media.requireService();
     await media.call(() => src.setPrimaryImage(cred, itemId, bytes, type), { service: true });
+    keepCover(f.id, bytes);
     media.browseCache.clear();
   }
   async function trashItem(who, itemId) {
@@ -951,6 +1000,7 @@ export function createVideoService({ store, config, media, settings, push = null
   function purgeTrash(id) {
     const f = trashed(id);
     rm(dirname(f.trashPath));
+    rm(join(keptCoverDir, f.id));
     vs.files.remove(f.id);
   }
   async function restoreTrash(id) {
@@ -965,8 +1015,22 @@ export function createVideoService({ store, config, media, settings, push = null
     rm(dirname(f.trashPath));
     const path = posix.join(posix.dirname(f.path), finalName);
     vs.files.update(f.id, { status: 'active', path, itemId: null, trashPath: null, deletedAt: null });
-    // Emby 重新扫进来后条目号是新的：后台等它出现再记上。
-    track(awaitItem(f.libraryId, path).then((it) => { if (it) { vs.files.update(f.id, { itemId: it.id }); media.clearCaches(); } }).catch(() => {}));
+    // 首扫先返回只有路径的占位条目，探测时长与默认标题、封面随后一起落库。
+    // 在占位条目上写入即使返回 204 也会被覆盖，因此等到有视频时长再写。
+    track(awaitItem(f.libraryId, path, (it) => it.durationSec > 0).then(async (it) => {
+      if (!it) { log('[video] 恢复后未等到 Emby 识别视频时长'); return; }
+      vs.files.update(f.id, { itemId: it.id });
+      media.clearCaches();
+      try {
+        const { cred, src } = media.requireService();
+        await src.updateMeta(cred, it.id, { title: f.title });
+        const coverFile = join(keptCoverDir, f.id);
+        if (existsSync(coverFile)) { const cover = readFileSync(coverFile); await src.setPrimaryImage(cred, it.id, cover, imageType(cover) ?? 'image/jpeg'); }
+        const back = await src.readMeta(cred, it.id);
+        if (back.title !== f.title) throw err(502, 'readback_mismatch', '读回的标题和写入的不一致');
+      } catch (e) { log(`[video] 恢复后写回标题或封面失败：${e?.code ?? e?.kind ?? 'error'}`); }
+      media.clearCaches();
+    }).catch(() => {}));
   }
 
   // ---- 启动：把上次没做完的接着做 ----
@@ -988,7 +1052,7 @@ export function createVideoService({ store, config, media, settings, push = null
     ready, start, idle, localPath, sourceFile, locationState, libLocations, debugList,
     uploadConfig, setUploadConfig, publicFlags, userConfig, actionsFor, itemFor, allowedLibraryIds, clipsTarget,
     createUpload, putChunk, completeUpload, listUploads, getUpload, cancelUpload, patchUpload, uploadFrame, putUploadCover, draftFile, publishUpload,
-    createClip, getJob, listJobs, cancelJob, retryJob, snap,
+    createClip, getJob, listJobs, cancelJob, retryJob, snap, cuts,
     createCapture, getCapture, captureImage, holdCapture, sendCapture, discardCapture,
     listMine, readMeta, writeMeta, writeCover, trashItem, listTrash, purgeTrash, restoreTrash,
   };

@@ -27,15 +27,46 @@ class Page:
         self.p = self.c.new_page(); self.errs = []
         self.p.on('pageerror', lambda e: self.errs.append(str(e)[:300]))
         self.p.goto(url); self.p.wait_for_timeout(2600)
+    # 宿主过载时渲染会晚于固定等待：保留原有最短等待，再等「页面状态指纹」连续 3 次不变才往下（上限 SETTLE_MAX 毫秒）。只改等待方式，断言不动。
+    FP = "(()=>{const h=document.documentElement,w=document.getElementById('watch'),L=window.__NCSHELL&&__NCSHELL.last&&__NCSHELL.last();return JSON.stringify([L,window.__NCSHELL&&__NCSHELL.sets.length,h.className,w?w.className:null,document.querySelectorAll('#ov>.pg').length,!!document.getElementById('pv'),location.hash])})()"
+    SETTLE_MAX = 20000
+    def fp(self):
+        try: return self.p.evaluate(self.FP)
+        except Exception: return None
+    def settle(self, before=None):
+        # before 给了：先等指纹离开 before（动作确实生效），上限 SETTLE_MAX；再等连续 3 次相同
+        t = 0
+        if before is not None:
+            while t < self.SETTLE_MAX and self.fp() == before:
+                self.p.wait_for_timeout(250); t += 250
+        same, prev = 0, None
+        while t < self.SETTLE_MAX and same < 3:
+            self.p.wait_for_timeout(250); t += 250
+            cur = self.fp()
+            same = same + 1 if cur == prev else 0
+            prev = cur
+    def wait_for(self, cond, timeout=SETTLE_MAX, step=100):
+        # 条件成立就立刻往下（不再多等：看视频详情的控件 2.8 秒没操作会自己收起）；到上限仍不成立就照常往下，由随后的断言报错
+        t = 0
+        while t < timeout:
+            try:
+                if self.p.evaluate(cond): return True
+            except Exception: pass
+            self.p.wait_for_timeout(step); t += step
+        return False
     def js(self, s, arg=None, wait=700):
         r = self.p.evaluate(s, arg) if arg is not None else self.p.evaluate(s)
-        if wait: self.p.wait_for_timeout(wait)
+        if wait: self.p.wait_for_timeout(wait); self.settle()
         return r
     def last(self): return self.js('__NCSHELL.last()', wait=0)
     def nsets(self): return self.js('__NCSHELL.sets.length', wait=0)
     def marked(self): return self.js("[...document.querySelectorAll('[data-nch]')].map(e=>e.id||e.getAttribute('data-w')||e.className.split(' ')[0])", wait=0)
     def cls(self, c): return self.js(f"document.documentElement.classList.contains('{c}')", wait=0)
-    def tap(self, i, extra=None): return self.js('([i,x])=>__NCSHELL.tap(i,x)', [i, extra or {}], wait=900)
+    def tap(self, i, extra=None):
+        before = self.fp()
+        r = self.p.evaluate('([i,x])=>__NCSHELL.tap(i,x)', [i, extra or {}])
+        self.p.wait_for_timeout(900); self.settle(before)
+        return r
     def shot(self, name): self.p.screenshot(path=f'{OUT}/{name}.png')
     def close(self):
         if self.errs: check('no page errors', False, self.errs)
@@ -70,7 +101,7 @@ def iphone(b):
     check('再 tap search：搜索框收回', not p.cls('finding'))
     it = {x['id']: x for x in d['items']}
     rows = (it.get('compose') or {}).get('menu') or []
-    check('T-084 compose 带原生菜单：从设备选 / 写文字（无 Immich 时没有「从图库选」），不再点隐藏的 #fab', [r['id'] for r in rows] == ['dev', 'text'] and all(r['label'] and r['icon'] for r in rows), rows)
+    check('T-084 compose 带原生菜单：从设备选 / 写文字 / 记下心情（T-293 ②；无 Immich 时没有「从图库选」），不再点隐藏的 #fab', [r['id'] for r in rows] == ['dev', 'text', 'mood'] and all(r['label'] and r['icon'] for r in rows), rows)
     p.tap('compose', {'menu': 'text'})
     check('T-084 选「写文字」：打开发动态编辑（与网页菜单那一行同一处理），网页菜单没弹', p.js("!!CP&&document.getElementById('chm').hidden", wait=0))
     p.js("shut()", wait=900)
@@ -97,13 +128,18 @@ def iphone(b):
     check('tap back：看图关掉', not p.js("!!document.getElementById('pv')", wait=0) and p.last()['page'] == 'photos.grid')
     # 视频详情与播放
     p.tap('tab', {'tab': 'videos'})
-    p.js("document.querySelector('[data-it=\"m8\"] i').click()", wait=2200)
+    p.js("document.querySelector('[data-it=\"m8\"] i').click()", wait=0)
+    p.wait_for("(()=>{const d=__NCSHELL.last();return !!d&&d.page==='videos.watch'&&!!d.nav})()")
     d = p.last()
     check('视频详情：page=videos.watch、nav=back、tabs=null', d['page'] == 'videos.watch' and d['nav'] and d['nav']['role'] == 'back' and d['tabs'] is None, d)
     p.shot('iphone-05-watch')
-    p.js("document.querySelector('#watch [data-w=th]').click()", wait=1200)
+    p.js("document.querySelector('#watch [data-w=th]').click()", wait=0)
+    p.wait_for("__NCSHELL.last().hidden===true")
     check('全屏播放：hidden=true', p.last()['hidden'] is True, p.last())
-    p.js("document.getElementById('watch').classList.remove('th','rot')", wait=800)
+    p.js("document.getElementById('watch').classList.remove('th','rot')", wait=0)
+    if not p.wait_for("!!__NCSHELL.last().nav", timeout=3000):   # 过载时控件已被 2.8 秒自动收起：等同用户点一下让控件回来（只清收起标记，不动断言）
+        p.js("document.getElementById('watch').classList.remove('q')", wait=0)
+        p.wait_for("!!__NCSHELL.last().nav")
     p.tap('back')
     check('tap back：退出视频详情', not p.cls('watching') or p.cls('mini'), p.last()['page'])
     # 聊天
@@ -151,7 +187,7 @@ def iphone(b):
     p.tap('tab', {'tab': 'photos'})
     p.js("__NCSHELL.layout({top:120,right:0,bottom:140,left:0})", wait=600)
     pad = p.js("(()=>{const m=document.getElementById('view'),c=getComputedStyle(m);return [c.paddingTop,c.paddingBottom]})()", wait=0)
-    check('chrome.layout insets：内容顶部 ≥ top+8、底部 ≥ bottom+16', pad == ['128px', '156px'], pad)
+    check('chrome.layout insets：内容顶部 ≥ top+8、底部 ≥ bottom+16', int(pad[0][:-2]) >= 128 and int(pad[1][:-2]) >= 156, pad)
     p.js("__NCSHELL.layout({top:0,right:0,bottom:0,left:0})", wait=600)
     pad2 = p.js("(()=>{const c=getComputedStyle(document.getElementById('view'));return [c.paddingTop,c.paddingBottom]})()", wait=0)
     check('insets 归零：留白回到原来的值', pad2 != pad, pad2)

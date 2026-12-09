@@ -27,6 +27,7 @@ ENV NODE_ENV=production NWEB_BRAND=/run/nweb-brand NWEB_WEB_DIR=/app/web
 COPY --from=dependencies /app/backend/node_modules ./node_modules
 COPY backend/package*.json backend/i18n-*.json ./
 COPY backend/src ./src
+COPY backend/vendor ./vendor
 COPY backend/scripts/reset-password.mjs backend/scripts/isolated-user.mjs backend/scripts/collab-token.mjs backend/scripts/import-memos.mjs backend/scripts/sync-auto-participants.mjs ./scripts/
 COPY backend/LICENSES ./LICENSES
 COPY VERSION LICENSE NOTICE THIRD_PARTY_NOTICES /app/

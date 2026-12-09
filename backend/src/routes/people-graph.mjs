@@ -66,6 +66,15 @@ export function peopleGraphRoutes({db,sessions,media,familySharing}) {
   };
   r.use('*', requireLogin({sessions}), requireSession(), async (c,next) => { graph.requireMember(actor(c)); await next(); });
   r.get('/',c => c.json(graph.graph(actor(c),lib(photoViewer(c)))));
+  r.get('/family-tree',c => c.json(graph.familyTree(actor(c))));
+  const profileUser = c => {
+    const raw = c.req.param('userId');
+    if (raw === 'me') return actor(c);
+    if (!/^[1-9]\d*$/.test(raw)) bad('ID 不合法');
+    return Number(raw);
+  };
+  r.get('/profile/:userId',c => c.json({profile:graph.profile(actor(c),profileUser(c))}));
+  r.patch('/profile/:userId',async c => { const result = graph.saveProfile(actor(c),profileUser(c),await body(c,['name','animal','avatar','birthDate'])); invalidateSharing(); return c.json(result); });
   r.get('/unplaced',mediaRoute(async c => {
     const v = photoViewer(c), cursor = c.req.query('cursor');
     if (!v) {
@@ -78,7 +87,7 @@ export function peopleGraphRoutes({db,sessions,media,familySharing}) {
   r.post('/persons',mediaRoute(async c => {
     const input = await body(c,['name','birthDate','scope','userId','immichPersonId','edge']);
     if (input.edge !== undefined) {
-      const edge = fields(input.edge,['kind','personId','newNodeSide','date','dateKind','ended']);
+      const edge = fields(input.edge,['kind','personId','newNodeSide','date','dateKind','ended','role']);
       positiveId(edge.personId);
       if (!['from','to'].includes(edge.newNodeSide)) bad('新节点在线里的方向不合法');
     }
@@ -97,8 +106,8 @@ export function peopleGraphRoutes({db,sessions,media,familySharing}) {
     const result = graph.saveFace(actor(c),nodeId,checkedLibrary(c,v),source.id); invalidateSharing(); return c.json(result,201);
   }));
   r.delete('/persons/:id/faces/:faceId',c => { const result = graph.saveFace(actor(c),id(c),lib(photoViewer(c)),faceId(c.req.param('faceId')),true); invalidateSharing(); return c.json(result); });
-  r.post('/edges',async c => { const result = graph.saveEdge(actor(c),await body(c,['kind','fromId','toId','date','dateKind','ended'])); invalidateSharing(); return c.json(result,201); });
-  r.patch('/edges/:id',async c => { const result = graph.saveEdge(actor(c),await body(c,['date','dateKind','ended']),id(c)); invalidateSharing(); return c.json(result); });
+  r.post('/edges',async c => { const result = graph.saveEdge(actor(c),await body(c,['kind','fromId','toId','date','dateKind','ended','role'])); invalidateSharing(); return c.json(result,201); });
+  r.patch('/edges/:id',async c => { const result = graph.saveEdge(actor(c),await body(c,['date','dateKind','ended','role']),id(c)); invalidateSharing(); return c.json(result); });
   r.delete('/edges/:id',c => { const result = graph.deleteEdge(actor(c),id(c)); invalidateSharing(); return c.json(result); });
   r.post('/undo/:id',c => { const result = graph.undo(actor(c),id(c),lib(photoViewer(c))); invalidateSharing(); return c.json(result); });
   return r;

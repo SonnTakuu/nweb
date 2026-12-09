@@ -52,6 +52,6 @@ describe('0.6.14：项目（PM / 连接器）和推荐（Sora 读写口）的令
     const v = MIGRATIONS.map((m) => m.version);
     assert.equal(new Set(v).size, v.length, '没有重号');
     assert.deepEqual(v, [...v].sort((a, b) => a - b));
-    assert.deepEqual(v.filter((x) => x >= 48), [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 82, 83, 90, 91, 97]);
+    assert.deepEqual(v.filter((x) => x >= 48), [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 82, 83, 90, 91, 97, 98, 99, 101, 102, 103, 104, 105]);
   });
 });

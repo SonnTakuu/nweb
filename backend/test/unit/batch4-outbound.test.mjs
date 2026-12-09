@@ -40,7 +40,7 @@ describe('地址写法', () => {
     assert.equal(p('https://intranet/'), 'single_label');
     assert.equal(p('https://intranet/', { allowPrivate: true }), 'ok');
     for (const [u, why] of [['https://127.0.0.1/', 'loopback'], ['https://[::1]/', 'loopback'], ['https://169.254.169.254/latest', 'metadata'], ['https://[fe80::1]/', 'metadata'],
-      ['https://10.0.0.2/', 'private'], ['https://192.168.1.2/', 'private'], ['https://100.64.0.1/', 'private'], ['https://[fd00::1]/', 'private'], ['https://0.0.0.0/', 'unspecified'],
+      ['https://10.0.0.1/', 'private'], ['https://192.168.1.2/', 'private'], ['https://100.64.0.1/', 'private'], ['https://[fd00::1]/', 'private'], ['https://0.0.0.0/', 'unspecified'],
       ['https://[::ffff:127.0.0.1]/', 'loopback'], ['https://[::ffff:10.0.0.1]/', 'private']]) {
       assert.equal(p(u), why, u);
     }

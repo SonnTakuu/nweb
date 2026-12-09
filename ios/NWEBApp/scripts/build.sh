@@ -6,11 +6,13 @@
 #   device  real-device build, signed with DEVELOPMENT_TEAM from Config/Local.xcconfig (see Local.xcconfig.example)
 #           (uses -allowProvisioningUpdates so Xcode may register a new App ID under that team;
 #            the owner normally does this from Xcode instead, see BRANDS-OWNER-STEPS.md)
-# Output: build/<brand>-<channel>-<sim|device>/Build/Products/... (override root with NWEB_DD_ROOT)
+# Output: NWEB_DD_ROOT/<brand>-<channel>-<sim|device>/Build/Products/...
 # Offline web bundle source: NWEB_WEB_SRC (default: scripts/copy-web.sh's own default)
 # Private overlay: export NWEB_PRIVATE_DIR=<private dir> to copy the real team, brand files and icons in first (scripts/private-overlay.sh)
 # Simulator destination: NWEB_SIM_UDID=<udid> builds for that one simulator (default: generic simulator)
 set -e
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname "$0")" && pwd -P)"
+SAFE_ROOT="$(python3 "$SCRIPT_DIR/check-build-root.py" "${1}-${2}-${3:-sim}")"
 sh "$(dirname "$0")/private-overlay.sh"   # copies private team/brand/icons when NWEB_PRIVATE_DIR is set
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 BRAND="$1"; CH="$2"; KIND="${3:-sim}"; CONF="${4:-Debug}"
@@ -24,7 +26,7 @@ UP=$(echo "$CH" | tr '[:lower:]' '[:upper:]')
 HOST=$(sed -n "s/^NWEB_HOST_${UP}[[:space:]]*=[[:space:]]*\([^[:space:]]*\).*/\1/p" "$BF" | tail -1)
 if [ -z "$HOST" ]; then echo "brand $BRAND has no $CH channel (NWEB_HOST_${UP} is empty)"; exit 2; fi
 
-DD="${NWEB_DD_ROOT:-$ROOT/build}/$BRAND-$CH-$KIND"
+DD="$SAFE_ROOT/$BRAND-$CH-$KIND"
 mkdir -p "$DD"
 GEN="$DD/brand-channel.xcconfig"
 # Highest-priority settings for this build: the brand file plus the channel.

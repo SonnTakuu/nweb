@@ -1,0 +1,3950 @@
+{
+  "id": "nweb",
+  "version": "0.6.106",
+  "note": "看板见 board（Developer）；本库 work、collab 老版关闭、不登记。",
+  "data": {
+    "nweb.admin.chat.assistant": {
+      "read": "GET /api/admin/chat/assistant",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.diagnostics": {
+      "read": "GET /api/admin/diagnostics",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.geo": {
+      "read": "GET /api/admin/geo",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.idps": {
+      "read": "GET /api/admin/idps",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.idps.bindings": {
+      "read": "GET /api/admin/idps/:id/bindings",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.idps.item": {
+      "read": "GET /api/admin/idps/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.idps.schema": {
+      "read": "GET /api/admin/idps/schema",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.instance.item": {
+      "read": "GET /api/admin/instance/:group",
+      "params": {
+        "group": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.instance.schema": {
+      "read": "GET /api/admin/instance/schema",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media": {
+      "read": "GET /api/admin/media",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.backup": {
+      "read": "GET /api/admin/media/backup",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.emby.libraries": {
+      "read": "GET /api/admin/media/emby/libraries",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.emby.libraries.image": {
+      "read": "GET /api/admin/media/emby/libraries/:id/image",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.share-links": {
+      "read": "GET /api/admin/media/share-links",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.trash": {
+      "read": "GET /api/admin/media/trash",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.reco.health": {
+      "read": "GET /api/admin/reco/health",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.users": {
+      "read": "GET /api/admin/users",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.agent.conversations.item": {
+      "read": "GET /api/agent/conversations/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.agent.conversations.messages": {
+      "read": "GET /api/agent/conversations/:id/messages",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.agent.files.item": {
+      "read": "GET /api/agent/files/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.agent.me": {
+      "read": "GET /api/agent/me",
+      "auto": true
+    },
+    "nweb.agent.reco.candidates": {
+      "read": "GET /api/agent/reco/:userId/candidates",
+      "params": {
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.agent.reco.members": {
+      "read": "GET /api/agent/reco/members",
+      "auto": true
+    },
+    "nweb.agent.reco.profile": {
+      "read": "GET /api/agent/reco/:userId/profile",
+      "params": {
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.agent.updates": {
+      "read": "GET /api/agent/updates",
+      "auto": true
+    },
+    "nweb.agent.users.conversations": {
+      "read": "GET /api/agent/users/:id/conversations",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.agent.users.item": {
+      "read": "GET /api/agent/users/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.attachments": {
+      "read": "GET /api/attachments",
+      "auto": true
+    },
+    "nweb.attachments.item": {
+      "read": "GET /api/attachments/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.auth.idps": {
+      "read": "GET /api/auth/idps",
+      "auto": true
+    },
+    "nweb.auth.me": {
+      "read": "GET /api/auth/me",
+      "auto": true
+    },
+    "nweb.auth.profile": {
+      "read": "GET /api/auth/profile",
+      "auto": true
+    },
+    "nweb.auth.sessions": {
+      "read": "GET /api/auth/sessions",
+      "auto": true
+    },
+    "nweb.auth.sso.bindings": {
+      "read": "GET /api/auth/sso/bindings",
+      "auto": true
+    },
+    "nweb.auth.sso.callback": {
+      "read": "GET /api/auth/sso/callback",
+      "auto": true
+    },
+    "nweb.auth.sso.start": {
+      "read": "GET /api/auth/sso/:id/start",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.candidates": {
+      "read": "GET /api/candidates",
+      "auto": true
+    },
+    "nweb.candidates.item": {
+      "read": "GET /api/candidates/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.assistant.voice.item": {
+      "read": "GET /api/chat/assistant/voice/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.contacts": {
+      "read": "GET /api/chat/contacts",
+      "auto": true
+    },
+    "nweb.chat.conversations": {
+      "read": "GET /api/chat/conversations",
+      "auto": true
+    },
+    "nweb.chat.conversations.activity": {
+      "read": "GET /api/chat/conversations/:cid/activity",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.item": {
+      "read": "GET /api/chat/conversations/:cid",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.live-location": {
+      "read": "GET /api/chat/conversations/:cid/live-location",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.messages": {
+      "read": "GET /api/chat/conversations/:cid/messages",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.dm.item": {
+      "read": "GET /api/chat/dm/:userId",
+      "params": {
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.events": {
+      "read": "GET /api/chat/events",
+      "auto": true
+    },
+    "nweb.chat.files.item": {
+      "read": "GET /api/chat/files/:fid",
+      "params": {
+        "fid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.me": {
+      "read": "GET /api/chat/me",
+      "auto": true
+    },
+    "nweb.chat.search": {
+      "read": "GET /api/chat/search",
+      "auto": true
+    },
+    "nweb.chat.unread": {
+      "read": "GET /api/chat/unread",
+      "auto": true
+    },
+    "nweb.chat.users.profile": {
+      "read": "GET /api/chat/users/:userId/profile",
+      "params": {
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.config": {
+      "read": "GET /api/config",
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.embed.search": {
+      "read": "GET /api/embed/search",
+      "auto": true
+    },
+    "nweb.emby.binding": {
+      "read": "GET /api/emby/binding",
+      "auto": true
+    },
+    "nweb.geo.config": {
+      "read": "GET /api/geo/config",
+      "auto": true
+    },
+    "nweb.geo.nearby": {
+      "read": "GET /api/geo/nearby",
+      "auto": true
+    },
+    "nweb.geo.reverse": {
+      "read": "GET /api/geo/reverse",
+      "auto": true
+    },
+    "nweb.geo.search": {
+      "read": "GET /api/geo/search",
+      "auto": true
+    },
+    "nweb.geo.tiles.item": {
+      "read": "GET /api/geo/tiles/:style/:z/:x/:y",
+      "params": {
+        "style": {
+          "type": "text",
+          "required": true
+        },
+        "z": {
+          "type": "text",
+          "required": true
+        },
+        "x": {
+          "type": "text",
+          "required": true
+        },
+        "y": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.health": {
+      "read": "GET /api/health",
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.immich.admin": {
+      "read": "GET /api/immich/admin",
+      "auto": true
+    },
+    "nweb.immich.binding": {
+      "read": "GET /api/immich/binding",
+      "auto": true
+    },
+    "nweb.immich.sessions": {
+      "read": "GET /api/immich/sessions",
+      "auto": true
+    },
+    "nweb.immich.sync": {
+      "read": "GET /api/immich/sync",
+      "auto": true
+    },
+    "nweb.inbox": {
+      "read": "GET /api/inbox",
+      "auto": true
+    },
+    "nweb.inbox.unread": {
+      "read": "GET /api/inbox/unread",
+      "auto": true
+    },
+    "nweb.journal": {
+      "read": "GET /api/journal",
+      "auto": true
+    },
+    "nweb.media.config": {
+      "read": "GET /api/media/config",
+      "auto": true
+    },
+    "nweb.people-graph": {
+      "read": "GET /api/people-graph",
+      "auto": true
+    },
+    "nweb.people-graph.unplaced": {
+      "read": "GET /api/people-graph/unplaced",
+      "auto": true
+    },
+    "nweb.photos": {
+      "read": "GET /api/photos",
+      "auto": true
+    },
+    "nweb.photos.activities": {
+      "read": "GET /api/photos/activities",
+      "auto": true
+    },
+    "nweb.photos.activities.statistics": {
+      "read": "GET /api/photos/activities/statistics",
+      "auto": true
+    },
+    "nweb.photos.albums": {
+      "read": "GET /api/photos/albums",
+      "auto": true
+    },
+    "nweb.photos.albums.item": {
+      "read": "GET /api/photos/albums/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.albums.map-markers": {
+      "read": "GET /api/photos/albums/:id/map-markers",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.archive": {
+      "read": "GET /api/photos/archive",
+      "auto": true
+    },
+    "nweb.photos.archive.item": {
+      "read": "GET /api/photos/archive/:key",
+      "params": {
+        "key": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.backup.config": {
+      "read": "GET /api/photos/backup/config",
+      "auto": true
+    },
+    "nweb.photos.backup.devices": {
+      "read": "GET /api/photos/backup/devices",
+      "auto": true
+    },
+    "nweb.photos.backup.reports": {
+      "read": "GET /api/photos/backup/reports",
+      "auto": true
+    },
+    "nweb.photos.backup.uploads.item": {
+      "read": "GET /api/photos/backup/uploads/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.cards": {
+      "read": "GET /api/photos/cards",
+      "auto": true
+    },
+    "nweb.photos.duplicates": {
+      "read": "GET /api/photos/duplicates",
+      "auto": true
+    },
+    "nweb.photos.faces": {
+      "read": "GET /api/photos/:id/faces",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.folders": {
+      "read": "GET /api/photos/folders",
+      "auto": true
+    },
+    "nweb.photos.hls": {
+      "read": "GET /api/photos/:id/hls/*",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.hls.item": {
+      "read": "GET /api/photos/:id/hls/:player/*",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "player": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.image": {
+      "read": "GET /api/photos/:id/image",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.item": {
+      "read": "GET /api/photos/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.live": {
+      "read": "GET /api/photos/:id/live",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.locked": {
+      "read": "GET /api/photos/locked",
+      "auto": true
+    },
+    "nweb.photos.locked.item": {
+      "read": "GET /api/photos/locked/:key",
+      "params": {
+        "key": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.locked.item.image": {
+      "read": "GET /api/photos/locked/item/:id/image",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.locked.item.item": {
+      "read": "GET /api/photos/locked/item/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.locked.item.stream": {
+      "read": "GET /api/photos/locked/item/:id/stream",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.locked.status": {
+      "read": "GET /api/photos/locked/status",
+      "auto": true
+    },
+    "nweb.photos.map.markers": {
+      "read": "GET /api/photos/map/markers",
+      "auto": true
+    },
+    "nweb.photos.memories": {
+      "read": "GET /api/photos/memories",
+      "auto": true
+    },
+    "nweb.photos.memories.item": {
+      "read": "GET /api/photos/memories/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.memories.items": {
+      "read": "GET /api/photos/memories/:id/items",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.ocr": {
+      "read": "GET /api/photos/:id/ocr",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.partners": {
+      "read": "GET /api/photos/partners",
+      "auto": true
+    },
+    "nweb.photos.pending": {
+      "read": "GET /api/photos/pending",
+      "auto": true
+    },
+    "nweb.photos.people": {
+      "read": "GET /api/photos/people",
+      "auto": true
+    },
+    "nweb.photos.people.item": {
+      "read": "GET /api/photos/people/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.people.thumb": {
+      "read": "GET /api/photos/people/:id/thumb",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.places": {
+      "read": "GET /api/photos/places",
+      "auto": true
+    },
+    "nweb.photos.playback.state": {
+      "read": "GET /api/photos/:id/playback/state",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.search.people": {
+      "read": "GET /api/photos/search/people",
+      "auto": true
+    },
+    "nweb.photos.search.places": {
+      "read": "GET /api/photos/search/places",
+      "auto": true
+    },
+    "nweb.photos.search.suggest": {
+      "read": "GET /api/photos/search/suggest",
+      "auto": true
+    },
+    "nweb.photos.shared-links": {
+      "read": "GET /api/photos/shared-links",
+      "auto": true
+    },
+    "nweb.photos.shotclean": {
+      "read": "GET /api/photos/shotclean",
+      "auto": true
+    },
+    "nweb.photos.similar": {
+      "read": "GET /api/photos/:id/similar",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.stack": {
+      "read": "GET /api/photos/:id/stack",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.stream": {
+      "read": "GET /api/photos/:id/stream",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.subtitles.item": {
+      "read": "GET /api/photos/:id/subtitles/:index",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "index": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.tags": {
+      "read": "GET /api/photos/tags",
+      "auto": true
+    },
+    "nweb.photos.timeline": {
+      "read": "GET /api/photos/timeline",
+      "auto": true
+    },
+    "nweb.photos.timeline.item": {
+      "read": "GET /api/photos/timeline/:key",
+      "params": {
+        "key": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.trash": {
+      "read": "GET /api/photos/trash",
+      "auto": true
+    },
+    "nweb.photos.trash.policy": {
+      "read": "GET /api/photos/trash/policy",
+      "auto": true
+    },
+    "nweb.photos.users": {
+      "read": "GET /api/photos/users",
+      "auto": true
+    },
+    "nweb.posts": {
+      "read": "GET /api/posts",
+      "auto": true
+    },
+    "nweb.posts.att.item": {
+      "read": "GET /api/posts/att/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.comments": {
+      "read": "GET /api/posts/:id/comments",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.embeds": {
+      "read": "GET /api/posts/:id/embeds",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.embeds.hls": {
+      "read": "GET /api/posts/:id/embeds/:itemId/hls/*",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "itemId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.embeds.image.item": {
+      "read": "GET /api/posts/:id/embeds/:itemId/image/:type",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "itemId": {
+          "type": "id",
+          "required": true
+        },
+        "type": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.embeds.stream": {
+      "read": "GET /api/posts/:id/embeds/:itemId/stream",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "itemId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.embeds.subtitles.item": {
+      "read": "GET /api/posts/:id/embeds/:itemId/subtitles/:index",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "itemId": {
+          "type": "id",
+          "required": true
+        },
+        "index": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.img": {
+      "read": "GET /api/posts/img",
+      "auto": true
+    },
+    "nweb.posts.item": {
+      "read": "GET /api/posts/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.media.item": {
+      "read": "GET /api/posts/:id/media/:refId",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "refId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.participants": {
+      "read": "GET /api/posts/:id/participants",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.reactions": {
+      "read": "GET /api/posts/:id/reactions",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.relations": {
+      "read": "GET /api/posts/:id/relations",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.revisions": {
+      "read": "GET /api/posts/:id/revisions",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.search": {
+      "read": "GET /api/posts/search",
+      "auto": true
+    },
+    "nweb.posts.shortcuts": {
+      "read": "GET /api/posts/shortcuts",
+      "auto": true
+    },
+    "nweb.posts.shortcuts.item": {
+      "read": "GET /api/posts/shortcuts/:sid",
+      "params": {
+        "sid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.stats": {
+      "read": "GET /api/posts/stats",
+      "auto": true
+    },
+    "nweb.posts.tags": {
+      "read": "GET /api/posts/tags",
+      "auto": true
+    },
+    "nweb.posts.tags.jobs": {
+      "read": "GET /api/posts/tags/jobs",
+      "auto": true
+    },
+    "nweb.posts.tags.jobs.item": {
+      "read": "GET /api/posts/tags/jobs/:jid",
+      "params": {
+        "jid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.public.att.item": {
+      "read": "GET /api/public/att/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.immich.share-links.gate": {
+      "read": "GET /api/public/immich/share-links/gate",
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.media.config": {
+      "read": "GET /api/public/media/config",
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.photos": {
+      "read": "GET /api/public/photos",
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.photos.folders": {
+      "read": "GET /api/public/photos/folders",
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.photos.hls": {
+      "read": "GET /api/public/photos/:id/hls/*",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.photos.image": {
+      "read": "GET /api/public/photos/:id/image",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.photos.item": {
+      "read": "GET /api/public/photos/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.photos.playback.state": {
+      "read": "GET /api/public/photos/:id/playback/state",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.photos.stream": {
+      "read": "GET /api/public/photos/:id/stream",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.photos.subtitles.item": {
+      "read": "GET /api/public/photos/:id/subtitles/:index",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "index": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.posts": {
+      "read": "GET /api/public/posts",
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.posts.comments": {
+      "read": "GET /api/public/posts/:id/comments",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.posts.embeds": {
+      "read": "GET /api/public/posts/:id/embeds",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.posts.embeds.hls": {
+      "read": "GET /api/public/posts/:id/embeds/:itemId/hls/*",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "itemId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.posts.embeds.image.item": {
+      "read": "GET /api/public/posts/:id/embeds/:itemId/image/:type",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "itemId": {
+          "type": "id",
+          "required": true
+        },
+        "type": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.posts.embeds.stream": {
+      "read": "GET /api/public/posts/:id/embeds/:itemId/stream",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "itemId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.posts.embeds.subtitles.item": {
+      "read": "GET /api/public/posts/:id/embeds/:itemId/subtitles/:index",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "itemId": {
+          "type": "id",
+          "required": true
+        },
+        "index": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.posts.item": {
+      "read": "GET /api/public/posts/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.posts.media.item": {
+      "read": "GET /api/public/posts/:id/media/:refId",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "refId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.posts.reactions": {
+      "read": "GET /api/public/posts/:id/reactions",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.posts.search": {
+      "read": "GET /api/public/posts/search",
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.posts.stats": {
+      "read": "GET /api/public/posts/stats",
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.tags": {
+      "read": "GET /api/public/tags",
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.users.item": {
+      "read": "GET /api/public/users/:username",
+      "params": {
+        "username": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.home": {
+      "read": "GET /api/public/videos/home",
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.item.collection": {
+      "read": "GET /api/public/videos/item/:id/collection",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.item.fonts.item": {
+      "read": "GET /api/public/videos/item/:id/fonts/:index",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "index": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.item.hls": {
+      "read": "GET /api/public/videos/item/:id/hls/*",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.item.image.item": {
+      "read": "GET /api/public/videos/item/:id/image/:type",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "type": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.item.item": {
+      "read": "GET /api/public/videos/item/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.item.next": {
+      "read": "GET /api/public/videos/item/:id/next",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.item.playback.state": {
+      "read": "GET /api/public/videos/item/:id/playback/state",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.item.stream": {
+      "read": "GET /api/public/videos/item/:id/stream",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.item.subtitles.item": {
+      "read": "GET /api/public/videos/item/:id/subtitles/:index",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "index": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.item.trickplay": {
+      "read": "GET /api/public/videos/item/:id/trickplay",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.item.trickplay.item": {
+      "read": "GET /api/public/videos/item/:id/trickplay/:index",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "index": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.library.item": {
+      "read": "GET /api/public/videos/library/:libraryId",
+      "params": {
+        "libraryId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.season.episodes": {
+      "read": "GET /api/public/videos/season/:seasonId/episodes",
+      "params": {
+        "seasonId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.series.item": {
+      "read": "GET /api/public/videos/series/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.series.seasons": {
+      "read": "GET /api/public/videos/series/:seriesId/seasons",
+      "params": {
+        "seriesId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.push.devices": {
+      "read": "GET /api/push/devices",
+      "auto": true
+    },
+    "nweb.sets": {
+      "read": "GET /api/sets",
+      "auto": true
+    },
+    "nweb.sets.item": {
+      "read": "GET /api/sets/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.settings": {
+      "read": "GET /api/settings",
+      "auto": true
+    },
+    "nweb.settings.family-sharing": {
+      "read": "GET /api/settings/family-sharing",
+      "auto": true
+    },
+    "nweb.settings.notifications": {
+      "read": "GET /api/settings/notifications",
+      "auto": true
+    },
+    "nweb.settings.schema": {
+      "read": "GET /api/settings/schema",
+      "auto": true
+    },
+    "nweb.tokens": {
+      "read": "GET /api/tokens",
+      "auto": true
+    },
+    "nweb.users.item": {
+      "read": "GET /api/users/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.captures.image": {
+      "read": "GET /api/videos/captures/:id/image",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.captures.item": {
+      "read": "GET /api/videos/captures/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.favorites": {
+      "read": "GET /api/videos/favorites",
+      "auto": true
+    },
+    "nweb.videos.home": {
+      "read": "GET /api/videos/home",
+      "auto": true
+    },
+    "nweb.videos.item.collection": {
+      "read": "GET /api/videos/item/:id/collection",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.fonts.item": {
+      "read": "GET /api/videos/item/:id/fonts/:index",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "index": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.group": {
+      "read": "GET /api/videos/item/:id/group",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.group.candidates": {
+      "read": "GET /api/videos/item/:id/group/candidates",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.hls": {
+      "read": "GET /api/videos/item/:id/hls/*",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.image.item": {
+      "read": "GET /api/videos/item/:id/image/:type",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "type": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.item": {
+      "read": "GET /api/videos/item/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.meta": {
+      "read": "GET /api/videos/item/:id/meta",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.next": {
+      "read": "GET /api/videos/item/:id/next",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.offline": {
+      "read": "GET /api/videos/item/:id/offline",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.offline.file": {
+      "read": "GET /api/videos/item/:id/offline/file",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.playback.state": {
+      "read": "GET /api/videos/item/:id/playback/state",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.stream": {
+      "read": "GET /api/videos/item/:id/stream",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.subtitles.item": {
+      "read": "GET /api/videos/item/:id/subtitles/:index",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "index": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.trickplay": {
+      "read": "GET /api/videos/item/:id/trickplay",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.trickplay.item": {
+      "read": "GET /api/videos/item/:id/trickplay/:index",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "index": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.jobs": {
+      "read": "GET /api/videos/jobs",
+      "auto": true
+    },
+    "nweb.videos.jobs.item": {
+      "read": "GET /api/videos/jobs/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.library.item": {
+      "read": "GET /api/videos/library/:libraryId",
+      "params": {
+        "libraryId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.mine": {
+      "read": "GET /api/videos/mine",
+      "auto": true
+    },
+    "nweb.videos.reco": {
+      "read": "GET /api/videos/reco",
+      "auto": true
+    },
+    "nweb.videos.reco.audit": {
+      "read": "GET /api/videos/reco/audit",
+      "auto": true
+    },
+    "nweb.videos.reco.debug": {
+      "read": "GET /api/videos/reco/debug",
+      "auto": true
+    },
+    "nweb.videos.reco.offline": {
+      "read": "GET /api/videos/reco/offline",
+      "auto": true
+    },
+    "nweb.videos.reco.prefs": {
+      "read": "GET /api/videos/reco/prefs",
+      "auto": true
+    },
+    "nweb.videos.reco.similar.item": {
+      "read": "GET /api/videos/reco/similar/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.season.episodes": {
+      "read": "GET /api/videos/season/:seasonId/episodes",
+      "params": {
+        "seasonId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.series.item": {
+      "read": "GET /api/videos/series/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.series.seasons": {
+      "read": "GET /api/videos/series/:seriesId/seasons",
+      "params": {
+        "seriesId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.uploads": {
+      "read": "GET /api/videos/uploads",
+      "auto": true
+    },
+    "nweb.videos.uploads.frame": {
+      "read": "GET /api/videos/uploads/:id/frame",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.uploads.item": {
+      "read": "GET /api/videos/uploads/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.uploads.stream": {
+      "read": "GET /api/videos/uploads/:id/stream",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.webhooks": {
+      "read": "GET /api/webhooks",
+      "auto": true
+    },
+    "nweb.webhooks.deliveries": {
+      "read": "GET /api/webhooks/:id/deliveries",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    }
+  },
+  "actions": {
+    "nweb.admin.chat.assistant.set": {
+      "call": "PUT /api/admin/chat/assistant",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.geo.set": {
+      "call": "PUT /api/admin/geo",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.idps.bindings.delete": {
+      "call": "DELETE /api/admin/idps/:id/bindings/:userId",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.idps.bindings.set": {
+      "call": "PUT /api/admin/idps/:id/bindings/:userId",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.idps.create": {
+      "call": "POST /api/admin/idps",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.idps.delete": {
+      "call": "DELETE /api/admin/idps/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.idps.discover": {
+      "call": "POST /api/admin/idps/discover",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.idps.test": {
+      "call": "POST /api/admin/idps/:id/test",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.idps.update": {
+      "call": "PATCH /api/admin/idps/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.instance.delete": {
+      "call": "DELETE /api/admin/instance/:group/:key",
+      "params": {
+        "group": {
+          "type": "text",
+          "required": true
+        },
+        "key": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.instance.push.generate-vapid": {
+      "call": "POST /api/admin/instance/push/generate-vapid",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.instance.set": {
+      "call": "PUT /api/admin/instance/:group",
+      "params": {
+        "group": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.emby.delete": {
+      "call": "DELETE /api/admin/media/emby",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.emby.set": {
+      "call": "PUT /api/admin/media/emby",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.immich.bindings.delete": {
+      "call": "DELETE /api/admin/media/immich/bindings/:userId",
+      "params": {
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.immich.delete": {
+      "call": "DELETE /api/admin/media/immich",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.immich.set": {
+      "call": "PUT /api/admin/media/immich",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.immich.test": {
+      "call": "POST /api/admin/media/immich/test",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.photos.set": {
+      "call": "PUT /api/admin/media/photos",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.share-links.set": {
+      "call": "PUT /api/admin/media/share-links",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.trash.delete": {
+      "call": "DELETE /api/admin/media/trash/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.trash.restore": {
+      "call": "POST /api/admin/media/trash/:id/restore",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.upload.set": {
+      "call": "PUT /api/admin/media/upload",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.media.videos.set": {
+      "call": "PUT /api/admin/media/videos",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.users.create": {
+      "call": "POST /api/admin/users",
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.users.password": {
+      "call": "POST /api/admin/users/:id/password",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.admin.users.update": {
+      "call": "PATCH /api/admin/users/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "admin",
+      "auto": true
+    },
+    "nweb.agent.activity": {
+      "call": "POST /api/agent/activity",
+      "auto": true
+    },
+    "nweb.agent.conversations.create": {
+      "call": "POST /api/agent/conversations",
+      "auto": true
+    },
+    "nweb.agent.conversations.update": {
+      "call": "PATCH /api/agent/conversations/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.agent.files.create": {
+      "call": "POST /api/agent/files",
+      "auto": true
+    },
+    "nweb.agent.messages": {
+      "call": "POST /api/agent/messages",
+      "auto": true
+    },
+    "nweb.agent.messages.delete": {
+      "call": "DELETE /api/agent/messages/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.agent.messages.update": {
+      "call": "PATCH /api/agent/messages/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.agent.notify": {
+      "call": "POST /api/agent/notify",
+      "auto": true
+    },
+    "nweb.agent.read": {
+      "call": "POST /api/agent/read",
+      "auto": true
+    },
+    "nweb.agent.reco.picks": {
+      "call": "POST /api/agent/reco/:userId/picks",
+      "params": {
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.agent.reco.picks.delete": {
+      "call": "DELETE /api/agent/reco/:userId/picks/:pickId",
+      "params": {
+        "userId": {
+          "type": "id",
+          "required": true
+        },
+        "pickId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.agent.reco.signals": {
+      "call": "POST /api/agent/reco/:userId/signals",
+      "params": {
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.agent.typing": {
+      "call": "POST /api/agent/typing",
+      "auto": true
+    },
+    "nweb.agent.updates.ack": {
+      "call": "POST /api/agent/updates/ack",
+      "auto": true
+    },
+    "nweb.attachments.create": {
+      "call": "POST /api/attachments",
+      "auto": true
+    },
+    "nweb.attachments.delete": {
+      "call": "DELETE /api/attachments/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.attachments.update": {
+      "call": "PATCH /api/attachments/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.auth.password": {
+      "call": "POST /api/auth/password",
+      "auto": true
+    },
+    "nweb.auth.profile.update": {
+      "call": "PATCH /api/auth/profile",
+      "auto": true
+    },
+    "nweb.auth.sessions.delete": {
+      "call": "DELETE /api/auth/sessions/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.auth.sessions.revoke-others": {
+      "call": "POST /api/auth/sessions/revoke-others",
+      "auto": true
+    },
+    "nweb.auth.signin": {
+      "call": "POST /api/auth/signin",
+      "auto": true
+    },
+    "nweb.auth.signout": {
+      "call": "POST /api/auth/signout",
+      "auto": true
+    },
+    "nweb.auth.sso.bind": {
+      "call": "POST /api/auth/sso/:id/bind",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.auth.sso.bindings.delete": {
+      "call": "DELETE /api/auth/sso/bindings/:idpId",
+      "params": {
+        "idpId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.candidates.mark": {
+      "call": "POST /api/candidates/:id/mark",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.candidates.rephrase": {
+      "call": "POST /api/candidates/:id/rephrase",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.assistant.reply": {
+      "call": "POST /api/chat/assistant/reply",
+      "auto": true
+    },
+    "nweb.chat.conversations.batch": {
+      "call": "POST /api/chat/conversations/batch",
+      "auto": true
+    },
+    "nweb.chat.conversations.create": {
+      "call": "POST /api/chat/conversations",
+      "auto": true
+    },
+    "nweb.chat.conversations.delete": {
+      "call": "DELETE /api/chat/conversations/:cid",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.files": {
+      "call": "POST /api/chat/conversations/:cid/files",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.leave": {
+      "call": "POST /api/chat/conversations/:cid/leave",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.live-location.create": {
+      "call": "POST /api/chat/conversations/:cid/live-location",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.live-location.me.delete": {
+      "call": "DELETE /api/chat/conversations/:cid/live-location/me",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.live-location.me.set": {
+      "call": "PUT /api/chat/conversations/:cid/live-location/me",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.members": {
+      "call": "POST /api/chat/conversations/:cid/members",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.members.delete": {
+      "call": "DELETE /api/chat/conversations/:cid/members/:userId",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        },
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.messages.buttons": {
+      "call": "POST /api/chat/conversations/:cid/messages/:mid/buttons",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        },
+        "mid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.messages.create": {
+      "call": "POST /api/chat/conversations/:cid/messages",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.messages.delete": {
+      "call": "DELETE /api/chat/conversations/:cid/messages/:mid",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        },
+        "mid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.messages.heard.set": {
+      "call": "PUT /api/chat/conversations/:cid/messages/:mid/heard",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        },
+        "mid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.messages.update": {
+      "call": "PATCH /api/chat/conversations/:cid/messages/:mid",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        },
+        "mid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.mute.set": {
+      "call": "PUT /api/chat/conversations/:cid/mute",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.read.set": {
+      "call": "PUT /api/chat/conversations/:cid/read",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.suggest": {
+      "call": "POST /api/chat/conversations/:cid/suggest",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.typing": {
+      "call": "POST /api/chat/conversations/:cid/typing",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.unread.set": {
+      "call": "PUT /api/chat/conversations/:cid/unread",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.conversations.update": {
+      "call": "PATCH /api/chat/conversations/:cid",
+      "params": {
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.dm.files": {
+      "call": "POST /api/chat/dm/:userId/files",
+      "params": {
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.dm.messages": {
+      "call": "POST /api/chat/dm/:userId/messages",
+      "params": {
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.messages.transcribe": {
+      "call": "POST /api/chat/messages/:mid/transcribe",
+      "params": {
+        "mid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.chat.notify": {
+      "call": "POST /api/chat/notify",
+      "auto": true
+    },
+    "nweb.chat.presence": {
+      "call": "POST /api/chat/presence",
+      "auto": true
+    },
+    "nweb.emby.binding.delete": {
+      "call": "DELETE /api/emby/binding",
+      "auto": true
+    },
+    "nweb.emby.binding.set": {
+      "call": "PUT /api/emby/binding",
+      "auto": true
+    },
+    "nweb.immich.admin.libraries.scan": {
+      "call": "POST /api/immich/admin/libraries/:id/scan",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.immich.admin.queues.set": {
+      "call": "PUT /api/immich/admin/queues/:name",
+      "params": {
+        "name": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.immich.binding.delete": {
+      "call": "DELETE /api/immich/binding",
+      "auto": true
+    },
+    "nweb.immich.binding.rotate": {
+      "call": "POST /api/immich/binding/rotate",
+      "auto": true
+    },
+    "nweb.immich.binding.set": {
+      "call": "PUT /api/immich/binding",
+      "auto": true
+    },
+    "nweb.immich.sessions.delete": {
+      "call": "DELETE /api/immich/sessions/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.inbox.delete": {
+      "call": "DELETE /api/inbox/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.inbox.read-all": {
+      "call": "POST /api/inbox/read-all",
+      "auto": true
+    },
+    "nweb.inbox.set": {
+      "call": "PUT /api/inbox/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.people-graph.edges": {
+      "call": "POST /api/people-graph/edges",
+      "auto": true
+    },
+    "nweb.people-graph.edges.delete": {
+      "call": "DELETE /api/people-graph/edges/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.people-graph.edges.update": {
+      "call": "PATCH /api/people-graph/edges/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.people-graph.persons": {
+      "call": "POST /api/people-graph/persons",
+      "auto": true
+    },
+    "nweb.people-graph.persons.delete": {
+      "call": "DELETE /api/people-graph/persons/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.people-graph.persons.faces": {
+      "call": "POST /api/people-graph/persons/:id/faces",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.people-graph.persons.faces.delete": {
+      "call": "DELETE /api/people-graph/persons/:id/faces/:faceId",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "faceId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.people-graph.persons.update": {
+      "call": "PATCH /api/people-graph/persons/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.people-graph.undo.post": {
+      "call": "POST /api/people-graph/undo/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.activities.create": {
+      "call": "POST /api/photos/activities",
+      "auto": true
+    },
+    "nweb.photos.activities.delete": {
+      "call": "DELETE /api/photos/activities/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.albums.create": {
+      "call": "POST /api/photos/albums",
+      "auto": true
+    },
+    "nweb.photos.albums.delete": {
+      "call": "DELETE /api/photos/albums/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.albums.download": {
+      "call": "POST /api/photos/albums/:id/download",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.albums.download.info": {
+      "call": "POST /api/photos/albums/:id/download/info",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.albums.items.delete": {
+      "call": "DELETE /api/photos/albums/:id/items",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.albums.items.set": {
+      "call": "PUT /api/photos/albums/:id/items",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.albums.update": {
+      "call": "PATCH /api/photos/albums/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.albums.user.delete": {
+      "call": "DELETE /api/photos/albums/:id/user/:userId",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.albums.user.set": {
+      "call": "PUT /api/photos/albums/:id/user/:userId",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.albums.users.set": {
+      "call": "PUT /api/photos/albums/:id/users",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.archive.set": {
+      "call": "PUT /api/photos/:id/archive",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.backup.assets_2": {
+      "call": "POST /api/photos/backup/assets",
+      "auto": true
+    },
+    "nweb.photos.backup.check": {
+      "call": "POST /api/photos/backup/check",
+      "auto": true
+    },
+    "nweb.photos.backup.devices.create": {
+      "call": "POST /api/photos/backup/devices",
+      "auto": true
+    },
+    "nweb.photos.backup.devices.delete": {
+      "call": "DELETE /api/photos/backup/devices/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.backup.report": {
+      "call": "POST /api/photos/backup/report",
+      "auto": true
+    },
+    "nweb.photos.backup.stack": {
+      "call": "POST /api/photos/backup/stack",
+      "auto": true
+    },
+    "nweb.photos.backup.uploads.delete": {
+      "call": "DELETE /api/photos/backup/uploads/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.backup.uploads.update": {
+      "call": "PATCH /api/photos/backup/uploads/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.batch.set": {
+      "call": "PUT /api/photos/batch",
+      "auto": true
+    },
+    "nweb.photos.batch.update": {
+      "call": "PATCH /api/photos/batch",
+      "auto": true
+    },
+    "nweb.photos.cards.process": {
+      "call": "POST /api/photos/cards/:id/process",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.cards.sync": {
+      "call": "POST /api/photos/cards/sync",
+      "auto": true
+    },
+    "nweb.photos.cull": {
+      "call": "POST /api/photos/cull",
+      "auto": true
+    },
+    "nweb.photos.delete": {
+      "call": "DELETE /api/photos",
+      "auto": true
+    },
+    "nweb.photos.download.archive": {
+      "call": "POST /api/photos/download/archive",
+      "auto": true
+    },
+    "nweb.photos.download.info": {
+      "call": "POST /api/photos/download/info",
+      "auto": true
+    },
+    "nweb.photos.duplicates.resolve": {
+      "call": "POST /api/photos/duplicates/resolve",
+      "auto": true
+    },
+    "nweb.photos.faces.create": {
+      "call": "POST /api/photos/:id/faces",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.faces.delete": {
+      "call": "DELETE /api/photos/:id/faces/:faceId",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "faceId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.faces.set": {
+      "call": "PUT /api/photos/:id/faces/:faceId",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "faceId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.fav.set": {
+      "call": "PUT /api/photos/:id/fav",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.hls.delete": {
+      "call": "DELETE /api/photos/:id/hls/:player",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "player": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.hls.delete_2": {
+      "call": "DELETE /api/photos/:id/hls",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.intel": {
+      "call": "POST /api/photos/intel",
+      "auto": true
+    },
+    "nweb.photos.locked.assets.set": {
+      "call": "PUT /api/photos/locked/assets",
+      "auto": true
+    },
+    "nweb.photos.locked.lock": {
+      "call": "POST /api/photos/locked/lock",
+      "auto": true
+    },
+    "nweb.photos.locked.pin": {
+      "call": "POST /api/photos/locked/pin",
+      "auto": true
+    },
+    "nweb.photos.locked.pin.delete": {
+      "call": "DELETE /api/photos/locked/pin",
+      "auto": true
+    },
+    "nweb.photos.locked.pin.set": {
+      "call": "PUT /api/photos/locked/pin",
+      "auto": true
+    },
+    "nweb.photos.locked.unlock": {
+      "call": "POST /api/photos/locked/unlock",
+      "auto": true
+    },
+    "nweb.photos.memories.delete": {
+      "call": "DELETE /api/photos/memories/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.memories.update": {
+      "call": "PATCH /api/photos/memories/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.metadata.update": {
+      "call": "PATCH /api/photos/:id/metadata",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.partners.create": {
+      "call": "POST /api/photos/partners",
+      "auto": true
+    },
+    "nweb.photos.partners.delete": {
+      "call": "DELETE /api/photos/partners/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.partners.set": {
+      "call": "PUT /api/photos/partners/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.people.merge": {
+      "call": "POST /api/photos/people/merge",
+      "auto": true
+    },
+    "nweb.photos.people.update": {
+      "call": "PATCH /api/photos/people/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.playback": {
+      "call": "POST /api/photos/:id/playback",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.preview": {
+      "call": "POST /api/photos/preview",
+      "auto": true
+    },
+    "nweb.photos.profile-image": {
+      "call": "POST /api/photos/:id/profile-image",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.progress": {
+      "call": "POST /api/photos/:id/progress",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.read.set": {
+      "call": "PUT /api/photos/:id/read",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.search": {
+      "call": "POST /api/photos/search",
+      "auto": true
+    },
+    "nweb.photos.shared-links.create": {
+      "call": "POST /api/photos/shared-links",
+      "auto": true
+    },
+    "nweb.photos.shared-links.delete": {
+      "call": "DELETE /api/photos/shared-links/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.shared-links.update": {
+      "call": "PATCH /api/photos/shared-links/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.shotclean.dismiss": {
+      "call": "POST /api/photos/shotclean/:id/dismiss",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.shotclean.trash": {
+      "call": "POST /api/photos/shotclean/:id/trash",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.stacks": {
+      "call": "POST /api/photos/stacks",
+      "auto": true
+    },
+    "nweb.photos.stacks.delete": {
+      "call": "DELETE /api/photos/stacks/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.stacks.update": {
+      "call": "PATCH /api/photos/stacks/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.tags.assets.delete": {
+      "call": "DELETE /api/photos/tags/:id/assets",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.tags.assets.set": {
+      "call": "PUT /api/photos/tags/:id/assets",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.tags.create": {
+      "call": "POST /api/photos/tags",
+      "auto": true
+    },
+    "nweb.photos.tags.delete": {
+      "call": "DELETE /api/photos/tags/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.tags.set": {
+      "call": "PUT /api/photos/tags/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.photos.trash.empty": {
+      "call": "POST /api/photos/trash/empty",
+      "auto": true
+    },
+    "nweb.photos.trash.restore": {
+      "call": "POST /api/photos/trash/restore",
+      "auto": true
+    },
+    "nweb.posts.archive.set": {
+      "call": "PUT /api/posts/:id/archive",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.comments.create": {
+      "call": "POST /api/posts/:id/comments",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.comments.delete": {
+      "call": "DELETE /api/posts/:id/comments/:cid",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.comments.update": {
+      "call": "PATCH /api/posts/:id/comments/:cid",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "cid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.create": {
+      "call": "POST /api/posts",
+      "auto": true
+    },
+    "nweb.posts.delete": {
+      "call": "DELETE /api/posts/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.fav.set": {
+      "call": "PUT /api/posts/:id/fav",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.media.create": {
+      "call": "POST /api/posts/:id/media",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.media.delete": {
+      "call": "DELETE /api/posts/:id/media/:n",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "n": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.participants.create": {
+      "call": "POST /api/posts/:id/participants",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.participants.delete": {
+      "call": "DELETE /api/posts/:id/participants/:userId",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.participants.set": {
+      "call": "PUT /api/posts/:id/participants",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.pin.set": {
+      "call": "PUT /api/posts/:id/pin",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.reactions.set": {
+      "call": "PUT /api/posts/:id/reactions",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.revisions.restore": {
+      "call": "POST /api/posts/:id/revisions/:rev/restore",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "rev": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.revisions.undo": {
+      "call": "POST /api/posts/:id/revisions/:rev/undo",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "rev": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.shortcuts.create": {
+      "call": "POST /api/posts/shortcuts",
+      "auto": true
+    },
+    "nweb.posts.shortcuts.delete": {
+      "call": "DELETE /api/posts/shortcuts/:sid",
+      "params": {
+        "sid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.shortcuts.order.set": {
+      "call": "PUT /api/posts/shortcuts/order",
+      "auto": true
+    },
+    "nweb.posts.shortcuts.update": {
+      "call": "PATCH /api/posts/shortcuts/:sid",
+      "params": {
+        "sid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.tags.delete": {
+      "call": "POST /api/posts/tags/delete",
+      "auto": true
+    },
+    "nweb.posts.tags.jobs.resume": {
+      "call": "POST /api/posts/tags/jobs/:jid/resume",
+      "params": {
+        "jid": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.posts.tags.preview": {
+      "call": "POST /api/posts/tags/preview",
+      "auto": true
+    },
+    "nweb.posts.tags.rename": {
+      "call": "POST /api/posts/tags/rename",
+      "auto": true
+    },
+    "nweb.posts.update": {
+      "call": "PATCH /api/posts/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.public.photos.hls.delete": {
+      "call": "DELETE /api/public/photos/:id/hls",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.photos.playback": {
+      "call": "POST /api/public/photos/:id/playback",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.photos.progress": {
+      "call": "POST /api/public/photos/:id/progress",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.item.hls.delete": {
+      "call": "DELETE /api/public/videos/item/:id/hls",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.public.videos.item.playback": {
+      "call": "POST /api/public/videos/item/:id/playback",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.push.apns.subscribe": {
+      "call": "POST /api/push/apns/subscribe",
+      "auto": true
+    },
+    "nweb.push.apns.unsubscribe": {
+      "call": "POST /api/push/apns/unsubscribe",
+      "auto": true
+    },
+    "nweb.push.devices.delete": {
+      "call": "DELETE /api/push/devices/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.push.subscribe": {
+      "call": "POST /api/push/subscribe",
+      "auto": true
+    },
+    "nweb.push.test": {
+      "call": "POST /api/push/test",
+      "auto": true
+    },
+    "nweb.push.unsubscribe": {
+      "call": "POST /api/push/unsubscribe",
+      "auto": true
+    },
+    "nweb.sets.create": {
+      "call": "POST /api/sets",
+      "auto": true
+    },
+    "nweb.sets.delete": {
+      "call": "DELETE /api/sets/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.sets.set": {
+      "call": "PUT /api/sets/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.settings.family-sharing.set": {
+      "call": "PUT /api/settings/family-sharing/:userId",
+      "params": {
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.settings.notifications.update": {
+      "call": "PATCH /api/settings/notifications",
+      "auto": true
+    },
+    "nweb.settings.set": {
+      "call": "PUT /api/settings",
+      "auto": true
+    },
+    "nweb.setup.run": {
+      "call": "POST /api/setup",
+      "perm": "public",
+      "auto": true
+    },
+    "nweb.tokens.create": {
+      "call": "POST /api/tokens",
+      "auto": true
+    },
+    "nweb.tokens.delete": {
+      "call": "DELETE /api/tokens/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.captures.delete": {
+      "call": "DELETE /api/videos/captures/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.captures.hold": {
+      "call": "POST /api/videos/captures/:id/hold",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.captures.send": {
+      "call": "POST /api/videos/captures/:id/send",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.captures": {
+      "call": "POST /api/videos/item/:id/captures",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.clips": {
+      "call": "POST /api/videos/item/:id/clips",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.cover.set": {
+      "call": "PUT /api/videos/item/:id/cover",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.delete": {
+      "call": "DELETE /api/videos/item/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.fav.set": {
+      "call": "PUT /api/videos/item/:id/fav",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.group.create": {
+      "call": "POST /api/videos/item/:id/group",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.group.members.delete": {
+      "call": "DELETE /api/videos/item/:id/group/members/:userId",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "userId": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.hls.delete": {
+      "call": "DELETE /api/videos/item/:id/hls",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.meta.update": {
+      "call": "PATCH /api/videos/item/:id/meta",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.playback": {
+      "call": "POST /api/videos/item/:id/playback",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.played.set": {
+      "call": "PUT /api/videos/item/:id/played",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.progress": {
+      "call": "POST /api/videos/item/:id/progress",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.item.snap": {
+      "call": "POST /api/videos/item/:id/snap",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.jobs.delete": {
+      "call": "DELETE /api/videos/jobs/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.jobs.retry": {
+      "call": "POST /api/videos/jobs/:id/retry",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.reco.feedback": {
+      "call": "POST /api/videos/reco/feedback",
+      "auto": true
+    },
+    "nweb.videos.reco.history.delete": {
+      "call": "DELETE /api/videos/reco/history",
+      "auto": true
+    },
+    "nweb.videos.reco.prefs.set": {
+      "call": "PUT /api/videos/reco/prefs",
+      "auto": true
+    },
+    "nweb.videos.uploads.chunks.set": {
+      "call": "PUT /api/videos/uploads/:id/chunks/:index",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "index": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.uploads.complete": {
+      "call": "POST /api/videos/uploads/:id/complete",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.uploads.cover.set": {
+      "call": "PUT /api/videos/uploads/:id/cover",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.uploads.create": {
+      "call": "POST /api/videos/uploads",
+      "auto": true
+    },
+    "nweb.videos.uploads.delete": {
+      "call": "DELETE /api/videos/uploads/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.uploads.publish": {
+      "call": "POST /api/videos/uploads/:id/publish",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.videos.uploads.update": {
+      "call": "PATCH /api/videos/uploads/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.webhooks.create": {
+      "call": "POST /api/webhooks",
+      "auto": true
+    },
+    "nweb.webhooks.delete": {
+      "call": "DELETE /api/webhooks/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.webhooks.deliveries.resend": {
+      "call": "POST /api/webhooks/:id/deliveries/:did/resend",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "did": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.webhooks.test": {
+      "call": "POST /api/webhooks/:id/test",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    },
+    "nweb.webhooks.update": {
+      "call": "PATCH /api/webhooks/:id",
+      "params": {
+        "id": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "auto": true
+    }
+  }
+}

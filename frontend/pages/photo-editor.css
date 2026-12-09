@@ -1,0 +1,132 @@
+/* NWEB 照片编辑器样式（T-411 抽出，构建时内联）。 */
+/*@@seg:pe*/
+/* ================= b92（PE1，11-18）：照片 / 视频编辑原型。黑底，仿 iPhone / iPad「照片」的编辑页：窄窗工具在下、宽窗左模式右效果 ================= */
+#pe{color-scheme:dark;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr);
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;animation:fdin .18s;--pey:#ffd60a;overflow:hidden}
+#pe .glass{background:rgba(64,64,70,.72) !important;color:#fff}
+#pe button{color:inherit;font:inherit}
+#pe button:disabled{opacity:.35}
+#pe :focus-visible{outline:2px solid var(--pey);outline-offset:2px}
+.pe-top{grid-row:1;grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding:calc(var(--dq-inset-top) - var(--ctl,44px) - 8px) calc(var(--dq-inset-trailing) - 2px) 6px calc(var(--dq-inset-leading) - 2px)}
+.pe-bar{min-height:var(--ctl)}   /* E1 顶栏是底座 Toolbar（取消｜撤销·重做·对比｜完成）；同底胶囊组 .pbar.inrow 来自素材库 */
+.pe-sub{display:flex;align-items:center;gap:8px;min-height:36px}.pe-sub .txt{height:36px;padding:0 14px;font-size:15px}.pe-rev{margin-left:auto}
+.pe-done{background:var(--pey);color:#000 !important;font-weight:600}
+.pe-done[aria-busy="true"]{opacity:.7}
+.pe-hdr{display:inline-grid;place-items:center;height:22px;padding:0 9px;border:1.5px solid currentColor;border-radius:999px;font:700 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.04em;color:#fff}
+#pe .pe-cmpb[aria-pressed="true"]{background:#fff !important;color:#000}
+#pe .pe-cmpb[aria-pressed="true"] .ic{fill:none}
+.pe-stage{grid-row:2;grid-column:1/-1;position:relative;min-height:0;overflow:hidden;touch-action:none}   /* 舞台是底座 ZStack（data-measure 报尺寸）；画面框铺满留边，画布 object-fit:contain，不再按算出的像素写宽高 */
+.pe-view{position:relative;width:100%;height:100%;box-sizing:border-box;padding:8px 8px 24px}
+#pe[data-mode="crop"] .pe-view{padding:0}   /* 裁剪时框的位置由裁剪代码写（④） */
+.pe-view canvas{display:block;width:100%;height:100%;object-fit:contain}
+.pe-cmpl{height:30px;padding:0 14px;font-size:14px}   /* 「原图」标签：Overlay 槽 tc */
+.pe-demo{margin:0;border-radius:999px;text-align:center;font-size:11px;line-height:1.3;color:rgba(255,255,255,.5)}   /* 说明条：Overlay 槽 bc */
+.pe-demo[data-warning]{font-size:13px;color:#fff;background:rgba(0,0,0,.76);border-radius:999px;padding:5px 14px;pointer-events:none}
+.pe-demo[data-warning] .pe-reconnect{pointer-events:auto;margin-inline-start:6px}
+.pe-panel{grid-row:3;grid-column:1/-1;padding:4px var(--dq-inset-trailing) 2px var(--dq-inset-leading);min-height:0}
+.pe-modes{grid-row:4;grid-column:1/-1;display:flex;justify-content:center;padding:4px calc(var(--dq-inset-trailing) - 4px) calc(var(--dq-inset-bottom) - 8px) calc(var(--dq-inset-leading) - 4px)}
+.pe-mg{display:flex;gap:4px;padding:4px}   /* 模式条：同底胶囊组（玻璃一块底，里面各模式钮） */
+.pe-mode{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:68px;height:52px;border-radius:999px;color:rgba(255,255,255,.62) !important;font-size:12px !important}
+.pe-mode .ic{width:22px;height:22px}
+.pe-mode[aria-selected="true"]{color:var(--pey) !important;background:rgba(255,255,255,.16)}
+.pe-hint{margin:2px 0 6px;text-align:center;font-size:12px;color:rgba(255,255,255,.62)}
+.pe-name{display:flex;justify-content:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.02em;height:18px;color:rgba(255,255,255,.85)}
+.pe-name span{color:var(--pey);font-variant-numeric:tabular-nums}
+.pe-tools{display:flex;gap:12px;padding-block:8px;scroll-snap-type:x proximity}
+.pe-tools[data-c=ScrollView]{padding-inline:max(var(--dq-inset-leading),calc(50% - 26px));scrollbar-width:thin}   /* 横向 ScrollView 伸到屏幕边；首尾留到居中；放不下时滚动条（细）露出，不藏 */
+.pe-tool{flex:none;position:relative;scroll-snap-align:center;border-radius:50%}
+.pe-dial{position:relative;display:block;width:52px;height:52px;border-radius:50%}
+.pe-ring{position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.22)}
+.pe-dial>.pe-ic{position:absolute;inset:2.5px;border-radius:50%;background:#1c1c1e;display:grid;place-items:center}
+.pe-dial>.pe-ic .ic{width:22px;height:22px}
+.pe-tool.on{background:rgba(255,255,255,.16)}
+#pe .pe-tool.on{font-weight:600}
+.pe-tool.on .pe-ic{color:var(--pey);background:#2c2c2e}
+.pe-tool.off .pe-dial{opacity:.45}
+.pe-tl,.pe-tv{display:none}
+.pe-ru{position:relative;height:46px;overflow:hidden;touch-action:none;cursor:ew-resize;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.pe-ru[aria-disabled="true"]{opacity:.3;cursor:default}
+.pe-rut{position:absolute;left:0;right:0;top:14px;height:22px;background-repeat:no-repeat}
+.pe-ru0{position:absolute;top:-10px;width:5px;height:5px;margin-left:-1.5px;border-radius:50%;background:#fff}
+.pe-ruc{position:absolute;left:50%;top:8px;width:2px;height:34px;margin-left:-1px;border-radius:1px;background:var(--pey);pointer-events:none}
+.pe-ars{display:flex;gap:8px;padding-block:6px}
+.pe-ars[data-c=ScrollView]{scrollbar-width:thin}
+.pe-chip{flex:none;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.1);font-size:14px !important}
+.pe-chip[aria-checked="true"]{background:var(--pey);color:#000 !important;font-weight:600}
+.pe-cra{display:flex;justify-content:center;align-items:center;gap:16px;padding:8px 0 4px}
+.pe-crop{position:absolute;inset:0 0 18px 0;touch-action:none;cursor:grab;outline:none}   /* 底下留一条给「仅可预览」说明，裁剪区不压在字上 */
+.pe-stage:has(.pe-demo[data-warning]) .pe-crop{bottom:38px}
+.pe-crop.drag{cursor:grabbing}
+.pe-crop:focus-visible .pe-box{outline:2px solid var(--pey)}
+.pe-sh{position:absolute;background:rgba(0,0,0,.58);pointer-events:none}
+.pe-box{position:absolute;outline:1px solid rgba(255,255,255,.92);box-sizing:border-box}
+.pe-grid{position:absolute;inset:0;pointer-events:none;opacity:.6;background:linear-gradient(90deg,transparent calc(33.333% - .5px),rgba(255,255,255,.7) 0 calc(33.333% + .5px),transparent 0 calc(66.666% - .5px),rgba(255,255,255,.7) 0 calc(66.666% + .5px),transparent 0),linear-gradient(transparent calc(33.333% - .5px),rgba(255,255,255,.7) 0 calc(33.333% + .5px),transparent 0 calc(66.666% - .5px),rgba(255,255,255,.7) 0 calc(66.666% + .5px),transparent 0)}
+.pe-crop.drag .pe-grid{opacity:1}
+.pe-k{position:absolute;width:44px;height:44px}
+.pe-k:before{content:"";position:absolute;width:22px;height:22px;border:0 solid #fff}
+.pe-knw{left:-22px;top:-22px;cursor:nwse-resize}.pe-knw:before{left:19px;top:19px;border-width:4px 0 0 4px}
+.pe-kne{right:-22px;top:-22px;cursor:nesw-resize}.pe-kne:before{right:19px;top:19px;border-width:4px 4px 0 0}
+.pe-ksw{left:-22px;bottom:-22px;cursor:nesw-resize}.pe-ksw:before{left:19px;bottom:19px;border-width:0 0 4px 4px}
+.pe-kse{right:-22px;bottom:-22px;cursor:nwse-resize}.pe-kse:before{right:19px;bottom:19px;border-width:0 4px 4px 0}
+.pe-kn,.pe-ks{left:22px;right:22px;width:auto;cursor:ns-resize}.pe-kn{top:-22px}.pe-ks{bottom:-22px}
+.pe-kw,.pe-ke{top:22px;bottom:22px;height:auto;cursor:ew-resize}.pe-kw{left:-22px}.pe-ke{right:-22px}
+.pe-kn:before,.pe-ks:before{left:50%;top:19px;width:24px;height:4px;margin-left:-12px;background:#fff;border-radius:2px}
+.pe-kw:before,.pe-ke:before{top:50%;left:19px;width:4px;height:24px;margin-top:-12px;background:#fff;border-radius:2px}
+.pe-trim{display:flex;align-items:center;gap:12px;padding:10px 0 2px}
+.pe-strip{flex:1;min-width:0;padding:0 18px}
+.pe-trk{position:relative;height:56px;touch-action:none}
+.pe-frames{position:absolute;inset:0;overflow:hidden;border-radius:6px;background:#1c1c1e}
+.pe-fr{display:flex;height:100%}
+.pe-fr canvas{flex:1;min-width:0;height:100%;object-fit:cover}
+.pe-sel{position:absolute;top:0;bottom:0;box-sizing:border-box;border-top:3px solid var(--pey);border-bottom:3px solid var(--pey);box-shadow:0 0 0 999px rgba(0,0,0,.6);pointer-events:none}
+button.pe-h{position:absolute;top:0;bottom:0;width:18px;background:var(--pey);cursor:ew-resize}
+button.pe-h:after{content:"";position:absolute;left:7px;top:50%;width:4px;height:18px;margin-top:-9px;border-radius:2px;background:rgba(0,0,0,.55)}
+.pe-hl{transform:translateX(-100%);border-radius:6px 0 0 6px}.pe-hr{border-radius:0 6px 6px 0}
+.pe-ph{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.6);cursor:ew-resize}
+.pe-ph:before{content:"";position:absolute;left:-12px;right:-12px;top:0;bottom:0}
+.pe-trk.drag .pe-ph{width:6px;margin-left:-3px}
+.pe-tt{margin:8px 0 2px;text-align:center;font-size:13px;color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums}
+.pe-lv{display:flex;justify-content:center;gap:12px;padding:10px 0 4px}
+.pe-lv .txt{display:flex;align-items:center;gap:6px}
+.pe-lv .ic{width:20px;height:20px}
+.pe-lvtg{border:1.5px solid rgba(255,255,255,.4)}
+.pe-lvtg[aria-pressed="true"]{border-color:var(--pey);color:var(--pey) !important}
+.pe-lvtg[aria-pressed="false"] .ic{opacity:.5}
+/* 宽窗（≥820 且横向；iPad 横屏、Mac、Duo 展开）：左边模式竖排，中间照片，右边效果（竖向刻度尺） */
+#pe[data-wide="1"]{grid-template-rows:auto minmax(0,1fr);grid-template-columns:auto minmax(0,1fr) 300px}
+#pe[data-wide="1"] .pe-top{flex-direction:row;align-items:center}
+#pe[data-wide="1"] .pe-bar,#pe[data-wide="1"] .pe-sub{display:contents}   /* 宽档顶栏并成一行：取消｜撤销·重做·对比｜HDR｜还原｜完成 */
+#pe[data-wide="1"] .pe-cancel{order:0}#pe[data-wide="1"] [data-placement="principal"]{order:1}
+#pe[data-wide="1"] .pe-hdr{order:5}#pe[data-wide="1"] .pe-rev{order:6;margin-left:0;height:var(--ctl);padding:0 18px;font-size:inherit}#pe[data-wide="1"] .pe-done{order:8}
+#pe[data-wide="1"] .pe-modes{grid-row:2;grid-column:1;align-items:center;padding:8px 6px calc(var(--dq-inset-bottom) - 8px) calc(var(--dq-inset-leading) - 6px)}
+#pe[data-wide="1"] .pe-mg{flex-direction:column}
+#pe[data-wide="1"] .pe-mode{height:68px}   /* 竖排时组是胶囊（半宽 38），里面的钮要同心＝半径 34＝半宽，所以钮取 68×68（52 高的会被夹成 26） */
+#pe[data-wide="1"] .pe-stage{grid-row:2;grid-column:2}
+#pe[data-wide="1"] .pe-panel{grid-row:2;grid-column:3;display:flex;flex-direction:column;padding:8px calc(var(--dq-inset-trailing) - 2px) calc(var(--dq-inset-bottom) - 4px) 6px;overflow:hidden}
+#pe[data-wide="1"][data-mode="adjust"] .pe-panel,#pe[data-wide="1"][data-mode="beauty"] .pe-panel{display:grid;grid-template-columns:minmax(0,1fr) 56px;grid-template-rows:auto auto minmax(0,1fr);column-gap:8px}
+#pe[data-wide="1"] .pe-hint{grid-column:1/-1;text-align:left}
+#pe[data-wide="1"] .pe-name{display:none}
+#pe[data-wide="1"] .pe-tools{grid-column:1;grid-row:3;flex-direction:column;overflow:auto;padding:4px 0;gap:4px;align-self:center;max-height:100%}
+#pe[data-wide="1"] .pe-tool{display:flex;align-items:center;gap:12px;width:100%;height:52px;padding:0 10px;border-radius:999px;text-align:left}
+#pe[data-wide="1"] .pe-tool.on{background:rgba(255,255,255,.1)}
+#pe[data-wide="1"] .pe-dial{width:40px;height:40px;flex:none}
+#pe[data-wide="1"] .pe-dial>.pe-ic .ic{width:19px;height:19px}
+#pe[data-wide="1"] .pe-tl{display:block;flex:1;font-size:15px}
+#pe[data-wide="1"] .pe-tv{display:block;font-size:14px;color:var(--pey);font-variant-numeric:tabular-nums}
+#pe[data-wide="1"] .pe-ru{grid-column:2;grid-row:1/-1;height:auto;cursor:ns-resize;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+#pe[data-wide="1"] .pe-rut{top:0;bottom:0;left:17px;right:auto;width:22px;height:auto}
+#pe[data-wide="1"] .pe-ru0{top:auto;left:-10px;margin:-1.5px 0 0}
+#pe[data-wide="1"] .pe-ruc{top:50%;left:11px;width:34px;height:2px;margin:-1px 0 0}
+#pe[data-wide="1"] .pe-ars{flex-wrap:wrap;overflow:visible}
+#pe[data-wide="1"] .pe-cra{justify-content:flex-start;flex-wrap:wrap}
+#pe[data-wide="1"] .pe-trim{flex-direction:column;align-items:stretch}
+#pe[data-wide="1"] .pe-lv{flex-direction:column;align-items:stretch}
+@media (prefers-reduced-motion:reduce){#pe,#pe *{animation:none !important;transition:none !important}}
+/* 看图页：编辑过的照片、编辑过的视频 / 实况播放时的画布、「已编辑」和 HDR 小牌 */
+#pvs .pe-edi{position:relative}
+#pvs .pe-edi>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pe-vc{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.pe-edc,.pe-hdc{font-size:14px;padding:0 14px}
+/*@@seg:rail*/
+/* w-edit: native Duo rail. The editor keeps its dark backing across the window; the controls take --dq-inset-* (trailing already leaves the rail); only the photo/video stage extends under it. */
+html.nat.rail #pe[data-wide="1"]{grid-template-columns:auto minmax(0,1fr) minmax(220px,calc(316px - var(--dq-inset-trailing)))}

@@ -12,11 +12,15 @@ set -e
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 CMD="${1:-install}"; U="${2:-$("$(dirname "$0")/sim-udid.sh")}"
 PORT="${NWEB_OFFTEST_PORT:-9051}"; ORIGIN="http://localhost:$PORT"; PWF="${NWEB_OFFTEST_DIR:-/tmp/nweb-offtest}/owner-pass"
-HERE="$(cd "$(dirname "$0")/.." && pwd)"; APP="$HERE/build/Build/Products/Debug-iphonesimulator/NWEBApp.app"
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
 start() { xcrun simctl terminate "$U" $NWEB_BUNDLE_ID 2>/dev/null || true; xcrun simctl launch "$U" $NWEB_BUNDLE_ID -NWEBDevOrigin "$ORIGIN" -NWEBDiag 1 "$@"; }
 case "$CMD" in
-  install)
+  install|app-path)
     "$HERE/scripts/build-sim.sh" proto "$U"
+    SAFE_ROOT="$(python3 "$HERE/scripts/check-build-root.py" sim-proto)"
+    APP="$SAFE_ROOT/sim-proto/Build/Products/Debug-iphonesimulator/NWEBApp.app"
+    [ -f "$APP/Info.plist" ] || { echo "找不到构建产物：$APP" >&2; exit 1; }
+    if [ "$CMD" = app-path ]; then printf '%s\n' "$APP"; exit 0; fi
     /usr/libexec/PlistBuddy -c 'Print :WKAppBoundDomains' "$APP/Info.plist" | grep -q localhost || /usr/libexec/PlistBuddy -c 'Add :WKAppBoundDomains: string localhost' "$APP/Info.plist"
     xcrun simctl terminate "$U" $NWEB_BUNDLE_ID 2>/dev/null || true
     xcrun simctl install "$U" "$APP"
@@ -33,5 +37,5 @@ import json,sys
 d=json.load(open(sys.argv[1]+'/Documents/nweb-diag.json')); o=d.get('offline',{}); o.pop('log',None)
 print(json.dumps(o,ensure_ascii=False,indent=1)); print('page:',(d.get('page') or {}).get('href'))" "$D"
     echo '--- 日志'; tail -${3:-25} "$D/Documents/nweb-offline.log" ;;
-  *) echo "命令只能是 install / launch / refresh / diag"; exit 2 ;;
+  *) echo "命令只能是 install / app-path / launch / refresh / diag"; exit 2 ;;
 esac

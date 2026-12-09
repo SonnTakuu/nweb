@@ -2,19 +2,19 @@
 <h2>底部标签栏</h2><p class="lead">网页宽不到 644 点时，一级项目放在屏幕底部的玻璃胶囊里。两到五项，选中底跟着手指滑过去；搜索这类常用操作做成旁边一个独立的圆按钮。</p>
 
 <article class="demo"><h3>两项</h3><p class="note">胶囊居中，右边一个圆按钮。<code>.tabs</code> 上写 <code>--n</code>（几项）和 <code>--i</code>（选中第几项，从 0 起），选中底 <code>.pill</code> 自己算宽度和位置。</p>
-<div class="stage screen dq-tb"><div class="dq-tb-v"><div class="grid" data-n="21"></div></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="stage screen dq-tb"><div class="dq-tb-v"><div class="grid" data-n="21"></div></div>
 <div class="bar"><div class="glass cap tabs" role="tablist" style="--n:2;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:images}}图库</button><button role="tab" aria-selected="false">{{i:folder}}相簿</button></div><button class="glass round press" data-dq="toast" data-t="搜索平时就是这个圆按钮" aria-label="搜索">{{i:search}}</button></div></div></article>
 
 <article class="demo"><h3>三项和数字角标</h3><p class="note">角标是红底白字，压在图标右上角。点进那一项，角标稍后消失。窄屏里胶囊靠左、圆按钮靠右，不叠在一起。</p>
-<div class="stage screen dq-tb"><div class="dq-tb-v"><div class="grid" data-n="21"></div></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="stage screen dq-tb"><div class="dq-tb-v"><div class="grid" data-n="21"></div></div>
 <div class="bar dq-tb-split"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:house}}首页</button><button role="tab" aria-selected="false" data-badge="3">{{i:message-circle}}消息</button><button role="tab" aria-selected="false">{{i:user}}我的</button></div><button class="glass round press" data-dq="toast" data-t="新建动态" aria-label="发动态">{{i:plus}}</button></div></div></article>
 
 <article class="demo"><h3>五项</h3><p class="note">五项是上限，每项收窄到 62 点，仍然满足 44 点的触摸目标。再多就该放进边栏或「我的」里。</p>
-<div class="stage screen dq-tb"><div class="dq-tb-v"><div class="grid" data-n="21"></div></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="stage screen dq-tb"><div class="dq-tb-v"><div class="grid" data-n="21"></div></div>
 <div class="bar"><div class="glass cap tabs dq-tb-5" role="tablist" style="--n:5;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:house}}首页</button><button role="tab" aria-selected="false">{{i:compass}}发现</button><button role="tab" aria-selected="false" data-badge="12">{{i:message-circle}}消息</button><button role="tab" aria-selected="false">{{i:bookmark}}收藏</button><button role="tab" aria-selected="false">{{i:user}}我的</button></div></div></div></article>
 
 <article class="demo"><h3>角标的三种样子</h3><p class="note">有数字写数字，超过 99 写「99+」；只想提醒「有新内容」就用一个小红点。点右上角「收到新消息」试试。</p>
-<div class="stage screen dq-tb"><div class="dq-tb-v"><div class="grid" data-n="21"></div></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="stage screen dq-tb"><div class="dq-tb-v"><div class="grid" data-n="21"></div></div>
 <div class="top"><span class="grow"></span><button class="glass cap txt press" data-dq="msg">收到新消息</button></div>
 <div class="bar"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true" data-badge="dot">{{i:newspaper}}动态</button><button role="tab" aria-selected="false" data-badge="8">{{i:message-circle}}消息</button><button role="tab" aria-selected="false" data-badge="128">{{i:bell}}通知</button></div></div></div></article>
 
@@ -28,7 +28,6 @@
 .lib-sec .stage.dq-tb .bar{display:flex;opacity:1}
 .lib-sec .stage.dq-tb .bar *,.lib-sec .stage.dq-tb .top,.lib-sec .stage.dq-tb .top *{pointer-events:auto}
 .lib-sec .stage.dq-tb .top{opacity:1}
-.lib-sec .stage.dq-tb .edge.bot{display:block}
 .dq-tb .tabs button>.ic{position:relative}
 .dq-tb-5 button{width:62px}
 .dq-tb-badge{position:absolute;top:3px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b30;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 1.5px rgba(255,255,255,.7);

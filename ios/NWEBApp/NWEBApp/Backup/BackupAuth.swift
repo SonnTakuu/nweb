@@ -17,16 +17,17 @@ enum BackupAuth {
     }
 
     /// 回调在任意线程。nil = 没登录（或者取不到）。
-    static func cookieHeader(for origin: URL, _ done: @escaping (String?) -> Void) {
+    static func cookieHeader(for origin: URL, liveOnly: Bool = false, _ done: @escaping (String?) -> Void) {
         let account = OfflineStore.originString(origin)
         #if DEBUG && targetEnvironment(simulator)
         // 只在模拟器的 Debug 构建、并且连的是本机测试后端时：本机地址不在 App-Bound 域名单里，WebKit 不让原生读它的 Cookie，
         // 测试脚本用 `-NWEBBackupTestCookie name=value` 直接给（见 scripts/backup-sim-test.sh）。真机与 Release 构建里没有这段。
-        if let d = ShellConfig.devOrigin, OfflineStore.originString(d) == account, let c = ShellConfig.launchArgument("NWEBBackupTestCookie") {
+        if !liveOnly, let d = ShellConfig.devOrigin, OfflineStore.originString(d) == account, let c = ShellConfig.launchArgument("NWEBBackupTestCookie") {
             return done(c)
         }
         #endif
         DispatchQueue.main.async {
+            if liveOnly && UIApplication.shared.applicationState != .active { return done(nil) }
             var finished = false
             let finish: (String?) -> Void = { h in
                 guard !finished else { return }
@@ -39,23 +40,24 @@ enum BackupAuth {
                 let picked = NativePlayer.cookies(all, matching: probe)
                 if !picked.isEmpty {
                     let h = picked.map { "\($0.name)=\($0.value)" }.joined(separator: "; ")
-                    Keychain.set(h, account: account)
+                    if !liveOnly { Keychain.set(h, account: account) }
                     finish(h)
-                } else if inBackground {
+                } else if inBackground && !liveOnly {
                     finish(Keychain.get(account: account))
                 } else {
                     finish(nil)
                 }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { finish(Keychain.get(account: account)) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { finish(liveOnly ? nil : Keychain.get(account: account)) }
         }
     }
 
     /// 同步发一个小请求（只在引擎的串行队列里用，不在主线程）。
-    static func request(_ method: String, _ origin: URL, _ path: String, cookie: String, json: Any? = nil, timeout: TimeInterval = 20) -> (Int, Any?, [AnyHashable: Any]) {
+    static func request(_ method: String, _ origin: URL, _ path: String, cookie: String, json: Any? = nil, timeout: TimeInterval = 20, protocol2: Bool = false) -> (Int, Any?, [AnyHashable: Any]) {
         guard let url = URL(string: path, relativeTo: origin)?.absoluteURL else { return (0, nil, [:]) }
         var r = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
         r.httpMethod = method
+        if protocol2 { r.setValue("2", forHTTPHeaderField: PSCore.protocolHeader) }
         r.httpShouldHandleCookies = false
         r.setValue(cookie, forHTTPHeaderField: "Cookie")
         r.setValue("application/json", forHTTPHeaderField: "Accept")

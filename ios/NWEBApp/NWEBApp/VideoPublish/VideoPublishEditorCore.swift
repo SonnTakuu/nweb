@@ -9,6 +9,29 @@ import UniformTypeIdentifiers
 struct VideoPublishLibrary: Hashable {
     let id: String
     let name: String
+    /// Server library type (`/api/videos/config` upload.libraries[].type).
+    var type: String? = nil
+
+    /// TYDD-style family video libraries only take a title and a summary.
+    var isFamily: Bool { type == "homevideos" }
+}
+
+enum VideoPublishTrimHandle { case start, end }
+
+/// Linear time <-> x mapping of the frame strip (x measured inside the strip).
+struct VideoPublishTimeline {
+    let duration: Double
+    let width: Double
+
+    func x(for time: Double) -> Double {
+        guard duration > 0 else { return 0 }
+        return max(0, min(duration, time)) / duration * width
+    }
+
+    func time(at x: Double) -> Double {
+        guard width > 0 else { return 0 }
+        return max(0, min(width, x)) / width * duration
+    }
 }
 
 /// The fields in b40's video details form.  Optional fields stay as strings in
@@ -30,6 +53,13 @@ struct VideoPublishMetaForm {
 
     init(title: String) {
         self.title = title
+    }
+
+    /// Family libraries drop every movie-only field.
+    func keepingTitleAndOverview() -> VideoPublishMetaForm {
+        var form = VideoPublishMetaForm(title: title)
+        form.overview = overview
+        return form
     }
 
     init(title: String, values: [String: String]) {
@@ -253,9 +283,60 @@ enum VideoPublishEditorCore {
         // A very short original is still valid when the user leaves it intact.
         // The server's one-second floor applies to an explicit trim only.
         if a <= 0.001 && duration - b <= 0.001 { return nil }
-        guard b > a, b - a >= 1 else { throw Error.invalidTrim }
+        guard b > a, b - a >= 0.999 else { throw Error.invalidTrim }
         let trim = VideoPublishTrim(start: a, end: b, duration: duration)
         return trim
+    }
+
+    /// Shortest range a handle may leave behind (the server floor is 1 s).
+    static func minimumKept(duration: Double) -> Double { min(1, max(0, duration)) }
+
+    /// Move one trim handle to `time`; the other handle stays and the kept
+    /// range never drops below the minimum.
+    static func movedRange(start: Double, end: Double, duration: Double,
+                           moving handle: VideoPublishTrimHandle, to time: Double) -> (start: Double, end: Double) {
+        let gap = minimumKept(duration: duration)
+        switch handle {
+        case .start:
+            return (max(0, min(time, end - gap)), end)
+        case .end:
+            return (start, min(duration, max(time, start + gap)))
+        }
+    }
+
+    /// A cover frame must come from the kept range.
+    static func coverTime(_ time: Double, start: Double, end: Double, duration: Double) -> Double {
+        let upper = max(start, min(end, duration - 0.01))
+        return max(start, min(upper, time))
+    }
+
+    /// Family libraries default the title to the capture date; others keep the file name.
+    static func defaultTitle(captureDate: Date?, fileName: String, family: Bool) -> String {
+        if family {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.calendar = Calendar(identifier: .gregorian)
+            formatter.timeZone = .current
+            formatter.dateFormat = "yyyy-MM-dd"
+            return formatter.string(from: captureDate ?? Date())
+        }
+        return String((fileName as NSString).deletingPathExtension.prefix(200))
+    }
+
+    static func captureDate(of asset: AVAsset, fileURL: URL) async -> Date? {
+        if let item = try? await asset.load(.creationDate),
+           let date = try? await item.load(.dateValue) {
+            return date
+        }
+        return (try? FileManager.default.attributesOfItem(atPath: fileURL.path))?[.creationDate] as? Date
+    }
+
+    static func timeLabel(_ seconds: Double) -> String {
+        let total = max(0, Int(seconds.rounded()))
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        let secs = total % 60
+        return hours > 0 ? String(format: "%d:%02d:%02d", hours, minutes, secs) : String(format: "%d:%02d", minutes, secs)
     }
 
     static func probeVideo(at url: URL) async throws -> VideoPublishProbe {

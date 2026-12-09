@@ -121,11 +121,12 @@ export function backupRoutes(deps) {
 
   const requireProtocol = (c) => {
     if (config.phoneSync === true && c.req.header('x-nweb-backup-protocol') !== '2') {
-      throw new MediaError(426, 'backup_upgrade_required', '请升级备份客户端', { 'x-nweb-error': 'backup_upgrade_required', 'cache-control': 'no-store' });
+      throw new MediaError(426, 'backup_upgrade_required', '请升级同步客户端', { 'x-nweb-error': 'backup_upgrade_required', 'cache-control': 'no-store' });
     }
   };
   r.post('/assets', auth(), handle(async (c) => {
-    requireProtocol(c);
+    // 只有带本机照片标识的原生备份要协议 2；网页选择上传没有本机标识，照常走普通上传（docs/34 §7 末段）。
+    if (c.req.header('x-nweb-local-id') !== undefined) requireProtocol(c);
     const get = headerGetter(c);
     const length = lengthOf(c);
     const body = c.req.raw.body;

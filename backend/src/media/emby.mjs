@@ -99,8 +99,10 @@ const KIND_TYPES = {
   folder: ['Folder', 'PhotoAlbum', 'CollectionFolder', 'BoxSet'],
 };
 
-const LIST_FIELDS = ['PrimaryImageAspectRatio', 'DateCreated', 'ParentId', 'PremiereDate'];   // PremiereDate 不点名 Emby 不返回（见 listByDate）
-const DETAIL_FIELDS = ['PrimaryImageAspectRatio', 'DateCreated', 'ParentId', 'PremiereDate', 'Path', 'Overview', 'Chapters', 'MediaStreams', 'Genres'];
+// PremiereDate 不点名 Emby 不返回（见 listByDate）。Width/Height 同理（T-362，4.10.2 实测）：只要带了 Fields 而没点名，
+// 列表和单条都不回宽高，照片在前端全按方形排。所以两份清单都点名。
+const LIST_FIELDS = ['PrimaryImageAspectRatio', 'DateCreated', 'ParentId', 'PremiereDate', 'Width', 'Height'];
+const DETAIL_FIELDS = ['PrimaryImageAspectRatio', 'DateCreated', 'ParentId', 'PremiereDate', 'Width', 'Height', 'Path', 'Overview', 'Chapters', 'MediaStreams', 'Genres'];
 
 const FOLDER_TYPES = new Set(['Folder', 'PhotoAlbum', 'CollectionFolder', 'BoxSet', 'UserView', 'AggregateFolder']);
 
@@ -164,6 +166,10 @@ function normStream(s) {
     type: streamType(s.Type),
     codec: str(s.Codec),
     ...(s.Type === 'Video' ? { bitDepth: num(s.BitDepth) ?? (/\bmain 10\b/i.test(s.Profile ?? '') ? 10 : /^main$/i.test(s.Profile ?? '') ? 8 : null) } : {}),
+    // 颜色相关（T-146）：codecTag 区分 hvc1/hev1（AVPlayer 只认 hvc1）；videoRange 是 Emby 的 SDR / HDR 10 / HLG / DolbyVision；
+    // dvNoBase = 杜比视界但没有 HDR10/HLG/SDR 兼容层（Profile 5），别的播放器只会看到紫绿色。
+    ...(s.Type === 'Video' ? { codecTag: str(s.CodecTag), videoRange: str(s.VideoRange),
+      dvNoBase: (s.VideoRange === 'DolbyVision' || s.ExtendedVideoType === 'DolbyVision') && !/compatible/i.test(s.ExtendedVideoSubTypeDescription ?? '') } : {}),
     lang: str(s.Language),
     title: str(s.DisplayTitle) ?? str(s.Title),
     w: num(s.Width),
@@ -194,6 +200,18 @@ function normSource(m) {
 
 const basename = (p) => (typeof p === 'string' ? p.split(/[\\/]/).filter(Boolean).pop() ?? null : null);
 
+// 照片宽高（T-362）：Emby 4.10.2 的 Width/Height 是文件里存的像素，不管 EXIF 方向；PrimaryImageAspectRatio 却是转正后的
+// （测试库实测：存 1600×1000、方向 6 的图 → Width 1600、Height 1000、比例 0.625）。比例更接近 高/宽 时对调，和 Immich 一样按显示方向给。
+// 只对照片做：视频、电影的 PrimaryImageAspectRatio 是海报 / 封面的比例，和画面无关。
+export function displayDims(raw, kind) {
+  let w = num(raw?.Width);
+  let h = num(raw?.Height);
+  if (!(w > 0) || !(h > 0)) { w = null; h = null; }
+  const aspect = num(raw?.PrimaryImageAspectRatio);
+  if (kind === 'photo' && w && h && w !== h && aspect > 0 && Math.abs(aspect - h / w) < Math.abs(aspect - w / h)) [w, h] = [h, w];
+  return { w, h };
+}
+
 export function normItem(raw) {
   if (!raw || typeof raw !== 'object' || !raw.Id) return null;
   const tags = raw.ImageTags && typeof raw.ImageTags === 'object' ? raw.ImageTags : {};
@@ -201,6 +219,7 @@ export function normItem(raw) {
   // 【未验证】照片条目的 EXIF 字段（CameraMake 等）在列表/详情里是否默认返回（字段名来自 BaseItemDto 文档）。
   const hasCamera = ['CameraMake', 'CameraModel', 'ExposureTime', 'FocalLength', 'Aperture', 'IsoSpeedRating', 'Latitude', 'Longitude']
     .some((k) => raw[k] !== undefined && raw[k] !== null);
+  const { w, h } = displayDims(raw, kind);
   return {
     ...(kind === 'movie' && Array.isArray(raw.Collections) ? {
       collections: raw.Collections.filter((box) => box?.Id != null).map((box) => ({ id: String(box.Id), title: str(box.Name) ?? '' })),
@@ -212,8 +231,8 @@ export function normItem(raw) {
     parentId: str(raw.ParentId),
     path: str(raw.Path),
     fileName: str(raw.FileName) ?? basename(raw.Path),
-    w: num(raw.Width),
-    h: num(raw.Height),
+    w,
+    h,
     aspect: num(raw.PrimaryImageAspectRatio),
     takenAt: str(raw.PremiereDate) ?? str(raw.DateCreated),
     // 有没有真正的拍摄 / 首映日期（PremiereDate）。没有时 takenAt 退回 DateCreated（文件日期 / 入库日期）。
@@ -592,6 +611,7 @@ export function createEmbySource({ baseUrl, guard, fetchImpl = fetch, defaultDev
       Recursive: q.recursive ? 'true' : 'false',
       IncludeItemTypes: include.length ? include : undefined,
       ExcludeItemTypes: exclude.length ? exclude : undefined,
+      ExcludeItemIds: q.excludeIds?.length ? q.excludeIds : undefined,
       Ids: q.ids?.length ? q.ids : undefined,
       SearchTerm: q.searchTerm || undefined,
       SortBy: SORT_BY[q.sort] ?? SORT_BY.name,
@@ -838,12 +858,13 @@ export function createEmbySource({ baseUrl, guard, fetchImpl = fetch, defaultDev
     },
 
     // 文档对 Episodes 的返回写的是「Response content unknown」【未验证】：按 QueryResult 读，是数组也接。
-    async episodes(cred, seriesId, { seasonId, limit = 1000 } = {}) {
+    // lastPlayed（T-119）：列表接口的 UserData 默认不带 LastPlayedDate，要在 Fields 里点名 UserDataLastPlayedDate（测试 Emby 4.10.2 实测）。
+    async episodes(cred, seriesId, { seasonId, limit = 1000, lastPlayed = false } = {}) {
       needUser(cred);
       const b = await json('GET', `/Shows/${enc(seriesId)}/Episodes`, {
         cred,
         query: {
-          UserId: cred.userId, SeasonId: seasonId, Limit: limit, Fields: LIST_FIELDS, EnableUserData: 'true',
+          UserId: cred.userId, SeasonId: seasonId, Limit: limit, Fields: lastPlayed ? [...LIST_FIELDS, 'UserDataLastPlayedDate'] : LIST_FIELDS, EnableUserData: 'true',
           EnableTotalRecordCount: 'false', EnableImageTypes: ['Primary', 'Thumb'], ImageTypeLimit: 1,
         },
       });
@@ -929,6 +950,34 @@ export function createEmbySource({ baseUrl, guard, fetchImpl = fetch, defaultDev
         Played: ended || previous.Played === true,
         PlayCount: Math.max(0, Number(previous.PlayCount) || 0) + (ended ? 1 : 0),
       } });
+    },
+    // T-119 播放小组：把小组的一集写进某个成员自己的 Emby 记录（必须是该成员本人的令牌：别人的令牌写会悄悄落到令牌本人头上，
+    // kit-staging/evidence/T-119/feasibility.md E2）。UserData 是整份覆盖（E11），所以先读后写，别的字段原样带回；已看完只增不减。
+    // 该成员自己的记录比这条还新时不动进度（只补「已看完」）。写完用同一令牌读回核对，返回 { ok, skipped }。
+    async writeGroupProgress(cred, id, { positionSec, played, at }) {
+      const uid = needUser(cred);
+      const read = async () => {
+        const raw = await json('GET', `/Users/${uid}/Items/${enc(id)}`, { cred });
+        return (Array.isArray(raw?.UserData) ? raw.UserData[0] : raw?.UserData) ?? {};
+      };
+      const prev = await read();
+      const prevAt = Date.parse(prev.LastPlayedDate);
+      const newer = Number.isFinite(prevAt) && prevAt > at + 1000;
+      const wasPlayed = prev.Played === true;
+      const nextPlayed = wasPlayed || played === true;
+      const ticks = Math.max(0, Math.round(positionSec * TICKS_PER_SEC));
+      if (newer && nextPlayed === wasPlayed) return { ok: true, skipped: true };
+      if (!newer && nextPlayed === wasPlayed && Math.abs((Number(prev.PlaybackPositionTicks) || 0) - ticks) < TICKS_PER_SEC
+        && Number.isFinite(prevAt) && Math.abs(prevAt - at) < 1000) return { ok: true, skipped: true };
+      const body = newer
+        ? { ...prev, ItemId: String(id), Played: true, PlayCount: Math.max(1, Number(prev.PlayCount) || 0) }
+        : { ...prev, ItemId: String(id), LastPlayedDate: new Date(at).toISOString(), PlaybackPositionTicks: ticks,
+          Played: nextPlayed, PlayCount: Math.max(0, Number(prev.PlayCount) || 0) + (nextPlayed && !wasPlayed ? 1 : 0) };
+      await json('POST', `/Users/${uid}/Items/${enc(id)}/UserData`, { cred, body });
+      const after = await read();
+      const ok = (after.Played === true) === body.Played
+        && Math.abs((Number(after.PlaybackPositionTicks) || 0) - (Number(body.PlaybackPositionTicks) || 0)) < TICKS_PER_SEC;
+      return { ok, skipped: false };
     },
     async reportPlayback(cred, id, { event, positionSec, paused, mediaSourceId, playSessionId, playMethod, pauseEvent }) {
       needUser(cred);

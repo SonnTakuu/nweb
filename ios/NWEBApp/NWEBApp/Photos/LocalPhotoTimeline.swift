@@ -12,7 +12,8 @@ enum LocalPhotoTimeline {
         let reject: (String) -> Void = { error in DispatchQueue.main.async { fail(error) } }
         if type == "localPhotos.thumbnail" {
             guard let id = payload["id"] as? String, id.hasPrefix("local:"), id.count > 6 else { return fail("bad_id") }
-            queue.async { thumbnail(String(id.dropFirst(6)), send: send, reject: reject) }
+            let side = min(max((payload["size"] as? Int) ?? 360, 360), 2048)
+            queue.async { thumbnail(String(id.dropFirst(6)), side: side, send: send, reject: reject) }
             return
         }
         let list = type == "localPhotos.list"
@@ -83,7 +84,7 @@ enum LocalPhotoTimeline {
                 "live": asset.mediaSubtypes.contains(.photoLive), "duration": video ? asset.duration as Any : NSNull()]
     }
 
-    private static func thumbnail(_ id: String, send: @escaping ([String: Any]) -> Void, reject: @escaping (String) -> Void) {
+    private static func thumbnail(_ id: String, side: Int, send: @escaping ([String: Any]) -> Void, reject: @escaping (String) -> Void) {
         let permission = PHPhotoLibrary.authorizationStatus(for: .readWrite)
         guard permission == .authorized || permission == .limited else { return reject("permission_required") }
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject,
@@ -93,8 +94,8 @@ enum LocalPhotoTimeline {
         options.isSynchronous = true  // Dedicated worker queue, one final callback.
         options.resizeMode = .exact
         options.deliveryMode = .highQualityFormat
-        PHImageManager.default().requestImage(for: asset, targetSize: CGSize(width: 360, height: 360),
-                                               contentMode: .aspectFill, options: options) { image, _ in
+        PHImageManager.default().requestImage(for: asset, targetSize: CGSize(width: side, height: side),
+                                               contentMode: side > 360 ? .aspectFit : .aspectFill, options: options) { image, _ in
             guard let data = image?.jpegData(compressionQuality: 0.75) else { return reject("thumbnail_unavailable") }
             send(["dataUrl": "data:image/jpeg;base64," + data.base64EncodedString()])
         }

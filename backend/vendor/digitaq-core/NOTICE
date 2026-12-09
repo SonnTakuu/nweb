@@ -1,0 +1,9 @@
+digitaq-core
+Copyright 2026 SonnTakuu
+
+This product includes code originally written for NWEB (Apache-2.0, same copyright holder).
+
+src/memos/memos-0.26.2-LATEST.sql is copied from usememos/memos v0.26.2
+(store/migration/sqlite/LATEST.sql), Copyright (c) 2022 Memos, MIT License;
+see LICENSES/memos-MIT.txt. The memos store keeps table structure and
+behaviour compatible with Memos 0.26.2.

@@ -18,7 +18,7 @@
       "descriptionZh": "要运行的 NWEB 镜像及固定标签。",
       "descriptionEn": "NWEB image with a pinned tag to run.",
       "group": "compose",
-      "example": "nweb:0.6.49"
+      "example": "nweb:0.6.51"
     },
     {
       "key": "NWEB_HOST_PORT",
@@ -301,6 +301,30 @@
       "descriptionZh": "手机相册同步",
       "descriptionEn": "Phone photo sync",
       "key": "features.phoneSync",
+      "example": false,
+      "group": "features",
+      "required": false
+    },
+    {
+      "name": "playGroups",
+      "env": "NWEB_FEATURE_PLAYGROUPS",
+      "default": false,
+      "type": "boolean",
+      "descriptionZh": "播放小组（剧集、电影共用进度）的初始开关；实例设置可改",
+      "descriptionEn": "Initial state of watch groups (shared series and movie progress); instance settings may change it",
+      "key": "features.playGroups",
+      "example": false,
+      "group": "features",
+      "required": false
+    },
+    {
+      "name": "family",
+      "env": "NWEB_FEATURE_FAMILY",
+      "default": false,
+      "type": "boolean",
+      "descriptionZh": "家庭系功能总开关：首次登录选动物、我的资料里的动物形象／家族成员／族谱／绑定人脸、今日装扮与节日／生日皮肤、建号填动物。缺省关；只有家庭系的实例（TYDD／Home）和 Canary 打开",
+      "descriptionEn": "Family-suite switch: first-login animal pick, animal avatar / family members / family tree / face binding in My profile, today's festive and birthday skins, animal on account creation. Off by default; only family-suite instances (TYDD / Home) and Canary turn it on",
+      "key": "features.family",
       "example": false,
       "group": "features",
       "required": false
@@ -1447,6 +1471,39 @@
       "group": "security",
       "zh": "允许管理员创建带 admin 范围的个人访问令牌。",
       "en": "Allow administrators to create personal access tokens with admin scope.",
+      "secret": false
+    },
+    {
+      "key": "NWEB_OIDC_PROVIDER",
+      "type": "boolean",
+      "default": "off",
+      "required": false,
+      "example": "off",
+      "group": "security",
+      "zh": "家庭中心：让本实例当 OpenID 提供方（Sora、Digitaq Dev 用「用 TYDD 登录」），并开放跨 App 接口 /api/connect/v1。",
+      "en": "Family hub: act as an OpenID provider for Sora / Digitaq Dev and expose /api/connect/v1.",
+      "secret": false
+    },
+    {
+      "key": "NWEB_OIDC_CLIENTS",
+      "type": "string",
+      "default": null,
+      "required": false,
+      "example": "",
+      "group": "security",
+      "zh": "登记的应用，分号分隔，每个「client_id|名字|回调地址(逗号分隔)|密钥」；密钥留空＝原生 App（只靠 PKCE）。",
+      "en": "Registered apps, semicolon separated: client_id|name|redirect URIs (comma separated)|secret (empty = native app, PKCE only).",
+      "secret": true
+    },
+    {
+      "key": "NWEB_OIDC_BRAND",
+      "type": "string",
+      "default": "TYDD",
+      "required": false,
+      "example": "TYDD",
+      "group": "security",
+      "zh": "OpenID 登录页上显示的名字。",
+      "en": "Name shown on the OpenID sign-in page.",
       "secret": false
     },
     {

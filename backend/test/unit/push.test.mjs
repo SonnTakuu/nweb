@@ -167,7 +167,7 @@ describe('纯函数', () => {
 
   test('登记表：每个推送项目都有设置键、TTL、urgency 和三语词条；设置键清单', () => {
     assert.deepEqual([...PUSH_SETTING_KEYS].sort(), ['push.chat.assistant', 'push.chat.member', 'push.chat.notify',
-      'push.collab.card', 'push.photos.album.invite', 'push.photos.album.new', 'push.posts.coedit', 'push.posts.comment', 'push.posts.mention', 'push.posts.new', 'push.posts.reaction', 'push.preview']);
+      'push.collab.card', 'push.photos.album.invite', 'push.photos.album.new', 'push.posts.coedit', 'push.posts.comment', 'push.posts.mention', 'push.posts.new', 'push.posts.reaction', 'push.preview', 'push.videos.group']);
     for (const [kind, meta] of Object.entries(PUSH_KINDS)) {
       if (kind !== 'test' && kind !== 'sora.candidate') assert.equal(meta.setting, `push.${kind}`);
       assert.ok(['very-low', 'low', 'normal', 'high'].includes(meta.urgency));

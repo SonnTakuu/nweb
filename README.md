@@ -16,7 +16,7 @@ Use the same image for every brand. Keep the Compose file, environment and brand
 从源码自建时，在仓库根目录构建一次。使用镜像仓库时，可将 `NWEB_IMAGE` 填为已有镜像的完整名称和标签。
 
 ```sh
-docker build -t nweb:0.6.49 .
+docker build -t nweb:0.6.51 .
 ```
 
 从仓库根目录为新实例准备目录。以下一次性命令生成该实例的加密密钥。升级和重启继续使用同一份密钥。
@@ -54,7 +54,7 @@ NWEB does not terminate TLS. Put it behind an HTTPS reverse proxy and set `NWEB_
 
 ## 升级 · Upgrade
 
-版本号（例如 `0.6.49`）固定一次发布，`stable` 跟随已验证版本，`canary` 跟随预发布版本。备份数据库、附件、品牌目录及 `.env`，在服务目录按需更新 `NWEB_IMAGE` 标签，保留项目名、卷名和密钥。对于镜像仓库中的镜像，运行以下命令。
+版本号（例如 `0.6.51`）固定一次发布，`stable` 跟随已验证版本，`canary` 跟随预发布版本。备份数据库、附件、品牌目录及 `.env`，在服务目录按需更新 `NWEB_IMAGE` 标签，保留项目名、卷名和密钥。对于镜像仓库中的镜像，运行以下命令。
 
 Pin a version tag for a reproducible release, or track stable or canary. Keep the project, data volume and encryption key when changing the image tag. For registry-backed deployments run:
 
@@ -69,7 +69,7 @@ docker compose pull && docker compose up -d
 | 键 / Key | 类型 / Type | 必填 | 缺省 / Default | 示例 / Example | 中文说明 | English |
 |---|---|---|---|---|---|---|
 | `COMPOSE_PROJECT_NAME` | name | ✓ | — | `nweb` | Compose 项目名；同一台机器上的实例应各不相同。 | Compose project name; use a unique value for each instance on a host. |
-| `NWEB_IMAGE` | image | ✓ | — | `nweb:0.6.49` | 要运行的 NWEB 镜像及固定标签。 | NWEB image with a pinned tag to run. |
+| `NWEB_IMAGE` | image | ✓ | — | `nweb:0.6.51` | 要运行的 NWEB 镜像及固定标签。 | NWEB image with a pinned tag to run. |
 | `NWEB_HOST_PORT` | integer 1–65535 |  | `18080` | `18080` | 宿主机对外端口；容器内端口由 NWEB_PORT 决定。 | Host port; the container port is controlled by NWEB_PORT. |
 | `NWEB_BIND_ADDR` | host |  | `127.0.0.1` | `127.0.0.1` | 宿主机绑定地址；反向代理部署通常保留 127.0.0.1。 | Host bind address; keep 127.0.0.1 behind a reverse proxy. |
 | `NWEB_VOLUME` | name |  | `${COMPOSE_PROJECT_NAME}_data` | — | 项目专用 Docker 卷名；不写时使用 `${COMPOSE_PROJECT_NAME}_data`。 | Dedicated Docker volume; defaults to `${COMPOSE_PROJECT_NAME}_data`. |
@@ -107,6 +107,8 @@ docker compose pull && docker compose up -d
 | `features.editor` | `NWEB_FEATURE_EDITOR` | true | 富文本编辑器 / Rich-text editor |
 | `features.photoEdit` | `NWEB_PHOTO_EDIT` | false | 照片编辑 / Photo editing |
 | `features.phoneSync` | `NWEB_PHONE_SYNC` | false | 手机相册同步 / Phone photo sync |
+| `features.playGroups` | `NWEB_FEATURE_PLAYGROUPS` | false | 播放小组（剧集、电影共用进度）的初始开关；实例设置可改 / Initial state of watch groups (shared series and movie progress); instance settings may change it |
+| `features.family` | `NWEB_FEATURE_FAMILY` | false | 家庭系功能总开关：首次登录选动物、我的资料里的动物形象／家族成员／族谱／绑定人脸、今日装扮与节日／生日皮肤、建号填动物。缺省关；只有家庭系的实例（TYDD／Home）和 Canary 打开 / Family-suite switch: first-login animal pick, animal avatar / family members / family tree / face binding in My profile, today's festive and birthday skins, animal on account creation. Off by default; only family-suite instances (TYDD / Home) and Canary turn it on |
 
 ### 服务运行配置 · Runtime environment
 
@@ -208,6 +210,9 @@ docker compose pull && docker compose up -d
 | `NWEB_OUTBOUND_HTTP` | boolean |  | `off` | `off` | 允许 webhook 和 SSO 使用明文 HTTP；默认要求 HTTPS。 | Allow plaintext HTTP for webhooks and SSO. HTTPS is the default. |
 | `NWEB_REQUIRE_LOGIN` | boolean |  | `off` | `off` | 开启后未登录访客只看到登录页，拿不到任何动态、照片、视频（包括公开动态和公开接口）；登录后行为不变。 | When on, signed-out visitors only get the login page and no posts, photos or videos (including public posts and public endpoints). Signed-in behavior is unchanged. |
 | `NWEB_PAT_ADMIN_SCOPE` | boolean |  | `off` | `off` | 允许管理员创建带 admin 范围的个人访问令牌。 | Allow administrators to create personal access tokens with admin scope. |
+| `NWEB_OIDC_PROVIDER` | boolean |  | `off` | `off` | 家庭中心：让本实例当 OpenID 提供方（Sora、Digitaq Dev 用「用 TYDD 登录」），并开放跨 App 接口 /api/connect/v1。 | Family hub: act as an OpenID provider for Sora / Digitaq Dev and expose /api/connect/v1. |
+| `NWEB_OIDC_CLIENTS` | string |  | — | — | 登记的应用，分号分隔，每个「client_id\|名字\|回调地址(逗号分隔)\|密钥」；密钥留空＝原生 App（只靠 PKCE）。 | Registered apps, semicolon separated: client_id\|name\|redirect URIs (comma separated)\|secret (empty = native app, PKCE only). |
+| `NWEB_OIDC_BRAND` | string |  | `TYDD` | `TYDD` | OpenID 登录页上显示的名字。 | Name shown on the OpenID sign-in page. |
 | `NWEB_CORS_ORIGINS` | string |  | — | — | 允许跨站调用 API 的完整来源，以逗号分隔。 | Allowed cross-origin API origins, comma-separated. |
 | `NWEB_NVIEW_FRAME_SRC` | string |  | `'self' https:` | — | NView 可嵌入的来源，以空格或逗号分隔，例如 'self' https://panel.example.org。 | Frame sources for NView, separated by spaces or commas, e.g. 'self' https://panel.example.org. |
 | `NWEB_IMG_PROXY` | boolean |  | `on` | `on` | 代理动态正文中外部 HTTPS 图片。 | Proxy external HTTPS images in posts. |

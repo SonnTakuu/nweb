@@ -1,0 +1,8 @@
+.pbar{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:var(--tabb);display:flex;gap:6px;padding:4px}
+.pbar button{width:52px;height:46px;border-radius:999px;display:grid;place-items:center}.pbar button[aria-pressed=true]{color:var(--red-ink)}.pbar button[aria-pressed=true] .ic{fill:currentColor}
+/* 顶行里的同底胶囊组 .pbar.inrow（12-01 Sora 手机日历顶行「月▾」胶囊、搜索＋新建组、齿轮三块高矮不一、中心线差 5px）：
+   与顶行圆钮、文字胶囊同高 var(--ctl)，在行内排（不浮在底部），组无内距；按钮 44×var(--ctl)。底部浮着的组仍是上面 52×46。 */
+.pbar.inrow{position:static;left:auto;transform:none;bottom:auto;height:var(--ctl);padding:0;gap:0;flex:none;align-items:center}
+.pbar.inrow button{width:44px;height:var(--ctl)}
+/* 竖轴档（html.rail）里放在顶行/正文里的同底胶囊组 .pbar.inrow：上一条 html.rail .pbar button（竖轴里的 44×50 钮）会把它的钮撑到 50 高、比组高 --ctl 高 3px 上下出容器（AUD 12-02 验收第③条）；这里压回组高。只加不改类名 */
+html.rail .pbar.inrow button{width:44px;height:var(--ctl)}

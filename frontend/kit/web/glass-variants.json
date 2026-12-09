@@ -1,0 +1,64 @@
+{
+  "about": "ui.glass 允许的固定变体（素材库正本）。tools/glass_material_check.py 对每个看得见的 .glass 控件按顺序找第一条 match 的登记；都不匹配就按基本材质（--glass-fill／--glass-blur／--glass-sat）核。fill/blur/sat 写变量名（取页面根上的值）或数值；null 表示不核这一项；不写表示同基本材质。新增变体须写明 why，且只能是固定的（不随底下内容变）。 min_fill：阅读材质的下限（面板、确认框、菜单这类要读字的，不透明度不得低于它；产品决定：按钮宁可透，阅读面不跟着变透）。",
+  "variants": [
+    {
+      "name": "菜单与回复面（阅读厚底）",
+      "match": ".glass.menu, .glass.cbF1",
+      "fill": 0.86,
+      "blur": "18px",
+      "sat": 1.8,
+      "why": "阅读面：设计规范第 0 节第 3 条，菜单开在文字上不透字（产品决定）",
+      "min_fill": 0.86
+    },
+    {
+      "name": "面板／确认框／信息板",
+      "match": ".glass.sheet, .glass.alert, .glass.pvi, .glass.dq-insp",
+      "fill": null,
+      "blur": "18px",
+      "sat": 1.8,
+      "why": "阅读面固定厚底（素材库 token reading-opacity .86，菜单同），不跟滑块、不许变透；不透明度不得低于 .86，模糊 18px",
+      "min_fill": 0.86
+    },
+    {
+      "name": "浮在正文上的控件",
+      "match": ".glass.over-text",
+      "fill": "--glass-text-fill",
+      "why": "右下「＋」、对话圆钮等一直浮在正文上的圆钮：固定垫一层 --glass-text-fill，底下的字不再清楚透出（产品决定，主会话转）；不随滚动变；暗色主题下也垫 max(--glass-dark-fill, --glass-text-fill)"
+    },
+    {
+      "name": "更实一档（检查器、字多的浮层）",
+      "match": ".glass.thick",
+      "fill": "--glass-tier-thick",
+      "blur": "18px",
+      "sat": 1.8,
+      "why": "规范 3.1 第 1 条「更实一档」：对话检查器、字多的浮层；底随滑块（三档一起偏移），12-01"
+    },
+    {
+      "name": "边栏与浮层面板",
+      "match": ".glass.side, .glass.ibp",
+      "fill": "--glass-panel-fill",
+      "why": "面板底，跟滑块的 --glass-panel-fill"
+    },
+    {
+      "name": "长读面",
+      "match": ".glass.llp",
+      "fill": null,
+      "blur": null,
+      "sat": null,
+      "why": "不透明页面底色"
+    },
+    {
+      "name": "照片／视频上",
+      "match": ".glass.on-photo",
+      "fill": "--glass-photo-fill",
+      "why": "照片与视频页面自己标的，不随滚动；最通透一档，底＝亮处垫的 35% 暗层（设计规范 3.1 第 4 条）"
+    },
+    {
+      "name": "暗色主题的暗底",
+      "theme": "dark",
+      "match": ".glass.on-dark",
+      "fill": "--glass-dark-fill",
+      "why": "暗色主题下每颗控件一直带这层暗底（固定，不随滚动）"
+    }
+  ]
+}

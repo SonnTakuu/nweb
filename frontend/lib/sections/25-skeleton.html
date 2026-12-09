@@ -44,7 +44,6 @@
 .lib-sec .stage .dq-sk-scr .top{left:calc(var(--sw) + 16px);right:16px;opacity:1}
 .lib-sec .stage .dq-sk-scr .top *,.lib-sec .stage .dq-sk-scr .bar *{pointer-events:auto}
 .lib-sec .stage .dq-sk-scr .bar{display:flex;opacity:1}
-.lib-sec .stage .dq-sk-scr .edge.bot{display:block}
 .dq-sk-scr .edge:not(.bot){left:var(--sw)}
 .dq-sk-scr .dq-sk-sb{display:none}
 .dq-sk-scr.m-fp .dq-sk-sb{display:grid}
@@ -54,7 +53,7 @@
 .lib-sec .stage .dq-sk-scr.m-fp .menu{left:70px}
 .lib-sec .stage .dq-sk-scr .menu[hidden]{opacity:0;transform:scale(.9);pointer-events:none}
 /* 上方胶囊栏和固定边栏：底部的栏和底部渐变都不要 */
-.lib-sec .stage .dq-sk-scr.m-top .bar,.lib-sec .stage .dq-sk-scr.m-pin .bar,.lib-sec .stage .dq-sk-scr.m-top .edge.bot,.lib-sec .stage .dq-sk-scr.m-pin .edge.bot{display:none}
+.lib-sec .stage .dq-sk-scr.m-top .bar,.lib-sec .stage .dq-sk-scr.m-pin .bar{display:none}
 .dq-sk-scr.m-top .dq-sk-v,.dq-sk-scr.m-pin .dq-sk-v{padding-bottom:24px}
 .lib-sec .stage .dq-sk-scr .tbar{display:none}
 .lib-sec .stage .dq-sk-scr.m-top .tbar,.lib-sec .stage .dq-sk-scr.m-pin .tbar{display:flex;position:absolute;z-index:10;top:var(--top);left:50%;transform:translateX(-50%);height:var(--ctl);padding:4px;gap:2px;align-items:center;opacity:1;pointer-events:auto;transition:opacity .2s,transform .3s cubic-bezier(.3,.9,.3,1),color .2s}
@@ -78,7 +77,7 @@ var sec=document.currentScript.parentNode,
  NAME={fp:"折叠屏竖向",bot:"底部标签栏",top:"上方胶囊栏",pin:"固定边栏"};
 function c(i){return"c"+(1+((i*7+Math.floor(i/3))%9+9)%9)}
 function up(){setTimeout(function(){window.DQ&&DQ.glassUp()},40);setTimeout(function(){window.dqTone&&dqTone()},380)}
-function shell(){return'<div class="dq-sk-v"><div class="grid"></div></div><div class="edge"><i></i><i></i><i></i><i></i></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>'+
+function shell(){return'<div class="dq-sk-v"><div class="grid"></div></div><div class="edge"><i></i><i></i><i></i><i></i></div>'+
  '<div class="top"><button class="glass round press dq-sk-sb" data-sk="open" aria-label="显示边栏">'+I.pnl+'</button><button class="tone dq-sk-ttl" data-sk="ttl" aria-haspopup="menu" aria-expanded="false"><span></span><i>'+I.chd+'</i></button><span class="grow"></span><button class="glass round press" data-sk="toast" data-t="搜索" aria-label="搜索">'+I.find+"</button></div>"+
  '<div class="glass menu" role="menu" hidden></div>'+
  '<div class="bar"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span>'+NAV.map(function(n,i){return'<button role="tab" data-g="'+i+'" aria-selected="'+(i===0)+'">'+I[n[1]]+n[0]+"</button>"}).join("")+"</div></div>"+

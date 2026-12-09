@@ -757,6 +757,18 @@ final class PhoneSyncEngine: NSObject {
         }
     }
 
+    /// T-386：照片查看器里「移到回收站 / 归档」删手机上这一张：走释放路径（核对 → 服务器准备 → 系统确认 → 回报）。
+    /// 这张手机相册同步不认（没开、没同步完）时回 nil，调用方按普通系统删除处理。
+    func releaseOne(localId: String, _ done: @escaping ([String: Any]?) -> Void) {
+        rq.async {
+            guard self.serverOn, self.syncState == "ready", self.permissionName() == "full",
+                  let row = self.store.photo(localId), (row["complete"] as? Int64 ?? 0) == 1,
+                  Int(row["epoch"] as? Int64 ?? 0) == self.epoch else { return done(nil) }
+            self.ackNotice()
+            self.releaseExecute(["actionId": UUID().uuidString.lowercased(), "localIds": [localId], "noticeAcknowledged": true]) { done($0) }
+        }
+    }
+
     /// 网页显示过「这里删除的也会从 iCloud 照片及同步设备删除，NWEB 服务器保留」之后告诉原生（§6.4 第 2 条，只说一次）。
     func ackNotice() { store.set("noticeAck", "1") }
 

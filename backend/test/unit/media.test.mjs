@@ -468,7 +468,7 @@ describe('照片', () => {
     const sorted = [...seen].sort((a, b) => b.takenAt.localeCompare(a.takenAt));
     assert.deepEqual(seen.map((x) => x.id), sorted.map((x) => x.id));
     const v = seen.find((x) => x.id === 'v-root1');
-    assert.deepEqual(v, { id: 'v-root1', kind: 'video', w: 1920, h: 1080, takenAt: v.takenAt, thumb: '/api/photos/v-root1/image?size=thumb&v=t-v-root1', read: false, fav: false, duration: 12.5 });
+    assert.deepEqual(v, { id: 'v-root1', kind: 'video', w: 1920, h: 1080, ratio: 1920 / 1080, takenAt: v.takenAt, thumb: '/api/photos/v-root1/image?size=thumb&v=t-v-root1', read: false, fav: false, duration: 12.5 });
     const p = seen.find((x) => x.id === 'p-root1');
     assert.equal(p.kind, 'photo');
     assert.ok(!('duration' in p));
@@ -817,6 +817,16 @@ describe('视频', () => {
     const sub = await raw(alice, '/api/videos/item/m-1/subtitles/2');
     assert.equal(sub.res.headers.get('content-type'), 'text/vtt');
     assert.match(sub.text, /^WEBVTT/);
+    // T-387：mpv 带 Range 来取字幕：回 200 整份；Emby 给的 WebVTT 里被空行截断的字幕（孤块）整理掉，Emby 那边不收 Range
+    emby.state.vttBody = readFileSync(new URL('../fixtures/subs/ypm-s02e04-head.emby.vtt', import.meta.url), 'utf8');
+    const ranged = await raw(alice, '/api/videos/item/m-1/subtitles/2', { range: 'bytes=0-' });
+    assert.equal(ranged.res.status, 200);
+    assert.equal(ranged.res.headers.get('content-type'), 'text/vtt');
+    const vblocks = ranged.text.trim().split(/\n{2,}/).slice(1);
+    assert.equal(vblocks.length, 8);
+    assert.ok(vblocks.every((b) => /^\d\d:\d\d\.\d{3} --> .+\n.+/s.test(b)), '每块都是时间轴＋文字，没有孤块');
+    assert.ok(emby.state.vttRanges.every((x) => x === null), '不把 Range 转给 Emby');
+    emby.state.vttBody = undefined;
     const chap = await raw(alice, '/api/videos/item/m-1/image/Chapter?index=1&v=c1');
     assert.equal(chap.text, 'IMG:m-1:Chapter:1:1280');
   });

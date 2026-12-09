@@ -367,7 +367,17 @@ export function createCoedit({ db, users, photoPending = null, autoAuthor = () =
   const familyIds = () => db.prepare(`SELECT id FROM user WHERE role IN ('USER','ADMIN','HOST') AND row_status = 'NORMAL'
     AND id NOT IN (SELECT user_id FROM nweb_isolated_user) ORDER BY id`).all().map((r) => r.id);
   // 「仅自己可见」（private）的动态不自动加人：参与者能看到它，等于把私密动态放给了全家。
-  const autoParticipantsFor = (creatorId, visibility) => (visibility !== 'private' && autoAuthorId() === creatorId ? familyIds().filter((id) => id !== creatorId) : []);
+  const editorSetting = (userId, key) => {
+    const row = db.prepare('SELECT value FROM nweb_user_setting WHERE user_id = ? AND key = ?').get(userId, key);
+    return row ? JSON.parse(row.value) : null;
+  };
+  function autoParticipantsFor(creatorId, visibility) {
+    if (visibility === 'private') return [];
+    const mode = editorSetting(creatorId, 'post_editors') ?? (autoAuthorId() === creatorId ? 'family' : 'me');
+    if (mode !== 'family' && mode !== 'custom') return [];
+    const chosen = mode === 'custom' ? new Set(editorSetting(creatorId, 'post_editors_custom') ?? []) : null;
+    return familyIds().filter((id) => id !== creatorId && (!chosen || chosen.has(id)));
+  }
   // 只加不删：把 ids（默认全体家庭成员）补进配置作者所有已发布动态（非草稿、非评论）的名单里。
   // 返回有变化的动态条数。必须在事务里调用（或由 syncAuto 开事务）。dryRun 只数不写，dry 返回会改的动态 uid 列表。
   function syncAutoInTx(ids = null, { dry = false } = {}) {
@@ -392,6 +402,10 @@ export function createCoedit({ db, users, photoPending = null, autoAuthor = () =
   }
   const syncAuto = (ids = null, opts) => (db.isTransaction ? syncAutoInTx(ids, opts) : writeTx(db, () => syncAutoInTx(ids, opts)));
   // 一个人刚成为（或恢复成）家庭成员时调用：只对他一个人补。调用方只在「之前不是家人、现在是」时调。
-  const joinedFamily = (userId) => (users.isFamily(userId) ? syncAuto([userId]) : 0);
+  function joinedFamily(userId) {
+    const author = autoAuthorId();
+    if (author === null || editorSetting(author, 'post_editors') !== null || !users.isFamily(userId)) return 0;
+    return syncAuto([userId]);
+  }
   return { rev, config, member, allowed, allowedInfo, draftVisible, canViewMemo, getRevision, snapshot, resolveRef, recordInTx, revisionDelta, describe, checkBase, info, infoMany, assertUndo, page, setParticipantsInTx, setParticipants, setMediaOrderInTx, validateMediaOrder, mediaOrder, setDraftInTx, setUnavailableInTx, deleteInTx, autoAuthorId, autoParticipantsFor, syncAutoInTx, syncAuto, joinedFamily };
 }

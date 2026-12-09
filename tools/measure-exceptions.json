@@ -1,0 +1,1340 @@
+[
+ {
+  "file": "frontend/pages/photo-viewer.js",
+  "function": "pviDrag",
+  "reason": "看图页信息板的上拉／下拉手势：把手指位置换成面板内联位移（只在拖动当中写，松手、翻开、收起时写空串清掉）。底座 Sheet 的 --dq-drag 只管「已打开往下拖」，没有「从收起态跟手上拉」，所以这一处算手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.css",
+  "selector": ".pvh",
+  "reason": "看图页「上拉信息板」把手（贴屏幕最底边的一条 80 宽感应区＋居中的小横条）：手势感应件，底座没有「贴边手势条」；位置只取 inset-bottom，横向居中取 --use",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.css",
+  "selector": ".pvi header>b",
+  "reason": "信息板顶上的小横条（拖动提示，装饰件，36×5），随信息板的拖动手势一起；不是内容尺寸",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.js",
+  "function": "pvPtrMove",
+  "reason": "看图页手指拖动（刷图 h／拉信息板 up／下滑关闭 down）：把指针位移换成当下的位移。h 的两层纸位移已交底座 DQLayout.turnSet；「down」把当前图整体下拖＋缩小、读 innerHeight 算缩放，底座没有「下拖关闭时图跟手缩小」，只此一处是手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.js",
+  "function": "pvPtrUp",
+  "reason": "看图页手指松开：量被点的图的矩形判断点在图的左 30%／右 30%／中间（点边翻页、点中收起控件、双击收藏），读 innerHeight 定下滑关闭的阈值，把下拖的图弹回原位（180ms 过渡）；都是手势收尾，不是版面",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.css",
+  "selector": ".tb i",
+  "reason": "缩略图项自己的尺寸（内容尺寸：30×40，当前项 44 高、宽按图比例 --a，随缩略图变化）；条的位置、滚动、取位已全交底座 ScrollView data-snap=center，项的大小是内容，不是版面；含视频缩略图上居中的小播放三角 .tb i.tv:after（装饰角标，底座没有「图上居中标记」件）",
+  "expires": "底座有「按比例的条目」件那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.css",
+  "selector": ".pvl i video",
+  "reason": "刷图两层纸里的视频帧：铺满照片框（absolute inset:0 + contain）；底座 Media 目前没有「铺在框里」的写法，位置不是版面而是图片填框",
+  "expires": "底座 Media 铺框写法落地那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.css",
+  "selector": ".pvl i[data-v]:not(:has(video)):after",
+  "reason": "视频未加载时盖在帧上的淡色罩（absolute inset:0，装饰）；同上",
+  "expires": "底座 Media 铺框写法落地那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.css",
+  "selector": ".pvl i img",
+  "reason": "刷图两层纸里的图片：铺满照片框（absolute inset:0 + contain）；同上",
+  "expires": "底座 Media 铺框写法落地那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.css",
+  "selector": "#pvs .lvi[data-v] > video",
+  "reason": "实况照片在刷图纸里的叠放次序（图＜视频＜角标，帧内 z-index 1／2）；是一帧里的前后层，不是整页层级",
+  "expires": "底座 Media 铺框写法落地那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.css",
+  "selector": "#pvs .lvi[data-v] > .bdw",
+  "reason": "实况照片在刷图纸里的叠放次序（图＜视频＜角标，帧内 z-index 1／2）；是一帧里的前后层，不是整页层级",
+  "expires": "底座 Media 铺框写法落地那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.js",
+  "function": "(顶层)",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］编辑器视频裁段：读轨道矩形把指针 x 换成时刻（只许手势的那一种）",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.js",
+  "function": "paint",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］刻度尺（E3）拖动值换成刻度背景位置：读刻度尺宽高、写背景尺寸／位置",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.js",
+  "function": "peCropBind",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］裁剪框（E4）拖动：按住把手或框内时把指针坐标换成裁剪框位置",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.js",
+  "function": "peCropLay",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］裁剪框（E4）铺放：读舞台宽高算裁剪区适配",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.js",
+  "function": "peCropPaint",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］裁剪框（E4）逐帧把裁剪框、遮罩、把手的位置写进 style",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.js",
+  "function": "peCssSync",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［底座缺口］把「已编辑」角标的样式注入到别的页（列表页缩略图格，格子由别页生成）：角标在格子左下角。kit Overlay 的 data-slot=bl 已有，但换成它要改别页生成格子的 markup，本卡不碰别页段，另卡处理",
+  "expires": "别页（列表）的格子迁 Overlay 角标槽那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.js",
+  "function": "peFxStyle",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［内容尺寸］效果预览色块的固定宽高 56×44（内容尺寸，不是版面位置）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.js",
+  "function": "pePaint",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］编辑器画布按舞台取适配尺寸后写位置（含裁剪时的放缩平移），随裁剪手势逐帧",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.js",
+  "function": "peTrimPaint",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］视频裁段（E5）逐帧把起止把手、选段框、播放头的位置写进 style",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.js",
+  "function": "(顶层)",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］360° 全景拖动：拖动手势用的样式注入，以及顶层 setProperty 写 --a（画面比例，数据变量）；右上复位钮的叠放另在 css 里登记（.pvx360-reset）",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.js",
+  "function": "b100vset",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［底座缺口］只写 CSS 变量 --a（画面宽高比，数据变量，不是像素位置）；检查规则把 setProperty 一概计入，缺：规则区分写数据变量与写像素",
+  "expires": "规则区分「写数据变量」与「写像素」那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.js",
+  "function": "b88text",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［底座缺口］文字识别（OCR）框：识别回来的是四点（透视）坐标，页面量照片框宽高后算 matrix3d 贴字、按高度定字号。kit Overlay 的 data-slot=box（--bx／--by／--bw／--bh，kit-v0.2.29 起）只给轴对齐矩形，不含透视变换与按文字量宽，所以不能直接换；缺：按四点透视贴字的叠放参数",
+  "expires": "底座出「按数据坐标（含透视）叠放」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.js",
+  "function": "draw",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［底座缺口］只写 CSS 变量 --i／--n（标签数、当前序号，数据变量，不是像素位置）；检查规则把 setProperty 一概计入，缺：规则区分写数据变量与写像素",
+  "expires": "规则区分「写数据变量」与「写像素」那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.js",
+  "function": "mv",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］视频进度条拖动：把指针坐标换成播放时刻（只许手势的那一种）",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.js",
+  "function": "pvxPanFrame",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］360° 全景拖动：读画布尺寸设绘制缓冲（devicePixelRatio 取整），手势逐帧",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.js",
+  "function": "pvxPanGLFrame",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］360° 全景拖动：读画布尺寸设绘制缓冲（devicePixelRatio 取整），手势逐帧",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": "#pe[data-wide=\"1\"] .pe-dial",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］刻度尺（E3）：刻度条、中心标记、圆形表盘的叠放与内部尺寸，随拖动值在 peRuler 的 paint 里逐帧算背景位置；底座没有 Slider／刻度尺手势参数，同 paint 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": "#pe[data-wide=\"1\"] .pe-mode",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［内容尺寸］模式条／胶囊／图标字形的固定高宽（不是版面位置）；底座没有控件尺寸令牌，等令牌后改引用",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": "#pe[data-wide=\"1\"] .pe-ru0",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］刻度尺（E3）：刻度条、中心标记、圆形表盘的叠放与内部尺寸，随拖动值在 peRuler 的 paint 里逐帧算背景位置；底座没有 Slider／刻度尺手势参数，同 paint 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": "#pe[data-wide=\"1\"] .pe-ruc",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］刻度尺（E3）：刻度条、中心标记、圆形表盘的叠放与内部尺寸，随拖动值在 peRuler 的 paint 里逐帧算背景位置；底座没有 Slider／刻度尺手势参数，同 paint 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": "#pe[data-wide=\"1\"] .pe-rut",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］刻度尺（E3）：刻度条、中心标记、圆形表盘的叠放与内部尺寸，随拖动值在 peRuler 的 paint 里逐帧算背景位置；底座没有 Slider／刻度尺手势参数，同 paint 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": "#pe[data-wide=\"1\"] .pe-tool",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［内容尺寸］模式条／胶囊／图标字形的固定高宽（不是版面位置）；底座没有控件尺寸令牌，等令牌后改引用",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": "#pvs .pe-edi>img",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［底座缺口］看图页里已编辑照片的画布图片铺满画框（同 .pvl i img，内容填框，不是版面位置）；底座 Media 铺框写法落地后换",
+  "expires": "底座 Media 铺框写法落地那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-box",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］裁剪框（E4）：外框、遮罩、九宫格、八个把手的叠放与命中尺寸，位置由 peCropPaint／peCropBind 随拖动逐帧写；底座没有裁剪框／拖动把手参数，同 peCropBind 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-chip",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［内容尺寸］模式条／胶囊／图标字形的固定高宽（不是版面位置）；底座没有控件尺寸令牌，等令牌后改引用",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-cmpl",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［内容尺寸］模式条／胶囊／图标字形的固定高宽（不是版面位置）；底座没有控件尺寸令牌，等令牌后改引用",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-crop",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］裁剪框（E4）：外框、遮罩、九宫格、八个把手的叠放与命中尺寸，位置由 peCropPaint／peCropBind 随拖动逐帧写；底座没有裁剪框／拖动把手参数，同 peCropBind 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-dial",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］刻度尺（E3）：刻度条、中心标记、圆形表盘的叠放与内部尺寸，随拖动值在 peRuler 的 paint 里逐帧算背景位置；底座没有 Slider／刻度尺手势参数，同 paint 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-frames",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］视频裁段（E5）：轨道、起止把手、选段框的叠放与尺寸，位置由 peTrimPaint 随拖动逐帧写；底座没有区间选择手势参数，同 peTrimPaint 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-grid",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］裁剪框（E4）：外框、遮罩、九宫格、八个把手的叠放与命中尺寸，位置由 peCropPaint／peCropBind 随拖动逐帧写；底座没有裁剪框／拖动把手参数，同 peCropBind 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-k",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］裁剪框（E4）：外框、遮罩、九宫格、八个把手的叠放与命中尺寸，位置由 peCropPaint／peCropBind 随拖动逐帧写；底座没有裁剪框／拖动把手参数，同 peCropBind 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-lv .ic",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［内容尺寸］模式条／胶囊／图标字形的固定高宽（不是版面位置）；底座没有控件尺寸令牌，等令牌后改引用",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-mode",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［内容尺寸］模式条／胶囊／图标字形的固定高宽（不是版面位置）；底座没有控件尺寸令牌，等令牌后改引用",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-name",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［内容尺寸］模式条／胶囊／图标字形的固定高宽（不是版面位置）；底座没有控件尺寸令牌，等令牌后改引用",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-ph",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］视频裁段（E5）：轨道、起止把手、选段框的叠放与尺寸，位置由 peTrimPaint 随拖动逐帧写；底座没有区间选择手势参数，同 peTrimPaint 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-ring",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］刻度尺（E3）：刻度条、中心标记、圆形表盘的叠放与内部尺寸，随拖动值在 peRuler 的 paint 里逐帧算背景位置；底座没有 Slider／刻度尺手势参数，同 paint 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-ru",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］刻度尺（E3）：刻度条、中心标记、圆形表盘的叠放与内部尺寸，随拖动值在 peRuler 的 paint 里逐帧算背景位置；底座没有 Slider／刻度尺手势参数，同 paint 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-sel",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］视频裁段（E5）：轨道、起止把手、选段框的叠放与尺寸，位置由 peTrimPaint 随拖动逐帧写；底座没有区间选择手势参数，同 peTrimPaint 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-sh",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］裁剪框（E4）：外框、遮罩、九宫格、八个把手的叠放与命中尺寸，位置由 peCropPaint／peCropBind 随拖动逐帧写；底座没有裁剪框／拖动把手参数，同 peCropBind 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-sub .txt",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［内容尺寸］模式条／胶囊／图标字形的固定高宽（不是版面位置）；底座没有控件尺寸令牌，等令牌后改引用",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-trk",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］视频裁段（E5）：轨道、起止把手、选段框的叠放与尺寸，位置由 peTrimPaint 随拖动逐帧写；底座没有区间选择手势参数，同 peTrimPaint 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-vc",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］视频裁段（E5）：轨道、起止把手、选段框的叠放与尺寸，位置由 peTrimPaint 随拖动逐帧写；底座没有区间选择手势参数，同 peTrimPaint 一起登记手势例外",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.css",
+  "selector": ".pv.th.rot",
+  "reason": "T-411（t_cb037b07）：［底座缺口］看图视频横屏全屏 .pv.th.rot：整台播放器转 90° 强制横放（left/top 50% ＋ translate ＋ rotate，宽取 100dvh），只有看图视频这一处在用，DES 判为特例。强制横放旋转，仅此一处，按第三处才收库的规矩保留。里面的 .pvctl 照样走底座 Overlay 的 bc 槽，跟着父级转",
+  "expires": "第二个 App 要强制横放那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": "button.pe-h",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］视频裁段（E5）起止把手（button.pe-h，含 :after 握痕）：按钮的叠放与固定宽高，位置由 peTrimPaint 随拖动逐帧写；底座没有区间选择手势参数，同 peTrimPaint 一起登记",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-hl",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［手势］视频裁段（E5）起点把手 .pe-hl：左移自身宽度（translateX(-100%)）让把手贴在选段起点外侧，位置由 peTrimPaint 逐帧写",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-editor.css",
+  "selector": ".pe-hdr",
+  "reason": "T-411 整页收尾（t_0a39b4bc）：［内容尺寸］HDR 小牌 .pe-hdr 固定高 22px（内容尺寸，不是版面位置）；底座没有控件／图标字形尺寸令牌，等令牌后改引用",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/photo-viewer.css",
+  "selector": ".b110strip button",
+  "reason": "T-411（t_cb037b07）：［内容尺寸］套图成员条里的缩略图方块固定 48×48（内容尺寸，宽高写死是因为里面的图 height:100% 要有确定高）；条的位置已是底座 Overlay 的 bc 槽，主图标记已是 br 槽",
+  "expires": "底座有「按比例的条目」件那一轮"
+ },
+ {
+  "file": "frontend/pages/w-library-people.js",
+  "function": "wlpDrawMove",
+  "reason": "手势：在照片上手画人脸框，把指针坐标换成框在图里的比例（读舞台矩形、写草稿框的 left／top／width／height）；底座没有「按比例画框」的手势容器",
+  "expires": "全屏媒体层缩放与下拉关、画框手势进素材库那一轮"
+ },
+ {
+  "file": "frontend/pages/w-library-people.js",
+  "function": "imageRect",
+  "reason": "手势用：算 object-fit:contain 的图在舞台里实际占的矩形（手画人脸框时指针坐标↔图内比例互换，画好的框也用它定位）；底座没有「图内坐标」容器",
+  "expires": "全屏媒体层缩放与下拉关、画框手势进素材库那一轮"
+ },
+ {
+  "file": "frontend/pages/video-watch.js",
+  "function": "mv",
+  "reason": "播放页进度条的拖动（pointermove）：指针横坐标换成播放时刻，读进度条矩形做分数；拖动当中不写别的",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/video-watch.js",
+  "function": "vhMove",
+  "reason": "播放页画面上的下拉手势：下拉时把画面整体下移＋缩小（读 innerHeight 算缩放），松手弹回；底座没有「下拉跟手缩小」",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/video-watch.js",
+  "function": "end",
+  "reason": "播放页画面上的手势收尾：迷你窗松手后惯性吸附到四角、点画面左右 30% 判断（读画面矩形）、下拉关闭阈值（读 innerHeight）、松手弹回；都是手势收尾",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/video-watch.js",
+  "function": "mcorners",
+  "reason": "迷你播放窗拖动后吸附四角：量可用范围和窗自己的宽高，算四个角的坐标；浮窗吸角是拖动手势的一部分，底座没有「浮窗吸角」",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/video-watch.js",
+  "function": "mplace",
+  "reason": "迷你播放窗落点：按吸附的角摆位，播放列表展开后放不下就整体上移（读列表高度）；随拖动手势",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/video-watch.js",
+  "function": "mset",
+  "reason": "迷你播放窗拖动当中把窗的位置写成 --mx／--my（手势写位移）",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/video-watch.js",
+  "function": "svturn",
+  "reason": "剧照放大页翻页：松手后把当前张滑出、下一张滑入（读窗口宽算位移）；两层纸跟手翻页，底座 DQLayout.turnSet 还没接到剧照层",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/video-watch.js",
+  "function": "svMove",
+  "reason": "剧照放大页手指拖动：横向换张的两层位移、下拉关闭的整体下移＋缩小；手势写位移",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/video-watch.js",
+  "function": "svUp",
+  "reason": "剧照放大页手指松开：量被点的剧照矩形判断点左 30%／右 30%、下拉关闭阈值、弹回原位；手势收尾",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/video-watch.js",
+  "function": "tpValue",
+  "reason": "进度预览：把指针横坐标换成时刻（读进度条矩形）",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/video-watch.js",
+  "function": "tpPaintPosition",
+  "reason": "进度预览：拖动当中把时刻换成已播放条的宽度和游标位置",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/video-watch.js",
+  "function": "tpPlacePreview",
+  "reason": "进度预览小图：跟着指针停在进度条上方，贴边时收进窗口（读指针、进度条、小图尺寸）；底座没有「跟手提示框」",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/video-watch.js",
+  "function": "tpBindSeek",
+  "reason": "进度条上的指针事件：按下／拖动／松开时读进度条矩形，把横坐标换成时刻；手势",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/video-watch.js",
+  "reason": "待迁·播放器壳：竖轴一侧 --gx 让位与剧照放大层 .sv/.svc/.svl/.svt（svdraw）；让位量要随叠层槽一起交底座",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "function": "svdraw"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：全屏层 #watch 与旋转（.th.rot，转后的边），要先定旋转交谁、全屏层换 FullScreenCover",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": "#watch"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：迷你窗（html.mini #watch，固定定位＋位移＋控件层／播放列表／系统小窗），要先定迷你窗算不算一层",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": "html:not(.mini) .vtop,html:not(.mini) .vctl"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：画面上控件浮层贴边 12 点的叠层槽（.vtop/.vctl/.vbub/.vmenu/.vgrp/.vbar/.tp-preview），底座无「贴画面边 N 点」的槽，要先由 DES 定贴边点数",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": "#pb112frame"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：画面上控件浮层贴边 12 点的叠层槽（.vtop/.vctl/.vbub/.vmenu/.vgrp/.vbar/.tp-preview），底座无「贴画面边 N 点」的槽，要先由 DES 定贴边点数",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".vtop"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：画面上控件浮层贴边 12 点的叠层槽（.vtop/.vctl/.vbub/.vmenu/.vgrp/.vbar/.tp-preview），底座无「贴画面边 N 点」的槽，要先由 DES 定贴边点数",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".vgrp button"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：画面上控件浮层贴边 12 点的叠层槽（.vtop/.vctl/.vbub/.vmenu/.vgrp/.vbar/.tp-preview），底座无「贴画面边 N 点」的槽，要先由 DES 定贴边点数",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".vgrp .ic"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：画面上控件浮层贴边 12 点的叠层槽（.vtop/.vctl/.vbub/.vmenu/.vgrp/.vbar/.tp-preview），底座无「贴画面边 N 点」的槽，要先由 DES 定贴边点数",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".vgrp b"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：画面上控件浮层贴边 12 点的叠层槽（.vtop/.vctl/.vbub/.vmenu/.vgrp/.vbar/.tp-preview），底座无「贴画面边 N 点」的槽，要先由 DES 定贴边点数",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".vctl"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：画面上控件浮层贴边 12 点的叠层槽（.vtop/.vctl/.vbub/.vmenu/.vgrp/.vbar/.tp-preview），底座无「贴画面边 N 点」的槽，要先由 DES 定贴边点数",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".vtime"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：画面上控件浮层贴边 12 点的叠层槽（.vtop/.vctl/.vbub/.vmenu/.vgrp/.vbar/.tp-preview），底座无「贴画面边 N 点」的槽，要先由 DES 定贴边点数",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".vbar"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：画面上控件浮层贴边 12 点的叠层槽（.vtop/.vctl/.vbub/.vmenu/.vgrp/.vbar/.tp-preview），底座无「贴画面边 N 点」的槽，要先由 DES 定贴边点数",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".vbub"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：画面上控件浮层贴边 12 点的叠层槽（.vtop/.vctl/.vbub/.vmenu/.vgrp/.vbar/.tp-preview），底座无「贴画面边 N 点」的槽，要先由 DES 定贴边点数",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".vmenu"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：标题行动作条 .wbt 固定尺寸（折叠逻辑另案）",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".wbt"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：标题行动作条 .wbt 固定尺寸（折叠逻辑另案）",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".byl i"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·外壳 main 的 --bleed：详情页横滑行伸到屏幕边靠 main 的 --bleedL/R 与负外边距，与视频首页卡 t_4c3d1660 用同一机制（底座 0.14.12 data-bleed=host），等外壳 main 换了一起迁",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": "#wdet .cht"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·外壳 main 的 --bleed：详情页横滑行伸到屏幕边靠 main 的 --bleedL/R 与负外边距，与视频首页卡 t_4c3d1660 用同一机制（底座 0.14.12 data-bleed=host），等外壳 main 换了一起迁",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": "#wdet .rcsim .hrow"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：选集全屏（.dq-ep-fullscreen 等）与选集卡内部定位，随全屏层一起",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".ch"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：竖轴一侧 --gx 让位与剧照放大层 .sv/.svc/.svl/.svt（svdraw）；让位量要随叠层槽一起交底座",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".sv"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：迷你窗（html.mini #watch，固定定位＋位移＋控件层／播放列表／系统小窗），要先定迷你窗算不算一层",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".qr i"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：迷你窗（html.mini #watch，固定定位＋位移＋控件层／播放列表／系统小窗），要先定迷你窗算不算一层",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".qr button"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：迷你窗（html.mini #watch，固定定位＋位移＋控件层／播放列表／系统小窗），要先定迷你窗算不算一层",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": "#mprobe"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：迷你窗（html.mini #watch，固定定位＋位移＋控件层／播放列表／系统小窗），要先定迷你窗算不算一层",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".mosd .mo"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：迷你窗（html.mini #watch，固定定位＋位移＋控件层／播放列表／系统小窗），要先定迷你窗算不算一层",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".mtr .mo"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：迷你窗（html.mini #watch，固定定位＋位移＋控件层／播放列表／系统小窗），要先定迷你窗算不算一层",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": "html .mosd .mc"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：迷你窗（html.mini #watch，固定定位＋位移＋控件层／播放列表／系统小窗），要先定迷你窗算不算一层",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".mc .mo"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：迷你窗（html.mini #watch，固定定位＋位移＋控件层／播放列表／系统小窗），要先定迷你窗算不算一层",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".mc #mpp"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：迷你窗（html.mini #watch，固定定位＋位移＋控件层／播放列表／系统小窗），要先定迷你窗算不算一层",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": "html .mosd .mbar"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：竖轴旁 html.dock 钉顶（#watch 固定在顶、#app 让出画面高度）",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": "html.dock #app"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：迷你窗（html.mini #watch，固定定位＋位移＋控件层／播放列表／系统小窗），要先定迷你窗算不算一层",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".pipq"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：选集全屏（.dq-ep-fullscreen 等）与选集卡内部定位，随全屏层一起",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": "#wdet .dq-ep-shell .dq-ep-list"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：选集全屏（.dq-ep-fullscreen 等）与选集卡内部定位，随全屏层一起",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".dq-ep-number,.dq-ep-playing,.dq-ep-check"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：选集全屏（.dq-ep-fullscreen 等）与选集卡内部定位，随全屏层一起",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".dq-ep-number"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：选集全屏（.dq-ep-fullscreen 等）与选集卡内部定位，随全屏层一起",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".dq-ep-playing"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：选集全屏（.dq-ep-fullscreen 等）与选集卡内部定位，随全屏层一起",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".dq-ep-check"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：选集全屏（.dq-ep-fullscreen 等）与选集卡内部定位，随全屏层一起",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".dq-ep-progress"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：选集全屏（.dq-ep-fullscreen 等）与选集卡内部定位，随全屏层一起",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".dq-ep-fullscreen"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：选集全屏（.dq-ep-fullscreen 等）与选集卡内部定位，随全屏层一起",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".dq-ep-full-backdrop"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：选集全屏（.dq-ep-fullscreen 等）与选集卡内部定位，随全屏层一起",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".dq-ep-actions .ic"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：.b114card 播放结束／下一集卡的叠层",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".b114card"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：.b114card 播放结束／下一集卡的叠层",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".b114poster"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：.b114card 播放结束／下一集卡的叠层",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".b114ring"
+ },
+ {
+  "file": "frontend/pages/video-watch.css",
+  "reason": "待迁·播放器壳：画面上控件浮层贴边 12 点的叠层槽（.vtop/.vctl/.vbub/.vmenu/.vgrp/.vbar/.tp-preview），底座无「贴画面边 N 点」的槽，要先由 DES 定贴边点数",
+  "expires": "播放器壳迁底座那张卡（T-411 后续卡）做完",
+  "selector": ".tp-preview"
+ },
+ {
+  "file": "frontend/pages/feed-list.js",
+  "function": "ibswClose",
+  "reason": "通知收件箱一行左滑露出删除：手势，指针横向位移直接写成这一行的位移（底座 List 还没有 swipeActions 参数）",
+  "expires": "素材库 List 加 swipeActions 参数那一轮"
+ },
+ {
+  "file": "frontend/pages/feed-list.js",
+  "function": "ibswMove",
+  "reason": "通知收件箱一行左滑露出删除：手势，指针横向位移直接写成这一行的位移（底座 List 还没有 swipeActions 参数）",
+  "expires": "素材库 List 加 swipeActions 参数那一轮"
+ },
+ {
+  "file": "frontend/pages/feed-list.js",
+  "function": "ibswUp",
+  "reason": "通知收件箱一行左滑露出删除：手势，指针横向位移直接写成这一行的位移（底座 List 还没有 swipeActions 参数）",
+  "expires": "素材库 List 加 swipeActions 参数那一轮"
+ },
+ {
+  "file": "frontend/pages/feed-list.js",
+  "function": "ibswCancel",
+  "reason": "通知收件箱一行左滑露出删除：手势，指针横向位移直接写成这一行的位移（底座 List 还没有 swipeActions 参数）",
+  "expires": "素材库 List 加 swipeActions 参数那一轮"
+ },
+ {
+  "file": "frontend/pages/feed-list.css",
+  "selector": ".tgln",
+  "reason": "标签树的连线（L 形，画在行左内边距里）：装饰，底座没有树形列表（OutlineGroup）参数",
+  "expires": "素材库 List 加树形缩进连线参数那一轮"
+ },
+ {
+  "file": "frontend/pages/feed-list.css",
+  "selector": ".ibu",
+  "reason": "通知行的未读小圆点：画在行左边距里的装饰，底座 Overlay 还没有「左边居中」槽",
+  "expires": "素材库 Overlay 加 data-slot=lc 那一轮"
+ },
+ {
+  "file": "frontend/pages/feed-list.css",
+  "selector": ".ibrow>",
+  "reason": "通知行的头像尺寸 38：pav 是产品头像，素材库 ui.avatar（--dq-av）还没有替换 pav 的迁移",
+  "expires": "动态头像 pav 换 ui.avatar 那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.js",
+  "function": "pdGhost",
+  "reason": "详情打开／关闭的共享元素动画：量被点卡片和目标框的矩形，写在两层临时图层上（FLIP，只动 transform／opacity）；底座 present 的 View Transitions 目前只给全屏层，没有「卡片→两栏详情」",
+  "expires": "素材库加共享元素过渡（卡片→详情放大缩回）参数那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.js",
+  "function": "pdShut",
+  "reason": "关闭时读被点卡片矩形和可视区，判断卡片是否还在屏幕上（决定缩回还是淡出）；同上",
+  "expires": "素材库加共享元素过渡（卡片→详情放大缩回）参数那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.js",
+  "function": "show",
+  "reason": "点赞表情栏「谁点了」气泡：按钮矩形算气泡位置（左／上）；等 Popover 的 data-anchor-to 参数接按钮锚点＋夹边",
+  "expires": "素材库 Popover 加按钮锚点夹边那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.js",
+  "function": "plsDragMove",
+  "reason": "发布面板缩略格拖动换序：手势，指针位置换成插入位置",
+  "expires": "素材库 List 加拖动换序参数那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.js",
+  "function": "pcin",
+  "reason": "评论输入条的高度写成 --pcin，给下面的正文留底部空白；等输入条换 SafeAreaInset[data-edge=bottom]（由容器留位）",
+  "expires": "评论输入条换 SafeAreaInset 那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.js",
+  "function": "fits",
+  "reason": "动态按钮组「放不下就收进…」的溢出判定（fgReg 回调），量自己是否被挤出",
+  "expires": "素材库动态按钮组自带溢出判定那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.js",
+  "function": "cpReveal",
+  "reason": "编辑器光标行在滚动区里露出来：用编辑器（ProseMirror）的光标坐标和滚动区矩形比；ResizeObserver 监听编辑区尺寸",
+  "expires": "素材库 md-editor 自带光标露出那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.js",
+  "function": "reveal",
+  "reason": "同 cpReveal",
+  "expires": "素材库 md-editor 自带光标露出那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.js",
+  "function": "pdmShow",
+  "reason": "把图片自然宽高比写成 --a（数据来的，图片载入后才知道），媒体窗格按它排版",
+  "expires": "素材库 Media 加载入后比例参数那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.js",
+  "function": "plsMedDraw",
+  "reason": "上传进度条宽度（数据来的百分数）写在进度条上",
+  "expires": "素材库 ProgressBar 支持上传进度样式那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.css",
+  "selector": ".cpa",
+  "reason": "发布／评论附件行：缩略图、进度条、按钮的写死尺寸和图标尺寸；图标尺寸等产品标记补 data-icon",
+  "expires": "素材库 Overlay 加 data-slot（角标、进度条、铺满层）后改引用的那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.css",
+  "selector": ".pcin",
+  "reason": "评论输入条：fixed 贴底（--tabb／--kb／--use／--sr 随标签栏、键盘、Duo 竖轴），宽屏下改静态排进栏底；等换 SafeAreaInset[data-edge=bottom]",
+  "expires": "评论输入条换 SafeAreaInset 那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.css",
+  "selector": ".pcsend",
+  "reason": "发送钮图标尺寸",
+  "expires": "素材库 Overlay 加 data-slot（角标、进度条、铺满层）后改引用的那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.css",
+  "selector": ".cpsug",
+  "reason": "位置建议胶囊的图标尺寸",
+  "expires": "素材库 Overlay 加 data-slot（角标、进度条、铺满层）后改引用的那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.css",
+  "selector": ".cpmore",
+  "reason": "「更多」折叠区：日期、时间输入框的固定宽和图标尺寸",
+  "expires": "素材库 Overlay 加 data-slot（角标、进度条、铺满层）后改引用的那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.css",
+  "selector": "#cppub",
+  "reason": "发布钮上可见范围小图标尺寸",
+  "expires": "素材库 Overlay 加 data-slot（角标、进度条、铺满层）后改引用的那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.css",
+  "selector": ".sheet.cp",
+  "reason": "发布面板（Sheet）在键盘上：bottom／top 跟 --kb、--vvt、--vvh、--st，手机整页贴可视区",
+  "expires": "素材库 Sheet 加贴可视区参数那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.css",
+  "selector": ".pdg,.pdc",
+  "reason": "详情开合动画的两层临时图层（绝对定位在 #ov 里）",
+  "expires": "素材库加共享元素过渡（卡片→详情放大缩回）参数那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.css",
+  "selector": "#pdv>.pdf",
+  "reason": "宽屏纯文字详情浮窗：50% 居中并按 --sl／--sr 扣边，translate；拖拽关闭手势认这套写法",
+  "expires": "素材库 Sheet 加居中浮窗参数（Inspector／Sheet 浮窗）那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.css",
+  "selector": "#pdv .pd",
+  "reason": "详情页宽屏双栏：媒体窗格图片铺满、序号角标、地图瓦片绝对定位",
+  "expires": "素材库 Overlay 加 data-slot（角标、进度条、铺满层）后改引用的那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.css",
+  "selector": ".pls",
+  "reason": "发布面板缩略格（.plst＝格、.plsx 删除角钮、.plsn 序号、.plsdu 时长、.plsre 重试、.plsadd 添加、.plsvpb 选视频预览铺满、.plslr 位置行、.plsgh、.plsgeo）：叠放角标、进度条、写死的格尺寸与图标尺寸",
+  "expires": "素材库 Overlay 加 data-slot（角标、进度条、铺满层）后改引用的那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.css",
+  "selector": "html.plk",
+  "reason": "选照片条上的「下一步（N）」钮：窄档写死钮尺寸，角标绝对定位",
+  "expires": "素材库 Overlay 加 data-slot（角标、进度条、铺满层）后改引用的那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.css",
+  "selector": "html.rail.plk",
+  "reason": "同 html.plk（Duo 竖轴下的钮）",
+  "expires": "素材库 Overlay 加 data-slot（角标、进度条、铺满层）后改引用的那一轮"
+ },
+ {
+  "file": "frontend/pages/post-detail.css",
+  "selector": ".w1order",
+  "reason": ".plst 选中后的左右换序钮：叠在格上",
+  "expires": "素材库 Overlay 加 data-slot（角标、进度条、铺满层）后改引用的那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imc",
+  "reason": "T-411 聊天（t_7143f9ec）：聊天分栏骨架（.imc 外层、.iml 列表栏、.imt 线程栏及它们的顶行、底栏、浮层的绝对定位与层级）：素材库 NavigationSplitView 现有侧栏／详情两栏，没有「窄档抽屉＋可拖栏宽＋让外壳侧栏」参数，且看板（cb／pj）的规则挂在 .imt／.imin／.imms 同名类上，整体换骨架会动看板；顶行、底栏现已改读 --dq-bar-t／--dq-safe-*／--dq-tab-b（模板根映射一次），位置本身等参数落地后换成 NavigationSplitView／Toolbar",
+  "expires": "素材库 NavigationSplitView 出「抽屉＋可拖栏宽＋窄栏收栈」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".iml",
+  "reason": "T-411 聊天（t_7143f9ec）：聊天分栏骨架（.imc 外层、.iml 列表栏、.imt 线程栏及它们的顶行、底栏、浮层的绝对定位与层级）：素材库 NavigationSplitView 现有侧栏／详情两栏，没有「窄档抽屉＋可拖栏宽＋让外壳侧栏」参数，且看板（cb／pj）的规则挂在 .imt／.imin／.imms 同名类上，整体换骨架会动看板；顶行、底栏现已改读 --dq-bar-t／--dq-safe-*／--dq-tab-b（模板根映射一次），位置本身等参数落地后换成 NavigationSplitView／Toolbar",
+  "expires": "素材库 NavigationSplitView 出「抽屉＋可拖栏宽＋窄栏收栈」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imt",
+  "reason": "T-411 聊天（t_7143f9ec）：聊天分栏骨架（.imc 外层、.iml 列表栏、.imt 线程栏及它们的顶行、底栏、浮层的绝对定位与层级）：素材库 NavigationSplitView 现有侧栏／详情两栏，没有「窄档抽屉＋可拖栏宽＋让外壳侧栏」参数，且看板（cb／pj）的规则挂在 .imt／.imin／.imms 同名类上，整体换骨架会动看板；顶行、底栏现已改读 --dq-bar-t／--dq-safe-*／--dq-tab-b（模板根映射一次），位置本身等参数落地后换成 NavigationSplitView／Toolbar",
+  "expires": "素材库 NavigationSplitView 出「抽屉＋可拖栏宽＋窄栏收栈」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".mm .imsh",
+  "reason": "T-411 聊天（t_7143f9ec）：聊天分栏骨架（.imc 外层、.iml 列表栏、.imt 线程栏及它们的顶行、底栏、浮层的绝对定位与层级）：素材库 NavigationSplitView 现有侧栏／详情两栏，没有「窄档抽屉＋可拖栏宽＋让外壳侧栏」参数，且看板（cb／pj）的规则挂在 .imt／.imin／.imms 同名类上，整体换骨架会动看板；顶行、底栏现已改读 --dq-bar-t／--dq-safe-*／--dq-tab-b（模板根映射一次），位置本身等参数落地后换成 NavigationSplitView／Toolbar",
+  "expires": "素材库 NavigationSplitView 出「抽屉＋可拖栏宽＋窄栏收栈」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imfb",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imra",
+  "reason": "T-411 聊天（t_7143f9ec）：挂在自己父元素角上的装饰件和浮层（气泡尾巴、未读红点、角标、进度条、特效面板、信息条、跳到底钮的数字）：相对父元素的角，不是版面位置；底座没有「贴内容角」参数，等参数落地后改引用",
+  "expires": "底座出「贴内容角」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imrc",
+  "reason": "T-411 聊天（t_7143f9ec）：挂在自己父元素角上的装饰件和浮层（气泡尾巴、未读红点、角标、进度条、特效面板、信息条、跳到底钮的数字）：相对父元素的角，不是版面位置；底座没有「贴内容角」参数，等参数落地后改引用",
+  "expires": "底座出「贴内容角」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imud",
+  "reason": "T-411 聊天（t_7143f9ec）：挂在自己父元素角上的装饰件和浮层（气泡尾巴、未读红点、角标、进度条、特效面板、信息条、跳到底钮的数字）：相对父元素的角，不是版面位置；底座没有「贴内容角」参数，等参数落地后改引用",
+  "expires": "底座出「贴内容角」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imav",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imq>.ic",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imq button",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imq.inl",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".mn #imn",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": "html.chatm.sel.topbar .selbar",
+  "reason": "T-411 聊天（t_7143f9ec）：聊天分栏骨架（.imc 外层、.iml 列表栏、.imt 线程栏及它们的顶行、底栏、浮层的绝对定位与层级）：素材库 NavigationSplitView 现有侧栏／详情两栏，没有「窄档抽屉＋可拖栏宽＋让外壳侧栏」参数，且看板（cb／pj）的规则挂在 .imt／.imin／.imms 同名类上，整体换骨架会动看板；顶行、底栏现已改读 --dq-bar-t／--dq-safe-*／--dq-tab-b（模板根映射一次），位置本身等参数落地后换成 NavigationSplitView／Toolbar",
+  "expires": "素材库 NavigationSplitView 出「抽屉＋可拖栏宽＋窄栏收栈」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imhd>.ic",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imdn",
+  "reason": "T-411 聊天（t_7143f9ec）：挂在自己父元素角上的装饰件和浮层（气泡尾巴、未读红点、角标、进度条、特效面板、信息条、跳到底钮的数字）：相对父元素的角，不是版面位置；底座没有「贴内容角」参数，等参数落地后改引用",
+  "expires": "底座出「贴内容角」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imsm",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imrow.me .imb.tl:before",
+  "reason": "T-411 聊天（t_7143f9ec）：挂在自己父元素角上的装饰件和浮层（气泡尾巴、未读红点、角标、进度条、特效面板、信息条、跳到底钮的数字）：相对父元素的角，不是版面位置；底座没有「贴内容角」参数，等参数落地后改引用",
+  "expires": "底座出「贴内容角」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imrow:not(.me) .imb.tl:before",
+  "reason": "T-411 聊天（t_7143f9ec）：挂在自己父元素角上的装饰件和浮层（气泡尾巴、未读红点、角标、进度条、特效面板、信息条、跳到底钮的数字）：相对父元素的角，不是版面位置；底座没有「贴内容角」参数，等参数落地后改引用",
+  "expires": "底座出「贴内容角」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imb.tl:before",
+  "reason": "T-411 聊天（t_7143f9ec）：挂在自己父元素角上的装饰件和浮层（气泡尾巴、未读红点、角标、进度条、特效面板、信息条、跳到底钮的数字）：相对父元素的角，不是版面位置；底座没有「贴内容角」参数，等参数落地后改引用",
+  "expires": "底座出「贴内容角」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".impl",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imw",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imnew",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imqt .ic",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imb.ty i",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": "30%",
+  "reason": "T-411 聊天（t_7143f9ec）：挂在自己父元素角上的装饰件和浮层（气泡尾巴、未读红点、角标、进度条、特效面板、信息条、跳到底钮的数字）：相对父元素的角，不是版面位置；底座没有「贴内容角」参数，等参数落地后改引用",
+  "expires": "底座出「贴内容角」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imrp",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imb.medr .medby .ic",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imsend",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imstop",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imadd2",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imbn>.ic",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imbn .on",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imbn .x",
+  "reason": "T-411 聊天（t_7143f9ec）：挂在自己父元素角上的装饰件和浮层（气泡尾巴、未读红点、角标、进度条、特效面板、信息条、跳到底钮的数字）：相对父元素的角，不是版面位置；底座没有「贴内容角」参数，等参数落地后改引用",
+  "expires": "底座出「贴内容角」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": "#imn.imadd3",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imsplit",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imfl>.ic",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".improg",
+  "reason": "T-411 聊天（t_7143f9ec）：挂在自己父元素角上的装饰件和浮层（气泡尾巴、未读红点、角标、进度条、特效面板、信息条、跳到底钮的数字）：相对父元素的角，不是版面位置；底座没有「贴内容角」参数，等参数落地后改引用",
+  "expires": "底座出「贴内容角」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imvr.nop>.ic",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imb.ty.rec .ic",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imbar",
+  "reason": "T-411 聊天（t_7143f9ec）：挂在自己父元素角上的装饰件和浮层（气泡尾巴、未读红点、角标、进度条、特效面板、信息条、跳到底钮的数字）：相对父元素的角，不是版面位置；底座没有「贴内容角」参数，等参数落地后改引用",
+  "expires": "底座出「贴内容角」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": "#chm",
+  "reason": "T-411 聊天（t_7143f9ec）：聊天分栏骨架（.imc 外层、.iml 列表栏、.imt 线程栏及它们的顶行、底栏、浮层的绝对定位与层级）：素材库 NavigationSplitView 现有侧栏／详情两栏，没有「窄档抽屉＋可拖栏宽＋让外壳侧栏」参数，且看板（cb／pj）的规则挂在 .imt／.imin／.imms 同名类上，整体换骨架会动看板；顶行、底栏现已改读 --dq-bar-t／--dq-safe-*／--dq-tab-b（模板根映射一次），位置本身等参数落地后换成 NavigationSplitView／Toolbar",
+  "expires": "素材库 NavigationSplitView 出「抽屉＋可拖栏宽＋窄栏收栈」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imst.pend .spin",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".immdh",
+  "reason": "T-411 聊天（t_7143f9ec）：聊天分栏骨架（.imc 外层、.iml 列表栏、.imt 线程栏及它们的顶行、底栏、浮层的绝对定位与层级）：素材库 NavigationSplitView 现有侧栏／详情两栏，没有「窄档抽屉＋可拖栏宽＋让外壳侧栏」参数，且看板（cb／pj）的规则挂在 .imt／.imin／.imms 同名类上，整体换骨架会动看板；顶行、底栏现已改读 --dq-bar-t／--dq-safe-*／--dq-tab-b（模板根映射一次），位置本身等参数落地后换成 NavigationSplitView／Toolbar",
+  "expires": "素材库 NavigationSplitView 出「抽屉＋可拖栏宽＋窄栏收栈」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imfxp",
+  "reason": "T-411 聊天（t_7143f9ec）：挂在自己父元素角上的装饰件和浮层（气泡尾巴、未读红点、角标、进度条、特效面板、信息条、跳到底钮的数字）：相对父元素的角，不是版面位置；底座没有「贴内容角」参数，等参数落地后改引用",
+  "expires": "底座出「贴内容角」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imfxx",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imfxd",
+  "reason": "T-411 聊天（t_7143f9ec）：控件自身固有尺寸（图标字形、圆钮、头像直径、点按区、波形条高；形状法则的胶囊高度），不决定版式；底座没有控件／图标尺寸令牌，等令牌后改引用（同登录页、照片编辑页已登记的同类条目）",
+  "expires": "底座出控件／图标字形尺寸令牌那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".imfxk",
+  "reason": "T-411 聊天（t_7143f9ec）：挂在自己父元素角上的装饰件和浮层（气泡尾巴、未读红点、角标、进度条、特效面板、信息条、跳到底钮的数字）：相对父元素的角，不是版面位置；底座没有「贴内容角」参数，等参数落地后改引用",
+  "expires": "底座出「贴内容角」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".mm .imrx",
+  "reason": "T-411 聊天（t_7143f9ec）：聊天分栏骨架（.imc 外层、.iml 列表栏、.imt 线程栏及它们的顶行、底栏、浮层的绝对定位与层级）：素材库 NavigationSplitView 现有侧栏／详情两栏，没有「窄档抽屉＋可拖栏宽＋让外壳侧栏」参数，且看板（cb／pj）的规则挂在 .imt／.imin／.imms 同名类上，整体换骨架会动看板；顶行、底栏现已改读 --dq-bar-t／--dq-safe-*／--dq-tab-b（模板根映射一次），位置本身等参数落地后换成 NavigationSplitView／Toolbar",
+  "expires": "素材库 NavigationSplitView 出「抽屉＋可拖栏宽＋窄栏收栈」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": ".mm .imrf",
+  "reason": "T-411 聊天（t_7143f9ec）：聊天分栏骨架（.imc 外层、.iml 列表栏、.imt 线程栏及它们的顶行、底栏、浮层的绝对定位与层级）：素材库 NavigationSplitView 现有侧栏／详情两栏，没有「窄档抽屉＋可拖栏宽＋让外壳侧栏」参数，且看板（cb／pj）的规则挂在 .imt／.imin／.imms 同名类上，整体换骨架会动看板；顶行、底栏现已改读 --dq-bar-t／--dq-safe-*／--dq-tab-b（模板根映射一次），位置本身等参数落地后换成 NavigationSplitView／Toolbar",
+  "expires": "素材库 NavigationSplitView 出「抽屉＋可拖栏宽＋窄栏收栈」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.css",
+  "selector": "html.chdr.chm2.side-open:not(.pin) .side",
+  "reason": "T-411 聊天（t_7143f9ec）：聊天分栏骨架（.imc 外层、.iml 列表栏、.imt 线程栏及它们的顶行、底栏、浮层的绝对定位与层级）：素材库 NavigationSplitView 现有侧栏／详情两栏，没有「窄档抽屉＋可拖栏宽＋让外壳侧栏」参数，且看板（cb／pj）的规则挂在 .imt／.imin／.imms 同名类上，整体换骨架会动看板；顶行、底栏现已改读 --dq-bar-t／--dq-safe-*／--dq-tab-b（模板根映射一次），位置本身等参数落地后换成 NavigationSplitView／Toolbar",
+  "expires": "素材库 NavigationSplitView 出「抽屉＋可拖栏宽＋窄栏收栈」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "vlBegin",
+  "reason": "T-411 聊天（t_7143f9ec）：语音长按（按住录音、上滑锁定、左滑取消）的手势：按下时读按钮矩形定浮层起点",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "vlMove",
+  "reason": "T-411 聊天（t_7143f9ec）：语音长按手势：把手指位移换成浮层／录音胶囊位置与锁定、取消判定",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "vlPlace",
+  "reason": "T-411 聊天（t_7143f9ec）：语音长按浮层（录音胶囊、锁定条）：按按钮矩形和可视区把浮层摆在手指上方，随手势逐帧",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "vlPill",
+  "reason": "T-411 聊天（t_7143f9ec）：语音长按浮层：读胶囊宽和按钮矩形把锁定提示摆在手指上方",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "vlTopLine",
+  "reason": "T-411 聊天（t_7143f9ec）：语音长按浮层：读可视区顶线（iOS 键盘／缩放时 visualViewport 偏移）定浮层不越过顶部",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "(顶层)",
+  "reason": "T-411 聊天（t_7143f9ec）：语音长按浮层随 visualViewport 缩放／滚动重摆（读 visualViewport 缩放比与偏移）；以及列表行左滑、波形拖动在顶层事件里把指针坐标换成位移／时刻",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "mv",
+  "reason": "T-411 聊天（t_7143f9ec）：语音波形条拖动试听：把指针 x 换成播放时刻（只许手势的那一种）",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "end",
+  "reason": "T-411 聊天（t_7143f9ec）：会话行左滑：松手时把行内容位移落到「展开／收起」两档",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "imclick",
+  "reason": "T-411 聊天（t_7143f9ec）：会话行左滑展开后点按钮收起：清掉左滑位移（写空串）",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "f",
+  "reason": "T-411 聊天（t_7143f9ec）：语音录制电平条：按电平写每根竖条的高度百分比（数据值，不是像素位置）",
+  "expires": "规则区分「写数据变量」与「写像素」那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "imupprog",
+  "reason": "T-411 聊天（t_7143f9ec）：上传进度：只写 CSS 变量 --p（0–1 的进度数据，不是像素位置）；规则对 setProperty 一概计入",
+  "expires": "规则区分「写数据变量」与「写像素」那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "imsplitDrag",
+  "reason": "T-411 聊天（t_7143f9ec）：会话列表两块（Agent／成员与群）的拖分隔条手势：把指针 y 换成上块高度占比并写入",
+  "expires": "原生拖动做完那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "imsplit",
+  "reason": "T-411 聊天（t_7143f9ec）：会话列表两块的高度分配：读列表高度、横幅高度按占比写上块 max-height；随分隔条拖动",
+  "expires": "素材库 NavigationSplitView 出「抽屉＋可拖栏宽＋窄栏收栈」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "imlayout",
+  "reason": "T-411 聊天（t_7143f9ec）：分栏摆法：读窗口宽、外壳侧栏占用算列表栏宽（--imlw）；NavigationSplitView 缺「按外壳侧栏让位＋栏宽范围」参数",
+  "expires": "素材库 NavigationSplitView 出「抽屉＋可拖栏宽＋窄栏收栈」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "imstack",
+  "reason": "T-411 聊天（t_7143f9ec）：窄栏（外壳侧栏叠在会话列表上）的抽屉偏移与宽度：读侧栏宽、聊天区宽；NavigationSplitView 缺抽屉参数",
+  "expires": "素材库 NavigationSplitView 出「抽屉＋可拖栏宽＋窄栏收栈」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "imfit",
+  "reason": "T-411 聊天（t_7143f9ec）：线程顶行放不下时降一行（.low）：读顶行与标题矩形判断；Toolbar 缺「放不下换行」参数",
+  "expires": "素材库 NavigationSplitView 出「抽屉＋可拖栏宽＋窄栏收栈」参数那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "imKb",
+  "reason": "T-411 聊天（t_7143f9ec）：键盘弹起：读 visualViewport 算键盘高写 --kb（NWEB 外壳层这一个写者，模板里别的页都读它）；外壳还没接管 visualViewport，接管后删",
+  "expires": "外壳接管 visualViewport／看板迁底座那一轮"
+ },
+ {
+  "file": "frontend/pages/chat.js",
+  "function": "iminh",
+  "reason": "T-411 聊天（t_7143f9ec）：写输入条高度 --inh：看板（cb／pj）的悬浮条按它算位置；看板另卡迁到 SafeAreaInset 后删",
+  "expires": "外壳接管 visualViewport／看板迁底座那一轮"
+ },
+ {
+  "file": "frontend/pages/login.css",
+  "selector": ".lgi",
+  "reason": "控件自身固有尺寸（图标、输入行、按钮高；形状法则的胶囊高度、点按区），不决定版式；素材库暂无登录表单件／图标尺寸参数，待补后改成引用",
+  "expires": "素材库补登录表单件（ui.form-field 行）那一轮"
+ },
+ {
+  "file": "frontend/pages/login.css",
+  "selector": ".lgl input",
+  "reason": "控件自身固有尺寸（图标、输入行、按钮高；形状法则的胶囊高度、点按区），不决定版式；素材库暂无登录表单件／图标尺寸参数，待补后改成引用",
+  "expires": "素材库补登录表单件（ui.form-field 行）那一轮"
+ },
+ {
+  "file": "frontend/pages/login.css",
+  "selector": ".lgb",
+  "reason": "控件自身固有尺寸（图标、输入行、按钮高；形状法则的胶囊高度、点按区），不决定版式；素材库暂无登录表单件／图标尺寸参数，待补后改成引用",
+  "expires": "素材库补登录表单件（ui.form-field 行）那一轮"
+ },
+ {
+  "file": "frontend/pages/login.css",
+  "selector": ".lgl .eye",
+  "reason": "控件自身固有尺寸（图标、输入行、按钮高；形状法则的胶囊高度、点按区），不决定版式；素材库暂无登录表单件／图标尺寸参数，待补后改成引用",
+  "expires": "素材库补登录表单件（ui.form-field 行）那一轮"
+ },
+ {
+  "file": "frontend/pages/login.css",
+  "selector": ".lgs",
+  "reason": "控件自身固有尺寸（图标、输入行、按钮高；形状法则的胶囊高度、点按区），不决定版式；素材库暂无登录表单件／图标尺寸参数，待补后改成引用",
+  "expires": "素材库补登录表单件（ui.form-field 行）那一轮"
+ },
+ {
+  "file": "frontend/pages/login.css",
+  "selector": ".login:focus-within",
+  "reason": "键盘弹起时把整层挪到 iOS 视觉视口顶（--vvt，由聊天 imKb 写）：只在粗指针窄屏、有焦点时生效的补偿；底座 FullScreenCover 还没有「跟随视觉视口」参数，加了再删",
+  "expires": "素材库 FullScreenCover 加跟随视觉视口参数那一轮"
+ },
+ {
+  "file": "frontend/pages/family-profile.css",
+  "selector": ".sheetwrap.pxpw",
+  "reason": "设置页里弹出的选择面板（选动物、头像、关系、人脸，共用 pxSheet）要盖在设置页（.sx，z-index:2）上面；pxSheet 与设置页框架归「弹层组」「登录与设置」两张迁移卡，本页只借用，等它们改成 Sheet 容器后这一行随之删掉",
+  "expires": "弹层组（pxSheet 换 Sheet 容器）与登录与设置（.sx 换容器）迁完那一轮"
+ }
+]

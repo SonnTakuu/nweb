@@ -156,7 +156,10 @@ final class MpvEngine {
                 #endif
                 var options = [
                     ("config", "no"), ("terminal", "no"),
-                    ("vo", "libmpv"), ("hwdec", decoder), ("ao", "audiounit"), ("audio-exclusive", "no"),
+                    ("vo", "libmpv"), ("hwdec", decoder), ("ao", "audiounit"),
+                    // T-332: mpv's audiounit output sets the app's AVAudioSession itself when it opens, adding
+                    // mixWithOthers unless audio-exclusive is on — follow the sound mode or it undoes 独占 (seen on the simulator).
+                    ("audio-exclusive", AudioSessionExperiment.shared.mode == .exclusive ? "yes" : "no"),
                     ("tls-verify", "yes"), ("autoload-files", "no"),
                     ("sub-ass-override", subtitlePosition < 100 ? "yes" : "no"), ("sub-pos", String(subtitlePosition)),
                     ("embeddedfonts", "yes"), ("subs-fallback", "yes"), ("subs-with-matching-audio", "yes"),
@@ -343,6 +346,8 @@ final class MpvEngine {
     func setRate(_ value: Double) { set("speed", String(value)) }
     func setVolume(_ value: Float) { set("volume", String(Double(value) * 100)) }
     func setMuted(_ value: Bool) { set("mute", value ? "yes" : "no") }
+    /// T-332: sound mode switched while playing — mpv reopens its audio output with the matching session options.
+    func setAudioExclusive(_ value: Bool) { set("audio-exclusive", value ? "yes" : "no") }
 
     private func set(_ key: String, _ value: String) {
         control.async {

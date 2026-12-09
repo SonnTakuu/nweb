@@ -3,7 +3,7 @@
 
 <article class="demo"><h3>向下滚动就地隐藏</h3><p class="note">网页高度不到 850 点时启用。往下滚超过 8 点，顶行和标签栏原地淡出、点不到；停住也不回来；往上滚一点，或回到顶部 24 点以内，立刻回来。不滑出屏幕，只是淡出。</p>
 <div class="stage screen dq-sh dq-sh-s dq-sh-short"><div class="dq-sh-v"><div class="grid" data-n="60"></div></div>
-<div class="edge"><i></i><i></i><i></i><i></i></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
 <div class="top"><button class="tone dq-sh-ttl" data-sh="toast" data-t="点标题会弹出二级视图"><span>网格</span><i>{{i:chevron-down}}</i></button><span class="grow"></span><button class="glass round press" data-sh="toast" data-t="搜索" aria-label="搜索">{{i:search}}</button><button class="glass cap txt press" data-sh="toast" data-t="选择">选择</button></div>
 <div class="bar"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:images}}照片</button><button role="tab" aria-selected="false">{{i:clapperboard}}视频</button><button role="tab" aria-selected="false">{{i:newspaper}}动态</button></div></div></div></article>
 
@@ -11,14 +11,14 @@
 <div class="stage col dq-sh-cmp"><div class="seg" role="group" aria-label="网页高度"><button data-sh="short" aria-pressed="true">矮屏 678</button><button data-sh="tall" aria-pressed="false">高屏 874</button></div>
 <div class="dq-sh-now" aria-live="polite">控件：显示中</div>
 <div class="dq-sh-scr dq-sh-s dq-sh-short"><div class="dq-sh-v"><div class="grid" data-n="60"></div></div>
-<div class="edge"><i></i><i></i><i></i><i></i></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
 <div class="top"><button class="tone dq-sh-ttl" data-sh="toast" data-t="点标题会弹出二级视图"><span>最近项目</span><i>{{i:chevron-down}}</i></button><span class="grow"></span><button class="glass round press" data-sh="toast" data-t="搜索" aria-label="搜索">{{i:search}}</button></div>
 <div class="bar"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:images}}照片</button><button role="tab" aria-selected="false">{{i:clapperboard}}视频</button><button role="tab" aria-selected="false">{{i:newspaper}}动态</button></div><button class="glass round press" data-sh="toast" data-t="发动态" aria-label="发动态">{{i:plus}}</button></div></div></div></article>
 
 <article class="demo"><h3>顶部和底部的渐变模糊</h3><p class="note">四层模糊叠起来：最边上最糊，往里越来越清，再加一层很轻的压暗。关掉对比一下：照片直接撞上控件，按钮的边就看不清了。底部那层只在底部有控件时才有。</p>
 <div class="stage col dq-sh-cmp"><div class="dq-sh-sws"><span>顶部渐变模糊<button class="sw" role="switch" aria-checked="true" aria-label="顶部渐变模糊" data-sh="et"></button></span><span>底部渐变模糊<button class="sw" role="switch" aria-checked="true" aria-label="底部渐变模糊" data-sh="eb"></button></span></div>
 <div class="dq-sh-scr dq-sh-s dq-sh-tall"><div class="dq-sh-v dq-sh-dense"><div class="grid" data-n="60"></div></div>
-<div class="edge"><i></i><i></i><i></i><i></i></div><div class="edge bot"><i></i><i></i><i></i><i></i></div>
+<div class="edge"><i></i><i></i><i></i><i></i></div>
 <div class="top"><button class="tone dq-sh-ttl" data-sh="toast" data-t="点标题会弹出二级视图"><span>网格</span><i>{{i:chevron-down}}</i></button><span class="grow"></span><button class="glass round press" data-sh="toast" data-t="搜索" aria-label="搜索">{{i:search}}</button><button class="glass cap txt press" data-sh="toast" data-t="选择">选择</button></div>
 <div class="bar"><div class="glass cap tabs" role="tablist" style="--n:3;--i:0"><span class="pill"></span><button role="tab" aria-selected="true">{{i:images}}照片</button><button role="tab" aria-selected="false">{{i:clapperboard}}视频</button><button role="tab" aria-selected="false">{{i:newspaper}}动态</button></div></div></div></div></article>
 
@@ -37,13 +37,11 @@
 .lib-sec .dq-sh-s.dq-sh-s .top,.lib-sec .dq-sh-s.dq-sh-s .bar{opacity:1;transition:opacity .18s}
 .lib-sec .dq-sh-s.dq-sh-s .bar{display:flex}
 .lib-sec .dq-sh-s.dq-sh-s .top *,.lib-sec .dq-sh-s.dq-sh-s .bar *{pointer-events:auto}
-.lib-sec .dq-sh-s.dq-sh-s .edge.bot{display:block;opacity:1}
 /* 让位：就地淡出、点不到 */
-.lib-sec .dq-sh-s.dq-sh-s.dq-sh-away .top,.lib-sec .dq-sh-s.dq-sh-s.dq-sh-away .bar,.lib-sec .dq-sh-s.dq-sh-s.dq-sh-away .edge.bot{opacity:0}
+.lib-sec .dq-sh-s.dq-sh-s.dq-sh-away .top,.lib-sec .dq-sh-s.dq-sh-s.dq-sh-away .bar{opacity:0}
 .lib-sec .dq-sh-s.dq-sh-s.dq-sh-away .top *,.lib-sec .dq-sh-s.dq-sh-s.dq-sh-away .bar *{pointer-events:none}
 /* 矮屏底部不做渐变模糊 */
-.lib-sec .dq-sh-s.dq-sh-s.dq-sh-short .edge.bot{display:none}
-.lib-sec .dq-sh-s.dq-sh-s.dq-sh-not .edge:not(.bot),.lib-sec .dq-sh-s.dq-sh-s.dq-sh-nob .edge.bot{display:none}
+.lib-sec .dq-sh-s.dq-sh-s.dq-sh-not .edge:not(.bot){display:none}
 @container (max-width:420px){.lib-sec .dq-sh-s .bar .round{position:static;margin-left:10px}.dq-sh-s .bar:has(.round){justify-content:space-between}.dq-sh-v .grid{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:reduce){.lib-sec .dq-sh-s.dq-sh-s .top,.lib-sec .dq-sh-s.dq-sh-s .bar{transition:none}}
 </style>

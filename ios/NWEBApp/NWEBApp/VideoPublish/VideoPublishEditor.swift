@@ -48,7 +48,12 @@ private final class VideoPublishEditorFlow: NSObject, UIAdaptivePresentationCont
     var displayFileName = "video.mov"
     var asset: AVURLAsset?
     var duration: Double = 0
-    var currentTime: Double = 0
+    /// Frame (seconds) used as the cover unless an album image was chosen.
+    var coverTime: Double = 0
+    var coverFromAlbum = false
+    var coverFrameTime: Double?
+    var captureDate: Date?
+    var titleEdited = false
     var trim: VideoPublishTrim?
     var coverURL: URL?
     var coverImage: UIImage?
@@ -87,17 +92,28 @@ private final class VideoPublishEditorFlow: NSObject, UIAdaptivePresentationCont
         displayFileName = VideoPublishEditorCore.displayFileName(displayName)
         asset = AVURLAsset(url: url)
         duration = probe.duration
-        currentTime = 0
+        coverTime = 0
+        coverFromAlbum = false
+        coverFrameTime = nil
         trim = nil
         trimmedURL = nil
         coverURL = nil
         coverImage = nil
-        form = VideoPublishMetaForm(title: Self.defaultTitle(for: displayFileName))
+        titleEdited = false
+        captureDate = await VideoPublishEditorCore.captureDate(of: asset!, fileURL: url)
+        form = VideoPublishMetaForm(title: defaultTitle(for: selectedLibraryID))
     }
 
-    static func defaultTitle(for name: String) -> String {
-        let base = (name as NSString).deletingPathExtension
-        return String(base.prefix(200))
+    func defaultTitle(for libraryID: String) -> String {
+        VideoPublishEditorCore.defaultTitle(captureDate: captureDate, fileName: displayFileName, family: library(for: libraryID)?.isFamily ?? false)
+    }
+
+    func library(for id: String) -> VideoPublishLibrary? {
+        libraries.first(where: { $0.id == id })
+    }
+
+    var keptRange: (start: Double, end: Double) {
+        (trim?.start ?? 0, trim?.end ?? duration)
     }
 
     func libraryName(for id: String) -> String {
@@ -113,12 +129,17 @@ private final class VideoPublishEditorFlow: NSObject, UIAdaptivePresentationCont
         return url
     }
 
+    /// The cover that will be uploaded: the album image if one was chosen,
+    /// otherwise the frame at `coverTime` (cached per time).
     func ensureCover() async throws -> URL {
-        if let coverURL, FileManager.default.fileExists(atPath: coverURL.path) { return coverURL }
+        if let coverURL, FileManager.default.fileExists(atPath: coverURL.path),
+           coverFromAlbum || coverFrameTime == coverTime { return coverURL }
         guard let asset else { throw VideoPublishEditorCore.Error.cannotReadFrame }
-        let seconds = min(max(0, currentTime), max(0, duration - 0.01))
+        let seconds = min(max(0, coverTime), max(0, duration - 0.01))
         let data = try await VideoPublishEditorCore.frameJPEG(asset: asset, seconds: seconds)
-        return try setCoverJPEG(data)
+        let url = try setCoverJPEG(data)
+        coverFrameTime = coverTime
+        return url
     }
 
     func prepareSubmitMovie() async throws -> (url: URL, name: String) {
@@ -443,220 +464,551 @@ private final class VideoPublishPickViewController: VideoPublishBaseViewControll
     }
 }
 
-@MainActor
-private final class VideoPublishTrimViewController: VideoPublishBaseViewController, PHPickerViewControllerDelegate {
-    private let preview = UIImageView()
-    private let startSlider = UISlider()
-    private let endSlider = UISlider()
-    private let frameSlider = UISlider()
-    private let startLabel = UILabel()
-    private let endLabel = UILabel()
-    private let framePositionLabel = UILabel()
-    private let rangeLabel = UILabel()
-    private let coverStatus = UILabel()
-    private let useFrameButton: UIButton
-    private let pickCoverButton: UIButton
-    private var playerViewController: AVPlayerViewController?
-    private var frameTask: Task<Void, Never>?
-    private var latestFrameData: Data?
-    private var latestFrameTime: Double = 0
-    private var generation = 0
 
-    override init(flow: VideoPublishEditorFlow) {
-        useFrameButton = UIButton(type: .system)
-        pickCoverButton = UIButton(type: .system)
-        super.init(flow: flow)
+// MARK: - frame strip (Photos-style trim bar)
+
+private final class VideoPublishPlayerView: UIView {
+    override class var layerClass: AnyClass { AVPlayerLayer.self }
+    var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
+}
+
+private enum VideoPublishStripEvent {
+    case trim(VideoPublishTrimHandle, start: Double, end: Double, finished: Bool)
+    case scrub(Double, finished: Bool)
+    case cover(Double, finished: Bool)
+}
+
+/// One strip of video thumbnails.  In trim mode the two yellow end handles
+/// cut the head and tail (outside is dimmed, like the Photos app); in cover
+/// mode a white frame slides along the kept range to choose the cover.
+private final class VideoPublishFrameStrip: UIView {
+    enum Mode { case trim, cover }
+
+    static let handleWidth: CGFloat = 16
+    static let trackHeight: CGFloat = 56
+    private static let frameThickness: CGFloat = 3
+
+    var onEvent: ((VideoPublishStripEvent) -> Void)?
+    var onWidthChange: (() -> Void)?
+    private var lastTrackWidth: CGFloat = 0
+    var duration: Double = 0 { didSet { setNeedsLayout() } }
+    var start: Double = 0 { didSet { setNeedsLayout() } }
+    var end: Double = 0 { didSet { setNeedsLayout() } }
+    var coverTime: Double = 0 { didSet { setNeedsLayout() } }
+    var playhead: Double? { didSet { setNeedsLayout() } }
+    var showsCoverMarker = true { didSet { setNeedsLayout() } }
+    var mode: Mode = .trim { didSet { setNeedsLayout() } }
+
+    private let track = UIView()
+    private let thumbs = UIStackView()
+    private let dimLeft = UIView()
+    private let dimRight = UIView()
+    private let top = UIView()
+    private let bottom = UIView()
+    private let startHandle = UIView()
+    private let endHandle = UIView()
+    private let playheadView = UIView()
+    private let coverMarker = UIView()
+
+    private enum Drag { case none, handle(VideoPublishTrimHandle, grab: CGFloat), scrub, cover }
+    private var drag = Drag.none
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isMultipleTouchEnabled = false
+        track.clipsToBounds = true
+        track.layer.cornerRadius = 4
+        track.backgroundColor = .secondarySystemFill
+        thumbs.axis = .horizontal
+        thumbs.distribution = .fillEqually
+        track.addSubview(thumbs)
+        for dim in [dimLeft, dimRight] {
+            dim.backgroundColor = UIColor.black.withAlphaComponent(0.55)
+            dim.isUserInteractionEnabled = false
+        }
+        for bar in [top, bottom] { bar.backgroundColor = .systemYellow }
+        for (handle, symbol, corners) in [
+            (startHandle, "chevron.left", CACornerMask([.layerMinXMinYCorner, .layerMinXMaxYCorner])),
+            (endHandle, "chevron.right", CACornerMask([.layerMaxXMinYCorner, .layerMaxXMaxYCorner])),
+        ] {
+            handle.backgroundColor = .systemYellow
+            handle.layer.cornerRadius = 6
+            handle.layer.maskedCorners = corners
+            let icon = UIImageView(image: UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .heavy)))
+            icon.tintColor = .black
+            icon.contentMode = .center
+            icon.translatesAutoresizingMaskIntoConstraints = false
+            handle.addSubview(icon)
+            NSLayoutConstraint.activate([
+                icon.centerXAnchor.constraint(equalTo: handle.centerXAnchor),
+                icon.centerYAnchor.constraint(equalTo: handle.centerYAnchor),
+            ])
+        }
+        playheadView.backgroundColor = .white
+        playheadView.layer.cornerRadius = 1
+        playheadView.layer.shadowColor = UIColor.black.cgColor
+        playheadView.layer.shadowOpacity = 0.4
+        playheadView.layer.shadowRadius = 2
+        playheadView.layer.shadowOffset = .zero
+        coverMarker.layer.borderColor = UIColor.white.cgColor
+        coverMarker.layer.borderWidth = 3
+        coverMarker.layer.cornerRadius = 6
+        coverMarker.layer.shadowColor = UIColor.black.cgColor
+        coverMarker.layer.shadowOpacity = 0.35
+        coverMarker.layer.shadowRadius = 3
+        coverMarker.layer.shadowOffset = .zero
+        for sub in [track, dimLeft, dimRight, top, bottom, startHandle, endHandle, playheadView, coverMarker] { addSubview(sub) }
+        isAccessibilityElement = true
+        accessibilityLabel = "画面条"
+        accessibilityIdentifier = "video-publish-strip"
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    deinit { frameTask?.cancel() }
+    override var intrinsicContentSize: CGSize {
+        CGSize(width: UIView.noIntrinsicMetric, height: Self.trackHeight + Self.frameThickness * 2)
+    }
+
+    var trackWidth: CGFloat { max(0, bounds.width - Self.handleWidth * 2) }
+
+    private var trackFrame: CGRect {
+        CGRect(x: Self.handleWidth, y: Self.frameThickness, width: trackWidth, height: Self.trackHeight)
+    }
+
+    private var timeline: VideoPublishTimeline { VideoPublishTimeline(duration: duration, width: Double(trackWidth)) }
+
+    func prepareSlots(_ count: Int) {
+        thumbs.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        for _ in 0..<max(1, count) {
+            let slot = UIImageView()
+            slot.contentMode = .scaleAspectFill
+            slot.clipsToBounds = true
+            thumbs.addArrangedSubview(slot)
+        }
+    }
+
+    func setThumbnail(_ image: UIImage, at index: Int) {
+        guard thumbs.arrangedSubviews.indices.contains(index), let slot = thumbs.arrangedSubviews[index] as? UIImageView else { return }
+        slot.image = image
+    }
+
+    private func x(_ seconds: Double) -> CGFloat { trackFrame.minX + CGFloat(timeline.x(for: seconds)) }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let t = trackFrame
+        track.frame = t
+        thumbs.frame = track.bounds
+        let xs = x(start), xe = x(end)
+        dimLeft.frame = CGRect(x: t.minX, y: t.minY, width: max(0, xs - t.minX), height: t.height)
+        dimRight.frame = CGRect(x: xe, y: t.minY, width: max(0, t.maxX - xe), height: t.height)
+        let trimming = mode == .trim
+        let thick = Self.frameThickness
+        top.frame = CGRect(x: xs, y: 0, width: max(0, xe - xs), height: thick)
+        bottom.frame = CGRect(x: xs, y: t.maxY, width: max(0, xe - xs), height: thick)
+        startHandle.frame = CGRect(x: xs - Self.handleWidth, y: 0, width: Self.handleWidth, height: t.height + thick * 2)
+        endHandle.frame = CGRect(x: xe, y: 0, width: Self.handleWidth, height: t.height + thick * 2)
+        for v in [top, bottom, startHandle, endHandle] { v.isHidden = !trimming }
+        // Like Photos: a grey frame with white chevrons until something is cut, then yellow with black ones.
+        let cut = start > 0.001 || duration - end > 0.001
+        for v in [top, bottom, startHandle, endHandle] { v.backgroundColor = cut ? .systemYellow : .systemGray2 }
+        for handle in [startHandle, endHandle] { handle.subviews.forEach { $0.tintColor = cut ? .black : .white } }
+        if let playhead, trimming {
+            playheadView.isHidden = false
+            playheadView.frame = CGRect(x: x(playhead) - 1, y: 0, width: 2, height: t.height + thick * 2)
+        } else {
+            playheadView.isHidden = true
+        }
+        if mode == .cover, showsCoverMarker {
+            coverMarker.isHidden = false
+            let width: CGFloat = 40
+            let center = min(max(x(coverTime), t.minX + width / 2), t.maxX - width / 2)
+            coverMarker.frame = CGRect(x: center - width / 2, y: 0, width: width, height: t.height + thick * 2)
+        } else {
+            coverMarker.isHidden = true
+        }
+        accessibilityValue = mode == .trim
+            ? "保留 \(VideoPublishEditorCore.timeLabel(start)) 到 \(VideoPublishEditorCore.timeLabel(end))"
+            : "封面在 \(VideoPublishEditorCore.timeLabel(coverTime))"
+        if abs(trackWidth - lastTrackWidth) > 1 {
+            lastTrackWidth = trackWidth
+            onWidthChange?()
+        }
+    }
+
+    // MARK: touches
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let point = touches.first?.location(in: self), duration > 0 else { return }
+        if mode == .cover {
+            drag = .cover
+            updateCover(at: point.x, finished: false)
+            return
+        }
+        let xs = x(start), xe = x(end)
+        let startCenter = xs - Self.handleWidth / 2, endCenter = xe + Self.handleWidth / 2
+        let reach: CGFloat = 30
+        let toStart = abs(point.x - startCenter), toEnd = abs(point.x - endCenter)
+        if min(toStart, toEnd) <= reach {
+            // On a tie (handles nearly touching) the side of the click decides.
+            let useStart = toStart == toEnd ? point.x < (xs + xe) / 2 : toStart < toEnd
+            drag = useStart ? .handle(.start, grab: point.x - xs) : .handle(.end, grab: point.x - xe)
+            updateHandle(useStart ? .start : .end, grab: useStart ? point.x - xs : point.x - xe, at: point.x, finished: false)
+        } else {
+            drag = .scrub
+            scrub(at: point.x, finished: false)
+        }
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let point = touches.first?.location(in: self) else { return }
+        apply(point.x, finished: false)
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        let x = touches.first?.location(in: self).x
+        if let x { apply(x, finished: true) }
+        drag = .none
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        let x = touches.first?.location(in: self).x
+        if let x { apply(x, finished: true) }
+        drag = .none
+    }
+
+    private func apply(_ x: CGFloat, finished: Bool) {
+        switch drag {
+        case .none: break
+        case let .handle(handle, grab): updateHandle(handle, grab: grab, at: x, finished: finished)
+        case .scrub: scrub(at: x, finished: finished)
+        case .cover: updateCover(at: x, finished: finished)
+        }
+    }
+
+    private func seconds(atX x: CGFloat) -> Double { timeline.time(at: Double(x - trackFrame.minX)) }
+
+    private func updateHandle(_ handle: VideoPublishTrimHandle, grab: CGFloat, at x: CGFloat, finished: Bool) {
+        let target = seconds(atX: x - grab)
+        let moved = VideoPublishEditorCore.movedRange(start: start, end: end, duration: duration, moving: handle, to: target)
+        start = moved.start
+        end = moved.end
+        onEvent?(.trim(handle, start: start, end: end, finished: finished))
+    }
+
+    private func scrub(at x: CGFloat, finished: Bool) {
+        let time = max(start, min(end, seconds(atX: x)))
+        playhead = time
+        onEvent?(.scrub(time, finished: finished))
+    }
+
+    private func updateCover(at x: CGFloat, finished: Bool) {
+        let time = VideoPublishEditorCore.coverTime(seconds(atX: x), start: start, end: end, duration: duration)
+        coverTime = time
+        showsCoverMarker = true
+        onEvent?(.cover(time, finished: finished))
+    }
+}
+
+// MARK: - trim + cover page
+
+@MainActor
+private final class VideoPublishTrimViewController: VideoPublishBaseViewController, PHPickerViewControllerDelegate {
+    private let playerView = VideoPublishPlayerView()
+    private let coverImageView = UIImageView()
+    private let playButton = UIButton(type: .system)
+    private let strip = VideoPublishFrameStrip()
+    private let infoLabel = UILabel()
+    private let modeControl = UISegmentedControl(items: ["剪辑", "封面"])
+    private let albumButton = UIButton(type: .system)
+    private var player: AVPlayer?
+    private var timeObserver: Any?
+    private var coverTask: Task<Void, Never>?
+    private var thumbTask: Task<Void, Never>?
+    private var thumbWidth: CGFloat = 0
+    private var generation = 0
+    private var startTime: Double = 0
+    private var endTime: Double = 0
+
+    private var isCoverMode: Bool { modeControl.selectedSegmentIndex == 1 }
+    private var isPlaying: Bool { (player?.timeControlStatus ?? .paused) != .paused }
+
+    deinit {
+        coverTask?.cancel()
+        thumbTask?.cancel()
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "剪辑与封面"
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: "下一步", style: .prominent, target: self, action: #selector(nextPressed))
+        modeControl.selectedSegmentIndex = 0
+        modeControl.addTarget(self, action: #selector(modeChanged), for: .valueChanged)
+        modeControl.accessibilityIdentifier = "video-publish-mode"
+        modeControl.widthAnchor.constraint(equalToConstant: 170).isActive = true
+        navigationItem.titleView = modeControl
 
-        let (_, stack) = makeScrollStack()
-        preview.contentMode = .scaleAspectFit
-        preview.backgroundColor = .secondarySystemBackground
-        preview.layer.cornerRadius = 14
-        preview.clipsToBounds = true
-        preview.heightAnchor.constraint(equalToConstant: 210).isActive = true
-        stack.addArrangedSubview(preview)
-        addPlayerIfPossible(to: stack)
+        (startTime, endTime) = flow.keptRange
 
-        stack.addArrangedSubview(heading("剪头尾", secondary: false))
-        let trimHint = heading("拖动两条时间轴。完整范围会直接使用原视频，不重新导出。", secondary: true)
-        stack.addArrangedSubview(trimHint)
-        configureSlider(startSlider, value: 0)
-        configureSlider(endSlider, value: Float(flow.duration))
-        startLabel.textColor = .secondaryLabel
-        endLabel.textColor = .secondaryLabel
-        let startRow = UIStackView(arrangedSubviews: [heading("开始", secondary: true), startSlider, startLabel])
-        startRow.spacing = 10
-        startRow.alignment = .center
-        let endRow = UIStackView(arrangedSubviews: [heading("结束", secondary: true), endSlider, endLabel])
-        endRow.spacing = 10
-        endRow.alignment = .center
-        stack.addArrangedSubview(startRow)
-        stack.addArrangedSubview(endRow)
-        rangeLabel.textColor = .secondaryLabel
-        rangeLabel.numberOfLines = 0
-        stack.addArrangedSubview(rangeLabel)
+        playerView.backgroundColor = .black
+        playerView.layer.cornerRadius = 14
+        playerView.clipsToBounds = true
+        playerView.playerLayer.videoGravity = .resizeAspect
+        playerView.translatesAutoresizingMaskIntoConstraints = false
+        playerView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(togglePlayback)))
+        playerView.accessibilityIdentifier = "video-publish-preview"
+        if let url = flow.sourceURL {
+            let item = AVPlayerItem(url: url)
+            let player = AVPlayer(playerItem: item)
+            playerView.playerLayer.player = player
+            self.player = player
+        }
 
-        stack.addArrangedSubview(heading("封面", secondary: false))
-        coverStatus.text = "拖动独立的取帧滑块预览画面，再选择使用当前帧，或从系统相册选择图片。"
-        coverStatus.textColor = .secondaryLabel
-        coverStatus.numberOfLines = 0
-        stack.addArrangedSubview(coverStatus)
-        configureSlider(frameSlider, value: 0)
-        framePositionLabel.textColor = .secondaryLabel
-        let frameRow = UIStackView(arrangedSubviews: [heading("取帧位置", secondary: true), frameSlider, framePositionLabel])
-        frameRow.spacing = 10
-        frameRow.alignment = .center
-        stack.addArrangedSubview(frameRow)
-        var frameConfiguration = UIButton.Configuration.tinted()
-        frameConfiguration.title = "使用当前帧"
-        frameConfiguration.image = UIImage(systemName: "camera.metering.center.weighted")
-        frameConfiguration.imagePadding = 8
-        frameConfiguration.cornerStyle = .medium
-        useFrameButton.configuration = frameConfiguration
-        useFrameButton.addTarget(self, action: #selector(useCurrentFrame), for: .touchUpInside)
-        stack.addArrangedSubview(useFrameButton)
-        var coverConfiguration = UIButton.Configuration.tinted()
-        coverConfiguration.title = "从系统相册选择图片"
-        coverConfiguration.image = UIImage(systemName: "photo.on.rectangle")
-        coverConfiguration.imagePadding = 8
-        coverConfiguration.cornerStyle = .medium
-        pickCoverButton.configuration = coverConfiguration
-        pickCoverButton.addTarget(self, action: #selector(pickCover), for: .touchUpInside)
-        stack.addArrangedSubview(pickCoverButton)
+        coverImageView.backgroundColor = .black
+        coverImageView.contentMode = .scaleAspectFit
+        coverImageView.isHidden = true
+        coverImageView.isUserInteractionEnabled = false
+        coverImageView.accessibilityIdentifier = "video-publish-cover"
+        coverImageView.translatesAutoresizingMaskIntoConstraints = false
+        // The full-size frame must not push the strip off a short (landscape) screen.
+        for axis in [NSLayoutConstraint.Axis.horizontal, .vertical] {
+            coverImageView.setContentCompressionResistancePriority(.fittingSizeLevel, for: axis)
+            coverImageView.setContentHuggingPriority(.fittingSizeLevel, for: axis)
+        }
+        playerView.addSubview(coverImageView)
 
-        startSlider.addTarget(self, action: #selector(sliderChanged), for: .valueChanged)
-        endSlider.addTarget(self, action: #selector(sliderChanged), for: .valueChanged)
-        frameSlider.addTarget(self, action: #selector(frameSliderChanged), for: .valueChanged)
-        updateTrimUI()
-        frameSliderChanged()
+        var playConfiguration = UIButton.Configuration.plain()
+        playConfiguration.image = UIImage(systemName: "play.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 28, weight: .semibold))
+        playConfiguration.baseForegroundColor = .white
+        playConfiguration.background.backgroundColor = UIColor.black.withAlphaComponent(0.45)
+        playConfiguration.cornerStyle = .capsule
+        playConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 20, leading: 22, bottom: 20, trailing: 20)
+        playButton.configuration = playConfiguration
+        playButton.isUserInteractionEnabled = false
+        playButton.translatesAutoresizingMaskIntoConstraints = false
+        playButton.accessibilityIdentifier = "video-publish-play"
+        playerView.addSubview(playButton)
+
+        infoLabel.font = .monospacedDigitSystemFont(ofSize: 15, weight: .medium)
+        infoLabel.textColor = .secondaryLabel
+        infoLabel.textAlignment = .center
+        infoLabel.numberOfLines = 2
+        infoLabel.accessibilityIdentifier = "video-publish-info"
+
+        strip.duration = flow.duration
+        strip.start = startTime
+        strip.end = endTime
+        strip.coverTime = flow.coverTime
+        strip.onEvent = { [weak self] event in self?.handle(event) }
+        strip.onWidthChange = { [weak self] in self?.loadThumbnails() }
+
+        var albumConfiguration = UIButton.Configuration.tinted()
+        albumConfiguration.title = "从相册选一张"
+        albumConfiguration.image = UIImage(systemName: "photo.on.rectangle")
+        albumConfiguration.imagePadding = 8
+        albumConfiguration.cornerStyle = .medium
+        albumButton.configuration = albumConfiguration
+        albumButton.addTarget(self, action: #selector(pickCover), for: .touchUpInside)
+        albumButton.accessibilityIdentifier = "video-publish-album"
+        albumButton.isHidden = true
+
+        let controls = UIStackView(arrangedSubviews: [infoLabel, strip, albumButton])
+        controls.axis = .vertical
+        controls.spacing = 10
+        controls.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(playerView)
+        view.addSubview(controls)
+        // Re-add the overlay views above the player layer.
+        playerView.bringSubviewToFront(coverImageView)
+        playerView.bringSubviewToFront(playButton)
+
+        let guide = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            playerView.topAnchor.constraint(equalTo: guide.topAnchor, constant: 8),
+            playerView.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 16),
+            playerView.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -16),
+            playerView.bottomAnchor.constraint(equalTo: controls.topAnchor, constant: -12),
+            coverImageView.topAnchor.constraint(equalTo: playerView.topAnchor),
+            coverImageView.bottomAnchor.constraint(equalTo: playerView.bottomAnchor),
+            coverImageView.leadingAnchor.constraint(equalTo: playerView.leadingAnchor),
+            coverImageView.trailingAnchor.constraint(equalTo: playerView.trailingAnchor),
+            playButton.centerXAnchor.constraint(equalTo: playerView.centerXAnchor),
+            playButton.centerYAnchor.constraint(equalTo: playerView.centerYAnchor),
+            controls.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 16),
+            controls.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -16),
+            controls.bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -12),
+        ])
+        let preferred = playerView.heightAnchor.constraint(equalTo: playerView.widthAnchor, multiplier: 9.0 / 16.0)
+        // Below the controls' hugging so the caption and strip never stretch; the preview takes the slack.
+        preferred.priority = UILayoutPriority(UILayoutPriority.defaultLow.rawValue - 10)
+        preferred.isActive = true
+        playerView.heightAnchor.constraint(greaterThanOrEqualToConstant: 90).isActive = true
+
+        seekPreview(to: startTime)
+        updateInfo()
     }
 
-    private func addPlayerIfPossible(to stack: UIStackView) {
-        guard let sourceURL = flow.sourceURL else { return }
-        let player = AVPlayer(url: sourceURL)
-        player.isMuted = true
-        let controller = AVPlayerViewController()
-        controller.player = player
-        controller.showsPlaybackControls = true
-        controller.view.translatesAutoresizingMaskIntoConstraints = false
-        addChild(controller)
-        stack.addArrangedSubview(controller.view)
-        controller.view.heightAnchor.constraint(equalToConstant: 220).isActive = true
-        controller.didMove(toParent: self)
-        playerViewController = controller
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        pausePlayback()
     }
 
-    private func configureSlider(_ slider: UISlider, value: Float) {
-        slider.minimumValue = 0
-        slider.maximumValue = max(1, Float(flow.duration))
-        slider.value = min(slider.maximumValue, value)
-        slider.minimumTrackTintColor = view.tintColor
-    }
+    // MARK: thumbnails
 
-    @objc private func sliderChanged() {
-        let minimumGap: Float = min(1, max(0.1, Float(flow.duration) / 10))
-        if startSlider.value > endSlider.value - minimumGap {
-            if startSlider.isTracking {
-                startSlider.value = max(0, endSlider.value - minimumGap)
-            } else {
-                endSlider.value = min(endSlider.maximumValue, startSlider.value + minimumGap)
+    private func loadThumbnails() {
+        let width = strip.trackWidth
+        guard let asset = flow.asset, width > 0, abs(width - thumbWidth) > 1 else { return }
+        thumbWidth = width
+        thumbTask?.cancel()
+        let duration = flow.duration
+        thumbTask = Task { @MainActor [weak self] in
+            let height = VideoPublishFrameStrip.trackHeight
+            let aspect = await Self.displayAspect(of: asset)
+            let slotWidth = min(110, max(24, height * aspect))
+            let count = max(1, Int((width / slotWidth).rounded(.up)))
+            self?.strip.prepareSlots(count)
+            let times = (0..<count).map { CMTime(seconds: (Double($0) + 0.5) / Double(count) * duration, preferredTimescale: 600) }
+            let generator = AVAssetImageGenerator(asset: asset)
+            generator.appliesPreferredTrackTransform = true
+            generator.maximumSize = CGSize(width: slotWidth * 3, height: height * 3)
+            for await result in generator.images(for: times) {
+                if Task.isCancelled { return }
+                guard case let .success(requested, image, _) = result else { continue }
+                let index = min(count - 1, max(0, Int(requested.seconds / duration * Double(count))))
+                self?.strip.setThumbnail(UIImage(cgImage: image), at: index)
             }
         }
-        let start = Double(startSlider.value)
-        let end = Double(endSlider.value)
-        // A changed trim can never reuse a previous passthrough output.  The
-        // optional result is intentionally assigned even when the range is the
-        // full movie (nil = no trim), rather than leaving an old trim behind.
-        do {
-            flow.trim = try VideoPublishEditorCore.trimRange(start: start, end: end, duration: flow.duration)
-        } catch {
-            flow.trim = nil
+    }
+
+    private static func displayAspect(of asset: AVAsset) async -> CGFloat {
+        guard let track = try? await asset.loadTracks(withMediaType: .video).first,
+              let size = try? await track.load(.naturalSize),
+              let transform = try? await track.load(.preferredTransform) else { return 16.0 / 9.0 }
+        let rect = CGRect(origin: .zero, size: size).applying(transform)
+        guard rect.height > 0 else { return 16.0 / 9.0 }
+        return abs(rect.width / rect.height)
+    }
+
+    // MARK: strip events
+
+    private func handle(_ event: VideoPublishStripEvent) {
+        switch event {
+        case let .trim(handle, start, end, _):
+            pausePlayback()
+            startTime = start
+            endTime = end
+            flow.trim = try? VideoPublishEditorCore.trimRange(start: start, end: end, duration: flow.duration)
+            flow.trimmedURL = nil
+            if !flow.coverFromAlbum {
+                flow.coverTime = VideoPublishEditorCore.coverTime(flow.coverTime, start: start, end: end, duration: flow.duration)
+                strip.coverTime = flow.coverTime
+            }
+            seekPreview(to: handle == .start ? start : end)
+            strip.playhead = handle == .start ? start : end
+            updateInfo()
+        case let .scrub(time, _):
+            pausePlayback()
+            seekPreview(to: time)
+            updateInfo()
+        case let .cover(time, _):
+            flow.coverTime = time
+            flow.coverFromAlbum = false
+            showCoverFrame(at: time)
+            updateInfo()
         }
-        flow.trimmedURL = nil
-        updateTrimUI()
     }
 
-    @objc private func frameSliderChanged() {
-        let seconds = Double(frameSlider.value)
-        flow.currentTime = seconds
-        framePositionLabel.text = Self.timeLabel(seconds)
-        requestFrame(at: seconds)
+    // MARK: playback
+
+    private func seekPreview(to seconds: Double) {
+        player?.seek(to: CMTime(seconds: seconds, preferredTimescale: 600),
+                     toleranceBefore: CMTime(seconds: 0.05, preferredTimescale: 600),
+                     toleranceAfter: CMTime(seconds: 0.05, preferredTimescale: 600))
     }
 
-    private func updateTrimUI() {
-        let start = Double(startSlider.value)
-        let end = Double(endSlider.value)
-        startLabel.text = Self.timeLabel(start)
-        endLabel.text = Self.timeLabel(end)
-        let kept = max(0, end - start)
-        let noOp = start <= 0.001 && flow.duration - end <= 0.001
-        rangeLabel.text = noOp ? "不剪辑 · 保留 \(Self.timeLabel(flow.duration))" : "保留 \(Self.timeLabel(kept))（\(Self.timeLabel(start)) – \(Self.timeLabel(end))）"
+    @objc private func togglePlayback() {
+        guard !isCoverMode, let player else { return }
+        if isPlaying { pausePlayback(); return }
+        let current = player.currentTime().seconds
+        if !(current >= startTime - 0.05 && current < endTime - 0.1) { seekPreview(to: startTime) }
+        playButton.isHidden = true
+        let interval = CMTime(seconds: 1.0 / 30.0, preferredTimescale: 600)
+        timeObserver = player.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in
+            MainActor.assumeIsolated { self?.tick(time.seconds) }
+        }
+        player.play()
     }
 
-    private static func timeLabel(_ seconds: Double) -> String {
-        let total = max(0, Int(seconds.rounded()))
-        let hours = total / 3600
-        let minutes = (total % 3600) / 60
-        let seconds = total % 60
-        return hours > 0 ? String(format: "%d:%02d:%02d", hours, minutes, seconds) : String(format: "%d:%02d", minutes, seconds)
+    private func tick(_ seconds: Double) {
+        strip.playhead = seconds
+        if seconds >= endTime {
+            pausePlayback()
+            seekPreview(to: startTime)
+            strip.playhead = startTime
+        }
     }
 
-    private func requestFrame(at seconds: Double) {
+    private func pausePlayback() {
+        if let timeObserver { player?.removeTimeObserver(timeObserver) }
+        timeObserver = nil
+        player?.pause()
+        playButton.isHidden = isCoverMode
+    }
+
+    // MARK: mode / cover
+
+    @objc private func modeChanged() {
+        pausePlayback()
+        let cover = isCoverMode
+        strip.mode = cover ? .cover : .trim
+        coverImageView.isHidden = !cover
+        albumButton.isHidden = !cover
+        playButton.isHidden = cover
+        strip.showsCoverMarker = !flow.coverFromAlbum
+        if cover {
+            if flow.coverFromAlbum { coverImageView.image = flow.coverImage } else {
+                flow.coverTime = VideoPublishEditorCore.coverTime(flow.coverTime, start: startTime, end: endTime, duration: flow.duration)
+                strip.coverTime = flow.coverTime
+                showCoverFrame(at: flow.coverTime)
+            }
+        } else {
+            strip.playhead = startTime
+            seekPreview(to: startTime)
+        }
+        updateInfo()
+    }
+
+    /// Render the exact JPEG that will be uploaded for this frame.
+    private func showCoverFrame(at seconds: Double) {
         guard let asset = flow.asset else { return }
         generation += 1
         let token = generation
-        frameTask?.cancel()
-        // Do not let a tap during the next decode submit the previous frame.
-        latestFrameData = nil
-        useFrameButton.isEnabled = false
-        frameTask = Task { @MainActor [weak self] in
-            do {
-                let data = try await VideoPublishEditorCore.frameJPEG(asset: asset, seconds: min(max(0, seconds), max(0, self?.flow.duration ?? 0)))
-                guard let self, self.generation == token else { return }
-                self.latestFrameData = data
-                self.latestFrameTime = seconds
-                self.preview.image = UIImage(data: data)
-                self.useFrameButton.isEnabled = true
-            } catch {
-                // A single bad frame should not lose the selected video.  The
-                // confirmation step will retry and report a fatal error only
-                // if no cover can be produced at all.
-            }
+        coverTask?.cancel()
+        coverTask = Task { @MainActor [weak self] in
+            let clamped = min(max(0, seconds), max(0, (self?.flow.duration ?? 0) - 0.01))
+            guard let data = try? await VideoPublishEditorCore.frameJPEG(asset: asset, seconds: clamped),
+                  let self, self.generation == token, !self.flow.coverFromAlbum else { return }
+            if (try? self.flow.setCoverJPEG(data)) != nil { self.flow.coverFrameTime = seconds }
+            self.coverImageView.image = UIImage(data: data)
         }
     }
 
-    @objc private func useCurrentFrame() {
-        guard let data = latestFrameData else {
-            requestFrame(at: flow.currentTime)
+    private func updateInfo() {
+        if isCoverMode {
+            infoLabel.text = flow.coverFromAlbum ? "封面：相册图片（点画面条可改选视频帧）" : "封面：视频 \(VideoPublishEditorCore.timeLabel(flow.coverTime)) 处的画面"
             return
         }
-        do {
-            _ = try flow.setCoverJPEG(data)
-            flow.currentTime = latestFrameTime
-            frameSlider.value = Float(latestFrameTime)
-            framePositionLabel.text = Self.timeLabel(latestFrameTime)
-            coverStatus.text = "已选择视频帧（\(Self.timeLabel(latestFrameTime))）作为封面。"
-        } catch {
-            flow.cleanup()
-            flow.fatalError(error, from: self)
-        }
+        let kept = endTime - startTime
+        let noOp = startTime <= 0.001 && flow.duration - endTime <= 0.001
+        infoLabel.text = noOp
+            ? "不剪辑 · 保留完整 \(VideoPublishEditorCore.timeLabel(flow.duration))"
+            : "保留 \(VideoPublishEditorCore.timeLabel(kept)) · \(VideoPublishEditorCore.timeLabel(startTime)) – \(VideoPublishEditorCore.timeLabel(endTime))"
     }
 
     @objc private func pickCover() {
         generation += 1
-        frameTask?.cancel()
-        latestFrameData = nil
-        useFrameButton.isEnabled = false
+        coverTask?.cancel()
         var configuration = PHPickerConfiguration(photoLibrary: .shared())
         configuration.filter = .images
         configuration.selectionLimit = 1
@@ -696,8 +1048,10 @@ private final class VideoPublishTrimViewController: VideoPublishBaseViewControll
                     }
                     self.flow.coverURL = cover.url
                     self.flow.coverImage = UIImage(data: cover.data)
-                    self.coverStatus.text = "已从系统相册选择 JPEG 封面。"
-                    self.preview.image = self.flow.coverImage
+                    self.flow.coverFromAlbum = true
+                    self.strip.showsCoverMarker = false
+                    self.coverImageView.image = self.flow.coverImage
+                    self.updateInfo()
                 }
             }
         } catch {
@@ -712,11 +1066,10 @@ private final class VideoPublishTrimViewController: VideoPublishBaseViewControll
     }
 
     @objc private func nextPressed() {
-        let start = Double(startSlider.value)
-        let end = Double(endSlider.value)
+        pausePlayback()
         flow.trimmedURL = nil
         do {
-            flow.trim = try VideoPublishEditorCore.trimRange(start: start, end: end, duration: flow.duration)
+            flow.trim = try VideoPublishEditorCore.trimRange(start: startTime, end: endTime, duration: flow.duration)
             navigationController?.pushViewController(VideoPublishDetailsViewController(flow: flow), animated: true)
         } catch {
             flow.trim = nil
@@ -738,6 +1091,9 @@ private final class VideoPublishDetailsViewController: VideoPublishBaseViewContr
     private let libraryButton = UIButton(type: .system)
     private let libraryValue = UILabel()
     private var moreStack: UIStackView?
+    private var moreButton: UIButton?
+    private var collectionGroup: UIView?
+    private var moreExpanded = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -750,11 +1106,12 @@ private final class VideoPublishDetailsViewController: VideoPublishBaseViewContr
         addField(.title, label: "标题", placeholder: "必填", to: stack)
         addTextView(label: "简介", placeholder: "可选", to: stack)
         addLibraryPicker(to: stack)
-        addField(.collection, label: "合集", placeholder: "可选", to: stack)
+        collectionGroup = addField(.collection, label: "合集", placeholder: "可选", to: stack)
 
         let moreButton = makeSecondaryButton("更多元数据", action: #selector(toggleMore))
         moreButton.accessibilityIdentifier = "video-publish-more"
         stack.addArrangedSubview(moreButton)
+        self.moreButton = moreButton
 
         let hidden = UIStackView()
         hidden.axis = .vertical
@@ -772,10 +1129,21 @@ private final class VideoPublishDetailsViewController: VideoPublishBaseViewContr
         addField(.people, label: "人物", placeholder: "逗号分隔（按 Actor）", to: hidden)
         addField(.imdb, label: "IMDb ID", placeholder: "tt0000000", to: hidden)
         addField(.tmdb, label: "TMDb ID", placeholder: "可选", to: hidden)
+        applyLibraryKind()
         fields[.title]?.becomeFirstResponder()
     }
 
-    private func addField(_ field: Field, label: String, placeholder: String, to stack: UIStackView) {
+    /// Family video libraries (TYDD.VLOG etc.) only take a title and a summary;
+    /// movie libraries keep the collection and the extra metadata fields.
+    private func applyLibraryKind() {
+        let family = flow.library(for: flow.selectedLibraryID)?.isFamily ?? false
+        collectionGroup?.isHidden = family
+        moreButton?.isHidden = family
+        moreStack?.isHidden = family || !moreExpanded
+    }
+
+    @discardableResult
+    private func addField(_ field: Field, label: String, placeholder: String, to stack: UIStackView) -> UIView {
         let value = valueFor(field)
         let labelView = UILabel()
         labelView.text = label
@@ -796,6 +1164,7 @@ private final class VideoPublishDetailsViewController: VideoPublishBaseViewContr
         group.spacing = 6
         stack.addArrangedSubview(group)
         fields[field] = textField
+        return group
     }
 
     private func addTextView(label: String, placeholder: String, to stack: UIStackView) {
@@ -861,7 +1230,7 @@ private final class VideoPublishDetailsViewController: VideoPublishBaseViewContr
         guard let field = Field(rawValue: sender.tag) else { return }
         let value = sender.text ?? ""
         switch field {
-        case .title: flow.form.title = value
+        case .title: flow.form.title = value; flow.titleEdited = true
         case .collection: flow.form.collection = value
         case .originalTitle: flow.form.originalTitle = value
         case .year: flow.form.year = value
@@ -878,16 +1247,23 @@ private final class VideoPublishDetailsViewController: VideoPublishBaseViewContr
 
     @objc private func toggleMore(_ sender: UIButton) {
         guard let moreStack else { return }
-        moreStack.isHidden.toggle()
-        sender.configuration?.title = moreStack.isHidden ? "更多元数据" : "收起元数据"
+        moreExpanded.toggle()
+        moreStack.isHidden = !moreExpanded
+        sender.configuration?.title = moreExpanded ? "收起元数据" : "更多元数据"
     }
 
     @objc private func selectLibrary() {
         let sheet = UIAlertController(title: "选择视频库", message: nil, preferredStyle: .actionSheet)
         for library in flow.libraries {
             sheet.addAction(UIAlertAction(title: library.name, style: .default) { [weak self] _ in
-                self?.flow.selectedLibraryID = library.id
-                self?.libraryValue.text = library.name
+                guard let self else { return }
+                self.flow.selectedLibraryID = library.id
+                self.libraryValue.text = library.name
+                if !self.flow.titleEdited {
+                    self.flow.form.title = self.flow.defaultTitle(for: library.id)
+                    self.fields[.title]?.text = self.flow.form.title
+                }
+                self.applyLibraryKind()
             })
         }
         sheet.addAction(UIAlertAction(title: "取消", style: .cancel))
@@ -900,6 +1276,9 @@ private final class VideoPublishDetailsViewController: VideoPublishBaseViewContr
 
     @objc private func nextPressed() {
         syncForm()
+        if flow.library(for: flow.selectedLibraryID)?.isFamily ?? false {
+            flow.form = flow.form.keepingTitleAndOverview()
+        }
         do {
             _ = try flow.metadata()
             navigationController?.pushViewController(VideoPublishConfirmViewController(flow: flow), animated: true)
@@ -969,18 +1348,15 @@ private final class VideoPublishConfirmViewController: VideoPublishBaseViewContr
         let (_, stack) = makeScrollStack()
         stack.addArrangedSubview(heading("确认并上传"))
         stack.addArrangedSubview(heading("确认后会交给后台上传队列；本页临时副本在交接或错误后都会清理。", secondary: true))
-        coverView.image = flow.coverImage
         coverView.backgroundColor = .secondarySystemBackground
         coverView.contentMode = .scaleAspectFit
         coverView.layer.cornerRadius = 14
         coverView.clipsToBounds = true
         coverView.heightAnchor.constraint(equalToConstant: 210).isActive = true
         stack.addArrangedSubview(coverView)
-        if flow.coverImage == nil {
-            Task { [weak self] in
-                guard let self, (try? await self.flow.ensureCover()) != nil else { return }
-                self.coverView.image = self.flow.coverImage
-            }
+        Task { [weak self] in
+            guard let self, (try? await self.flow.ensureCover()) != nil else { return }
+            self.coverView.image = self.flow.coverImage
         }
 
         let titleText = UILabel()
@@ -1014,7 +1390,7 @@ private final class VideoPublishConfirmViewController: VideoPublishBaseViewContr
         } else {
             trimText = "剪辑：不剪辑，直接使用原视频副本"
         }
-        return "文件：\(flow.displayFileName)\n视频库：\(flow.libraryName(for: flow.selectedLibraryID))\n\(trimText)\n封面：JPEG"
+        return "文件：\(flow.displayFileName)\n视频库：\(flow.libraryName(for: flow.selectedLibraryID))\n\(trimText)\n封面：\(flow.coverFromAlbum ? "相册图片" : "视频 \(timeLabel(flow.coverTime)) 处的画面")"
     }
 
     private func timeLabel(_ seconds: Double) -> String {

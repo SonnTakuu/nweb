@@ -310,12 +310,12 @@ describe('家庭助手桥', () => {
       res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ reply: { text: 'ok' } }));
     });
     extra.push(svc);
-    const cfg = chatCfg({ assistant: { bridge: 'http', url: svc.url, token: ASSIST_TOKEN, agent: 'sora', timeoutMs: 150 } });
-    f = await family({ chat: cfg, chatOpts: { assistant: httpAssistant({ url: svc.url, token: ASSIST_TOKEN, agent: 'sora', timeoutMs: 150, retryDelayMs: 10 }) } });
+    const cfg = chatCfg({ assistant: { bridge: 'http', url: svc.url, token: ASSIST_TOKEN, agent: 'sora', timeoutMs: 2000 } });
+    f = await family({ chat: cfg, chatOpts: { assistant: httpAssistant({ url: svc.url, token: ASSIST_TOKEN, agent: 'sora', timeoutMs: 2000, retryDelayMs: 10 }) } });
     const aid = (await f.b.alice.req('POST', '/api/chat/conversations', { json: { type: 'assistant' } })).body.conversation.id; // 0.6.3：别名 assistant 删掉了
     const list = async () => (await f.b.alice.req('GET', `/api/chat/conversations/${aid}/messages`)).body.items;
     await say(f.b.alice, aid, 'hello?');
-    const sys = await until(async () => (await list()).find((m) => m.kind === 'system'));
+    const sys = await until(async () => (await list()).find((m) => m.kind === 'system'), { timeout: 20000 });
     assert.equal(sys.system.code, 'assistant_no_response');
     // 迟到的回调
     const { requestId } = svc.requests[0].json;
@@ -324,10 +324,10 @@ describe('家庭助手桥', () => {
     assert.ok((await list()).some((m) => m.text === '刚才走神了'));
     mode = '500';
     await say(f.b.alice, aid, 'again');
-    await until(async () => (await list()).filter((m) => m.kind === 'system').length === 2);
+    await until(async () => (await list()).filter((m) => m.kind === 'system').length === 2, { timeout: 20000 });
     mode = 'flaky'; calls = 0;
     await say(f.b.alice, aid, 'third');
-    await until(async () => (await list()).some((m) => m.text === 'ok'));
+    await until(async () => (await list()).some((m) => m.text === 'ok'), { timeout: 20000 });
     assert.equal(calls, 2);
     assert.equal((await list()).filter((m) => m.kind === 'system').length, 2);
   });

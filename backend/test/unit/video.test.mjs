@@ -54,7 +54,7 @@ async function setup({ videoOpts = {}, bindCarol = false } = {}) {
   emby.addUser({ name: 'bob', pw: 'emby-bob-secret-pw', libs: ['lib-movies'] });
   ff = fakeFf();
   nweb = makeNweb({ media: { embyUrlDefault: null, readState: 'emby' }, mediaGuard: createNetGuard({ allowLoopback: true, selfHosts: ['nweb.test'] }),
-    videoOpts: { ff, captureDelayMs: 40, importPollMs: 5, importTimeoutMs: 400, ...videoOpts } });
+    videoOpts: { ff, captureDelayMs: 40, importPollMs: 5, importTimeoutMs: 20_000, ...videoOpts } });
   await nweb.addUser({ username: 'boss', password: PW.boss, role: 'admin' });
   for (const u of ['alice', 'bob', 'carol']) await nweb.addUser({ username: u, password: PW[u] });
   const b = {};
@@ -270,15 +270,27 @@ describe('上传通道', () => {
     assert.equal((await b.alice.req('POST', `/api/videos/uploads/${u.id}/publish`)).body.error.code, 'title_required');
     assert.equal((await b.alice.req('PATCH', `/api/videos/uploads/${u.id}`, { json: { meta: { nope: 1 } } })).body.error.code, 'bad_meta');
     assert.equal((await b.alice.req('PATCH', `/api/videos/uploads/${u.id}`, { json: { trim: { startSec: 5, endSec: 5.5 } } })).body.error.code, 'bad_range');
+    // Emby 先列出只有路径的占位条目，首扫探测完时长才连同默认标题、自动封面一起保存。
+    emby.state.autoScan = false;
     const pub = await b.alice.req('POST', `/api/videos/uploads/${u.id}/publish`, { json: {
       meta: { title: '海边: 第一天', overview: '简介', year: 2026, premiereDate: '2026-08-01', genres: ['旅行'], tags: ['家庭'], people: [{ name: '某某' }], collection: '夏天' },
       cover: { atSec: 12 },
     } });
     assert.equal(pub.status, 202, JSON.stringify(pub.body));
     assert.deepEqual([pub.body.upload.status, pub.body.job.kind, pub.body.job.status], ['publishing', 'publish', 'queued']);
+    const placed = join(root, 'home', '海边- 第一天.mov');
+    for (let i = 0; i < 4000 && !emby.state.mediaUpdates.some((m) => m.Path === placed); i += 1) await new Promise((resolve) => setTimeout(resolve, 5));
+    const scanning = emby.scan(placed);
+    scanning.RunTimeTicks = null;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.ok(!emby.state.itemUpdates.some((x) => x.Id === scanning.Id), '不能在占位条目上写元数据（首扫会覆盖）');
+    assert.ok(!emby.state.images.some((x) => x.id === scanning.Id), '不能抢在自动封面之前上传封面');
+    scanning.RunTimeTicks = 300_000_000;
     await idle();
-    const job = (await b.alice.req('GET', `/api/videos/jobs/${pub.body.job.id}`)).body.job;
-    assert.deepEqual([job.status, job.result.mode, job.error], ['done', 'none', null]);
+    emby.state.autoScan = true;
+    let job = (await b.alice.req('GET', `/api/videos/jobs/${pub.body.job.id}`)).body.job;
+    for (let i = 0; i < 3000 && job.status !== 'done' && job.status !== 'failed'; i += 1) { await new Promise((resolve) => setTimeout(resolve, 5)); await idle(); job = (await b.alice.req('GET', `/api/videos/jobs/${pub.body.job.id}`)).body.job; }
+    assert.deepEqual([job.status, job.result?.mode, job.error], ['done', 'none', null]);
     const itemId = job.result.itemId;
     const up = (await b.alice.req('GET', `/api/videos/uploads/${u.id}`)).body.upload;
     assert.deepEqual([up.status, up.itemId], ['published', itemId]);
@@ -311,24 +323,59 @@ describe('上传通道', () => {
     assert.equal(emby.state.images.at(-1).contentType, 'image/png');
 
     // 删除 = 移到回收文件夹，Emby 里消失；只有管理员能看 / 恢复 / 清除回收文件夹
+    const stale = emby.state.items.get(itemId);
+    const checkLibrary = async (expected) => {
+      for (const sort of ['date', 'name']) {
+        const page = await b.alice.req('GET', `/api/videos/library/lib-home2?sort=${sort}`);
+        assert.equal(page.status, 200);
+        assert.deepEqual({ ids: page.body.items.map((it) => it.id).sort(), total: page.body.total },
+          { ids: [...expected].sort(), total: expected.length });
+      }
+    };
+    await checkLibrary(['h-video', 'h-video2', itemId]);
     assert.equal((await b.bob.req('DELETE', `/api/videos/item/${itemId}`)).status, 403);
     assert.equal((await b.alice.req('DELETE', `/api/videos/item/${itemId}`)).status, 200);
     assert.equal(existsSync(finalPath), false);
     assert.ok(existsSync(join(root, 'home', '.nweb-trash', '.ignore')));
     assert.deepEqual(emby.state.mediaUpdates.at(-1), { Path: finalPath, UpdateType: 'Deleted' });
     assert.equal(emby.state.items.has(itemId), false);
+    // 真实 Emby 接到 Deleted 后仍可按旧 ID 返回条目，而文件已被 NWEB 移走。
+    emby.state.items.set(itemId, stale);
+    await checkLibrary(['h-video', 'h-video2']);
+    const oldDetail = await b.alice.req('GET', `/api/videos/item/${itemId}`);
+    assert.deepEqual([oldDetail.status, oldDetail.body.error?.code], [404, 'media_not_found']);
+    assert.equal((await b.alice.req('GET', `/api/videos/item/${itemId}/stream?mode=direct`)).status, 404);
+    assert.equal((await b.alice.req('GET', '/api/videos/item/m-1')).status, 200);
+    emby.state.items.delete(itemId);
     assert.deepEqual((await b.alice.req('GET', '/api/videos/mine')).body.items, []);
     assert.equal((await b.alice.req('GET', '/api/admin/media/trash')).status, 403);
     const trash = (await b.boss.req('GET', '/api/admin/media/trash')).body.items;
     assert.deepEqual(trash.map((x) => [x.title, x.fileName, x.size, x.ownerName, x.expired]), [['海边', '海边- 第一天.mov', 1000, 'alice', false]]);
     assert.equal((await b.alice.req('DELETE', `/api/admin/media/trash/${trash[0].id}`)).status, 403);
     // 恢复：放回原处，Emby 重新扫描后条目号是新的
+    // Emby 先列出路径，随后才把探测时长和自动元数据一起保存。
+    emby.state.autoScan = false;
     assert.equal((await b.boss.req('POST', `/api/admin/media/trash/${trash[0].id}/restore`)).status, 200);
+    const restoring = emby.scan(finalPath);
+    restoring.RunTimeTicks = null;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.ok(!emby.state.itemUpdates.some((u) => u.Id === restoring.Id), '不能在新条目仍是占位记录时改标题');
+    assert.ok(!emby.state.images.some((u) => u.id === restoring.Id), '不能抢在自动封面之前上传图片');
+    restoring.RunTimeTicks = 300_000_000;
     await idle();
     assert.equal(readFileSync(finalPath).length, 1000);
     const back = (await b.alice.req('GET', '/api/videos/mine')).body.items;
     assert.equal(back.length, 1);
     assert.notEqual(back[0].itemId, itemId);
+    await checkLibrary(['h-video', 'h-video2', back[0].itemId]);
+    // 恢复后：改过的标题和自定义封面写到了新条目上，并能读回
+    assert.equal(back[0].title, '海边');
+    assert.equal(emby.state.items.get(back[0].itemId).Name, '海边');
+    assert.deepEqual(emby.state.images.at(-1), { ...emby.state.images.at(-1), id: back[0].itemId, contentType: 'image/png', base64: Buffer.from(PNG).toString('base64') });
+    assert.equal((await b.alice.req('GET', `/api/videos/item/${back[0].itemId}/meta`)).body.meta.title, '海边');
+    assert.equal((await b.alice.req('GET', `/api/videos/item/${back[0].itemId}`)).status, 200);
+    assert.equal((await b.bob.req('PATCH', `/api/videos/item/${back[0].itemId}/meta`, { json: { meta: { title: 'x' } } })).status, 403);
+    assert.equal((await putBytes(b.bob, `/api/videos/item/${back[0].itemId}/cover`, Buffer.from(PNG), 'image/png')).status, 403);
     // 再删、清除：文件真的没了
     assert.equal((await b.boss.req('DELETE', `/api/videos/item/${back[0].itemId}`)).status, 200);
     const t2 = (await b.boss.req('GET', '/api/admin/media/trash')).body.items;

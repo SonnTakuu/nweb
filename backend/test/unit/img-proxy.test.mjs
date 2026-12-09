@@ -115,7 +115,7 @@ describe('地址检查：只允许公网 https', () => {
       'https://user:pw@img.example.com/x.png', 'https://img.example.com:8443/x.png', 'https://img.example.com:80/x.png',
       'https://localhost/x.png', 'https://a.localhost/x.png', 'https://metadata.google.internal/x', 'https://nweb.test/api/posts/img?u=x', 'https://intranet/x.png',
       'https://127.0.0.1/x.png', 'https://127.1/x.png', 'https://2130706433/x.png', 'https://0x7f.0.0.1/x.png', 'https://0.0.0.0/x.png',
-      'https://10.0.0.2/x.png', 'https://172.16.3.4/x.png', 'https://192.168.1.10/x.png', 'https://100.101.102.103/x.png',
+      'https://10.0.0.1/x.png', 'https://172.16.3.4/x.png', 'https://192.168.1.10/x.png', 'https://100.101.102.103/x.png',
       'https://169.254.169.254/latest/meta-data/', 'https://100.100.100.200/x', 'https://[::1]/x.png', 'https://[fe80::1]/x.png',
       'https://[fd00::1]/x.png', 'https://[fd00:ec2::254]/x', 'https://[::ffff:10.0.0.1]/x.png', 'https://[::ffff:127.0.0.1]/x.png', 'https://[64:ff9b::a00:1]/x.png',
       `https://img.example.com/${'a'.repeat(2100)}`, 'not a url',

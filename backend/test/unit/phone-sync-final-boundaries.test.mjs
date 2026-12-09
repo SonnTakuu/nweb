@@ -43,7 +43,7 @@ test('photo-edit managed resources reject both safe release and confirmed deleti
   const page=(await f.call('GET','/pending')).body;
   f.t.nweb.app.media.photoEdit={identities:{find:(_server,id)=>id===a.asset.id?{logicalPhotoId:'synthetic-edit'}:null}};
   const safe=await f.call('POST','/safe-backup/check',{deviceId:f.deviceId,epoch:1,items:[{localId:a.localId,manifestRevision:1,manifest:a.manifest}]});
-  assert.equal(safe.status,409,JSON.stringify(safe.body));assert.equal(safe.body.error.code,'version_group_not_ready');
+  assert.equal(safe.status,200,JSON.stringify(safe.body));assert.equal(safe.body.results[0].safe,false);assert.deepEqual(safe.body.results[0].reasons,['version_group_not_ready']);
   const del=await f.call('POST','/decisions',{operationId:randomUUID(),snapshotId:page.snapshotId,action:'delete',selection:{items:page.groups[0].items.map(({id,version})=>({id,version}))}});
   assert.equal(del.status,409,JSON.stringify(del.body));assert.equal(del.body.error.code,'version_group_not_ready');assert.equal(a.asset.isTrashed,false);
  }finally{await f.t.teardown();}

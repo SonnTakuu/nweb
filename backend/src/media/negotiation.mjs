@@ -39,8 +39,9 @@ export function planPlayback(item, body) {
   const audioSupported = !info.audio.length || caps.audio.some((a) => audioCodec(a.toLowerCase()) === originalAudio);
   const depth = info.videoBitDepth;
   // Don't assume unknown HEVC is 8-bit. Emby can supply either BitDepth or Profile.
+  // 杜比视界 Profile 5 没有兼容层，只能让 Emby 转码并色调映射；其余杜比视界（8.x 等）带 HDR10 兼容层，复制视频流就是 HDR10。
   const supportedVideo = H264.includes(originalVideo) ? 'h264'
-    : HEVC.includes(originalVideo) && (depth === 8 ? caps.hevc || caps.hevc10 : (depth == null || depth === 10) && caps.hevc10) ? 'hevc'
+    : HEVC.includes(originalVideo) && !info.dvNoBase && (depth === 8 ? caps.hevc || caps.hevc10 : (depth == null || depth === 10) && caps.hevc10) ? 'hevc'
       : ['av1', 'av01'].includes(originalVideo) && caps.av1 ? 'av1' : null;
   const directContainer = info.container?.toLowerCase().split(',').some((c) => DIRECT.includes(c.trim()));
   const defaultAudio = info.audio.find((a) => a.isDefault) ?? info.audio[0];
@@ -48,7 +49,9 @@ export function planPlayback(item, body) {
   const lowerQuality = quality !== 'orig';
   const copyVideo = !!supportedVideo && !burn && !lowerQuality;
   const copyAudio = audioSupported && (!info.audio.length || HLS_AUDIO.includes(originalAudio));
-  const direct = copyVideo && audioSupported && directContainer && !switchAudio;
+  // MP4 里的 HEVC 样本标成 hev1/dvhe 时，AVPlayer 有声无画（外壳会退到 mpv，颜色就不对）；走 HLS 复制视频流，Emby 会改标成 hvc1。
+  const inBandTag = supportedVideo === 'hevc' && ['hev1', 'dvhe'].includes(info.videoTag?.toLowerCase());
+  const direct = copyVideo && audioSupported && directContainer && !switchAudio && !inBandTag;
   const mode = direct ? 'direct' : copyVideo && copyAudio ? 'remux' : 'transcode';
   const reason = direct ? 'compatible' : burn ? 'subtitle-burn' : lowerQuality ? 'quality-limit'
     : !copyVideo ? 'video-codec' : !copyAudio ? 'audio-codec' : switchAudio ? 'audio-track' : 'container';

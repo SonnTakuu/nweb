@@ -5,6 +5,7 @@ import UIKit
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         BackgroundSync.register()               // 必须在启动结束前登记
+        JobActivityHub.shared.start()           // T-113：下载、备份、发布共用的那一个实时活动
         if PhotoModules.enabled { PhotoBackupScheduler.register() }
         HealthStore.shared.start()             // HealthKit观察查询必须在启动完成前注册
         OfflineStore.shared.start()

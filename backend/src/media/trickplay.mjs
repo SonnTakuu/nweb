@@ -32,7 +32,7 @@ function u32(bytes, offset) {
   return (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
 }
 
-function jpegSize(bytes) {
+export function jpegSize(bytes) {
   if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
   let p = 2;
   while (p + 3 < bytes.length) {

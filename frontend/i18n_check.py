@@ -86,7 +86,8 @@ def check(tpl):
     return D, errs, warns
 
 def main(tpl_path=os.path.join(HERE, "nweb.tpl.html")):
-    D, errs, warns = check(open(tpl_path, encoding="utf-8").read())
+    import pages_inline   # 页面文件（pages/）里的字典引用、中日文残留也要查（T-411）
+    D, errs, warns = check(pages_inline.read_template(tpl_path))
     for w in warns: print("i18n 提示:", w)
     if errs:
         print(f"i18n 校验失败，{len(errs)} 处：", file=sys.stderr)

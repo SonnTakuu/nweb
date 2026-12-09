@@ -19,7 +19,8 @@ export function installIntegration(ctx){
     else if(managedElsewhere(s,p))reason='shared_resource_conflict';
     else if(get(s,'legacy',p.photoKey)?.state==='unknown')reason='result_unknown';
     if(reason){skipped.push({id,reason});continue;}
-    groupReady(v.userId,p);const aa=await assets(v.userId,p);if(aa.some(a=>!a)||restore&&aa.some(a=>!a.isTrashed)||!restore&&aa.some(a=>a.isTrashed)){skipped.push({id,reason:'not_found'});continue;}
+    try{groupReady(v.userId,p);}catch(e){if(e.code==='version_group_not_ready'){skipped.push({id,reason:'version_group_not_ready'});continue;}throw e;}
+    const aa=await assets(v.userId,p);if(aa.some(a=>!a)||restore&&aa.some(a=>!a.isTrashed)||!restore&&aa.some(a=>a.isTrashed)){skipped.push({id,reason:'not_found'});continue;}
     const protect=protection(v.userId,p,aa);if(!restore&&(Object.values(protect).some(Boolean)||opts?.cull&&(p.manifest.kind!=='photo'||aa.some(a=>a.projectionType)))){skipped.push({id,reason:'protected'});continue;}
     if(!im.features().trash)fail(403,'trash_disabled');
     const intent={id:randomUUID(),photoKey:p.photoKey,resources:ids(p),restore,state:'unknown'};put(s,'legacy',p.photoKey,intent);

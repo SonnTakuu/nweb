@@ -1,0 +1,27 @@
+/* NWEB 登录／首次欢迎页样式（T-411，t_82fffbac）：自 nweb.tpl.html 抽出。构建时按 /*{{PAGE:login.css#段}}*/ 换回原位。 */
+/*@@seg:coarse*/
+ .login form.lgf{margin:0 auto auto}
+ .login:focus-within{top:var(--vvt,0px);bottom:auto;height:100%;padding-bottom:calc(var(--dq-safe-b) + 20px)}
+/*@@seg:main*/
+.login{background:var(--sxbg);color:var(--ink);align-items:center;justify-content:center;padding:calc(var(--dq-inset-top) - 32px) calc(var(--dq-inset-trailing) + 4px) calc(var(--dq-safe-b) + 20px) calc(var(--dq-inset-leading) + 4px);overflow-y:auto}   /* 外壳＝FullScreenCover（data-c，铺满、定位和层级归容器）；顶部：inset-top 比原来的 --top 多一个顶栏高（52），减 32 即原来的 top+20；左右 inset 比原来多 16，+4 即原来的 +20；底座默认黑底白字，登录页沿用原来的浅色卡面 */
+.lgf{width:min(360px,100%);display:flex;flex-direction:column;align-items:stretch;text-align:center}
+.lgi{width:76px;height:76px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#5ac8fa,#0a84ff);box-shadow:0 6px 20px rgba(10,132,255,.3)}.lgi .ic{width:40px;height:40px;stroke-width:1.7}
+.lgf h1{margin:0;font-size:28px;font-weight:700}.lgf>p{margin:6px 0 22px;color:var(--ink2);font-size:15px}
+.lgg{background:var(--sxcard);border-radius:var(--r-card);overflow:hidden;text-align:left}
+.lgl{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px}.lgl+.lgl{box-shadow:inset 0 .5px 0 var(--sxsep)}
+.lgl span{flex:none;width:34%;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lgl input{flex:1;min-width:0;height:48px;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);outline:0}
+.lgb{margin-top:20px;height:50px;border-radius:999px;background:var(--accent-fill,var(--accent));color:#fff;font-weight:600;font-size:17px}
+.lgf small{margin-top:14px;color:var(--ink2);font-size:13px;line-height:1.45}
+.login{padding-bottom:calc(var(--dq-safe-b) + 20px + var(--dq-kb-h));scroll-padding-bottom:calc(var(--dq-kb-h) + 16px);flex-direction:column;align-items:stretch;justify-content:flex-start}.login .lgf{margin:auto;flex:none}
+.lgg+.lgg{margin-top:14px}.lgg>.lgl:not(:first-child){box-shadow:inset 0 .5px 0 var(--sxsep)}.lgl{position:relative}.lgl .eye{flex:none;width:32px;height:32px;margin-right:-6px;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}.lgl .eye .ic{width:19px;height:19px}
+.lge{font-size:13px;line-height:1.35;color:var(--red-ink);text-align:left;padding:0 16px}.lge:not(:empty){padding:0 16px 10px}.lgg .lge:not(:empty){box-shadow:none}
+.lgfail{text-align:center;padding:10px 0 0 !important}
+.lgn{font-size:12.5px;line-height:1.4;color:var(--ink2);text-align:left;padding:6px 16px 0}
+.lgt{font-size:13px;font-weight:600;color:var(--ink2);text-align:left;margin:18px 16px 6px}
+.lgf small.lgd{margin-top:4px;opacity:.75}
+.lgn+.lgg{margin-top:14px}
+html.signedout #app>*:not(.login):not(.toast){visibility:hidden}
+/*@@seg:disabled*/
+.lgb:disabled{opacity:.6}
+/*@@seg:sso*/
+.lgsso{display:grid;gap:10px;width:100%;margin:10px 0 16px}.lgs{width:100%;height:50px;border-radius:14px;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(120,120,128,.16);color:var(--ink)}.lgs .ic{width:18px;height:18px}

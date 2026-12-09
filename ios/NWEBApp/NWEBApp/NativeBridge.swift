@@ -32,7 +32,13 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
         }
         inline.onState = player.onState
         inline.onEvent = { [weak host] type, payload in host?.emit(type, payload) }
+        // T-332：任一处切了声音模式，告诉网页（设置页开着就跟着变）
+        modeObserver = NotificationCenter.default.addObserver(forName: .nwebAudioModeChanged, object: nil, queue: .main) { [weak host] n in
+            guard let m = n.object as? AudioMode else { return }
+            host?.emit("audio.mode", ["mode": m.rawValue])
+        }
     }
+    private var modeObserver: NSObjectProtocol?
 
     func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let host, let message = ScriptMessage(message, isAppOrigin: { ShellConfig.isAppOrigin(scheme: $0, host: $1, port: $2) }) else { return }
@@ -49,6 +55,13 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
             // T-089：动态里的视频带声音播放时占用声音（别的 App 暂停/压低）；静音或停了就放回混音
             AudioSessionExperiment.shared.claim(payload["on"] as? Bool ?? false)
             reply(["claimed": payload["on"] as? Bool ?? false])
+        case "audio.mode.get":
+            // T-332：声音模式（同时播放 mix／独占 exclusive），网页设置「视频 › 声音」读
+            reply(["mode": AudioSessionExperiment.shared.mode.rawValue, "audio": AudioSessionExperiment.shared.snapshot()])
+        case "audio.mode.set":
+            guard let raw = payload["mode"] as? String, let m = AudioMode(rawValue: raw) else { return fail("bad_mode") }
+            inline.applyAudioMode(m)
+            reply(["mode": AudioSessionExperiment.shared.mode.rawValue, "audio": AudioSessionExperiment.shared.snapshot()])
         case "native.info":
             reply(host.nativeInfo())
         case "channel.get":
@@ -128,12 +141,38 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
             if !PhotoModules.enabled && PhotoModules.owns(type) { return fail("unsupported") }
             // 照片备份（N1，13 §5.8）：通道地址取消息的真实来源；内置离线前端没有登录态
             let backupOrigin = origin.protocol == OfflineBundle.scheme ? nil : origin.protocol + "://" + origin.host + (port.map { ":\($0)" } ?? "")
+            if type == "moment.mediaList" || type == "moment.mediaReady" {
+                guard let server = backupOrigin.flatMap(URL.init(string:)) else { return fail("not_logged_in") }
+                let revision = host.healthPageRevision
+                BackupEngine.shared.momentMedia(type, payload, origin: server, confirm: { scope, answer in
+                    DispatchQueue.main.async {
+                        guard host.healthPageRevision == revision, host.viewIfLoaded?.window != nil,
+                              UIApplication.shared.applicationState == .active, host.presentedViewController == nil else { return answer(false) }
+                        let text: (String, String, String, String)
+                        switch scope.lang {
+                        case "zh": text = ("使用本机照片？", "允许此账号在发动态时选择本机照片和视频：", "取消", "允许")
+                        case "ja": text = ("この端末の写真を使いますか？", "投稿時にこの端末の写真と動画を選べるアカウント：", "キャンセル", "許可")
+                        default: text = ("Use photos on this device?", "Allow this account to choose device photos and videos for posts:", "Cancel", "Allow")
+                        }
+                        let alert = UIAlertController(title: text.0, message: text.1 + "\n" + scope.member, preferredStyle: .alert)
+                        alert.addAction(UIAlertAction(title: text.2, style: .cancel) { _ in answer(false) })
+                        alert.addAction(UIAlertAction(title: text.3, style: .default) { _ in answer(host.healthPageRevision == revision) })
+                        host.present(alert, animated: true)
+                    }
+                }) { result in
+                    DispatchQueue.main.async {
+                        guard host.healthPageRevision == revision else { return }
+                        if let error = result["error"] as? String { fail(error) } else { reply(result) }
+                    }
+                }
+                return
+            }
             // 本地媒体也使用离线协议；只有内置网页自身能读候选或改通知偏好。
             if origin.protocol == OfflineBundle.scheme, origin.host != "app",
                type.hasPrefix("candidates.") || type.hasPrefix("health.") || type.hasPrefix("notifications.") || type.hasPrefix("intent.") {
                 return fail("untrusted_page")
             }
-            if type.hasPrefix("localPhotos.") || type.hasPrefix("places.") || type == "photos.save" || type == "photos.share" {
+            if type.hasPrefix("localPhotos.") || type.hasPrefix("places.") || type == "photos.save" || type == "photos.share" || type == "photos.localMatch" || type == "photos.deleteLocal" {
                 guard origin.protocol != OfflineBundle.scheme || origin.host == "app" else { return fail("untrusted_page") }
                 // A search or Photos request can outlive the page that started it.
                 let revision = host.healthPageRevision

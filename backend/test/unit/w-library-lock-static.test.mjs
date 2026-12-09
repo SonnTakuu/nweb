@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const jsPath = new URL('../../../frontend/work/w-library-lock.js', import.meta.url);
-const cssPath = new URL('../../../frontend/work/w-library-lock.css', import.meta.url);
+const jsPath = new URL('../../../frontend/pages/w-library-lock.js', import.meta.url);
+const cssPath = new URL('../../../frontend/pages/w-library-lock.css', import.meta.url);
 
 test('locked-folder frontend exposes the parent integration contract and all locales', async () => {
   const js = await readFile(jsPath, 'utf8');

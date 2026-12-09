@@ -20,7 +20,7 @@ import { createSessions } from './session.mjs';
 import { apiError, AppError } from './errors.mjs';
 import { createSettings } from './settings.mjs';
 import { createPush } from './push.mjs';
-import { isolationGuard } from './routes/auth.mjs';
+import { isolationGuard, requireLogin } from './routes/auth.mjs';
 import { configRoutes } from './routes/config.mjs';
 import { setupRoutes } from './routes/setup.mjs';
 import { authRoutes } from './routes/auth.mjs';
@@ -33,6 +33,7 @@ import { createMediaService } from './media/service.mjs';
 import { adminMediaRoutes, mediaConfigRoutes, embyBindingRoutes, publicMediaConfigRoutes } from './routes/media.mjs';
 import { photoRoutes } from './routes/photos.mjs';
 import { videoRoutes } from './routes/videos.mjs';
+import { createPlayGroupService } from './media/play-groups.mjs';
 import { setRoutes } from './routes/sets.mjs';
 import { createPhotoSetService } from './media/photo-sets.mjs';
 import { createImmichService } from './media/immich-service.mjs';
@@ -47,8 +48,10 @@ import { photosAlbumRoutes } from './routes/photos-albums.mjs';
 import { photosSocialRoutes } from './routes/photos-social.mjs';
 import { photosMemoryRoutes } from './routes/photos-memories.mjs';
 import { createStaticHandler } from './static.mjs';
+import { mountOidcProvider } from './oidc-provider.mjs';
 import { prepareBrandAssets } from './runtime-web.mjs';
 import { inboxRoutes } from './routes/inbox.mjs';
+import { createWishpool, wishpoolRoutes } from '#digitaq-core/wishpool/index.mjs';
 import { createImaging, createNativeImageCodec, loadSharp } from './imaging.mjs';
 import { parseGeoConfig, tileOrigins, OSM_TILE_ORIGIN } from './geo/config.mjs';
 import { createGeoService } from './geo/service.mjs';
@@ -61,6 +64,7 @@ import { journalRoutes } from './routes/journal.mjs';
 import { createImgProxy, parseImgProxyConfig } from './img-proxy.mjs';
 import { imgProxyRoutes } from './routes/img-proxy.mjs';
 import { userRoutes } from './routes/users.mjs';
+import { familyRoutes } from './routes/family.mjs';
 import { createOutbound } from './outbound.mjs';
 import { createPatService } from './pat.mjs';
 import { tokenRoutes } from './routes/tokens.mjs';
@@ -157,6 +161,7 @@ export function featureForPath(path, features) {
   if (p === '/api/collab' || p.startsWith('/api/collab/') || p === '/api/admin/collab' || p.startsWith('/api/admin/collab/')
     || p === '/api/work' || p.startsWith('/api/work/') || p === '/api/admin/work' || p.startsWith('/api/admin/work/')) return 'board';
   if (p === '/api/photo-edit' || p.startsWith('/api/photo-edit/')) return features.photos === false ? 'photos' : 'photoEdit';
+  if (p === '/api/admin/family' || p.startsWith('/api/admin/family/')) return 'family'; // T-422 家庭固定形象；/api/family/today-skin 自己返回「无装扮」
   return null;
 }
 
@@ -240,7 +245,7 @@ export function createApp({ config, db, log = console.log, pushSend, apns, now, 
     log(`APNs 未启用：配置无效 (${field})`);
   }
   const sessions = createSessions({ db, cookieSecure: config.cookieSecure, trustProxy: config.trustProxy });
-  const settings = createSettings({ db, config });
+  const settings = createSettings({ db, config, autoAuthorId: store.coedit.autoAuthorId });
   const push = createPush({
     db, config, settings, lookupUser: storeUserLookup(store), log,
     ...(pushSend ? { send: pushSend } : {}), ...(apns ? { apns } : {}), ...(now ? { now } : {}),
@@ -324,7 +329,20 @@ export function createApp({ config, db, log = console.log, pushSend, apns, now, 
   const reco = createRecoService({ db, media, config, offlineVersions: offline, soraPreference: store.soraPreference, log, ...(now ? { now } : {}) });
   const sora = createSoraDrafts({ config, media, store, settings, push, log, now });
   const tail = createImmichTail({ im: media.immich, store, hub: chatModule.hub, push, settings, config, log, ...(now ? { now } : {}) });
-  const deps = { tail, live: liveCfg, chatModule, config, store, sessions, settings, push, media, photoAnalyze, sora, log, now, imaging, photoSets, geoService, imgProxy, ...chatModule, outbound, webhooks, sso, feeds, video, offline, embeds, reco, work, workAccess, collab };
+  // T-119 播放小组：剧集 / 电影共用进度（media/play-groups.mjs）。视频路由和 /api/config 共用一份。
+  const playGroups = createPlayGroupService({ store, media, config, push, log, ...(now ? { now } : {}) });
+  const wishpool = createWishpool({
+    db, now, log,
+    family: () => store.users.list().filter((u) => !u.disabled && store.users.isFamily(u.id)).map((u) => String(u.id)),
+    nameOf: (sub) => { const u = store.users.getById(Number(sub)); return u?.displayName || u?.username || sub; },
+    // 收件箱（铃铛）一路照旧；再往这个人聊天里的「系统通知」会话发一张卡片（同人同池同事件只发一次）。
+    notify: ({ sub, ref, title }) => {
+      store.inbox.insertSystem({ receiverId: Number(sub), kind: 'wishpool', ref, title });
+      const [pool, event] = String(ref).split(':');
+      chatModule.chat.notifySystem([Number(sub)], { source: 'wishpool', title, action: { url: `/wishpool/${pool}`, label: '打开' } }, { clientId: `wp-${pool}-${event}-${sub}` });
+    },
+  });
+  const deps = { tail, live: liveCfg, chatModule, config, store, sessions, settings, push, media, photoAnalyze, sora, log, now, imaging, photoSets, geoService, imgProxy, ...chatModule, outbound, webhooks, sso, feeds, video, offline, embeds, reco, work, workAccess, collab, playGroups };
   const app = new Hono();
 
   app.use('*', accessLog(log));
@@ -417,6 +435,11 @@ export function createApp({ config, db, log = console.log, pushSend, apns, now, 
   app.route('/api/public', publicRoutes(deps));
   app.route('/api/push', pushRoutes(deps));
   app.route('/api/inbox', inboxRoutes(deps));
+  // 许愿池（T-373）：宿主面只有赞助（会话登录）；数据在 Home 一份，SDGs 走 connect 面（oidc-provider.mjs）。
+  const wishpoolApp = new Hono();
+  wishpoolApp.use('*', requireLogin(deps));
+  wishpoolApp.route('/', wishpoolRoutes({ wishpool, auth: (c) => String(c.get('userId')), face: 'host' }));
+  app.route('/api/wishpool', wishpoolApp);
   app.route('/api/chat', chatRoutes(deps));
   app.route('/api/candidates', candidateRoutes(deps));
   app.route('/api/agent/reco', agentRecoRoutes(deps)); // R1：Sora 读写推荐（要挂在 /api/agent 前面）
@@ -426,6 +449,7 @@ export function createApp({ config, db, log = console.log, pushSend, apns, now, 
   app.route('/api/work', workRoutes(deps)); // 聊天里的「项目」：看板窗口（docs/18b）；功能没开时整组 404
   app.route('/api/settings', settingsRoutes(deps));
   app.route('/api/users', userRoutes(deps)); // 用户主页的资料（第三批）
+  app.route('/api/family', familyRoutes(deps)); // T-368 今日装扮
   app.route('/api/people-graph', peopleGraphRoutes({db,sessions,media,familySharing:store.familySharing}));
   // 媒体来源（03-媒体来源.md）。/api/admin/media 要挂在 /api/admin 前面。
   const adminMediaRouter = adminMediaRoutes(deps);
@@ -467,6 +491,8 @@ export function createApp({ config, db, log = console.log, pushSend, apns, now, 
   app.route('/api/admin/work', adminWorkRoutes(deps)); // 项目功能的使用名单、令牌签发；要挂在 /api/admin 前面
   app.route('/api/admin/idps', adminIdpRoutes(deps)); // SSO 身份提供方（第四批）；要挂在 /api/admin 前面
   app.route('/api/admin', adminRoutes(deps));
+  // 家庭中心（login-hub）：/.well-known/openid-configuration、/oauth/*、/api/connect/v1/*；NWEB_OIDC_PROVIDER=on 才挂。要在 /api 兜底和静态页面前面。
+  deps.oidc = mountOidcProvider(app, { db, config, store, sessions, wishpool, chatModule, log, ...(now ? { now } : {}) });
   app.all('/api/*', (c) => apiError(c, 404, 'not_found', '没有这个接口'));
   app.all('/api', (c) => apiError(c, 404, 'not_found', '没有这个接口'));
 

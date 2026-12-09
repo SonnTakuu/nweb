@@ -54,7 +54,7 @@ async function until(fn, ms = 5000) {
 export async function chatSmoke({ base, boss, client, show, PNG, notifyToken, agentToken, root, cookieOf, stt }) {
   let n = 0;
   const cid = () => `smoke-${Date.now().toString(36)}-${++n}`;
-  for (const [u, name] of [['dave', '戴夫'], ['erin', '艾琳']]) await boss('POST', '/api/admin/users', { json: { username: u, displayName: name, password: `${u}-pass-123`, lang: 'zh' } });
+  for (const [u, name] of [['dave', '戴夫'], ['erin', '艾琳']]) await boss('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: u, displayName: name, password: `${u}-pass-123`, lang: 'zh' } });
   const dave = client(base);
   const erin = client(base);
   await dave('POST', '/api/auth/signin', { json: { username: 'dave', password: 'dave-pass-123' } });

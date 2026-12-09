@@ -116,7 +116,7 @@ describe('实例设置：general / storage / memo', () => {
     assert.deepEqual(sch.groups.map((g) => g.group), ['general', 'storage', 'memo', 'nweb', 'services', 'workspace', 'nav', 'assistant', 'geo', 'stt', 'push', 'security', 'appearance', 'video', 'reco', 'photoai', 'defaults']); // Mac 照片兜底新增 photoai；R1 加 reco；0.6.11 加 video；0.6.10 加 workspace、nav
     const items = sch.groups.flatMap((g) => g.items);
     assert.equal(items.length, INSTANCE_FIELDS.length);
-    assert.equal(items.filter((x) => ['general', 'storage', 'memo', 'nweb'].includes(x.group)).length, 31, 'GENERAL 10 + STORAGE 9 + MEMO_RELATED 5 + nweb 7（含手机同步大批次阈值、默认全员参与的作者）');
+    assert.equal(items.filter((x) => ['general', 'storage', 'memo', 'nweb'].includes(x.group)).length, 32, 'GENERAL 10 + STORAGE 9 + MEMO_RELATED 5 + nweb 8（含手机同步大批次阈值、默认全员参与的作者、T-119 播放小组）');
     for (const it of items) {
       assert.ok(['bool', 'string', 'int', 'enum', 'stringList'].includes(it.type), it.key);
       assert.equal(it.labelKey, `settings.instance.${it.group}.${it.key}.label`);

@@ -1,0 +1,60 @@
+{
+  "name": "digitaq-core",
+  "version": "0.5.6",
+  "description": "Shared server-side building blocks for the Digitaq apps (Sora, TYDD/NWEB, Digitaq Dev): Memos 0.26.2 compatible notes store, unified notes interface; assistant (agent) channel routes and slash-command catalog; realtime collaboration rooms (Yjs) for the document editor; OpenID provider/relying party (TYDD login) and cross-app connect interfaces.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "exports": {
+    "./errors": "./src/errors.mjs",
+    "./db": "./src/db.mjs",
+    "./memos": "./src/memos/index.mjs",
+    "./memos/*": "./src/memos/*",
+    "./notes": "./src/notes/index.mjs",
+    "./agent/*": "./src/agent/*",
+    "./collab": "./src/collab/index.mjs",
+    "./oidc/*": "./src/oidc/*",
+    "./connect": "./src/connect/index.mjs",
+    "./connect/*": "./src/connect/*",
+    "./festive": "./src/festive/index.mjs",
+    "./wishpool": "./src/wishpool/index.mjs",
+    "./wishpool/*": "./src/wishpool/*"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "peerDependencies": {
+    "hono": "4.13.18",
+    "markdown-it": "15.0.3",
+    "yjs": "13.6.33",
+    "y-protocols": "1.0.7",
+    "lib0": "0.2.120",
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "lib0": "0.2.120",
+    "markdown-it": "15.0.3",
+    "ws": "8.23.1",
+    "y-protocols": "1.0.7",
+    "yjs": "13.6.33"
+  },
+  "peerDependenciesMeta": {
+    "hono": {
+      "optional": true
+    },
+    "yjs": {
+      "optional": true
+    },
+    "y-protocols": {
+      "optional": true
+    },
+    "lib0": {
+      "optional": true
+    },
+    "ws": {
+      "optional": true
+    }
+  }
+}

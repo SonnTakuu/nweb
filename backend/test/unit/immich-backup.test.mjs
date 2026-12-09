@@ -265,7 +265,7 @@ describe('照片备份（BI3）', () => {
     let open; const gate = new Promise((r) => { open = r; });
     const bodies = Array.from({ length: 4 }, (_, i) => jpeg(`c${i}`));
     const pending = bodies.map((b) => upload(dad, b, { stream: streamOf(b, { gate }) }));
-    await new Promise((r) => setTimeout(r, 100));
+    for (let i = 0; i < 2000 && t.nweb.app.backup.activeCount < 4; i += 1) await new Promise((r) => setTimeout(r, 10));
     const fifth = await upload(dad, jpeg('c5'));
     assert.equal(fifth.status, 503);
     assert.equal(fifth.body.error.code, 'media_busy');
@@ -283,7 +283,7 @@ describe('照片备份（BI3）', () => {
     const before = t.im.state.assets.size;
     const r = await upload(dad, bytes, { name: 'IMG_BROKEN.JPG', stream: streamOf(bytes, { failAfter: 1024 * 1024 }) });
     assert.notEqual(r.status, 201);
-    await new Promise((res) => setTimeout(res, 100));
+    for (let i = 0; i < 2000 && !(t.im.state.uploads.at(-1)?.aborted && t.nweb.app.backup.activeCount === 0); i += 1) await new Promise((res) => setTimeout(res, 10));
     const rec = t.im.state.uploads.at(-1);
     assert.equal(rec.aborted, true, '对 Immich 的请求被取消');
     assert.ok(rec.size <= 1024 * 1024);

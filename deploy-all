@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # 用法：./deploy-all <版本>             发第 1 段（Canary、验收 A/B）
 #       ./deploy-all <版本> --promote   发第 2 段（其余实例）
-#       ./deploy-all --check            只走 HTTP，列各实例版本/提交号，与最新 tag 不一致或带 hold 的标红（不 ssh、不改东西）
+#       ./deploy-all --media            逐个实例从容器里实连它自己配置的 Emby / Immich（读库里的地址），连不上标红、退出码非 0；部署时每个实例起好后也自动跑这一项
+#       ./deploy-all --check            只走 HTTP，列各实例版本/提交号，与该实例所属产品的最新 tag（<产品>/vX.Y.Z）不一致或带 hold 的标红（不 ssh、不改东西）
+#                                       产品取清单里的 .product；没写时 mini→mini、tydd-*→tydd、其余→nweb（NWEB 测试通道）
 # 前提：已 ./release <版本>（本机有镜像 nweb-oss:<版本>，DXP 用 dist/nweb-oss-<版本>-amd64.tar）。清单：instances.json（仓库根目录，已被 git 忽略；也可用 DEPLOY_INSTANCES 指向别处）。
 # 逐个：停服务→冷备（数据＋.env＋compose＋brand，留最近 3 份）→（DXP）传 tar 并 load→改镜像标签→起容器→核 /api/health 与 /version.json。
 # 第 1 段发完会提醒：交回前必须跑 tools/visual-check/run.sh canary|a|b，退出码 0 才算过。
@@ -31,7 +33,9 @@ img_set() {  # $1=新镜像。先整份读出改好再写回：同一条管道�
   [[ -n $out ]] || { echo "改镜像标签时读到空文件：$f（未写回）" >&2; return 1; }
   printf '%s\n' "$out" | H "$host" tee "$f" >/dev/null
 }
-# DXP：传 tar、载入、打目标标签、去掉临时的 -amd64 标签。$1=tar $2=载入后的名 $3=目标标签
+# DXP：amd64 镜像已由 release 在 DXP 上原生构建（12-02 起），这里只打目标标签、去掉临时的 -amd64 标签。$1=DXP 上已有的名 $2=目标标签
+ship_dxp_local() { ssh dxp sudo -n docker tag "$1" "$2" && ssh dxp sudo -n docker rmi "$1" >/dev/null; }
+# DXP：（旧版在途包）传 tar、载入、打目标标签、去掉临时的 -amd64 标签。$1=tar $2=载入后的名 $3=目标标签
 ship_dxp() { ssh dxp sudo -n docker load < "$1" >/dev/null && ssh dxp sudo -n docker tag "$2" "$3" && ssh dxp sudo -n docker rmi "$2" >/dev/null; }
 
 verify() {  # $1=url $2=版本 $3=提交号；最多等 90 秒
@@ -43,19 +47,45 @@ verify() {  # $1=url $2=版本 $3=提交号；最多等 90 秒
     sleep 2
   done; return 1
 }
+# 本实例服务端能连上自己配置的 Emby / Immich（T-359）：在容器里跑 tools/deploy-checks/media-probe.mjs。未配置的只提示不算失败。
+media_one() {
+  local js res; js=$(<"$here/tools/deploy-checks/media-probe.mjs") || return 1
+  res=$(H "$host" docker exec "$(j .container)" node --no-warnings --input-type=module -e "$js" 2>&1) || { echo "  媒体探测没跑起来：$res" >&2; return 1; }
+  jq -r '.[] | "  \(.kind)：\(if .ok == true then "✓" elif .ok == null then "—" else "✗" end) \(.detail)"' <<<"$res" || { echo "  媒体探测输出不是 JSON：$res" >&2; return 1; }
+  jq -e 'all(.[]; .ok != false)' <<<"$res" >/dev/null
+}
+media() {
+  local bad=0
+  while IFS= read -r -u 3 I; do
+    NAME=$(j .name); host=$(j .host)
+    [[ -z $(j '.hold // empty') ]] || { echo "跳过 ${NAME}：HOLD"; continue; }
+    echo "── ${NAME}（${host} / $(j .container)）"
+    media_one || { echo "${R}  ✗ ${NAME} 连不上自己配置的媒体服务${N}"; bad=$((bad+1)); }
+  done 3< <(jq -c '.instances[]' "$INST") </dev/null
+  echo "媒体连接失败：$bad 个"; [[ $bad -eq 0 ]]
+}
 die() { echo "${R}✗ $NAME 失败于「${STEP}」。已停止，后面的实例没动。${BKP:+备份：$host:${BKP}（未自动回退）}${N}" >&2; exit 1; }
 step() { STEP=$1; shift; "$@" || die; }
 
+# 实例所属产品：清单 .product 优先，否则按名字推（版本号各产品各自 X.Y.Z，总纲第 10 条）
+product_of() { local p; p=$(j '.product // empty'); [[ -n $p ]] && { echo "$p"; return; }
+  case $(j .name) in mini) echo mini ;; tydd-*) echo tydd ;; *) echo nweb ;; esac; }
+# 产品当前号：<产品>/vX.Y.Z 里最大的；输出「tag 版本 提交号」，没有 tag 时输出空
+product_tag() { local t; t=$(git -C "$here" tag -l "$1/v[0-9]*" --sort=-v:refname | head -1); [[ -n $t ]] || return 0
+  echo "$t ${t#"$1"/v} $(git -C "$here" rev-parse --short=12 "$t^{commit}")"; }
+
 check() {
-  local tag tv tc rows=0 bad=0 line v c mark
-  tag=$(git -C "$here" tag --sort=-v:refname | head -1); tv=${tag#v}; tc=$(git -C "$here" rev-parse --short=12 "$tag^{commit}")
-  echo "最新 tag：${tag}（提交 ${tc}）"; printf '%-10s %-10s %-14s %s\n' 实例 版本 提交号 状态
+  local bad=0 line v c mark p pt tag tv tc
+  echo "各产品当前号："; for p in nweb mini tydd; do pt=$(product_tag "$p"); echo "  ${p}：${pt:-（无 tag）}"; done
+  printf '%-10s %-6s %-10s %-14s %s\n' 实例 产品 版本 提交号 状态
   while IFS= read -r I; do
     local url; url=$(j .url); v=$(curl -fsS -m 8 "$url/version.json" 2>/dev/null | jq -r '(.version // "?")+" "+(.commit // "-")') || v=
     [[ -n $v ]] || v="不可达 -"; c=${v#* }; v=${v% *}; mark=; hold=$(j '.hold // empty')
-    [[ $v == "$tv" && $c == "$tc" ]] || mark="与 $tag 不一致"
+    p=$(product_of); pt=$(product_tag "$p"); read -r tag tv tc <<<"$pt"
+    if [[ -z $tag ]]; then mark="产品 ${p} 没有 ${p}/vX.Y.Z tag"
+    elif ! [[ $v == "$tv" && ( $c == "$tc" || ${#c} -ge 7 && $tc == "$c"* ) ]]; then mark="与 ${tag}（${tc}）不一致"; fi
     [[ -z $hold ]] || mark="${mark:+${mark}；}HOLD：$hold"
-    line=$(printf '%-10s %-10s %-14s %s' "$(j .name)" "$v" "$c" "${mark:+✗}${mark:-✓}")
+    line=$(printf '%-10s %-6s %-10s %-14s %s' "$(j .name)" "$p" "$v" "$c" "${mark:+✗}${mark:-✓}")
     if [[ -n $mark ]]; then echo "${R}${line}  【红：${mark}】${N}"; bad=$((bad+1)); else echo "${G}${line}${N}"; fi
   done < <(jq -c '.instances[]' "$INST")
   echo "不一致或 hold：$bad 个"; [[ $bad -eq 0 ]]
@@ -86,9 +116,13 @@ deploy() {  # $1=版本 $2=段
     step "备份校验（data.tgz 非空）" H "$host" test -s "$BKP/data.tgz"
     ls -1d "$root"/pre-* 2>/dev/null | sort -r | tail -n +4 | while read -r old; do H "$host" rm -rf "$old"; done   # 只留最近 3 份（Mac 本机；DXP 见下）
     if [[ $host == dxp ]]; then
-      [[ -f $tar ]] || { STEP="找不到 $tar"; die; }
-      (cd "$DIST" && shasum -a 256 -c "$(basename "$tar").sha256" >/dev/null) || { STEP="tar 校验"; die; }
-      step "传 tar 并 load" ship_dxp "$tar" "nweb-oss:$ver-amd64" "$new"
+      if ssh dxp sudo -n docker image inspect "nweb-oss:$ver-amd64" >/dev/null 2>&1; then
+        step "DXP 上的原生构建镜像改标签" ship_dxp_local "nweb-oss:$ver-amd64" "$new"
+      else   # 没有原生构建的镜像：退回旧做法（Mac 导出的 tar，只给在途的旧版本）
+        [[ -f $tar ]] || { STEP="DXP 上没有 nweb-oss:$ver-amd64，本机也找不到 $tar（先 release）"; die; }
+        (cd "$DIST" && shasum -a 256 -c "$(basename "$tar").sha256" >/dev/null) || { STEP="tar 校验"; die; }
+        step "传 tar 并 load" ship_dxp "$tar" "nweb-oss:$ver-amd64" "$new"
+      fi
       H dxp sh -c "ls -1d $root/pre-* | sort -r | tail -n +4 | xargs -r rm -rf"
     else
       docker image inspect "nweb-oss:$ver" >/dev/null 2>&1 || { STEP="本机没有镜像 nweb-oss:${ver}（先 release）"; die; }
@@ -97,6 +131,7 @@ deploy() {  # $1=版本 $2=段
     step "改镜像标签 $cur → $new" img_set "$new"
     step "起容器" H "$host" "${dc[@]}" up -d --no-deps --pull never --wait "$svc"
     step "核版本/提交号（需 $ver / ${commit}）" verify "$url" "$ver" "$commit"
+    step "核媒体连接（服务端连得上自己配置的 Emby / Immich）" media_one
     echo "${G}✓ $NAME 已是 $ver / ${commit}；备份 $host:$BKP${N}"
     processed=$((processed+1))
   done 3< <(jq -c --argjson s "$stage" '.instances[] | select(.stage==$s)' "$INST") </dev/null
@@ -111,6 +146,7 @@ deploy() {  # $1=版本 $2=段
 [[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0   # 被 source 时只提供函数（测试用）
 case "${1:-}" in
   --check) check ;;
+  --media) media ;;
   [0-9]*.[0-9]*.[0-9]*) deploy "$1" "$([[ ${2:-} == --promote ]] && echo 2 || echo 1)" ;;
   *) sed -n '2,4p' "$0" >&2; exit 2 ;;
 esac

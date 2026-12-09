@@ -288,8 +288,10 @@ test('人数相同时，跨账户的事件排在单账户之前并得到当天�
   const single = addGroup(f, { key: 'single', owners: ['dad'], endedAt: '2026-11-20T08:00Z',
     latitude: 35.68, longitude: 139.76, favorite: true });
   const face = f.im.addPerson(f.fam.dad, { name: 'Owner B', assets: single.get('dad') });
-  const mapped = await dad.req('POST', '/api/people-graph/persons', { json: { userId: f.users.mom.id, immichPersonId: face.id } });
-  assert.equal(mapped.status, 201);
+  const made = await dad.req('POST', '/api/people-graph/persons', { json: { immichPersonId: face.id } });
+  assert.equal(made.status, 201);
+  const mapped = await (await f.login('boss')).req('PATCH', `/api/people-graph/persons/${made.body.node.id}`, { json: { userId: f.users.mom.id } }); // 绑账户只能本人或管理员
+  assert.equal(mapped.status, 200);
   addGroup(f, { key: 'cross', endedAt: '2026-11-19T21:00Z', latitude: 35.90, longitude: 139.86 });
   const result = await f.nweb.app.sora.runOnce();
   assert.equal(result.drafts, 2);

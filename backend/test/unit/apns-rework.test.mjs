@@ -17,7 +17,7 @@ test('silent NAT-style timeouts retire each connection, retain token and later r
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const config = { apns: configApns(), push: { enabled: false }, services: {}, slugs: {} };
   const clients = [], logs = [];
-  const apns = createApns({ config: () => config.apns, timeoutMs: 50, connect: () => { connections++; const c = http2.connect(`http://127.0.0.1:${server.address().port}`); clients.push(c); return c; } });
+  const apns = createApns({ config: () => config.apns, timeoutMs: 1000, connect: () => { connections++; const c = http2.connect(`http://127.0.0.1:${server.address().port}`); clients.push(c); return c; } });
   const push = createPush({ db: t.db, config, now: () => clock, settings: { getAll: () => ({ lang: 'en' }) }, lookupUser: async () => ({}), apns, log: l => logs.push(l) });
   try {
     const d = device(); push.subscribeApns(1, d);

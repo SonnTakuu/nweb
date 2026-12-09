@@ -73,6 +73,7 @@ const ADMIN_SESSION_ONLY = [/^\/api\/admin\/users\/[^/]+\/password\/?$/, /^\/api
 export function requirementOf(method, path) {
   const access = method === 'GET' || method === 'HEAD' || (method === 'POST' && /^\/api\/photos\/search\/?$/.test(path)) ? 'read' : 'write';
   if (path === '/api/auth/me' && access === 'read') return { kind: 'any' };
+  if (path === '/api/family/today-skin' && access === 'read') return { kind: 'any' }; // T-368：SDGs 经 TYDD 令牌读今日装扮
   if (/^\/api\/collab(?:\/|$)/.test(path)) return access === 'read' && !/^\/api\/collab\/pm(?:\/|$)/.test(path) ? { kind: 'scope', module: 'chat', access } : { kind: 'deny' };
   if (/^\/api\/admin(\/|$)/.test(path)) return ADMIN_SESSION_ONLY.some((re) => re.test(path)) ? { kind: 'deny' } : { kind: 'admin' };
   for (const [re, module] of MODULE_OF) if (re.test(path)) return { kind: 'scope', module, access };

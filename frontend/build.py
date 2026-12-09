@@ -3,6 +3,7 @@ import html as html_lib
 import io
 import re, json, os
 from pathlib import Path
+import pages_inline
 
 
 feature_schema = Path(__file__).resolve().parent.parent / "backend/src/deployment-schema.json"
@@ -18,11 +19,11 @@ NEUTRAL_BRAND = {
     "themeColor": "#0A84FF",
     "theme": "default",
     "loginText": "",
-    "bundleId": "com.nweb.app",
+    "bundleId": "",
     "version": FRONTEND_VERSION,
     "buildNumber": "0",
-    "serverUrl": "https://nweb.invalid",
-    "pushTopic": "com.nweb.app",
+    "serverUrl": "",
+    "pushTopic": "",
     "features": dict(FEATURE_DEFAULTS),
 }
 
@@ -193,11 +194,20 @@ def splash_html():
 PWAHEAD=('<meta name="apple-mobile-web-app-title" content="%s"><meta name="application-name" content="%s"><meta name="theme-color" content="%s" data-nweb-brand-theme>'
          '<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'
          '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">')%(html_text(SHORTN or LABEL),html_text(LABEL),html_text(COLORS[0]))
+FAMILY_ON=feature_switch("family","NWEB_FEATURE_FAMILY")   # T-422 家庭系总开关：关着时选动物／资料族谱／今日装扮的代码、样式、词条都不打进产物
+print("  家庭系功能（family）：","开" if FAMILY_ON else "关（整段不进产物）")
 for src,dst in (("glass.tpl.html","out/glass.html"),("nweb.tpl.html","out/nweb.html")):
     if not os.path.exists(src): continue
     html=open(src).read()
-    if src == "nweb.tpl.html":
-        share_modules = ("work/w-share-albums.js", "work/w-share-links.js")
+    if src == "nweb.tpl.html":   # 页面文件（frontend/pages/）原位内联回大模板（T-411：照片网格组），产物与抽出前逐字节相同
+        html = pages_inline.inline_pages(html)
+        for name, path in (("MEMBER_ROW_JS", "vendor/digitaq-kit/member-avatar-row/row.js"),
+                           ("MEMBER_ROW_CSS", "vendor/digitaq-kit/member-avatar-row/row.css"),
+                           ("POST_EDITORS_JS", "work/post-editors.js"), ("POST_EDITORS_CSS", "work/post-editors.css")):
+            marker = "/*{{" + name + "}}*/"
+            assert html.count(marker) == 1, marker
+            html = html.replace(marker, Path(path).read_text(encoding="utf-8"))
+        share_modules = ("pages/w-share-albums.js", "pages/w-share-links.js")
         marker = "/*{{W_SHARE_JS}}*/"
         if marker in html:
             assert html.count(marker) == 1
@@ -205,7 +215,7 @@ for src,dst in (("glass.tpl.html","out/glass.html"),("nweb.tpl.html","out/nweb.h
         style_marker = "/*{{W_SHARE_CSS}}*/"
         if style_marker in html:
             assert html.count(style_marker) == 1
-            with open("work/w-share-albums.css", encoding="utf-8") as styles:
+            with open("pages/w-share-albums.css", encoding="utf-8") as styles:
                 html = html.replace(style_marker, styles.read())
         for ext in ("js", "css"):
             marker = "/*{{CANDIDATE_" + ext.upper() + "}}*/"
@@ -225,7 +235,7 @@ for src,dst in (("glass.tpl.html","out/glass.html"),("nweb.tpl.html","out/nweb.h
                     names.append("filters")
                 sections = []
                 for name in names:
-                    with open(f"work/w-library-{name}.{ext}", encoding="utf-8") as section:
+                    with open(f"pages/w-library-{name}.{ext}", encoding="utf-8") as section:
                         sections.append(section.read())
                 html = html.replace(marker, "\n".join(sections))
             marker = "/*{{JOURNAL_" + ext.upper() + "}}*/"
@@ -236,18 +246,45 @@ for src,dst in (("glass.tpl.html","out/glass.html"),("nweb.tpl.html","out/nweb.h
         marker = "/*{{IMTAIL_JS}}*/"
         if marker in html:
             assert html.count(marker) == 1, "缺少 Immich 长尾构建占位"
-            with open("work/w-immich-tail.js", encoding="utf-8") as section:
+            with open("pages/w-immich-tail.js", encoding="utf-8") as section:
                 html = html.replace(marker, section.read())
+        with open("work/moment-picker.js", encoding="utf-8") as section:
+            html = html.replace("/*{{MOMENT_PICKER_JS}}*/", section.read())
         marker = "/*{{LOCAL_PHOTOS_JS}}*/"
         if marker in html:
             assert html.count(marker) == 1, "缺少本机照片桥构建占位"
-            with open("work/b119-localphotos.js", encoding="utf-8") as section:
+            with open("pages/b119-localphotos.js", encoding="utf-8") as section:
+                html = html.replace(marker, section.read())
+        marker = "/*{{PHONE_SYNC_JS}}*/"   # 跟随手机相册的真黄条和待确认清单（docs/34 §1）：网页、PWA、App 共用这一份，App 不再注入
+        assert html.count(marker) == 1, "缺少跟随手机相册清单构建占位"
+        with open("pages/phone-sync-confirm.js", encoding="utf-8") as section:
+            html = html.replace(marker, section.read())
+        for marker, path in (("/*{{PLAYGROUP_JS}}*/", "work/t119-playgroup.js"), ("/*{{PLAYGROUP_CSS}}*/", "work/t119-playgroup.css"),   # T-119 播放小组
+                             ("/*{{CLIP_PANEL_JS}}*/", "work/clip-panel.js"), ("/*{{CLIP_PANEL_CSS}}*/", "work/clip-panel.css")):
+            assert html.count(marker) == 1, "缺少构建占位 " + marker   # 播放页截取面板
+            with open(path, encoding="utf-8") as section:
+                html = html.replace(marker, section.read())
+        for ext in ("js", "css"):   # T-369 我的资料／族谱／选动物（pages/family-profile.*，上面已内联）；T-422 家庭系总开关关着（MINI 等）整段不进产物：模板用 /*FAMILYPG:ext{*/…/*}FAMILYPG:ext*/ 圈住
+            pat = re.compile(r"/\*FAMILYPG:" + ext + r"\{\*/(.*?)/\*\}FAMILYPG:" + ext + r"\*/", re.S)
+            assert len(pat.findall(html)) == 1, "缺少或重复家庭页面标记 FAMILYPG:" + ext
+            html = pat.sub(lambda m: m[1] if FAMILY_ON else ("function t369Sx(P){}" if ext == "js" else ""), html)
+        for ext in ("js", "css"):   # T-373 许愿池赞助卡片（work/w-wishpool.*）
+            marker = "/*{{WISHPOOL_" + ext.upper() + "}}*/"
+            assert html.count(marker) == 1, "缺少许愿池构建占位 " + marker
+            with open("work/w-wishpool." + ext, encoding="utf-8") as section:
                 html = html.replace(marker, section.read())
         marker = "/*{{B119_VIEWER_JS}}*/"
         if marker in html:
             assert html.count(marker) == 1, "缺少查看器动作构建占位"
             with open("work/b119-viewer.js", encoding="utf-8") as section:
                 html = html.replace(marker, section.read())
+    # 素材库占位（T-333 统一 SDK 第 3 步，写法同 Sora build.py）：模板写 /*{{KIT:glass.css}}*/，换成 frontend/kit/web/ 下钉住版本的镜像；
+    # 镜像由 `python3 <素材库>/tools/kit_pin.py sync --repo ..` 按 kit/FILES 生成，不手改（kit_pin.py verify 查）
+    html = re.sub(r"/\*\{\{KIT:([a-z0-9-]+\.(?:css|js))\}\}\*/", lambda m: "" if (not FAMILY_ON and m[1] in ("skin.css", "skin-animals.css")) else Path("kit/web", m[1]).read_text(encoding="utf-8").removesuffix("\n"), html)
+    # T-422：家庭系总开关的页面代码段（今日装扮读取）：开＝只去掉标记，关＝整段换成空函数
+    if src=="nweb.tpl.html":
+        assert html.count("/*FAMILY{*/")==html.count("/*}FAMILY*/")>=1,"家庭系标记不成对"
+        html=re.sub(r"/\*FAMILY\{\*/.*?/\*\}FAMILY\*/", lambda m: m[0][len("/*FAMILY{*/"):-len("/*}FAMILY*/")] if FAMILY_ON else "function sknLoad(){}", html, flags=re.S)
     if src=="nweb.tpl.html":   # b94（PS1）「跟随手机相册」原型：中性包保留代码，品牌或 NWEB_PHONESYNC=1/0 可控制构建开关。关着时 /*B94{*/…/*}B94*/ 之间的代码和样式整段不进页面
         _ps_override=feature_switch("phoneSync", "NWEB_PHONESYNC")
         _ps=("1" if _ps_override else "0") if _ps_override is not None else ("1" if CH=="proto" else "0")
@@ -256,6 +293,9 @@ for src,dst in (("glass.tpl.html","out/glass.html"),("nweb.tpl.html","out/nweb.h
     if src=="nweb.tpl.html":   # 界面文字字典：先校验（不过就构建失败），再内联成 DICT，产物仍是单个离线可用的 html
         import i18n_check
         D=i18n_check.main(src)
+        if not FAMILY_ON:   # T-422：家庭系词条（pf.*：选动物、资料、族谱）不进产物
+            for l in i18n_check.LANGS:
+                for k in [k for k in D[l] if k.startswith("pf.")]: del D[l][k]
         if APPN!="NWEB":
             for l in i18n_check.LANGS:
                 for k in BRANDKEYS:
@@ -268,8 +308,7 @@ for src,dst in (("glass.tpl.html","out/glass.html"),("nweb.tpl.html","out/nweb.h
         cm='/*{{CHANNEL}}*/{ch:"dev",name:"NWEB",shortName:"NWEB",tag:"Dev",ver:"",themeColor:"#0A84FF",loginText:"",iconUrl:"/icon.svg",brandLocked:false,features:{}}'
         assert html.count(cm)==1,"模板里找不到通道占位"
         html=html.replace(cm,script_json({"ch":CH,"name":APPN,"shortName":SHORTN,"tag":TAG,"ver":VER,
-            "buildNumber":BRAND["buildNumber"],"bundleId":BRAND["bundleId"],
-            "serverUrl":BRAND["serverUrl"],"pushTopic":BRAND["pushTopic"],"themeColor":BRAND["themeColor"],"theme":BRAND["theme"],
+            "buildNumber":BRAND["buildNumber"],**{k:BRAND[k] for k in ("bundleId","serverUrl","pushTopic") if BRAND[k]},"themeColor":BRAND["themeColor"],"theme":BRAND["theme"],
             "loginText":BRAND["loginText"],"iconUrl":"/icon.svg","brandLocked":BRANDED_BUILD,"features":FEATURES}))
         assert html.count("<!--{{SPLASH}}-->")==1,"模板里找不到启动画面占位"
         html=html.replace("<!--{{SPLASH}}-->",splash_html())
@@ -294,7 +333,9 @@ for src,dst in (("glass.tpl.html","out/glass.html"),("nweb.tpl.html","out/nweb.h
             b64_=base64.b64encode(gzip.compress((head_+src_).encode(),9,mtime=0)).decode()
             html=html.replace(mk_,b64_); print("  内联",f_,len(src_),"→",len(b64_),"字节（gzip+base64）")
     if src=="nweb.tpl.html":
-        # 所见即所得编辑器（kit/editor，打包产物 editor/dist/nwedit.min.js）：gzip＋base64 内联，打开发布面板时才解开执行
+        # 素材库镜像（kit/web、editor/dist、vendor/nwedit-LICENSES.txt）按 kit/UPSTREAM 的 sha256 由 kit_pin.py verify 核对，不手改
+        assert open("vendor/nwedit-LICENSES.txt","rb").read()==open("editor/dist/LICENSES.txt","rb").read(),"vendor/nwedit-LICENSES.txt 要与 editor/dist/LICENSES.txt 相同（同步编辑器后拷一份）"
+        # 所见即所得编辑器：素材库 mod.md-editor 的镜像（打包产物 editor/dist/nwedit.min.js）：gzip＋base64 内联，打开发布面板时才解开执行
         pm="/*{{PMJS}}*/"
         assert html.count(pm)==1,"模板里找不到编辑器占位"
         editor_on=feature_switch("editor", "NWEB_EDITOR")
@@ -317,7 +358,7 @@ for src,dst in (("glass.tpl.html","out/glass.html"),("nweb.tpl.html","out/nweb.h
         BID=hashlib.sha256(html.encode()).hexdigest()[:12]
         assert html.count("__NWEB_BUILDID__")==1,"模板里找不到 BUILDID 占位"
         html=html.replace("__NWEB_BUILDID__",BID)
-        VJ=json.dumps({"version":VER,"build":BID,"buildNumber":BRAND["buildNumber"],"bundleId":BRAND["bundleId"],"channel":CH,**({"commit":COMMIT} if COMMIT else {})})+"\n"
+        VJ=json.dumps({"version":VER,"build":BID,"buildNumber":BRAND["buildNumber"],**({"bundleId":BRAND["bundleId"]} if BRAND["bundleId"] else {}),"channel":CH,**({"commit":COMMIT} if COMMIT else {})})+"\n"
         if CH!="proto" and not OUTN: open("out/version.json","w").write(VJ)   # out/nweb.html（演示联调页）只在非 proto 构建时更新，version.json 跟它一致
         NWEBHTML=html
         if CH=="proto": print("  proto：不改 out/nweb.html（那是演示联调用的）"); continue

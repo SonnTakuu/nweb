@@ -5,7 +5,7 @@ import { migrate } from '../../src/db.mjs';
 import { createRelations } from '../../src/store/people-graph.mjs';
 
 const early = '2010-01-01', late = '2020-01-01';
-// A 是查看者。每行用实际迁移库、实际写入和实际查询；期望只写其他账户。
+// A 是查看者（T-369 起账户节点之间的线只有管理员或当事人能改，所以 A 取管理员）。每行用实际迁移库、实际写入和实际查询；期望只写其他账户。
 const cases = [
   ['三代：A→B→C', [['parent','A','B'],['parent','B','C']], {B:null,C:null}],
   ['孩子反向找父母和祖父母：C→B→A', [['parent','C','B'],['parent','B','A']], {B:null,C:null}],
@@ -31,7 +31,7 @@ for (const [name,edges,expected,opts={}] of cases) test(name, () => {
     migrate(db);
     const graph = createRelations(db), nodes = {}, users = {};
     for (const n of ['A','B','C','D','E','F','X']) {
-      if (n !== 'X') users[n] = Number(db.prepare("INSERT INTO user (username,role,password_hash) VALUES (?,'USER','')").run(n).lastInsertRowid);
+      if (n !== 'X') users[n] = Number(db.prepare("INSERT INTO user (username,role,password_hash) VALUES (?,?,'')").run(n,n === 'A' ? 'ADMIN' : 'USER').lastInsertRowid);
       if (n !== opts.unplaced) nodes[n] = graph.saveNode(users.A,{name:n,userId:users[n],birthDate:n === 'A' || n === 'X' ? '1990-01-01' : undefined}).node.id;
     }
     for (const [kind,a,b,date,ended] of edges) graph.saveEdge(users.A,{kind,fromId:nodes[a],toId:nodes[b],date,ended});

@@ -29,4 +29,6 @@ final class PushCenter {
     func tokenPayload(_ hex: String) -> [String: Any] { core.tokenPayload(hex) }
     func debugInfo() async -> [String: Any] { await core.debugInfo() }
     func takePendingOpen() -> String? { core.takePendingOpen() }
+    /// 点灵动岛／锁屏卡（T-113）和点通知走同一段：页面准备好就交给网页，没准备好就存着等首次加载。
+    func handleOpen(_ payload: [String: Any], via: String) { core.handleOpen(payload, via: via) }
 }

@@ -18,7 +18,7 @@ export const WAVEFORM_MAX = 128;
 
 const ascii = (b, off, s) => b.length >= off + s.length && [...s].every((ch, i) => b[off + i] === ch.charCodeAt(0));
 
-// 语音文件的类型：只认上面三种容器。认不出 → null。
+// 语音文件的类型：只认上面三种容器，外加 WAV（一条录音分几段录时，网页把各段解码后拼成一个 PCM 文件，T-158；VOICE_MIMES 仍只列录音机直接产出的三种）。认不出 → null。
 // 不检查容器里只有音轨（不解码）；webm / mp4 里即使带了视频轨，前端也只用 <audio> 播放。
 export function sniffVoice(b) {
   if (!b || b.length < 12) return null;
@@ -33,6 +33,7 @@ export function sniffVoice(b) {
     return 'audio/mp4';
   }
   if (ascii(b, 0, 'OggS')) return 'audio/ogg';
+  if (ascii(b, 0, 'RIFF') && ascii(b, 8, 'WAVE')) return 'audio/wav';
   return null;
 }
 
@@ -72,11 +73,10 @@ export function silentWav(ms = 600) {
   return { bytes: new Uint8Array(b), mime: 'audio/wav', durationMs: ms };
 }
 
-// 助手 / TTS 返回的语音：除了三种录音格式，再收 audio/wav、audio/mpeg（服务端生成的常见格式）。
+// 助手 / TTS 返回的语音：除了上面的录音格式，再收 audio/mpeg（服务端生成的常见格式）。
 export function sniffGeneratedVoice(b) {
   const v = sniffVoice(b);
   if (v) return v;
-  if (b && b.length >= 12 && ascii(b, 0, 'RIFF') && ascii(b, 8, 'WAVE')) return 'audio/wav';
   if (b && b.length >= 3 && (ascii(b, 0, 'ID3') || (b[0] === 0xff && (b[1] & 0xe6) === 0xe2))) return 'audio/mpeg';
   return null;
 }

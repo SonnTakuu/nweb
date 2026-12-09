@@ -1,0 +1,3 @@
+.cap{border-radius:999px}
+.txt{height:var(--ctl);padding:0 18px;font-weight:600;display:grid;place-items:center;flex:none}
+.txt:disabled,.txt[aria-disabled="true"]{opacity:.4;pointer-events:none;cursor:default}   /* disabled 参数（T-369）：灰、不可点 */

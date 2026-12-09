@@ -1,0 +1,7 @@
+{
+  "id": "wishpool",
+  "version": "0.5.3",
+  "needs": ["host.db", "host.log", "host.now"],
+  "note": "许愿池（T-373）：数据只在 Home（SolarDot）一份；SDGs 经 connect v1 面（createWishpoolClient）读写。表 dq_wish_*（迁移号由宿主定：wishpoolMigration(n)）。规则开关 a/b/c 集中在 config.mjs。接口约定：kit-staging/handover/T-373-许愿池/接口约定.md。",
+  "mount": { "nweb": "/api/wishpool" }
+}

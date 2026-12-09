@@ -148,9 +148,10 @@ export function buildFrameArgs({ input, atSec, width = 0 }) {
 
 // 吸附分析：一遍解码同时找全黑段、全白段（取反后再找全黑）、场景突变。滤镜在图里的序号是固定的，日志靠它区分。
 //   0 split  1 blackdetect（黑）  2 negate  3 blackdetect（白）  4 select（场景突变）  5 showinfo
-export const SNAP_FILTER = "split=3[a][b][c];[a]blackdetect=d=0.03:pic_th=0.98:pix_th=0.10[x];[b]negate,blackdetect=d=0.03:pic_th=0.98:pix_th=0.10[y];[c]select='gt(scene,0.4)',showinfo[z]";
+export const SNAP_FILTER = "scale=192:-2:flags=fast_bilinear,split=3[a][b][c];[a]blackdetect=d=0.03:pic_th=0.98:pix_th=0.10[x];[b]negate,blackdetect=d=0.03:pic_th=0.98:pix_th=0.10[y];[c]select='gt(scene,0.4)',showinfo[z]";
 export function buildSnapArgs({ input, fromSec, durationSec }) {
-  return ['-hide_banner', '-nostdin', '-loglevel', 'info', '-ss', sec(Math.max(0, fromSec)), '-i', input, '-t', sec(durationSec), '-an', '-sn',
+  // 解码提速（12-01）：跳过环路滤波、快速解码、多线程；画面先缩到 192 宽再分析。只看切点，不需要画质。
+  return ['-hide_banner', '-nostdin', '-loglevel', 'info', '-threads', '0', '-skip_loop_filter', 'all', '-flags2', 'fast', '-ss', sec(Math.max(0, fromSec)), '-i', input, '-t', sec(durationSec), '-an', '-sn',
     '-filter_complex', SNAP_FILTER, '-map', '[x]', '-f', 'null', '-', '-map', '[y]', '-f', 'null', '-', '-map', '[z]', '-f', 'null', '-'];
 }
 
@@ -183,6 +184,22 @@ export function chooseSnap(analysis, requestedSec, { windowSec = 3, role = 'star
   if (cands.length === 0) return { requestedSec, snappedSec: null, reason: null };
   cands.sort((a, b) => a.rank - b.rank || Math.abs(a.t - requestedSec) - Math.abs(b.t - requestedSec));
   return { requestedSec, snappedSec: Math.round(cands[0].t * 1000) / 1000, reason: cands[0].reason };
+}
+
+// 声音起止（T-344 第 2 版）：只读音轨（-vn），静音检测。静音结束＝声音（音乐、对白）开始；静音开始＝声音结束。没有音轨时返回空表。
+export function buildSoundArgs({ input, fromSec, durationSec }) {
+  return ['-hide_banner', '-nostdin', '-loglevel', 'info', '-threads', '0', '-ss', sec(Math.max(0, fromSec)), '-i', input, '-t', sec(durationSec), '-vn', '-sn',
+    '-af', 'aresample=8000,silencedetect=n=-38dB:d=0.35', '-f', 'null', '-'];
+}
+export function parseSoundLog(text, offsetSec = 0, durationSec = Infinity) {
+  const at = (t) => Math.round((Number(t) + offsetSec) * 1000) / 1000, out = [];
+  let open = false;
+  for (const line of String(text).split(/\r?\n/)) {
+    let m;
+    if ((m = /silence_start:\s*(-?[\d.]+)/.exec(line))) { open = true; const t = Math.max(0, Number(m[1])); if (t > 0.05) out.push({ t: at(t), kind: 'sound_end' }); }
+    else if ((m = /silence_end:\s*(-?[\d.]+)/.exec(line))) { open = false; out.push({ t: at(Math.max(0, Number(m[1]))), kind: 'sound_start' }); }
+  }
+  return out;
 }
 
 // -progress pipe:1 的输出里取已经写出的时长（秒）。
@@ -271,10 +288,15 @@ export function createFfmpeg({ ffmpegPath = 'ffmpeg', ffprobePath = 'ffprobe', d
       const r = await exec(ffmpegPath, buildFrameArgs({ input: path, atSec, width }), { collectStdout: true, signal, timeoutMs: 20_000 });
       return r.code === 0 && r.stdout.length > 100 ? r.stdout : null;
     },
-    async analyze(path, { fromSec, durationSec, signal }) {
-      const r = await exec(ffmpegPath, buildSnapArgs({ input: path, fromSec, durationSec }), { signal, timeoutMs: 20_000 });
-      if (r.code !== 0) return null;
-      return parseSnapLog(r.stderr, Math.max(0, fromSec));
+    async analyze(path, { fromSec, durationSec, signal, timeoutMs = 20_000 }) {
+      const r = await exec(ffmpegPath, buildSnapArgs({ input: path, fromSec, durationSec }), { signal, timeoutMs });
+      // 这一段里没有场景突变时，select 那一路一帧也没写出，ffmpeg 会以「Nothing was written into output file」退出码非 0；日志照样可读，不算失败（T-344）
+      if (r.code !== 0 && !/Nothing was written into output file/.test(r.stderr)) return null;
+      const out = parseSnapLog(r.stderr, Math.max(0, fromSec));
+      // 声音另跑一遍（失败或没有音轨就当没有，不影响画面切点）
+      const sr = await exec(ffmpegPath, buildSoundArgs({ input: path, fromSec, durationSec }), { signal, timeoutMs }).catch(() => null);
+      out.sounds = sr && sr.code === 0 ? parseSoundLog(sr.stderr, Math.max(0, fromSec)) : [];
+      return out;
     },
   };
 }

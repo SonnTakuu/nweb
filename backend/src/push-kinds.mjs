@@ -26,6 +26,8 @@ export const PUSH_KINDS = Object.freeze({
   // 线 2：Immich 共享相册——被邀请进相册、相册里别人加了新照片。设置键默认开；站内收件箱（NWEB_SYSTEM）同样受这两个开关控制。
   'photos.album.invite': { setting: 'push.photos.album.invite', svc: 'photos', ttl: 3 * DAY, urgency: 'normal', dict: 'photos.album.invite', ui: true },
   'photos.album.new': { setting: 'push.photos.album.new', svc: 'photos', ttl: 3 * DAY, urgency: 'normal', dict: 'photos.album.new', ui: true },
+  // T-119：被别人加进某部剧（电影）的播放小组。站内收件箱另写一条（NWEB_SYSTEM playgroup_added；被移出只进收件箱、不推送）。
+  'videos.group': { setting: 'push.videos.group', svc: 'videos', ttl: 3 * DAY, urgency: 'normal', dict: 'videos.group', ui: false },
   // T-056：Sora 整理好一张可发布的动态时，仍走统一的普通通知发送器。
   // 原生设备可以用登记时的 soraEnabled 覆盖这个账号级开关；网页和旧原生登记回退账号设置。
   // Sora uses /api/settings/notifications.sora, not a second push.* setting.

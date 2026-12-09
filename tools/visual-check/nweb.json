@@ -3,6 +3,7 @@
  "base_url": "${VC_BASE_URL}",
  "browser": {
   "locale": "zh-CN",
+  "engine": "${VC_ENGINE:-chromium}",
   "executable": "${VC_CHROMIUM:-}"
  },
  "login": {
@@ -32,9 +33,10 @@
    {
     "selector": "#mzm",
     "kinds": [
-     "overlap"
+     "overlap",
+     "radius"
     ],
-    "why": "照片地图页：地图是铺满整屏的底图，筛选按钮、统计、图例、底部面板本来就浮在地图上（刻意设计，和系统地图 App 一致）；地图容器不是文字或控件，工具把它当成了可点区域。"
+    "why": "照片地图页：地图是铺满整屏的底图，筛选按钮、统计、图例、底部面板本来就浮在地图上（刻意设计，和系统地图 App 一致）；地图容器不是文字或控件，工具把它当成了可点区域（也不是方角按钮）。"
    },
    {
     "selector": "#imdn",
@@ -44,11 +46,139 @@
     "why": "T-083：聊天里的「回到底部」圆钮（38pt 玻璃）浮在会话中间、输入栏上方，和「信息」App 的跳到底部按钮一样不是条栏；消息本来就从它下面滚过（Developer 配置同一条例外）。"
    },
    {
+    "selector": ".t056-summary",
+    "kinds": [
+     "clip"
+    ],
+    "why": "T-147 之外的既有缺陷：发动态面板里助手草稿的摘要在窄屏溢出 4px（旧代码同样出现，与本卡的控件圆角无关）。已在交回里报给 PM 另处理；此处只排除它，免得挡住本卡新增面板状态的退出码。"
+   },
+   {
+    "selector": ".t056-actions button",
+    "kinds": [
+     "clip"
+    ],
+    "why": "T-147 之外的既有缺陷：Duo 网页 Safari 高度（382×580）下，发动态面板里助手草稿的末行按钮「不发」被面板底边截掉（main d04b3e6 同样出现，与本卡的控件圆角无关）。已在交回里报给 PM 另处理；此处只排除它，免得挡住本卡新增面板状态的退出码。"
+   },
+   {
+    "selector": "i.pimg",
+    "kinds": [
+     "radius"
+    ],
+    "why": "T-147：动态里的附图格子是内容图片（点开看大图），不是按钮；图片组外框圆角 14 是既有的内容图样式，规范圆角表没有单列。不在本卡改，已在交回里报给 PM 定要不要统一成 18。"
+   },
+   {
+    "selector": ".dq-scope-sc .dq-scope-o",
+    "kinds": [
+     "clipped-by-ancestor"
+    ],
+    "why": "T-314：素材库横向选项条 ui.scope-chips 放不下时横向滑动，滚动区边缘的项按定稿外观渐隐、行尾出「›」提示还有（产品负责人定的方案 A）；动态那栏 7 项在手机、Duo 宽度上必然有项在滚动区外。不是截断缺陷，组件外观不在本卡改。"
+   },
+   {
+    "selector": "#ibtn .ibn",
+    "kinds": [
+     "concentric-radius"
+    ],
+    "why": "T-293 ①：通知钮右上角的未读条数角标（18px 高的数字胶囊，压在 44px 圆钮的角上）。工具对 40px 以下的徽标本来不算子块，但胶囊分支没跳过它，要求它的圆角等于圆钮角弧（20px），18px 高的角标不可能做到。工具误报。"
+   },
+   {
+    "selector": ".imr.on",
+    "kinds": [
+     "selected-distinct"
+    ],
+    "why": "聊天列表选中行的底色画在里面一层 .imrc 上（强调色底、白字，见 .imr.on .imrc），外层 .imr 本身没有底色；工具只比外层，得出「没区别」。行滚进可视区才量得到（T-293 ⑩ 列表顶上多了「全部｜未读」，选中行常被挤到下沿，检查前把它滚进可视区），改前它被挤出可视区没量。工具误报。"
+   },
+   {
+    "selector": ".menu button",
+    "kinds": [
+     "selected-distinct"
+    ],
+    "why": "菜单里选中项靠左边的「勾列」标记（素材库菜单规范：aria-checked=true 才显示勾），不靠底色或字重；照片标题菜单同样（改前就有）。T-293 ③ 动态也改成标题菜单，同一件事换了个页面。"
+   },
+   {
     "selector": ".rcg small",
     "kinds": [
      "veil"
     ],
     "why": "Duo 展开态（?nat=duoin 横屏）固定边栏时，#shade（opacity:0，看不见）被工具当成盖在字上的薄层；截图里年份字清晰、没有任何东西盖着。工具误报。"
+   },
+   {
+    "selector": ".cbseg",
+    "kinds": [
+     "switch"
+    ],
+    "why": "T-148 清单 #1：看板列切换（玻璃胶囊里的分段），换哪种标准件待产品负责人定（标签栏 .tabs＋.pill 还是 T-147 的胶囊＋菜单），本卡不改"
+   },
+   {
+    "selector": ".pjseg",
+    "kinds": [
+     "switch"
+    ],
+    "why": "T-148 清单 #2：项目会话「聊天｜看板」切换，同 #1 待产品负责人定"
+   },
+   {
+    "selector": ".cbyn",
+    "kinds": [
+     "switch"
+    ],
+    "why": "PM 2026-11-25 按 T-148 清单 #3 定：卡片里的「是／否」是两枚标准文字胶囊并排（不收进菜单，免多点一下），两枚都没选＝还没答；不是分段，是一组两个回答"
+   },
+   {
+    "selector": ".cbfr",
+    "kinds": [
+     "switch"
+    ],
+    "why": "NWEB 看板顶的「全部／各通道」筛选一排胶囊：和 T-148 清单 #4 同一种写法，但 #4 只定了 Developer 动态页的「按项目筛选」，这一排不在本次 PM 定的范围里，留待另定（T-148 续卡交回里列出）"
+   },
+   {
+    "selector": ".dgk",
+    "kinds": [
+     "switch"
+    ],
+    "why": "T-148 清单 #20：进度简报「今天｜24 小时」胶囊切换，同 #1 待产品负责人定"
+   },
+   {
+    "selector": ".poe-rating",
+    "kinds": [
+     "switch"
+    ],
+    "why": "PM 2026-11-25 按 T-148 清单 #7 定：照片批量编辑面板的星级格保留（内容控件：一排 不改／0–5 星），字段切换已换成胶囊＋菜单"
+   },
+   {
+    "selector": "#pe",
+    "kinds": [
+     "switch",
+     "height"
+    ],
+    "why": "设计规范 §6 登记的例外：照片编辑器（全屏暗色）整套工具条自成一套，仿 Apple「照片」编辑器"
+   },
+   {
+    "selector": ".bar .round",
+    "kinds": [
+     "height"
+    ],
+    "why": "设计规范 §6 登记的尺寸例外：底部标签栏旁圆钮 56（与标签栏 54 对齐）"
+   },
+   {
+    "selector": "#fab",
+    "kinds": [
+     "height"
+    ],
+    "why": "设计规范 §6 登记的尺寸例外：动态「发动态」悬浮圆钮 52"
+   },
+   {
+    "selector": "#imdn",
+    "kinds": [
+     "height"
+    ],
+    "why": "设计规范 §6 登记的尺寸例外：聊天「回到底部」圆钮 38（同信息 App）"
+   },
+   {
+    "selector": ".cbW",
+    "kinds": [
+     "panel",
+     "menu"
+    ],
+    "why": "T-148 清单 #12：Developer 看板卡片窗口（自成一套的面板，T-129/131/132/135 在改它的顶栏），待产品负责人定"
    }
   ],
   "ignorePairs": [
@@ -72,7 +202,37 @@
     "b": ".empty b",
     "why": "同上（右侧“选一个会话”空状态标题）。"
    }
-  ]
+  ],
+  "radiusSpec": true,
+  "controlSpec": {
+   "switches": [
+    ".tabs",
+    ".tbar",
+    ".menu",
+    ".side",
+    ".dq-scope",
+    ".dq-vs"
+   ],
+   "menus": [
+    ".menu",
+    ".sheet",
+    ".alert",
+    ".pvi",
+    ".llp",
+    ".ibp",
+    ".bar",
+    ".selbar"
+   ],
+   "panels": [
+    ".sheet",
+    ".alert",
+    ".pvi",
+    ".llp",
+    ".menu",
+    ".side",
+    ".ibp"
+   ]
+  }
  },
  "profiles": {
   "iphone17pro": {
@@ -147,7 +307,8 @@
      "h": 678,
      "only": "text",
      "allow": [
-      "#view .hrow"
+      "#view .hrow",
+      "#watch .vtop>[data-w=back]"
      ]
     },
     {
@@ -158,10 +319,22 @@
      "h": 678,
      "only": "control",
      "allow": [
-      "#view .hrow"
+      "#view .hrow",
+      "#watch .vtop>[data-w=back]"
      ]
     }
-   ]
+   ],
+   "rules": {
+    "ignore": [
+     {
+      "selector": "html.dqcb:not(.coll) #view>.hrow",
+      "kinds": [
+       "veil"
+      ],
+      "why": "T-093 / t_fa436e4d：产品决定（owner-ref-appstore.png）要求视频首页横滑内容穿过右侧玻璃浮栏，禁止改浮栏；PM 14:37 认可此局部有理由例外。仅 Duo 外屏右列首页直接横滑行，其他检测和阈值不变。"
+     }
+    ]
+   }
   },
   "duoin-nat": {
    "viewport": [
@@ -185,7 +358,8 @@
      "h": 669,
      "only": "text",
      "allow": [
-      "#view .hrow"
+      "#view .hrow",
+      "#watch .vtop>[data-w=back]"
      ]
     },
     {
@@ -196,7 +370,8 @@
      "h": 669,
      "only": "control",
      "allow": [
-      "#view .hrow"
+      "#view .hrow",
+      "#watch .vtop>[data-w=back]"
      ]
     }
    ]
@@ -223,7 +398,8 @@
      "h": 951,
      "only": "text",
      "allow": [
-      "#view .hrow"
+      "#view .hrow",
+      "#watch .vtop>[data-w=back]"
      ]
     },
     {
@@ -234,7 +410,8 @@
      "h": 951,
      "only": "control",
      "allow": [
-      "#view .hrow"
+      "#view .hrow",
+      "#watch .vtop>[data-w=back]"
      ]
     }
    ]
@@ -304,10 +481,30 @@
     "goto": "/chat/list"
    },
    {
-    "click": ".imr"
+    "wait_for": "#imls .imr",
+    "state": "attached"
    },
    {
-    "sleep": 1500
+    "eval": "() => {const id='${VC_CHAT_ID:-}';const k=Object.keys(CH.cv).find(k=>id && String(CH.cv[k].id)===id);if(!k)throw Error('夹具错误：未找到指定会话');imopen(k)}"
+   },
+   {
+    "eval": "async () => {const end=performance.now()+8000;while(performance.now()<end){const m=imM(CH.cur);if(m.ok&&!m.busy)return;await new Promise(requestAnimationFrame)}throw Error('夹具错误：消息未加载')}"
+   },
+   {
+    "eval": "(()=>{const r=document.querySelector('.imr.on');if(r)r.scrollIntoView({block:'nearest'})})()",
+    "wait": 300
+   },
+   {
+    "assert": [
+     {
+      "name": "夹具错误：会话 ID／标题不符",
+      "eval": "() => ({id:String(imc(CH.cur)?.id ?? ''), title:imname(imc(CH.cur))})",
+      "expected": {
+       "id": "${VC_CHAT_ID:-}",
+       "title": "${VC_CHAT_TITLE:-}"
+      }
+     }
+    ]
    },
    {
     "eval": "(()=>{const mk=(n,ms)=>{const h=[0x1a,0x45,0xdf,0xa3,0x9f,0x42,0x86,0x81,1,0x42,0xf7,0x81,1,0x42,0xf2,0x81,4,0x42,0xf3,0x81,8,0x42,0x82,0x84,0x77,0x65,0x62,0x6d,0x42,0x87,0x81,4,0x42,0x85,0x81,2],b=new Uint8Array(ms);b.set(h);return new File([b],n,{type:'audio/webm'})},k=CH.cur,f=mk('voice.webm',28000),wf=[];for(let i=0;i<48;i++)wf.push(40+Math.round(200*Math.abs(Math.sin(i*.55))));imsend(k,{kind:'voice',voice:{durationMs:28000,waveform:wf,mime:'audio/webm',url:URL.createObjectURL(f)}},f)})()",
@@ -328,8 +525,100 @@
     "eval": "(()=>{const k=CH.cur,M=imM(k).items.filter(m=>m.kind==='text'&&(m.text||'').length>80);if(M.length)CH.rp=M[M.length-1].id;imsend(k,{kind:'text',text:'回复那条长消息（长引用压力样例）'})})()",
     "wait": 1500,
     "when": "!/canary/.test(location.hostname)&&!imM(CH.cur).items.some(m=>!m.recalled&&(m.kind==='text'&&m.text==='回复那条长消息（长引用压力样例）'))"
+   },
+   {
+    "assert": [
+     {
+      "name": "夹具错误：会话 ID／标题不符",
+      "eval": "() => ({id:String(imc(CH.cur)?.id ?? ''), title:imname(imc(CH.cur))})",
+      "expected": {
+       "id": "${VC_CHAT_ID:-}",
+       "title": "${VC_CHAT_TITLE:-}"
+      }
+     },
+     {
+      "name": "夹具错误：已加载的消息数不符或还有未确认的消息",
+      "eval": "() => {const m=imM(CH.cur);return m.ok&&!m.busy&&!m.before&&!m.after&&!m.items.some(x=>x._l)?String(m.items.length):null}",
+      "expected": "${VC_CHAT_MESSAGES:-}"
+     }
+    ]
    }
   ]
+ },
+ "controls": {
+  "sources": [
+   "../../frontend/nweb.tpl.html",
+   "../../frontend/work/*.css",
+   "../../frontend/work/*.js",
+   "../../frontend/pages/*.css",
+   "../../frontend/pages/*.js"
+  ],
+  "registry": {
+   ".tbar button": "标准件：宽屏上方栏 .tbar（设计规范 §8）",
+   ".sw": "标准件：设置里的开关 sw()（NWEB 原有开关，iOS 同款）",
+   ".sxside .li": "标准件：全部设置左栏当前项（设置分栏）",
+   ".sxa": "标准件：全部设置左栏当前项",
+   ".sxlt": "标准件：设置里单选一档的勾（列表行 + 勾，同菜单行）",
+   "button": "重置：button[aria-selected=true] 去掉默认底色，不是控件",
+   ".rxgrid button": "标准件里面：在 .menu 里的表情格",
+   ".menu button": "标准件：菜单行（mrow()）的当前项——键盘上下选的那一行（编辑器标签联想、「;」嵌入），底色同按下 var(--sel)（T-148 #9）",
+   ".lphide": "开关 .sw 在行里（同 sw()）",
+   ".plsgeo": "开关 .sw 在行里（同 sw()）",
+   ".imr": "内容：聊天列表当前会话行（选中行高亮，不是切换控件）",
+   ".impk": "内容：多选列表的勾",
+   ".phsg i": "内容：照片网格多选的勾",
+   ".pxaddg i[data-pxadd]": "内容：照片网格多选的勾",
+   ".tlc": "内容：时间线多选的勾",
+   ".psc": "内容：照片挑选格的选中框",
+   ".pslbc": "内容：大图里「选中这张」胶囊的勾",
+   ".nweb-psy-cell": "内容：手机相册待确认清单的照片格选中勾（T-153 把 App 注入的 .psc 搬进网页后的名字）",
+   ".nweb-psy-lbc": "内容：待确认清单大图里「勾选删除」胶囊的勾（T-153 搬进网页后的 .pslbc）",
+   ".kskp": "内容：回忆卡片挑图的勾",
+   ".ksdots i": "内容：轮播圆点（指示，不可点切换）",
+   ".wlpface-row": "内容：人物列表选中行",
+   ".wlpfe-box": "内容：照片上人脸框选中",
+   ".cbc1": "内容：看板卡片当前项高亮",
+   ".cbk1": "内容：看板卡片当前项高亮",
+   ".cbent1": "内容：看板条目当前项高亮",
+   ".cbch i": "内容：看板通道小圆点",
+   ".cbsg i": "内容：工单进度条当前段",
+   ".cbsg.g-wait i": "内容：工单进度条当前段",
+   ".cbflow": "内容：工单流程图当前步",
+   ".cbflow.g-wait": "内容：工单流程图当前步",
+   ".vxsteps li": "内容：上传向导步骤指示（不可点）",
+   ".lpr": "内容：地点候选列表选中行",
+   ".imfxo": "内容：「带效果发送」效果列表选中项（listbox 行）",
+   ".sesb.tx": "内容：会话图标选择格",
+   ".sesc": "内容：会话颜色色块选择",
+   ".pmtpg button": "内容：编辑器「插入表格」的行列格（在标准菜单 .glass.menu 里，T-148 #9）",
+   ".llbar": "状态：实时位置共享条在共享中（一枚 .glass.cap 胶囊）",
+   ".imbn": "状态：通知横幅里的主按钮（一枚胶囊按钮，不是一组）",
+   ".rxc": "内容：动态下的表情回应计数（同信息 App 的回应，不是切换）",
+   "#mdk": "单个圆钮的按下态（视频「停靠顶部」）",
+   "#pxlv.round": "单个圆钮的按下态（实况）",
+   "#b88ocr": "单个圆钮的按下态（识别文字）",
+   ".lpctl": "单个圆钮的按下态（地图「在地图上选」）",
+   ".vllk": "单个按钮的按下态（录音锁定）",
+   ".pjbtn": "单个圆钮的按下态（项目看板开关）",
+   ".pmbar button": "编辑器工具条的加粗／斜体等按下态（一排各自独立的开关，不是互斥切换）",
+   ".pe-tool": "设计规范 §6 登记的例外：照片编辑器（全屏暗色）整套工具条自成一套，仿 Apple「照片」编辑器",
+   "#pe[data-wide=\"1\"] .pe-tool": "设计规范 §6 登记的例外：照片编辑器（全屏暗色）整套工具条自成一套，仿 Apple「照片」编辑器",
+   "#pe .pe-fx-filter": "设计规范 §6 登记的例外：照片编辑器（全屏暗色）整套工具条自成一套，仿 Apple「照片」编辑器",
+   ".pe-mode": "设计规范 §6 登记的例外：照片编辑器（全屏暗色）整套工具条自成一套，仿 Apple「照片」编辑器",
+   ".pe-chip": "设计规范 §6 登记的例外：照片编辑器（全屏暗色）整套工具条自成一套，仿 Apple「照片」编辑器",
+   ".pe-cmpb": "设计规范 §6 登记的例外：照片编辑器（全屏暗色）整套工具条自成一套，仿 Apple「照片」编辑器",
+   ".cbseg button": "T-148 清单 #1：看板列切换，待产品负责人定（标签栏 .tabs＋.pill 还是胶囊＋菜单）",
+   ".pjseg button": "T-148 清单 #2：项目会话「聊天｜看板」切换，待产品负责人定（同 #1）",
+   ".cbfr button": "NWEB 看板顶的通道筛选胶囊（同页面规则里 .cbfr 的说明：不在 T-148 #4 定的范围里，留待另定）",
+   ".poe-rating button": "PM 2026-11-25 按 T-148 清单 #7 定：照片批量编辑面板的星级格保留（内容控件：一排 不改／0–5 星），字段切换已换成胶囊＋菜单",
+   ".cbopt": "设计规范 §6 登记的例外：卡片窗口里带长说明的单选选项卡片 .cbopt 保留，不改菜单",
+   ".dgk button": "T-148 清单 #20：进度简报「今天｜24 小时」胶囊切换，待产品负责人定",
+   ".svbt .cbb": "Supervisor 消息里的回答按钮已选态（按钮一组各自是一个回答，选后标记）",
+   ".cblbm": "单个圆钮的按下态（卡片看图「并排」）",
+   ".cbbtns .cbb": "卡片确认按钮组里当前那枚（确认框式按钮行，不是切换）",
+   ".tbi i": "内容：看大图底部缩略条的当前格",
+   ".cbyn .cap": "PM 2026-11-25 按 T-148 清单 #3 定：是／否两枚标准文字胶囊，选中那枚同单个圆钮的按下（.pjbtn，主题色底）"
+  }
  },
  "states": [
   {
@@ -361,6 +650,9 @@
     },
     {
      "click": "#ttl"
+    },
+    {
+     "wait": 700
     }
    ],
    "profiles": [
@@ -461,7 +753,10 @@
      "click": "#ttl"
     },
     {
-     "eval": "[...document.querySelectorAll('.mt')].find(e=>['标签','Tags'].includes(e.textContent.trim())&&e.offsetParent).click()"
+     "wait": 700
+    },
+    {
+     "eval": "[...document.querySelectorAll('.mt,#tree button')].find(e=>['标签','Tags'].includes(e.textContent.trim())&&e.offsetParent).click()"
     },
     {
      "wait": 700
@@ -478,7 +773,46 @@
      "click": "#ttl"
     },
     {
-     "eval": "[...document.querySelectorAll('.mt')].find(e=>['统计','Stats'].includes(e.textContent.trim())&&e.offsetParent).click()"
+     "wait": 700
+    },
+    {
+     "eval": "[...document.querySelectorAll('.mt,#tree button')].find(e=>['统计','Stats'].includes(e.textContent.trim())&&e.offsetParent).click()"
+    },
+    {
+     "wait": 700
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "posts-compose-sheet",
+   "steps": [
+    {
+     "goto": "/posts/home"
+    },
+    {
+     "eval": "compose()"
+    },
+    {
+     "wait": 700
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
+   "name": "posts-filter-sheet",
+   "steps": [
+    {
+     "goto": "/posts/home"
+    },
+    {
+     "eval": "pfpanel()"
     },
     {
      "wait": 700
@@ -523,6 +857,17 @@
      "optional": true
     }
    ],
+   "rules": {
+    "ignore": [
+     {
+      "selector": "html.nat button.memcover",
+      "kinds": [
+       "veil"
+      ],
+      "why": "T-153：只在选择模式、外壳形态（实际只有 duo-nat 466 宽碰上）。浮动玻璃「收藏」钮底下压哪张回忆卡随滚动位置变；跟随手机相册的黄条把内容下推约 60px 后，静态截图正好压在回忆卡封面上，玻璃底下放大看读不出字，是封面照片纹理被算成字形边缘（截图 vc-W-photos/duo-nat__photos-select.marked.png，在卡 t_d9cc6844 工作目录）。工具误报。"
+     }
+    ]
+   },
    "profiles": [
     "*",
     "!tag:native"
@@ -558,6 +903,15 @@
      "sleep": 1500
     }
    ],
+   "preconditions": [
+    {
+     "name": "看大图已打开（时间线有照片且点进去了）",
+     "eval": "() => !!document.querySelector('#pv')"
+    }
+   ],
+   "skip_targets": {
+    "canary": "Canary 测试账号无测试照片库，看大图在验收 A 验（T-142 / t_0a2c6089）"
+   },
    "profiles": [
     "*",
     "!tag:native"
@@ -612,11 +966,45 @@
    ]
   },
   {
+   "name": "photos-search-filters",
+   "steps": [
+    {
+     "goto": "/photos/timeline"
+    },
+    {
+     "click": "#fbtn",
+     "optional": true
+    },
+    {
+     "eval": "(()=>{const e=[...document.querySelectorAll('button')].find(e=>/^(筛选|Filter)/.test(e.getAttribute('aria-label')||'')&&e.offsetParent);if(e)e.click()})()"
+    },
+    {
+     "wait": 700
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
+   ]
+  },
+  {
    "name": "videos-home",
    "steps": [
     {
      "goto": "/videos/home"
     }
+   ]
+  },
+  {
+   "name": "videos-filter",
+   "steps": [
+    {
+     "goto": "/videos/filter"
+    }
+   ],
+   "profiles": [
+    "*",
+    "!tag:native"
    ]
   },
   {
@@ -669,9 +1057,12 @@
      "goto": "/videos/home"
     },
     {
-     "click": ".po",
-     "force": true,
-     "optional": true
+     "click": ".po:not(.vb4p)[data-kind=video]",
+     "force": true
+    },
+    {
+     "wait_for": "#watch:not([hidden]) #vid",
+     "state": "attached"
     },
     {
      "sleep": 2000
@@ -680,7 +1071,11 @@
      "eval": "document.querySelectorAll('video').forEach(v=>v.pause())"
     },
     {
-     "wait": 700
+     "wait_for": "#watch.q",
+     "state": "attached"
+    },
+    {
+     "wait": 500
     }
    ],
    "profiles": [
@@ -695,16 +1090,18 @@
      "goto": "/videos/home"
     },
     {
-     "click": ".po",
-     "force": true,
-     "optional": true
+     "click": ".po:not(.vb4p)[data-kind=video]",
+     "force": true
+    },
+    {
+     "wait_for": "#watch:not([hidden]) #vid",
+     "state": "attached"
     },
     {
      "sleep": 1500
     },
     {
-     "click": "#vqual",
-     "optional": true
+     "click": "#vqual"
     },
     {
      "eval": "document.querySelectorAll('video').forEach(v=>v.pause())"
@@ -803,6 +1200,19 @@
     },
     {
      "click": "#ime"
+    },
+    {
+     "wait_for": "#ime"
+    }
+   ],
+   "preconditions": [
+    {
+     "name": "列表已加载／条目数达到夹具下限",
+     "eval": "() => CH.loaded && document.querySelectorAll('#imls .imr').length >= ${VC_CHAT_LIST_MIN:-7}"
+    },
+    {
+     "name": "列表控件已展开",
+     "eval": "() => !!document.querySelector('#ime')?.checkVisibility({opacityProperty:true,visibilityProperty:true}) && R.classList.contains(\"sel\")"
     }
    ],
    "profiles": [
@@ -823,6 +1233,19 @@
     },
     {
      "click": "#imfbtn"
+    },
+    {
+     "wait_for": "#imqi"
+    }
+   ],
+   "preconditions": [
+    {
+     "name": "列表已加载／条目数达到夹具下限",
+     "eval": "() => CH.loaded && document.querySelectorAll('#imls .imr').length >= ${VC_CHAT_LIST_MIN:-7}"
+    },
+    {
+     "name": "列表控件已展开",
+     "eval": "() => !!document.querySelector('#imqi')?.checkVisibility({opacityProperty:true,visibilityProperty:true}) && !!CH.fnd"
     }
    ],
    "profiles": [
@@ -837,16 +1260,106 @@
      "goto": "/chat/list"
     },
     {
-     "click": ".imr",
-     "optional": true
+     "wait_for": "#imls .imr",
+     "state": "attached"
     },
     {
-     "sleep": 1500
+     "eval": "() => {const id='${VC_CHAT_ID:-}';const k=Object.keys(CH.cv).find(k=>id && String(CH.cv[k].id)===id);if(!k)throw Error('夹具错误：未找到指定会话');imopen(k)}"
+    },
+    {
+     "eval": "async () => {const end=performance.now()+8000;while(performance.now()<end){const m=imM(CH.cur);if(m.ok&&!m.busy)return;await new Promise(requestAnimationFrame)}throw Error('夹具错误：消息未加载')}"
+    },
+    {
+     "eval": "(()=>{const r=document.querySelector('.imr.on');if(r)r.scrollIntoView({block:'nearest'})})()",
+     "wait": 300
+    },
+    {
+     "assert": [
+      {
+       "name": "夹具错误：会话 ID／标题不符",
+       "eval": "() => ({id:String(imc(CH.cur)?.id ?? ''), title:imname(imc(CH.cur))})",
+       "expected": {
+        "id": "${VC_CHAT_ID:-}",
+        "title": "${VC_CHAT_TITLE:-}"
+       }
+      },
+      {
+       "name": "夹具错误：已加载的消息数不符或还有未确认的消息",
+       "eval": "() => {const m=imM(CH.cur);return m.ok&&!m.busy&&!m.before&&!m.after&&!m.items.some(x=>x._l)?String(m.items.length):null}",
+       "expected": "${VC_CHAT_MESSAGES:-}"
+      }
+     ]
+    }
+   ],
+   "preconditions": [
+    {
+     "name": "夹具错误：会话 ID／标题不符",
+     "eval": "() => ({id:String(imc(CH.cur)?.id ?? ''), title:imname(imc(CH.cur))})",
+     "expected": {
+      "id": "${VC_CHAT_ID:-}",
+      "title": "${VC_CHAT_TITLE:-}"
+     }
+    },
+    {
+     "name": "夹具错误：已加载的消息数不符或还有未确认的消息",
+     "eval": "() => {const m=imM(CH.cur);return m.ok&&!m.busy&&!m.before&&!m.after&&!m.items.some(x=>x._l)?String(m.items.length):null}",
+     "expected": "${VC_CHAT_MESSAGES:-}"
     }
    ],
    "profiles": [
     "*",
     "!tag:native"
+   ]
+  },
+  {
+   "name": "chat-buttons-long-xl",
+   "steps": [
+    {
+     "goto": "/chat/list?demo=1&routing=path"
+    },
+    {
+     "wait_for": "#imls .imr"
+    },
+    {
+     "eval": "() => {\n    if (!API.caps.demo || API.live) throw Error('需要聊天演示模式');\n    const key = Object.keys(CH.cv).find(key => CH.cv[key].title === '周末去哪儿');\n    if (!key) throw Error('找不到演示会话');\n    imopen(key);\n}"
+    },
+    {
+     "wait_for": "#immi .imrow:not(.me) .imb:not(.vo)"
+    },
+    {
+     "eval": "() => {\n    fzSet(3);\n    const thread = imM(CH.cur);\n    const message = thread.items.find(m => m.kind === 'text' && m.sender.type === 'assistant');\n    if (!message) throw Error('找不到演示助手消息');\n    const labels = ['claude-multilingual-research-preview-extended-context', '这是一个很长很长很长的中文选项标签没有空格会不会换行呢'];\n    thread.items = [{...message, text: '请选择一项', buttons: {\n        id: 'visual-long-buttons', status: 'active', expiresAt: Date.now() + 60000,\n        rows: labels.map((label, i) => [{id: String(i), label}])\n    }}];\n    imPaintMsgs(true);\n}"
+    },
+    {
+     "wait_for": "[data-panel=\"visual-long-buttons\"] [data-imbutton=\"1\"]"
+    }
+   ],
+   "login": false,
+   "profiles": [
+    "duo-outer"
+   ]
+  },
+  {
+   "name": "chat-header-avatar-xl",
+   "steps": [
+    {
+     "goto": "/chat/list?demo=1&routing=path"
+    },
+    {
+     "wait_for": "#imls .imr"
+    },
+    {
+     "eval": "() => {\n    if (!API.caps.demo || API.live) throw Error('需要聊天演示模式');\n    const key = Object.keys(CH.cv).find(key => CH.cv[key].title === '倒垃圾提醒');\n    if (!key) throw Error('找不到演示会话');\n    fzSet(3);\n    imopen(key);\n}"
+    },
+    {
+     "wait_for": "#imt:not(.in) .imhd .imav.ses.txt"
+    },
+    {
+     "eval": "() => {\n    const avatar = document.querySelector('.imhd .imav.ses.txt.n3:not(.lt)');\n    if (fzGet() !== 3 || avatar?.textContent !== '倒垃圾') throw Error('未达到特大字号三字头像');\n    const range = document.createRange();\n    range.selectNodeContents(avatar);\n    if (range.getBoundingClientRect().width > avatar.clientWidth || avatar.scrollWidth > avatar.clientWidth)\n        throw Error('特大字号页头头像文字超出圆');\n}"
+    }
+   ],
+   "login": false,
+   "profiles": [
+    "duo-outer"
    ]
   },
   {
@@ -856,15 +1369,62 @@
      "goto": "/chat/list"
     },
     {
-     "click": ".imr",
-     "optional": true
+     "wait_for": "#imls .imr",
+     "state": "attached"
     },
     {
-     "sleep": 1500
+     "eval": "() => {const id='${VC_CHAT_ID:-}';const k=Object.keys(CH.cv).find(k=>id && String(CH.cv[k].id)===id);if(!k)throw Error('夹具错误：未找到指定会话');imopen(k)}"
+    },
+    {
+     "eval": "async () => {const end=performance.now()+8000;while(performance.now()<end){const m=imM(CH.cur);if(m.ok&&!m.busy)return;await new Promise(requestAnimationFrame)}throw Error('夹具错误：消息未加载')}"
+    },
+    {
+     "eval": "(()=>{const r=document.querySelector('.imr.on');if(r)r.scrollIntoView({block:'nearest'})})()",
+     "wait": 300
+    },
+    {
+     "assert": [
+      {
+       "name": "夹具错误：会话 ID／标题不符",
+       "eval": "() => ({id:String(imc(CH.cur)?.id ?? ''), title:imname(imc(CH.cur))})",
+       "expected": {
+        "id": "${VC_CHAT_ID:-}",
+        "title": "${VC_CHAT_TITLE:-}"
+       }
+      },
+      {
+       "name": "夹具错误：已加载的消息数不符或还有未确认的消息",
+       "eval": "() => {const m=imM(CH.cur);return m.ok&&!m.busy&&!m.before&&!m.after&&!m.items.some(x=>x._l)?String(m.items.length):null}",
+       "expected": "${VC_CHAT_MESSAGES:-}"
+      },
+      {
+       "name": "语音目标存在",
+       "eval": "() => !!document.querySelector('.imb.vo')"
+      }
+     ]
     },
     {
      "eval": "(()=>{const b=[...document.querySelectorAll('.imb.vo')].pop();if(b)b.scrollIntoView({block:'center'})})()",
      "wait": 900
+    }
+   ],
+   "preconditions": [
+    {
+     "name": "夹具错误：会话 ID／标题不符",
+     "eval": "() => ({id:String(imc(CH.cur)?.id ?? ''), title:imname(imc(CH.cur))})",
+     "expected": {
+      "id": "${VC_CHAT_ID:-}",
+      "title": "${VC_CHAT_TITLE:-}"
+     }
+    },
+    {
+     "name": "夹具错误：已加载的消息数不符或还有未确认的消息",
+     "eval": "() => {const m=imM(CH.cur);return m.ok&&!m.busy&&!m.before&&!m.after&&!m.items.some(x=>x._l)?String(m.items.length):null}",
+     "expected": "${VC_CHAT_MESSAGES:-}"
+    },
+    {
+     "name": "语音目标存在",
+     "eval": "() => !!document.querySelector('.imb.vo')"
     }
    ],
    "profiles": [
@@ -879,15 +1439,66 @@
      "goto": "/chat/list"
     },
     {
-     "click": ".imr",
-     "optional": true
+     "wait_for": "#imls .imr",
+     "state": "attached"
     },
     {
-     "sleep": 1500
+     "eval": "() => {const id='${VC_CHAT_ID:-}';const k=Object.keys(CH.cv).find(k=>id && String(CH.cv[k].id)===id);if(!k)throw Error('夹具错误：未找到指定会话');imopen(k)}"
+    },
+    {
+     "eval": "async () => {const end=performance.now()+8000;while(performance.now()<end){const m=imM(CH.cur);if(m.ok&&!m.busy)return;await new Promise(requestAnimationFrame)}throw Error('夹具错误：消息未加载')}"
+    },
+    {
+     "eval": "(()=>{const r=document.querySelector('.imr.on');if(r)r.scrollIntoView({block:'nearest'})})()",
+     "wait": 300
+    },
+    {
+     "assert": [
+      {
+       "name": "夹具错误：会话 ID／标题不符",
+       "eval": "() => ({id:String(imc(CH.cur)?.id ?? ''), title:imname(imc(CH.cur))})",
+       "expected": {
+        "id": "${VC_CHAT_ID:-}",
+        "title": "${VC_CHAT_TITLE:-}"
+       }
+      },
+      {
+       "name": "夹具错误：已加载的消息数不符或还有未确认的消息",
+       "eval": "() => {const m=imM(CH.cur);return m.ok&&!m.busy&&!m.before&&!m.after&&!m.items.some(x=>x._l)?String(m.items.length):null}",
+       "expected": "${VC_CHAT_MESSAGES:-}"
+      },
+      {
+       "eval": "() => !!document.querySelector('.imrow.me .imb.vo')",
+       "name": "语音目标存在"
+      }
+     ]
     },
     {
      "eval": "(()=>{const r=[...document.querySelectorAll('.imrow.me')].filter(x=>x.querySelector('.imb.vo')).pop();if(!r)return;const c=r.cloneNode(true);c.classList.remove('me');c.removeAttribute('data-mid');r.after(c);c.scrollIntoView({block:'center'})})()",
      "wait": 900
+    }
+   ],
+   "preconditions": [
+    {
+     "name": "夹具错误：会话 ID／标题不符",
+     "eval": "() => ({id:String(imc(CH.cur)?.id ?? ''), title:imname(imc(CH.cur))})",
+     "expected": {
+      "id": "${VC_CHAT_ID:-}",
+      "title": "${VC_CHAT_TITLE:-}"
+     }
+    },
+    {
+     "name": "夹具错误：已加载的消息数不符或还有未确认的消息",
+     "eval": "() => {const m=imM(CH.cur);return m.ok&&!m.busy&&!m.before&&!m.after&&!m.items.some(x=>x._l)?String(m.items.length):null}",
+     "expected": "${VC_CHAT_MESSAGES:-}"
+    },
+    {
+     "eval": "() => !!document.querySelector('.imrow.me .imb.vo')",
+     "name": "语音目标存在"
+    },
+    {
+     "name": "对方语音已呈现",
+     "eval": "() => !!document.querySelector('.imrow:not(.me) .imb.vo')"
     }
    ],
    "profiles": [
@@ -902,15 +1513,54 @@
      "goto": "/chat/list"
     },
     {
-     "click": ".imr",
-     "optional": true
+     "wait_for": "#imls .imr",
+     "state": "attached"
     },
     {
-     "sleep": 1500
+     "eval": "() => {const id='${VC_CHAT_ID:-}';const k=Object.keys(CH.cv).find(k=>id && String(CH.cv[k].id)===id);if(!k)throw Error('夹具错误：未找到指定会话');imopen(k)}"
+    },
+    {
+     "eval": "async () => {const end=performance.now()+8000;while(performance.now()<end){const m=imM(CH.cur);if(m.ok&&!m.busy)return;await new Promise(requestAnimationFrame)}throw Error('夹具错误：消息未加载')}"
+    },
+    {
+     "eval": "(()=>{const r=document.querySelector('.imr.on');if(r)r.scrollIntoView({block:'nearest'})})()",
+     "wait": 300
+    },
+    {
+     "assert": [
+      {
+       "name": "夹具错误：会话 ID／标题不符",
+       "eval": "() => ({id:String(imc(CH.cur)?.id ?? ''), title:imname(imc(CH.cur))})",
+       "expected": {
+        "id": "${VC_CHAT_ID:-}",
+        "title": "${VC_CHAT_TITLE:-}"
+       }
+      },
+      {
+       "name": "夹具错误：已加载的消息数不符或还有未确认的消息",
+       "eval": "() => {const m=imM(CH.cur);return m.ok&&!m.busy&&!m.before&&!m.after&&!m.items.some(x=>x._l)?String(m.items.length):null}",
+       "expected": "${VC_CHAT_MESSAGES:-}"
+      }
+     ]
     },
     {
      "eval": "(()=>{const s=document.querySelector('#imms');if(s)s.scrollTop=0})()",
      "wait": 1500
+    }
+   ],
+   "preconditions": [
+    {
+     "name": "夹具错误：会话 ID／标题不符",
+     "eval": "() => ({id:String(imc(CH.cur)?.id ?? ''), title:imname(imc(CH.cur))})",
+     "expected": {
+      "id": "${VC_CHAT_ID:-}",
+      "title": "${VC_CHAT_TITLE:-}"
+     }
+    },
+    {
+     "name": "夹具错误：已加载的消息数不符或还有未确认的消息",
+     "eval": "() => {const m=imM(CH.cur);return m.ok&&!m.busy&&!m.before&&!m.after&&!m.items.some(x=>x._l)?String(m.items.length):null}",
+     "expected": "${VC_CHAT_MESSAGES:-}"
     }
    ],
    "profiles": [

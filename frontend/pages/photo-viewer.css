@@ -1,0 +1,137 @@
+/* NWEB 看图页样式（T-411 抽出，构建时内联）。 */
+/*@@seg:head*/
+/* ---- 看图页：白底、整屏（Duo 外屏会画进右侧那一列）、不裁切 ---- */
+.pg.full{width:var(--full,100%);right:auto}
+.pv{padding:0;overflow:hidden;animation:none;touch-action:none;user-select:none}
+.pvl{background:var(--page)}   /* 刷图宿主 #pvc[data-turn-host] 与两层纸 #pvu／#pvs[data-turn] 的铺满与居中归底座（web/layout.css 23） */
+.pv .ptop{transition:opacity .2s}
+#pv[data-c=FullScreenCover]{color:inherit;z-index:auto}   /* 页面底色、字色随主题（容器缺省黑底白字）；叠放次序仍与 #ov 里的面板、确认框一样（它们在看图页之上） */
+/* V2′ 底部操作条是底部 Toolbar（.pbarw，位置由底座给：inset-bottom、居中、竖轴里竖排靠 trailing 侧）；Toolbar 本身不挡点按，只有条上的按钮接点按。gx＝Duo 外屏画进右列的宽，条让开它 */
+.pv .pbarw{pointer-events:none;padding-right:var(--gx,0px)}.pv .pbarw .pbar{pointer-events:auto;transition:opacity .2s}
+.pvh{position:absolute;z-index:3;left:calc(var(--use,100%)/2 - 40px);bottom:0;width:80px;height:min(var(--dq-inset-bottom),21px);display:grid;place-items:center;transition:opacity .2s}.pvh b{width:36px;height:5px;border-radius:3px;background:rgba(120,120,128,.5)}
+.pv.q .ptop,.pv.q .pbar,.pv.q .pvh,.pv.q .tb,.pv.info .ptop,.pv.info .pbar,.pv.info .pvh,.pv.info .tb{opacity:0;pointer-events:none}
+/* 缩略条：一排小图，当前这张放大居中；点小图跳过去，按住横拖连续翻 */
+/* 缩略条 .tb ＝ 底座横向 ScrollView data-snap=center；看图 #pvtb、剧照 #svtb 写 data-placement=bottom（贴层底边、左右到屏幕两边、竖轴让位都归底座，web/layout.css 24），只给抬高 --dq-lift；动态详情窗格的条在流里（不写 placement） */
+.tb[data-c=ScrollView][data-axis=horizontal]{gap:3px;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.tb i{flex:none;display:block;width:30px;height:40px;border-radius:5px;cursor:pointer}.tb i.on{height:44px;width:calc(44px*var(--a));max-width:84px;min-width:34px;margin:0 7px;border-radius:22px;box-shadow:0 0 0 2px var(--page),0 0 0 3.5px var(--accent)}
+.pv{--dq-lift:60px}.sv{--dq-lift:6px}   /* 条叠在底栏上面：抬 60；剧照层盖住标签栏（data-covers=tabbar），inset 16＋6＝原来的 sb＋22 */
+/* V4 信息板是 Sheet（data-slide：常驻，没有 data-open 滑到屏下；data-width=full：宽档也铺满）；位置、圆角、滑入由底座给，这里只管里面：标题条不动、下面的行自己滚 */
+.pvi{display:flex;flex-direction:column;max-height:52%;overflow:hidden;margin-right:var(--gx,0px);padding:0 0 var(--dq-inset-bottom)}
+.glass.pvi{background:rgba(246,246,248,.86) !important;color:#000}
+@media (prefers-color-scheme:dark){html:not(.th-l) .glass.pvi{background:rgba(40,40,44,.86) !important;color:#fff}}html.th-d .glass.pvi{background:rgba(40,40,44,.86) !important;color:#fff}
+.pvi header{flex:none;min-height:52px;display:grid;grid-template-columns:1fr auto;align-items:center;padding:0;font-weight:700;touch-action:none}.pvi header>b{grid-area:1/1/2/-1;justify-self:center;align-self:start;margin-top:7px;width:36px;height:5px;border-radius:3px;background:rgba(120,120,128,.5)}
+.pvi header>span{grid-area:1/1;padding-left:calc(var(--dq-inset-leading) + 4px)}.pvi header>button{grid-area:1/2;margin-right:calc(var(--dq-inset-trailing) - 6px)}
+.pvi header button{min-width:36px;min-height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(120,120,128,.16)}.pvi .li{font-size:16px;min-height:46px}
+#pvib{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 var(--dq-inset-trailing) 0 var(--dq-inset-leading)}#pvib .grp{margin-inline:0}
+/*@@seg:video*/
+/* 看图页里的视频 */
+.pvl i video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block;pointer-events:none}
+.pvl i[data-v]:not(:has(video)):after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.08);pointer-events:none}
+.pvov{--dq-slot-pad:10px}   /* 看图页铺满的叠放层：中间键 c、底边控件条 bc、角标 tr 都是底座 Overlay 槽（data-inset=safe 让开外壳），离边 10 与原来一致 */
+.pvplay{min-width:68px;min-height:68px;transition:opacity .2s;pointer-events:auto}.pvplay{--dq-slot-icon:30px}.pvplay .ic{fill:currentColor;margin-left:3px}   /* 图标字形尺寸走底座 --dq-slot-icon（Overlay 里的 svg 归它管） */.pvplay[hidden]{display:none}
+.pvctlw{--dq-lift:118px}   /* 控件条离底边的抬高：只写 --dq-lift，每档一个值（位置由底座 bc 槽给） */
+.pvctl{pointer-events:auto;width:min(100%,560px);min-height:46px;display:flex;align-items:center;gap:8px;padding:0 6px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;transition:opacity .2s}
+.pvctl[hidden]{display:none}.pvctl button{flex:none;min-width:38px;min-height:38px;border-radius:50%;display:grid;place-items:center}.pvctl{--dq-slot-icon:20px}#pvpp .ic{fill:currentColor}
+.pvctl span{flex:none;min-width:32px;text-align:center}
+.pvctl u{flex:1;min-width:40px}   /* 进度条画法在底座 ProgressBar（data-c=ProgressBar，--dq-fill） */
+.pv.q .pvctl,.pv.info .pvctl,.pv.q .pvplay,.pv.info .pvplay,.pv.mv .pvplay,.pv.mv .pvctl{opacity:0;pointer-events:none}
+html.rail .pvctlw{--dq-lift:70px}
+/* 缩略条里的视频：小播放标记 */
+.tb i.tv{position:relative}.tb i.tv:after{content:"";position:absolute;left:50%;top:50%;margin:-5px 0 0 -3px;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent #fff;filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
+/* 看图页里的视频全屏：黑底铺满，只留精简控件；竖着拿时整页转成横屏（和视频模块同一套） */
+.pv.th{background:#000}.pv.th .pvl{inset:0;background:#000}.pv.th .ptop,.pv.th .pbar,.pv.th .tb,.pv.th .pvh{opacity:0;pointer-events:none}
+.pv.th.rot{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:var(--full,100vw);transform:translate(-50%,-50%) rotate(90deg)}
+.pv.th.rot .pvov{--dq-inset-leading:16px;--dq-inset-trailing:16px}   /* 转 90° 后原来的左右是屏幕的上下，外壳的右列／竖轴不在这个方向：里面的槽左右对称 16（[data-c] 每层自己重算 inset，写在 Overlay 上） */
+/*@@seg:time*/
+/* V2 顶栏中间的时间胶囊：Toolbar 的 principal 项，在返回键与右侧工具之间居中（不自己定位） */
+#pv .pvtime {
+  max-width:100%; min-height:44px; padding:4px 14px; display:flex; flex-direction:column; gap:1px;
+  align-items:center; justify-content:center; text-align:center; pointer-events:none; transition:opacity .2s;
+}
+.pvtime b,.pvtime small {display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pvtime b {font-size:13px; line-height:1.25; font-weight:600}
+.pvtime small {font-size:11px; line-height:1.3; font-weight:400; opacity:.68; font-variant-numeric:tabular-nums}
+#pv .pvtime[hidden],#pv #pvn[hidden] {display:none}
+#pv.q .pvtime,#pv.info .pvtime,#pv.th .pvtime {opacity:0}
+#pv .ptop>[data-placement=principal]{pointer-events:none}   /* 中间那一格只是个居中的空位，点击穿过 */
+#pv .ptop>[data-placement=trailing]~[data-placement=trailing]{margin-left:0}   /* 右侧几个工具紧挨着，只有第一个靠右 */
+/*@@seg:t01*/
+/* 全屏层自己在 topbar／竖轴下的 inset-bottom 比它里面的容器（Toolbar、Sheet）大 8（底座的写法）：本页非容器的件（缩略条、视频控件、把手）原来按「标签栏底距 14」叠，topbar 下减回去，视觉位置不变 */
+html.topbar:not(.rail) .pv{--dq-lift:50px}
+html.topbar:not(.rail) .pvctlw{--dq-lift:116px}
+html .pv.th .pvctlw{--dq-lift:0px}   /* 全屏视频：控件条贴底（比上一行特异性高、排在它后面） */
+html.topbar:not(.rail) .pvh{height:calc(var(--dq-inset-bottom) - 10px)}
+html.rail .pv .pbarw{padding-bottom:6px;padding-right:calc(var(--gx,0px) + 1px)}   /* 竖轴里竖排条原来贴 bottom＋22、right＋17（底座 inset 是 16）：补回 6 与 1，位置不变 */
+html.rail .pv .pbar{padding:3px;gap:0}   /* 竖排与靠 trailing 侧由底座的 data-rail=column 给 */
+html.rail .pbar button{min-width:44px;min-height:50px}
+html.rail .pv{--dq-lift:2px}   /* 竖轴里条与竖排底栏并排：抬 2，右边让到竖轴边由底座（--sr）给 */
+/*@@seg:t02*/
+.pbar{display:flex;gap:6px;padding:4px}
+.pbar button{min-width:52px;min-height:46px;border-radius:999px;display:grid;place-items:center}.pbar button[aria-pressed=true]{color:var(--red-ink)}.pbar button[aria-pressed=true] .ic{fill:currentColor}
+/*@@seg:t03*/
+.pvl i.pimg{background:transparent}.pvl i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.pv.psrc .pbar{display:none}
+/*@@seg:t04*/
+.pvl i.lvi img.lvp{opacity:0;transition:opacity .2s}.pvl i.lvi img.lvp.ok{opacity:1}
+/*@@seg:t05*/
+.pv.nobar .pbar{display:none}
+/*@@seg:t06*/
+#pv.pxv #pvc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/*@@seg:t07*/
+#pv.fzon [data-fzt="1"]{color:var(--accent)}
+#pv .pbar [data-fzt="1"][aria-pressed="true"]{color:var(--accent)}
+/*@@seg:t08*/
+html.topbar:not(.rail) .pv .pbar{gap:2px}html.topbar:not(.rail) .pv .pbar>button{width:auto;min-width:52px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+html.topbar:not(.rail) .pv .pbar>button:not(.fgmore)[aria-label]::after{content:attr(aria-label);font-size:14px;font-weight:600;white-space:nowrap}
+/*@@seg:t09*/
+#pv.b88select #pvc { touch-action:auto }
+/*@@seg:t10*/
+#pv.b88select .b88ocr span { background:rgba(255,255,255,.32); box-shadow:0 0 0 1px color-mix(in srgb,var(--bac,var(--accent)) 55%,transparent); border-radius:1px }
+/*@@seg:t11*/
+#pvs .lvi[data-v] > video { z-index:1; background:transparent }
+#pvs .lvi[data-v] > .bdw { z-index:2 }
+/*@@seg:t12*/
+.pvctl #pvmu { min-width:44px; min-height:44px }
+.pvctl #pvmu[aria-pressed="true"] { color:var(--accent) }
+/*@@seg:t13*/
+/* 看图页（#pv）不要滚动渐隐。data-sfm 的上下渐隐是给普通页面用的（内容滚到顶栏下面时淡出），看图页被一并算进去，页面有一点可滚时照片顶上会盖一条白色渐变。这是反馈出来的问题。 */
+.pg.pv[data-sfm]::before,.pg.pv[data-sfm]::after{content:none}
+/*@@seg:t14*/
+/*@@seg:t15*/
+/*@@seg:t16*/
+html.dqcb .pv .pbar{max-height:calc(100dvh - var(--colTop) - 12px - 50px - 16px - var(--dq-inset-bottom));overflow-y:auto;scrollbar-width:none}
+/*@@seg:t17*/
+html.dqcb.natchrome .pv .pbarw{padding-right:0;--dq-inset-trailing:calc(var(--dqcw)/2 - 19px)}   /* 条贴在右列中轴：Toolbar 的 trailing inset 取列半宽 */
+html.dqcb.natchrome.coll .pv .pbarw{--dq-inset-leading:calc(var(--dqcw)/2 - 19px)}
+/*@@seg:t18*/
+html.dqcb.natchrome[data-nc-back] .pv{overflow:clip}
+/*@@seg:t19*/
+html.dqcb.natchrome[data-nc-back] .pv .pbar{max-height:calc(100dvh - var(--nc-back-bottom) - 16px - var(--dq-inset-bottom))}
+html.dqcb.natchrome[data-nc-back] .pv .pbar>button{min-height:44px;flex-shrink:0}
+/*@@seg:t20*/
+/*@@seg:t21*/
+/*@@seg:t22*/
+html.dqcb .pvi{margin-right:var(--dqcw);--sr:0px}
+/*@@seg:t23*/
+html.rail.coll .pv .pbarw{padding-right:0;padding-left:calc(var(--gx,0px) + 1px)}
+/*@@seg:t24*/
+html.dqcb.coll .pvi{margin-right:0;margin-left:var(--dqcw);--sl:0px}
+/*@@seg:t25*/
+#pv.b110stackview #pvtb{display:none}.pvov>.b110strip[data-slot]{display:block}.b110strip{--dq-lift:max(39px,calc(82px - var(--dq-inset-bottom)));min-width:0;text-align:center;flex-direction:column}   /* 套图成员条＝Overlay 的 bc 槽：左右让开外壳由底座给，只写抬高（竖轴里 2） */
+html.rail .b110strip{--dq-lift:2px}.b110strip>span{font-size:12px;font-weight:650}.b110strip>div{width:max-content;max-width:100%;margin:auto}.b110strip button{box-sizing:border-box;position:relative;flex:0 0 48px;width:48px;height:48px;border:2px solid transparent;border-radius:8px;overflow:hidden}.b110strip button[aria-pressed=true]{border-color:var(--accent)}.b110strip button i{--dq-slot-pad:1px;--dq-slot-icon:14px}.b110strip button i>span{background:#000b;color:white;border-radius:50%;padding:2px}   /* 主图标记＝Overlay 的 br 槽（离边 1、字形 14） */
+#pv.hide .b110strip{display:none}.b110actions button{min-height:44px}.b110toast{display:flex;align-items:center;gap:12px;max-width:calc(100% - var(--dq-inset-leading) - var(--dq-inset-trailing) + 8px)}.b110toast button{font:inherit;color:var(--accent);background:none;border:0;min-height:44px;padding:0 8px;cursor:pointer}
+/*@@seg:t26*/
+/* b114 (PS1) photo paging: only the photo moves; the next one waits in place beneath it (both layers see-through; the page colour is on .pv) */
+.pv{background:var(--page)}
+.pv:not(.th) .pvl{background:transparent}
+#pvu{pointer-events:none;transform-origin:50% 50%}
+.pv.mv #pvs,.pv.mv #pvu{will-change:transform,opacity}
+.pv.mv #pvs>i{box-shadow:0 10px 40px rgba(0,0,0,.18)}
+/*@@seg:t27*/
+.pv .pvl>i.pimg{background:transparent;box-shadow:none}
+.pv.mv #pvs>i[data-psw-pending]{box-shadow:none}
+.pv .pvl>i.pimg[data-v]:not(:has(video)):after{content:none}
+.pv .pvl>i[data-psw-pending]>.bdw{visibility:hidden}
+/*@@seg:t28*/
+html[data-thc] #pv.b88select .b88ocr span{box-shadow:0 0 0 1px color-mix(in srgb,var(--bac,var(--accent)) 55%,transparent)}
+/*@@seg:t29*/

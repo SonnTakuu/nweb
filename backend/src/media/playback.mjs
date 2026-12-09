@@ -14,8 +14,10 @@ import { proxyResponse, proxyHls, requestInfo, isValidHlsPath, isDirectPlayable,
 import { stripApiKey } from './emby.mjs';
 import { onStreamDone, createCoalescer } from './util.mjs';
 import { planPlayback, isBitmapSubtitle } from './negotiation.mjs';
+import { cleanWebVtt } from './webvtt.mjs';
 
 const ITEM_TTL = 10 * 60_000;
+const SUBTITLE_MAX_CHARS = 8_000_000;
 const START_TTL_MS = 30 * 60_000;   // 隔了这么久没上报，下一次进度前先重报「开始」
 const PLAY_TTL_MS = 6 * 3600_000;   // 记下的播放方式 / PlaySessionId 的有效期
 const MAX_TRACKED = 10_000;
@@ -477,8 +479,16 @@ export function createPlayback({ media, log = () => {} }) {
     const s = info.subtitles.find((x) => x.index === index);
     if (!s || isBitmapSubtitle(s.codec?.toLowerCase())) throw new MediaError(404, 'media_not_found', '没有可外挂的字幕');
     if (format === 'ass' && !s.styled) throw new MediaError(404, 'media_not_found', '这条字幕没有样式版');
+    // WebVTT：Emby 转出来的文本可能带空行截断的字幕（见 webvtt.mjs），外壳 mpv 读到就整份丢掉；所以读进内存、清理好再给（字幕文件很小，上限 8 MB），不转 Range。
+    if (format === 'vtt') {
+      const req = { ...requestInfo(c), headers: {} };
+      const res = await media.call(() => v.src.fetchSubtitle(v.cred, id, { mediaSourceId: info.sourceId ?? id, index, format }, req), { viewer: v });
+      const raw = await res.text();
+      if (raw.length > SUBTITLE_MAX_CHARS) throw new MediaError(502, 'emby_error', '字幕太大');
+      return new Response(cleanWebVtt(raw), { status: 200, headers: { 'content-type': 'text/vtt', 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" } });
+    }
     const res = await media.call(() => v.src.fetchSubtitle(v.cred, id, { mediaSourceId: info.sourceId ?? id, index, format }, requestInfo(c)), { viewer: v });
-    return proxyResponse(res, { cache: 'private, max-age=3600', contentType: format === 'ass' ? 'text/x-ssa; charset=utf-8' : 'text/vtt' });
+    return proxyResponse(res, { cache: 'private, max-age=3600', contentType: 'text/x-ssa; charset=utf-8' });
   }
 
   // GET …/fonts/:index（SB1）：MKV 附件里的字幕字体。只放 mediaInfo 认成字体的附件；内容类型按附件的 MIME 归一。

@@ -15,7 +15,7 @@ enum VideoPublishBridge {
         guard let rows = payload["libraries"] as? [[String: Any]] else { throw Issue.noLibrary }
         let libraries = rows.compactMap { row -> VideoPublishLibrary? in
             guard let id = row["id"] as? String, !id.isEmpty else { return nil }
-            return VideoPublishLibrary(id: id, name: row["name"] as? String ?? id)
+            return VideoPublishLibrary(id: id, name: row["name"] as? String ?? id, type: row["type"] as? String)
         }
         guard !libraries.isEmpty else { throw Issue.noLibrary }
         let initialCookie = try await sessionCookie(in: host, origin: origin)

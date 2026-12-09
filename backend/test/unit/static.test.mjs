@@ -128,14 +128,14 @@ describe('静态页面', () => {
   });
 
   test('NView：NWEB_NVIEW_FRAME_SRC 收窄 frame-src；全是完整来源时权限只委托给 self 和这些来源，有通配 / 整个协议时是 *', async () => {
-    const n2 = makeNweb({ webDir: web, nviewFrameSrc: parseNviewFrameSrc("'self' https://canary.example.test, http://10.0.0.2:5173") });
+    const n2 = makeNweb({ webDir: web, nviewFrameSrc: parseNviewFrameSrc("'self' https://canary.example.test, http://10.0.0.1:5173") });
     try {
       const r = await n2.app.request('/nview/');
       assert.match(r.headers.get('content-security-policy'), /(^|; )frame-src 'self' https:\/\/canary\.example\.test http:\/\/10\.0\.0\.2:5173(;|$)/);
       assert.doesNotMatch(r.headers.get('content-security-policy'), /frame-src[^;]*https:(\s|;|$)/);
       const pp = r.headers.get('permissions-policy');
       for (const f of ['microphone', 'geolocation', 'fullscreen', 'picture-in-picture', 'clipboard-write']) {
-        assert.ok(pp.includes(`${f}=(self "https://canary.example.test" "http://10.0.0.2:5173")`), f);
+        assert.ok(pp.includes(`${f}=(self "https://canary.example.test" "http://10.0.0.1:5173")`), f);
       }
       assert.match(pp, /camera=\(\)/);
       assert.match(pp, /payment=\(\)/);

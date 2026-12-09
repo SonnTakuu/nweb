@@ -1,6 +1,6 @@
 // 附件内容的输出（登录接口 /api/posts/att/:id 和匿名接口 /api/public/att/:id 共用）。
 //
-// - 权限照 acl.canViewAttachment（挂在动态上 → 跟动态的可见性；没挂上 → 只有上传者）；没有和看不到都回 404。
+// - 权限照 acl.canViewAttachment（挂在动态上 → 跟动态的可见性；没挂上 → 只有上传者；例外：上传者当前的头像图，同实例已登录家人可读缩略图）；没有和看不到都回 404。
 // - 支持单段 Range（bytes=a-b、bytes=a-、bytes=-n）：206 + Content-Range；范围不对 416。多段 Range 当作没有 Range，回整个文件。
 // - 安全头照 Memos 文件服务（fileserver.go）：nosniff、X-Frame-Options: DENY、CSP default-src 'none'；
 //   非图片 / 音视频 / PDF 一律 Content-Disposition: attachment（下载，不在浏览器里打开）；
@@ -15,7 +15,7 @@
 
 import { Readable } from 'node:stream';
 import { createReadStream } from 'node:fs';
-import { canViewAttachment } from '../store/acl.mjs';
+import { canViewAttachment, sameSide } from '../store/acl.mjs';
 import { isValidUid } from '../store/codec.mjs';
 import { isInlineType } from '../store/filetype.mjs';
 import { apiError } from '../errors.mjs';
@@ -89,15 +89,18 @@ export function thumbnailResponse(thumbnail, cacheControl) {
   return null;
 }
 
-export async function serveAttachment(c, store, uid, viewer, { cache = 'private, max-age=3600', imaging = null } = {}) {
+export async function serveAttachment(c, store, uid, viewer, { cache = 'private, max-age=3600', imaging = null, limit } = {}) {
   const notFound = () => apiError(c, 404, 'not_found', '找不到这个附件，或者你看不到它');
-  if (!isValidUid(uid)) return notFound();
-  const att = store.attachments.get(uid);
-  if (!att) return notFound();
-  const memo = att.memo_id === null ? null : store.memos.getRowById(att.memo_id);
+  const att = isValidUid(uid) ? store.attachments.get(uid) : null;
+  const memo = att?.memo_id == null ? null : store.memos.getRowById(att.memo_id);
   // 附件挂在评论上时，还要看得到评论所属的动态（04 第二批：评论跟着动态走）。
   const parent = memo ? store.memos.parentRowOf(memo.id) : null;
-  const visible = memo ? store.coedit.canViewMemo(memo, parent, viewer) : canViewAttachment(att, memo, viewer, parent);
+  // T-369：没挂在动态上的附件，若是上传者当前的头像图，同一实例已登录的家人可读它的缩略图（原图和其他附件不变）。
+  const avatarThumb = Boolean(att && !memo && viewer && wantsThumbnail(c.req.query()) && sameSide(viewer, att.creator_id)
+    && store.memberProfiles.hasAvatar(att.creator_id, att.uid));
+  const visible = att && (avatarThumb || (memo ? store.coedit.canViewMemo(memo, parent, viewer) : canViewAttachment(att, memo, viewer, parent)));
+  const limited = limit?.(c, visible ? safeContentType(att.type) : null);
+  if (limited) return limited;
   if (!visible) return notFound();
 
   // 视频响应不能留在公开缓存里：动态改成私密或归档后，旧的公开视频 URL

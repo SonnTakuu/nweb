@@ -55,6 +55,8 @@ export function createAgentChannel({ agentStore, bot, now = Date.now, log = () =
         updates: [], cursor: ack, closed: 'superseded',
         ...(next ? { supersededBy: { at: next.at, addrPrefix: next.addrPrefix, sameToken: next.tokenIndex !== null && next.tokenIndex === who.tokenIndex } } : {}),
       });
+      // 服务这边收掉通道（改了助手设置换通道、关停）：回一页空的，让插件照常重连——不能回 superseded（插件会当成「被别的实例顶替」而永久停下）
+      me.shutdown = () => finish({ updates: [], cursor: ack });
       const onAbort = () => finish({ updates: [], cursor: ack, closed: 'aborted' });
       const timer = setTimeout(() => { agentStore.touch(bot); finish({ updates: [], cursor: ack }); }, timeoutSec * 1000);
       signal?.addEventListener?.('abort', onAbort);
@@ -67,7 +69,7 @@ export function createAgentChannel({ agentStore, bot, now = Date.now, log = () =
   }
 
   const online = () => Boolean(waiter) || (agentStore.state(bot).last_seen_ms ?? 0) > now() - onlineMs;
-  const close = () => { if (waiter) waiter.close(); };
+  const close = () => { if (waiter) waiter.shutdown(); };
 
   return { bot, enqueue, poll, ack, online, close, pending: () => agentStore.pendingCount(bot) };
 }

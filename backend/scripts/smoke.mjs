@@ -166,7 +166,7 @@ async function main() {
     r = await admin('POST', '/api/auth/signin', { json: { username: 'admin', password: 'admin-pass-123' } });
     show('管理员用密码登录', r.status === 200, `${r.status} lang=${r.body?.user?.lang}`);
 
-    r = await admin('POST', '/api/admin/users', { json: { username: 'carol', displayName: '卡罗尔', password: 'carol-pass-123', lang: 'ja' } });
+    r = await admin('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: 'carol', displayName: '卡罗尔', password: 'carol-pass-123', lang: 'ja' } });
     show('管理员添加用户 carol', r.status === 201, `${r.status} ${JSON.stringify(r.body?.user)}`);
 
     r = await carol('POST', '/api/auth/signin', { json: { username: 'carol', password: 'carol-pass-123' } });

@@ -6,7 +6,7 @@ test('协议开关关闭保留旧上传；开启后旧上传必须升级，配�
   const t = await setupImmich();
   try {
     await t.connect(); const dad = await t.bound('dad');
-    const req = () => t.nweb.app.request('/api/photos/backup/assets', { method:'POST', headers:{cookie:dad.cookie,'content-type':'image/jpeg','content-length':'1'}, body:Buffer.from('x') });
+    const req = () => t.nweb.app.request('/api/photos/backup/assets', { method:'POST', headers:{cookie:dad.cookie,'content-type':'image/jpeg','content-length':'1','x-nweb-local-id':'L0'}, body:Buffer.from('x') });
     const old = await req(); assert.notEqual(old.status, 426);
     const legacy = await t.nweb.app.request('/api/photos/backup/assets', {method:'POST',headers:{cookie:dad.cookie,'content-type':'image/jpeg','content-length':'1','upload-complete':'?0'},body:Buffer.from('x')});
     assert.equal(legacy.status,201); const location = new URL(legacy.headers.get('location')).pathname;
@@ -21,9 +21,9 @@ test('协议开关关闭保留旧上传；开启后旧上传必须升级，配�
     t.im.addAsset(t.fam.dad, {checksum:Buffer.from(hash,'hex').toString('base64')});
     const check = await dad.req('POST', '/api/photos/backup/check', { json:{items:[{id:'x',sha1:hash}]} });
     assert.equal(check.status,200); assert.equal(check.body.results[0].verified,false);
-    const missing = await t.nweb.app.request('/api/photos/backup/assets', { method:'POST', headers:{cookie:dad.cookie,'content-type':'image/jpeg','content-length':'1','x-nweb-backup-protocol':'2'}, body:Buffer.from('x') });
+    const missing = await t.nweb.app.request('/api/photos/backup/assets', { method:'POST', headers:{cookie:dad.cookie,'content-type':'image/jpeg','content-length':'1','x-nweb-backup-protocol':'2','x-nweb-local-id':'L1'}, body:Buffer.from('x') });
     assert.equal(missing.status,400); assert.equal(missing.headers.get('x-nweb-error'),'phone_metadata_required');
-    const resumable = await t.nweb.app.request('/api/photos/backup/assets', { method:'POST', headers:{cookie:dad.cookie,'content-type':'image/jpeg','content-length':'1','upload-complete':'?0','x-nweb-backup-protocol':'2'}, body:Buffer.from('x') });
+    const resumable = await t.nweb.app.request('/api/photos/backup/assets', { method:'POST', headers:{cookie:dad.cookie,'content-type':'image/jpeg','content-length':'1','upload-complete':'?0','x-nweb-backup-protocol':'2','x-nweb-local-id':'L1'}, body:Buffer.from('x') });
     assert.equal(resumable.status,400); assert.equal(resumable.headers.get('x-nweb-error'),'phone_metadata_required');
   } finally { await t.teardown(); }
 });

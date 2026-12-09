@@ -24,7 +24,7 @@ enum UploadReminderSettingsPage {
       pushRows = function () {
         const rows = original.apply(this, arguments);
         if (!saved) return rows;
-        return rows.concat([{t:'照片备份', r:[
+        return rows.concat([{t:'相册同步', r:[
           {k:'sw', t:'每日上传照片提醒', get:() => saved.upload, set:on => save({upload:!!on})},
           {k:'raw', h:() => '<div class="li"><label>从 <input type="time" data-nweb-reminder="startMinute" value="' +
             clock(saved.startMinute) + '"></label><label> 到 <input type="time" data-nweb-reminder="endMinute" value="' +

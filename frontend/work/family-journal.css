@@ -1,11 +1,17 @@
-/* Existing feed, candidate, segmented control and post surfaces supply the visual style. */
+/* Existing feed, candidate, menu capsule and post surfaces supply the visual style. */
 /* The photo day heading is prototype-gated in b94. Reuse its metrics on every channel. */
 .family-journal .psday{margin:14px 0 6px;font-size:15px;font-weight:600}
 .family-journal .t056-card{margin-bottom:14px}
 .family-journal .journal-tools{display:flex;justify-content:flex-end;margin-bottom:12px}
 .family-journal .journal-tools button{display:inline-flex;align-items:center;gap:6px}
+.family-journal .journal-tools:has(>.dqvs){justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:8px}
+.family-journal .journal-tools:empty{display:none}
+.family-journal>.pchips{padding:0;margin:0 0 12px;max-width:none}   /* T-293 ③：家庭记录里已选的「谁能看」「时间范围」和上面的两段对齐 */
+.journal-recommended .post .ph{grid-template: auto / repeat(2,minmax(0,1fr));aspect-ratio:auto}
+.journal-recommended .post .ph:not(.g1) i{grid-area:auto;aspect-ratio:1}
+.journal-recommended .post .ph i:first-child{grid-area:auto / 1 / auto / -1;aspect-ratio:var(--ar, 1.5);width:100%;max-height:min(60vh,440px)}
 .family-journal .journal-entry{display:block;width:100%;text-align:start;color:var(--ink)}
 .family-journal .journal-entry small{display:block;color:var(--ink2);margin-bottom:5px}
 .family-journal .journal-entry p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-/* Duo 外屏原生外壳（html.dqcb）：家庭记录和动态卡片列表一样在竖排标签栏左侧排版（行尾按钮、卡片菜单不钻到标签栏底下）；系统列在左时镜像 */
-html.dqcb #view .family-journal{margin-right:64px}html.dqcb.coll #view .family-journal{margin-right:0;margin-left:64px}
+/* Web controls still need their old margin; native chrome already reserves the column on main. */
+html.dqcb:not(.natchrome) #view .family-journal{margin-right:64px}html.dqcb.coll:not(.natchrome) #view .family-journal{margin-right:0;margin-left:64px}

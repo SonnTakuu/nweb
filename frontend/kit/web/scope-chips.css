@@ -1,0 +1,105 @@
+/* Digitaq Kit：ui.scope-chips 横向选项条（2026-11-30 登记；同日产品负责人定稿方案 A）
+   一排单选胶囊（切换项目、影片库、动态范围……），横向滚动；一行放不下 3 枚时自动退回成「文字胶囊＋菜单」（ui.capsule＋ui.menu）。
+   只用 NWEB 已有的变量和类：--ctl、--sel、--ink、--ink2、--page、--accent、--shadow、.glass、.cap、.txt、.round、.press、.ic、.menu。
+   外观（data-look="glass"，唯一定稿）＝ 方案 A「同底玻璃·滑动选中底」：整条是一枚玻璃胶囊，选中项下面一块 --sel 底随选择滑动（同 ui.tabbar／Developer 顶部页签行）。
+   伴随控件的位置由 data-place 决定（lead 左侧｜follow 紧随其后｜trail 靠右｜below 下一行），换行和退回由 scope-chips.js 按容器宽度算。 */
+
+.dq-scope-row{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;min-width:0;position:relative}
+/* 一行（chips）时不折行，本条收窄、在里面滚动；只有「旁边的控件下行」（wrap）和退回菜单（menu）时才允许折行 */
+.dq-scope-row:is([data-mode=wrap],[data-mode=menu]){flex-wrap:wrap;row-gap:10px}
+.dq-scope-row[data-mode=wrap]>.dq-scope{flex:1 1 0}
+.dq-scope-row>*{flex:none}
+.dq-scope-row>.dq-scope{flex:0 1 auto;min-width:0}
+.dq-scope-row>.dq-scope-br{flex-basis:100%;height:0;margin-top:-10px;display:none}
+.dq-scope-row:is([data-mode=wrap],[data-mode=menu].dq-scope-brk)>.dq-scope-br{display:block}
+/* 退回菜单整组换行：断行符那一行不另占行距（行距改由下面各项的上边距给，总高同自然折行） */
+.dq-scope-row[data-mode=menu].dq-scope-brk{row-gap:0}
+.dq-scope-row[data-mode=menu].dq-scope-brk>.dq-scope-br{margin-top:0}
+.dq-scope-row[data-mode=menu].dq-scope-brk>.dq-scope-br~*{margin-top:10px}
+.dq-scope-row>[data-place=trail]{margin-left:auto}
+.dq-scope-row>[data-place=trail]~[data-place=trail]{margin-left:0}
+.dq-scope-below{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+.dq-scope-row[data-mode=menu]>.dq-scope{position:absolute;left:0;top:0;width:1px;overflow:hidden;visibility:hidden;pointer-events:none}
+.dq-scope-row:not([data-mode=menu])>.dq-scope-mbtn{display:none}
+
+/* ---- 条本身 ---- */
+.dq-scope{position:relative;display:flex;align-items:center;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dq-scope-sc{position:relative;display:flex;align-items:center;gap:10px;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;overscroll-behavior-x:contain;scroll-behavior:smooth;
+  /* 留出上下各 8 的空，玻璃的阴影不被滚动区裁掉 */
+  padding:8px 4px;margin:-8px -4px;min-width:0;flex:1 1 auto;
+  --fl:0px;--fr:0px;
+  -webkit-mask:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);
+  mask:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
+.dq-scope-sc::-webkit-scrollbar{display:none}
+.dq-scope.l-more .dq-scope-sc{--fr:40px;margin-right:calc(var(--ctl) + 2px)}
+/* 「›」出现时，滚动区右缘让到「›」左边：选项只在它左侧渐隐，不压在「›」下面（显示检查：控件不重叠） */
+.dq-scope[data-look=glass].l-more .dq-scope-sc{margin-right:40px}
+.dq-scope.l-less .dq-scope-sc{--fl:28px}
+
+/* 选项基础（尺寸、字重在下面 A 段里覆盖） */
+.dq-scope-o{display:inline-flex;align-items:center;gap:7px;height:var(--ctl);padding:0 18px;border-radius:999px;
+  font-weight:600;white-space:nowrap;flex:none;position:relative;transition:background-color .2s,color .2s}
+.dq-scope-o .ic{width:18px;height:18px;stroke-width:1.9}
+.dq-scope-o:focus-visible,.dq-scope-mbtn:focus-visible,.dq-scope-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dq-scope-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink2))}
+.dq-scope-n{font-size:13px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+.dq-scope-o[aria-checked=true] .dq-scope-n{color:inherit;opacity:.72}
+
+/* A 同底玻璃：整条一枚玻璃胶囊，内边距 3；选项高 38（44−3−3，同心：选中底圆角＝外层圆角−3，胶囊自然同心），
+   字 14.5（同 Developer 顶部页签行 .cbseg）；字色都用 --ink 保证对比度，未选中字重 500、选中 700。选中底 .dq-scope-pill 用 --sel 随选择滑动（同 ui.tabbar 的 .pill）。 */
+.dq-scope[data-look=glass]{height:var(--ctl);padding:3px;border-radius:999px}
+.dq-scope[data-look=glass] .dq-scope-sc{gap:2px;padding:0;margin:0;height:100%;border-radius:999px}
+.dq-scope[data-look=glass] .dq-scope-o{height:38px;padding:0 13px;font-size:14.5px;font-weight:500;color:var(--ink);background:none;box-shadow:none}
+.dq-scope[data-look=glass] .dq-scope-o[aria-checked=true]{font-weight:700}
+.dq-scope[data-look=glass] .dq-scope-o .ic{width:17px;height:17px}
+/* 触控区补到 44 高（上下各 3） */
+.dq-scope[data-look=glass] .dq-scope-o::after{content:"";position:absolute;left:0;right:0;top:-3px;bottom:-3px}
+.dq-scope[data-look=glass] .dq-scope-act::after,.dq-scope[data-look=glass] .dq-scope-more::after{content:"";position:absolute;inset:-3px}
+.dq-scope-pill{position:absolute;left:0;top:0;height:38px;width:0;border-radius:999px;background:var(--sel);pointer-events:none;
+  transform:translateX(var(--x,0px));transition:transform .36s cubic-bezier(.2,1.2,.35,1),width .36s cubic-bezier(.2,1.2,.35,1)}
+
+/* 动作项（「＋ 新项目」）：和选项分开，竖线后一枚圆钮；它不是选项，不进单选组 */
+.dq-scope-sep{flex:none;width:1px;height:24px;background:var(--ink2);opacity:.35}
+.dq-scope-act{flex:none;position:relative}
+.dq-scope-act .ic{width:20px;height:20px}
+.dq-scope[data-look=glass] .dq-scope-act{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
+
+/* 行尾「›」：还有没露出来的选项时出现，点一下滚一屏 */
+.dq-scope-more{position:absolute;right:0;top:50%;margin-top:calc(var(--ctl) / -2);z-index:2;transition:opacity .2s}
+.dq-scope-more .ic{width:20px;height:20px}
+.dq-scope[data-look=glass] .dq-scope-more{right:3px;margin-top:-19px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink2);background:var(--sel);box-shadow:none}
+.dq-scope:not(.l-more) .dq-scope-more{opacity:0;pointer-events:none}
+
+/* 退回态：文字胶囊（ui.capsule）＋菜单（ui.menu），和现在的「Inbox ⌄」一样 */
+.dq-scope-mbtn{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+.dq-scope-mbtn>.ic{width:20px;height:20px;flex:none}
+.dq-scope-mbtn>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dq-scope-chev{flex:none;width:20px;height:20px;border-radius:50%;background:var(--sel);display:grid;place-items:center}
+.dq-scope-chev .ic{width:14px;height:14px;stroke-width:2.4}
+.dq-scope-menu{position:absolute;z-index:30;left:0;top:calc(100% + 6px);max-height:min(70vh,520px);overflow-y:auto}
+.dq-scope-menu .dq-scope-dot{width:10px;height:10px}
+.dq-scope-menu hr{border:0;height:.5px;background:var(--ink2);opacity:.5;margin:6px 10px}
+
+/* ---- plain：无玻璃底（T-346，产品负责人通过；plain:true）----
+   窄档「标题下一行」的分类条：不带玻璃胶囊，选项直接放页面底上随内容滚走；未选中字 --ink 500，选中项一块 --sel 底（同心：选项高 38、全圆）随选择滑动；
+   不渐隐、没有「›」（触屏横滑；行尾选项被屏幕边切开本身就在说还能滑）。
+   bleed=host（row[data-bleed=host]）：滚动区自己铺过宿主内边距到屏幕边，首尾项和正文对齐——用宿主写的 --dq-host-start／--dq-host-end（同 layout.css 25 ①），
+   宿主要让开系统列时另写 --dq-host-start-pad／--dq-host-end-pad（整段总宽）。滚动区贴屏幕边，显示预检的 hscroll-edge 不再报。 */
+.dq-scope[data-look=plain]{height:38px;flex:1 1 auto;min-width:0}
+.dq-scope[data-look=plain] .dq-scope-sc{gap:4px;padding:0;margin:0;height:100%;-webkit-mask:none;mask:none}
+.dq-scope[data-look=plain] .dq-scope-o{height:38px;padding:0 16px;font-size:14.5px;font-weight:500;color:var(--ink);background:none;box-shadow:none}
+.dq-scope[data-look=plain] .dq-scope-o[aria-checked=true]{font-weight:700}
+.dq-scope[data-look=plain] .dq-scope-o::after{content:"";position:absolute;left:0;right:0;top:-3px;bottom:-3px}
+.dq-scope[data-look=plain] .dq-scope-more{display:none}
+.dq-scope[data-look=plain].l-more .dq-scope-sc{margin-right:0}
+.dq-scope-row[data-bleed=host]{margin-left:calc(-1 * var(--dq-host-start,0px));margin-right:calc(-1 * var(--dq-host-end,0px))}
+.dq-scope-row[data-bleed=host]>.dq-scope[data-look=plain]{flex:1 1 0}
+.dq-scope-row[data-bleed=host]>.dq-scope[data-look=plain] .dq-scope-sc{--dq-sc-s:var(--dq-host-start-pad,calc(var(--dq-host-start,0px) + var(--dq-inset-leading,16px)));--dq-sc-e:var(--dq-host-end-pad,calc(var(--dq-host-end,0px) + var(--dq-inset-trailing,16px)));padding-left:var(--dq-sc-s);padding-right:var(--dq-sc-e);scroll-padding-left:var(--dq-sc-s);scroll-padding-right:var(--dq-sc-e)}
+
+@media (prefers-reduced-motion:reduce){
+  .dq-scope-sc{scroll-behavior:auto}
+  .dq-scope-pill,.dq-scope-o,.dq-scope-more{transition:none}
+  .dq-scope .press:active{transform:none}
+}

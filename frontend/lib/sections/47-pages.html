@@ -7,7 +7,7 @@
 <div class="edge"><i></i><i></i><i></i><i></i></div>
 <div class="title tone"><b data-t>图库</b><small data-st>2026年11月12日</small></div>
 <div class="top"><span class="grow"></span><button class="glass cap txt press" data-sel>选择</button></div>
-<div class="edge bot"><i></i><i></i><i></i><i></i></div>
+
 <div class="bar"><div class="glass cap tabs" role="tablist" style="--n:2"><span class="pill"></span><button role="tab" aria-selected="true" data-tab="0">{{i:images}}图库</button><button role="tab" aria-selected="false" data-tab="1">{{i:folder}}相簿</button></div>
 <label class="glass cap dq-pt-find">{{i:search}}<input type="search" placeholder="地点、人物、日期" aria-label="搜索照片"></label>
 <button class="glass round press" data-find aria-label="搜索" aria-expanded="false">{{i:search}}</button></div>
@@ -21,7 +21,7 @@
 <button class="glass round press" data-find aria-label="搜索" aria-expanded="false">{{i:search}}</button><button class="glass cap txt press" data-sel>选择</button></div>
 <label class="glass cap dq-pt-find2">{{i:search}}<input type="search" placeholder="搜索文件" aria-label="搜索文件"><button type="button" data-fx aria-label="关闭搜索">{{i:x}}</button></label>
 <div class="glass menu dq-pt-menu" role="menu" hidden></div>
-<div class="edge bot"><i></i><i></i><i></i><i></i></div>
+
 <div class="bar"><div class="glass cap tabs" role="tablist" style="--n:3"><span class="pill"></span><button role="tab" aria-selected="true" data-tab="0">{{i:folder}}浏览</button><button role="tab" aria-selected="false" data-tab="1">{{i:clock}}最近</button><button role="tab" aria-selected="false" data-tab="2">{{i:users}}共享</button></div></div>
 </div></article>
 
@@ -44,13 +44,11 @@
 <style>
 .stage.screen.dq-pt-s{background:var(--page);box-shadow:inset 0 0 0 1px rgba(120,120,128,.18)}
 html.topbar .dq-pt-s .bar{display:flex}
-html.topbar .dq-pt-s .edge.bot,html.short .dq-pt-s .edge.bot{display:block}
 html.away .dq-pt-s .top,html.away .dq-pt-s .bar{opacity:1 !important}
 html.away .dq-pt-s .top,html.away .dq-pt-s .top *,html.away .dq-pt-s .bar>*{pointer-events:auto !important}
 html.away .dq-pt-s .bar>* *{pointer-events:inherit !important}
 html .dq-pt-s:not(.dq-pt-finding) .bar>.dq-pt-find,html .dq-pt-s.dq-pt-finding .bar>.tabs{pointer-events:none !important}
 html.fp .dq-pt-s .menu{left:16px}
-.dq-pt-s .edge.bot{display:block}
 .dq-pt-sc{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding-bottom:96px}.dq-pt-sc::-webkit-scrollbar{display:none}
 .dq-pt-hd{padding-top:calc(var(--top) + var(--ctl) + 12px);transition:padding-top .26s cubic-bezier(.3,.9,.3,1)}
 .dq-pt-s [hidden]{display:none !important}
@@ -93,7 +91,7 @@ html.fp .dq-pt-s .menu{left:16px}
 .dq-pt-body{padding:16px 20px}.dq-pt-body h3{font-size:24px;margin:0 0 4px}.dq-pt-meta{color:var(--ink2);font-size:14px;margin:0 0 12px}.dq-pt-body p{line-height:1.55;font-size:16px}
 .dq-pt-act{display:flex;align-items:center;padding:4px;gap:2px}
 .dq-pt-act button{width:50px;height:50px;border-radius:999px;display:grid;place-items:center}
-.dq-pt-act button[aria-pressed=true]{color:#ff375f}.dq-pt-act button[aria-pressed=true] .ic{fill:currentColor}
+.dq-pt-act button[aria-pressed=true]{color:var(--red-ink)}.dq-pt-act button[aria-pressed=true] .ic{fill:currentColor}
 .dq-pt-act .dq-pt-pri{width:auto;display:flex;gap:6px;padding:0 18px;background:var(--accent);color:#fff;font-weight:600;margin-left:6px}.dq-pt-pri .ic{width:20px;height:20px}
 .dq-pt-st{justify-content:center}
 .dq-pt-st [data-back]{position:absolute;left:0;top:0}
@@ -180,7 +178,7 @@ var PG={root:["设置",function(){return'<div class="grp"><button class="li dq-p
  ntf:["通知",function(){return'<div class="grp">'+sw("pv","允许通知")+sw("snd","声音")+sw("lock","锁屏上显示")+'</div><p class="dq-pt-ft">关掉「允许通知」后，这个应用不会再打扰你，角标也不显示。</p>'}],
  sto:["存储空间",function(){return'<div class="grp"><div class="li" style="display:block;padding:14px 16px"><b>已用 186 GB，共 256 GB</b><div class="dq-pt-bar"><i style="width:38%;background:#ff9500"></i><i style="width:18%;background:#5856d6"></i><i style="width:10%;background:#34c759"></i><i style="width:7%;background:#8e8e93"></i></div><small>照片 97 GB · 视频 46 GB · 应用 26 GB · 系统 17 GB</small></div></div><div class="gt">建议</div><div class="grp"><button class="li" data-tip>清理大视频<span class="dq-pt-li">可省 12 GB'+IC.right+"</span></button></div>"}],
  abt:["关于",function(){return'<div class="grp"><div class="li">版本<small>3.2.0（2026.11.12）</small></div><div class="li">设备<small>iPhone Duo</small></div><div class="li">开发者<small>NWEB</small></div></div>'}],
- me:["账号",function(){return'<div class="grp"><div class="li">名字<small>林晓雯</small></div><div class="li">邮箱<small>member@example.com</small></div><div class="li">云存储<small>2 TB 方案</small></div></div><div class="grp" style="margin-top:20px"><button class="li" data-tip style="color:#ff3b30;justify-content:center">退出登录</button></div>'}]};
+ me:["账号",function(){return'<div class="grp"><div class="li">名字<small>林晓雯</small></div><div class="li">邮箱<small>member@example.com</small></div><div class="li">云存储<small>2 TB 方案</small></div></div><div class="grp" style="margin-top:20px"><button class="li" data-tip style="color:var(--red-ink);justify-content:center">退出登录</button></div>'}]};
 function push(p,first){var d=document.createElement("div");d.className="dq-pt-pg"+(first?"":" dq-pt-new");d.dataset.p=p;d.innerHTML=PG[p][1]();box.appendChild(d);stack.push(p);hdr()}
 function pop(){if(stack.length<2)return;stack.pop();var t=box.lastElementChild;t.classList.add("dq-pt-back");var under=box.children[box.children.length-2];under.innerHTML=PG[under.dataset.p][1]();setTimeout(function(){t.remove()},280);hdr()}
 function hdr(){T.querySelector("[data-t]").textContent=PG[stack[stack.length-1]][0];T.querySelector("[data-back]").hidden=stack.length<2;window.DQ&&DQ.glassUp()}

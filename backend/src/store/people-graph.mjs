@@ -1,5 +1,6 @@
 import { writeTx } from '../db.mjs';
 import { AppError } from '../errors.mjs';
+import { isAnimal } from '#digitaq-core/festive/index.mjs';
 
 const PERSON = 'nweb_person', EDGE = 'nweb_person_edge', FACE = 'nweb_person_face';
 const member = "row_status='NORMAL' AND role IN ('USER','ADMIN','HOST') AND id NOT IN (SELECT user_id FROM nweb_isolated_user)";
@@ -13,8 +14,28 @@ export function positiveId(value) {
   if (!Number.isSafeInteger(value) || value <= 0) bad('ID 不合法');
   return value;
 }
+// T-369：动物形象编号与 T-368 同一份（digitaq-core festive）。
+function animalValue(value) {
+  if (value === null) return null;
+  if (!isAnimal(value)) bad('动物形象编号不合法');
+  return value;
+}
+// 头像：一张图的 id＋裁切位置，可空。裁切位置由前端定形状，这里只收数字。
+function avatarValue(value) {
+  if (value === null) return null;
+  const crop = value?.crop;
+  if (typeof value?.imageId !== 'string' || !value.imageId || value.imageId.length > 128
+    || (crop !== undefined && (!crop || typeof crop !== 'object' || !Object.values(crop).every(Number.isFinite)))) bad('头像不合法');
+  return JSON.stringify(crop === undefined ? {imageId:value.imageId} : {imageId:value.imageId,crop});
+}
 function dateValue(value) {
   if (value === null) return null;
+  // 生日可以没有年：--MM-DD（按闰年校验月日）。
+  if (typeof value === 'string' && /^--\d{2}-\d{2}$/.test(value)) {
+    const d = new Date(`2000${value.slice(1)}T00:00:00Z`);
+    if (!Number.isFinite(+d) || d.toISOString().slice(4, 10) !== value.slice(1)) bad('日期不合法');
+    return value;
+  }
   if (typeof value !== 'string' || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value)) bad('日期必须是 YYYY-MM-DD');
   const d = new Date(`${value}T00:00:00Z`);
   if (!Number.isFinite(+d) || d.toISOString().slice(0, 10) !== value) bad('日期不合法');
@@ -42,8 +63,11 @@ export function createRelations(db) {
       avatarUrl:(r.user_id !== null && memberById(r.user_id)?.avatar_url) || faces[0]?.thumbUrl || null, faces };
   }
   const ownFaces = (r, lib) => faceRows(lib).filter(f => f.person_id === r.id).map(faceView);
-  const edgeView = (r, child) => ({ id:r.id, kind:r.kind, fromId:r.from_id, toId:r.to_id,
-    date:r.kind === 'parent' ? child.birth_date : r.date, dateKind:r.date_kind, ended:!!r.ended, scope:r.scope,
+  const isAdmin = (id) => Boolean(db.prepare(`SELECT 1 FROM user WHERE id=? AND role IN ('ADMIN','HOST')`).get(id));
+  // 账户节点只有本人或管理员能改；没绑账户的节点保持原来的「家里人都能改」。
+  const canTouch = (row, actor) => row.user_id == null || row.user_id === actor || isAdmin(actor);
+  const edgeView = (r, child) => ({ id:r.id, kind:r.kind, fromId:r.from_id, toId:r.to_id, role:r.role ?? null,
+    date:r.kind === 'parent' ? (child.birth_date?.startsWith('--') ? null : child.birth_date) : r.date, dateKind:r.date_kind, ended:!!r.ended, scope:r.scope,
     createdBy:r.created_by, createdAt:r.created_at, updatedAt:r.updated_at });
   const latest = () => db.prepare('SELECT id,actor_id FROM nweb_person_log WHERE undone_at IS NULL ORDER BY id DESC LIMIT 1').get();
   const activeNodes = () => db.prepare(`SELECT p.* FROM ${PERSON} p WHERE p.deleted_at IS NULL AND
@@ -103,7 +127,9 @@ export function createRelations(db) {
   }
   function writeNode(ctx,actor,input,{id,lib,source}) {
     const row = id === undefined ? null : person(id,actor);
+    if (row && !canTouch(row,actor)) forbid('只有本人或管理员能改这位成员的资料');
     const u = input.userId === undefined ? null : found(memberById(positiveId(input.userId)),'user');
+    if (u && u.id !== actor && !isAdmin(actor)) forbid('只有本人或管理员能替这位成员建节点或绑定账户');
     if (u) {
       const placed = db.prepare(`SELECT id FROM ${PERSON} WHERE user_id=? AND deleted_at IS NULL`).get(u.id);
       if ((placed && placed.id !== row?.id) || (row?.user_id != null && row.user_id !== u.id)) conflict('account_already_placed','账户已在图中或节点已绑定账户');
@@ -117,11 +143,16 @@ export function createRelations(db) {
     const defaultName = u?.nickname || u?.username || source?.name || '';
     const name = input.name?.trim() ?? row?.name ?? [...defaultName.trim()].slice(0,40).join('');
     if (!name || [...name].length > 40) bad('名字须为 1–40 个字符');
-    if (userId !== null && userId !== actor && (input.birthDate !== undefined || (u && row?.user_id == null && row?.birth_date != null))) forbid('账户节点的生日只能由本人设置');
+    if (userId !== null && userId !== actor && !isAdmin(actor) && (input.birthDate !== undefined || (u && row?.user_id == null && row?.birth_date != null))) forbid('账户节点的生日只能由本人设置');
     const fields = {name,birth_date:input.birthDate === undefined ? row?.birth_date ?? null : dateValue(input.birthDate),user_id:userId,scope,updated_at:ctx.at};
     const next = row ? ctx.update(PERSON,row,fields) : ctx.insert(PERSON,{...fields,created_by:actor,created_at:ctx.at});
+    if (userId !== null) touchProfile(userId,actor,ctx.at);
     if (source) link(ctx,next,lib,source.id);
     return nodeView(next,ownFaces(next,lib));
+  }
+  function touchProfile(userId, actor, at) {
+    db.prepare(`INSERT INTO nweb_member_profile (user_id,updated_by,updated_ts) VALUES (?,?,?)
+      ON CONFLICT(user_id) DO UPDATE SET updated_by=excluded.updated_by,updated_ts=excluded.updated_ts`).run(userId,actor,at);
   }
   function saveNode(actor,input,options = {}) {
     return change(actor,options.id === undefined ? 'create_person' : 'edit_person',ctx => ({node:writeNode(ctx,actor,input,options)}));
@@ -138,6 +169,7 @@ export function createRelations(db) {
   function deleteNode(actor,id) {
     return change(actor,'delete_person',({at,update}) => {
       const row = person(id,actor);
+      if (!canTouch(row,actor)) forbid('只有本人或管理员能删除这位成员');
       for (const r of attached(id)) update(EDGE,r,{deleted_at:at,updated_at:at});
       for (const r of db.prepare(`SELECT * FROM ${FACE} WHERE person_id=? AND deleted_at IS NULL`).all(id)) update(FACE,r,{deleted_at:at});
       update(PERSON,row,{deleted_at:at,updated_at:at});
@@ -146,6 +178,7 @@ export function createRelations(db) {
   function saveFace(actor,id,lib,faceId,remove = false) {
     return change(actor,remove ? 'unlink_face' : 'link_face',(ctx) => {
       const row = person(id,actor);
+      if (!canTouch(row,actor)) forbid('只有本人或管理员能改这位成员的人脸');
       if (remove) ctx.update(FACE,found(faceRows(lib).find(f => f.person_id === id && f.immich_person_id === faceId),'face'),{deleted_at:ctx.at});
       else {
         link(ctx,row,lib,faceId);
@@ -180,13 +213,17 @@ export function createRelations(db) {
     const a = active(PERSON,from), child = active(PERSON,to);
     if (![a,child].every(n => visible(n,actor))) missing(old ? 'edge' : 'person');
     if (a.scope !== 'family' || child.scope !== 'family') conflict('scope_conflict','请先将节点设为全家可见');
-    if (kind === 'parent' && (old || input.date !== undefined || input.dateKind !== undefined)) bad('亲子线日期随孩子生日，不能手改');
+    if (kind === 'parent' && (input.date !== undefined || input.dateKind !== undefined)) bad('亲子线日期随孩子生日，不能手改');
+    if (!isAdmin(actor) && !(a.user_id == null && child.user_id == null) && ![a,child].some(n => n.user_id === actor)) forbid('只能改和自己有关的关系');
+    if (input.role !== undefined && (kind !== 'parent' || ![null,'father','mother'].includes(input.role))) bad('role 只适用于亲子线，取值 father 或 mother');
+    const role = input.role === undefined ? old?.role ?? null : input.role;
+    if (role && db.prepare(`SELECT 1 FROM ${EDGE} WHERE deleted_at IS NULL AND kind='parent' AND to_id=? AND role=? AND id<>?`).get(child.id,role,old?.id ?? 0)) conflict('role_taken','这个孩子已经有一位'+(role === 'father' ? '父亲' : '母亲'));
     const kinds = {parent:['birth'],partner:['met','married'],friend:['known']}[kind];
     const dateKind = input.dateKind === undefined ? old?.date_kind ?? kinds[0] : input.dateKind;
     if (!kinds.includes(dateKind)) bad('日期类型不适用于这条线');
     if (input.ended !== undefined && (kind !== 'partner' || typeof input.ended !== 'boolean')) bad('结束标记只适用于伴侣线');
     const date = input.date === undefined ? old?.date ?? null : dateValue(input.date);
-    const fields = {date,date_kind:dateKind,ended:input.ended === undefined ? old?.ended ?? 0 : Number(input.ended),updated_at:at};
+    const fields = {date,date_kind:dateKind,ended:input.ended === undefined ? old?.ended ?? 0 : Number(input.ended),role,updated_at:at};
     if (old) return {edge:edgeView(update(EDGE,old,fields),child)};
     if (attached(from).some(e => e.from_id === to || e.to_id === to)) conflict('edge_exists','两人之间已有线');
     if (kind === 'parent') {
@@ -206,8 +243,61 @@ export function createRelations(db) {
     return change(actor,'delete_edge',({at,update}) => {
       const r = found(active(EDGE,id),'edge');
       if (![r.from_id,r.to_id].every(nodeId => visible(active(PERSON,nodeId),actor))) missing('edge');
+      const ends = [r.from_id,r.to_id].map(nodeId => active(PERSON,nodeId));
+      if (!isAdmin(actor) && !ends.every(n => n.user_id == null) && !ends.some(n => n.user_id === actor)) forbid('只能改和自己有关的关系');
       update(EDGE,r,{deleted_at:at,updated_at:at});
     });
+  }
+  const profileRow = (userId) => db.prepare('SELECT * FROM nweb_member_profile WHERE user_id=?').get(userId);
+  const nodeOfUser = (userId) => db.prepare(`SELECT * FROM ${PERSON} WHERE user_id=? AND deleted_at IS NULL`).get(userId);
+  const accountName = (id) => { const u = db.prepare('SELECT nickname,username FROM user WHERE id=?').get(id); return u ? u.nickname || u.username : null; };
+  const avatarOf = (userId) => { const a = userId == null ? null : profileRow(userId)?.avatar; return a ? JSON.parse(a) : null; };
+  function profile(actor, userId) {
+    const u = found(memberById(userId),'user'), node = nodeOfUser(userId), p = profileRow(userId);
+    return { userId, personId:node?.id ?? null, name:node?.name || u.nickname || u.username, birthDate:node?.birth_date ?? null,
+      animal:p?.animal ?? null, avatar:avatarOf(userId),
+      updatedBy:p?.updated_by ? {userId:p.updated_by,name:accountName(p.updated_by)} : null, updatedAt:p?.updated_ts ?? null,
+      canEdit:userId === actor || isAdmin(actor) };
+  }
+  // 资料页：名字、生日写到账户对应的 person 节点（没有就建），动物和头像写 nweb_member_profile；每次记 updatedBy。
+  function saveProfile(actor, userId, input) {
+    return change(actor,'edit_profile',ctx => {
+      const u = found(memberById(userId),'user');
+      if (userId !== actor && !isAdmin(actor)) forbid('只有本人或管理员能改这份资料');
+      if (input.name !== undefined && (typeof input.name !== 'string' || !input.name.trim() || [...input.name.trim()].length > 40)) bad('名字须为 1–40 个字符');
+      const sets = {};
+      if (input.animal !== undefined) sets.animal = animalValue(input.animal);
+      if (input.avatar !== undefined) sets.avatar = avatarValue(input.avatar);
+      const node = nodeOfUser(userId);
+      const fields = {name:input.name?.trim() ?? node?.name ?? u.nickname ?? u.username,
+        birth_date:input.birthDate === undefined ? node?.birth_date ?? null : dateValue(input.birthDate),updated_at:ctx.at};
+      if (node) ctx.update(PERSON,node,fields);
+      else ctx.insert(PERSON,{...fields,user_id:userId,scope:'family',created_by:actor,created_at:ctx.at});
+      touchProfile(userId,actor,ctx.at);
+      for (const [k,v] of Object.entries(sets)) db.prepare(`UPDATE nweb_member_profile SET ${k}=? WHERE user_id=?`).run(v,userId);
+      return {profile:profile(actor,userId)};
+    });
+  }
+  // 以「我」为中心的三代；祖父母由两条 parent 边（role 分父亲／母亲）推出，缺人给 null。
+  function familyTree(actor) {
+    const nodes = new Map(activeNodes().filter(n => n.scope === 'family').map(n => [n.id,n]));
+    const edges = activeEdges().filter(e => nodes.has(e.from_id) && nodes.has(e.to_id));
+    const parentOf = (id, role) => id == null ? null : edges.find(e => e.kind === 'parent' && e.to_id === id && e.role === role)?.from_id ?? null;
+    const cell = (id) => {
+      const n = id == null ? null : nodes.get(id);
+      if (!n) return null;
+      const p = n.user_id == null ? null : profileRow(n.user_id);
+      return {personId:n.id,...(n.user_id == null ? {} : {userId:n.user_id}),name:n.name,
+        ...(p?.animal ? {animal:p.animal} : {}),...(p?.avatar ? {avatar:JSON.parse(p.avatar)} : {}),registered:n.user_id != null};
+    };
+    const side = (id) => { const f = parentOf(id,'father'), m = parentOf(id,'mother');
+      return {father:cell(f),mother:cell(m),
+        paternal:{grandfather:cell(parentOf(f,'father')),grandmother:cell(parentOf(f,'mother'))},
+        maternal:{grandfather:cell(parentOf(m,'father')),grandmother:cell(parentOf(m,'mother'))}}; };
+    const me = [...nodes.values()].find(n => n.user_id === actor);
+    const link = me && edges.find(e => e.kind === 'partner' && !e.ended && (e.from_id === me.id || e.to_id === me.id));
+    const spouseId = link ? (link.from_id === me.id ? link.to_id : link.from_id) : null;
+    return {me:cell(me?.id),spouse:cell(spouseId),sides:{mine:side(me?.id),spouse:side(spouseId)}};
   }
   function memoryMembers(userId) {
     const nodes = new Map(activeNodes().filter(n => n.scope === 'family').map(n => [n.id,n]));
@@ -244,5 +334,5 @@ export function createRelations(db) {
       .map(([id,date]) => ({userId:nodes.get(id).user_id,nodeId:id,fromDate:date || null}))
       .sort((a,b) => a.userId-b.userId);
   }
-  return {requireMember,graph,unplaced,saveNode,createConnectedNode,deleteNode,saveFace,saveEdge,deleteEdge,undo,memoryMembers};
+  return {requireMember,familyTree,profile,saveProfile,graph,unplaced,saveNode,createConnectedNode,deleteNode,saveFace,saveEdge,deleteEdge,undo,memoryMembers};
 }

@@ -184,7 +184,7 @@ describe('列表：agents / people 两块', () => {
     extra.push(ev);
     const evBob = await openEvents(f.nweb, f.b.bob);
     await evBob.next('ready');
-    const r = await f.b.boss.req('POST', '/api/admin/users', { json: { username: 'dave', displayName: '戴夫', password: 'dave-password-1' } });
+    const r = await f.b.boss.req('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: 'dave', displayName: '戴夫', password: 'dave-password-1' } });
     assert.equal(r.status, 201);
     const a = await ev.next('people.update');
     assert.deepEqual([a.data.action, a.data.user.displayName], ['added', '戴夫']);

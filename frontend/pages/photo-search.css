@@ -1,0 +1,67 @@
+/* photo-search.css —— NWEB 地图与搜索：照片搜索（页头搜索胶囊、搜索筛选面板、结果格、筛选芯片） 的页面代码。
+   从 nweb.tpl.html 抽出（T-411 第一步），第二步迁到素材库容器：S1 NavigationStack＋Toolbar、S2 ScrollView（横向 ScrollView 放快捷筛选／已选条件）、S3 结果格铺到边（data-bleed）＋Overlay 槽选中圈、S4 SafeAreaInset 多选条；
+   这里只剩外观（色、字、圆角、间距），不定位、不写死宽高、不读外壳原始变量；构建时 pages_inline.py 按模板里的 PAGE 占位（文件名#段名）原位换回。
+   结构树：~/DigitaqAgent/kit-staging/handover/sdk-round-1206/NWEB-地图与搜索/结构树.md */
+/*@@seg:search*/
+/* ---- b58 / b59 (FI3): Photos search page, filter chips, filter sheet ---- */
+.phsr{overflow:hidden;padding:0;display:flex;flex-direction:column}   /* 推入页壳（.pg）里只放一个 NavigationStack，它铺满 */
+.phsr [hidden]{display:none!important}
+.phsr .phsh{gap:8px}
+.phsr .phsf{flex:1;min-width:0;height:var(--ctl);display:flex;align-items:center;gap:8px;padding:0 0 0 14px;margin:0;--dq-icon-size:19px}
+.phsr .phsf>.ic{opacity:.7}
+.phsr .phsf input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:17px;color:inherit;-webkit-appearance:none;appearance:none}
+.phsr .phsf input::-webkit-search-cancel-button{display:none}.phsr .phsf input::placeholder{color:var(--ink2);opacity:1}
+.phsr .phsc{flex:none;min-width:44px;min-height:44px;border-radius:50%;display:grid;place-items:center;opacity:.6;--dq-icon-size:17px}
+.phsr .phsh .round{position:relative}
+.phsr .phsh .phsd{display:none}
+.phsbd{--dq-slot-pad:-3px;min-width:18px;padding:0 5px;box-sizing:border-box;justify-content:center;border-radius:9px;background:var(--accent-fill,var(--accent));color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+/* S2：滚动区顶部让开页头（顶栏高度 --hd 随「找」条、两行标题变）；底部让开系统安全区，多选条是它下面的 SafeAreaInset */
+.phss{--dq-inset-top:var(--hd);gap:0;scrollbar-width:none}.phss::-webkit-scrollbar{display:none}
+.phss{-webkit-mask-image:none;mask-image:none}   /* 原来的搜索页滚动区没有上下渐隐（页头是浮在内容上的玻璃），长相不改：不取容器默认的边缘渐隐 */
+.phss::before,.phss::after{margin:0}   /* 容器的上下占位按 gap 12 抵 -12；这里 gap 是 0，不抵 */
+.phsmeta{padding:2px 0 4px}
+.phsseg{margin:2px 0 8px}
+.phsnote{margin:0 2px 8px;color:var(--ink2);font-size:13px;line-height:1.4}
+/* 横向 ScrollView（T-093：行铺到屏幕两边、首尾留 inset，由容器给）：这里只留纵向间距和不换行 */
+.phsr .phsch[data-axis],.phsr .phsqk[data-axis]{flex-wrap:nowrap;padding-block:2px 8px}
+.phsr .phsi .phsqk[data-axis]{padding-block:2px 10px}
+.phsch button,.phsqk button{flex:none;white-space:nowrap}
+.phsc2{display:flex;align-items:center;gap:6px;background:var(--accent-fill,var(--accent))!important;color:#fff;padding-right:8px!important;--dq-icon-size:15px}.phsc2>i{display:grid;place-items:center;opacity:.85}
+.phsr .phsi .b110discover>div[data-axis]{gap:10px;padding-block:3px;padding-inline:calc(var(--dq-inset-leading) + 3px) calc(var(--dq-inset-trailing) + 3px)}   /* 照片搜索页的发现行（人物、地点）：比筛选行多留 3 */
+.phsrh{display:flex;align-items:center;justify-content:space-between;margin:8px 4px 6px}.phsrh b{font-size:15px;color:var(--ink2);font-weight:600}.phsrh button{min-height:44px;padding:0 8px;color:var(--accent);font-size:15px}
+.phsrl{margin:0}.phsrw{cursor:pointer;gap:10px;min-height:48px;padding-right:4px}.phsrw>i{flex:none;opacity:.5;--dq-icon-size:18px}
+.phsrw>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.phsrw>small{flex:none}
+.phsrw>button{flex:none;min-width:44px;min-height:44px;display:grid;place-items:center;opacity:.45;--dq-icon-size:16px}
+.phsrw:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.phsh0{padding-top:12vh}
+.phsr .phsg i{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.phsr .phsg i:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.phsr .phsft{min-height:44px}
+/* S3 选中圈：Overlay 槽 br（--dq-slot-pad／--dq-slot-icon 给边距和尺寸），选择模式下才显示 */
+.phsr .phsck{display:none;--dq-slot-pad:8px;--dq-slot-icon:27px}   /* 原来是 24 的圆加 1.5 的白边＝27 */
+.phsr.phsel .phsck{display:block}
+.phsck circle{fill:rgba(0,0,0,.18);stroke:#fff;stroke-width:1.5}
+.phsck path{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.phsr .phsg i.on .phsck circle{fill:var(--accent-fill,var(--accent))}
+.phsr .phsg i.on .phsck path{opacity:1}
+.phsr.phsel .phsg i.on{opacity:.72}
+/* S4 多选条：SafeAreaInset（edge=bottom）居中放这枚玻璃胶囊 */
+.phsbar{display:flex;align-items:center;gap:2px;padding:4px 4px 4px 16px;max-width:calc(100% - 24px);--dq-icon-size:20px}
+.phsbn{flex:none;padding-right:8px;font-size:15px;font-weight:600;white-space:nowrap}
+.phsbar button{flex:none;min-width:68px;min-height:54px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600}
+.phsbar button:disabled{opacity:.35}
+/* filter sheet */
+.phf{max-width:100%}.phf .phfb{padding:0 0 4px}
+.phft{margin:14px 32px 6px;font-size:13px;font-weight:600;color:var(--ink2);letter-spacing:.2px}
+.phf .grp{margin:0 16px}
+.phf .phfr{gap:16px}.phf .phfr>span:first-child,.phf .phfr>label{flex:none;max-width:42%}
+.phfv{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.phf select,.phf input[type=date]{max-width:100%;min-width:0;min-height:44px;border:0;background:none;outline:0;font:inherit;font-size:17px;color:var(--accent);text-align:right;text-align-last:right;text-overflow:ellipsis;-webkit-appearance:none;appearance:none;color-scheme:inherit}
+.phf select:disabled{opacity:.4}
+.phf select:focus-visible,.phf input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.phfx{flex:none;min-width:36px;min-height:44px;display:grid;place-items:center;opacity:.5;--dq-icon-size:15px}
+.phfseg{padding:8px 10px}
+.phf .sw{flex:none}
+@media (prefers-reduced-motion:reduce){.phsr *{scroll-behavior:auto}}
+/*@@seg:chips*/
+/* T-093：照片搜索页的筛选芯片（.phsqk 快捷筛选、.phsch 已选条件、发现行）伸到屏幕边缘、竖轴一侧不进控件列——现在由横向 ScrollView（素材库 layout.css 4）给，页面不再写负外边距、渐隐和裁切。 */

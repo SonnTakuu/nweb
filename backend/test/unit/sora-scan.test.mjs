@@ -34,8 +34,11 @@ test('定时扫描把两本图库的照片纳入同一私密草稿，发送器�
     city: '横滨', latitude: 35.45, longitude: 139.63,
   }));
   const face = f.im.addPerson(f.fam.dad, { name: 'Kid', assets: [assets[0]] });
-  const node = await dad.req('POST', '/api/people-graph/persons', { json: { userId: f.users.kid.id, immichPersonId: face.id } });
+  // 绑账户只能本人或管理员：爸爸先建挂脸的节点，管理员再把它绑到 kid 的账户。
+  const node = await dad.req('POST', '/api/people-graph/persons', { json: { immichPersonId: face.id } });
   assert.equal(node.status, 201, JSON.stringify(node.body));
+  const bound = await boss.req('PATCH', `/api/people-graph/persons/${node.body.node.id}`, { json: { userId: f.users.kid.id } });
+  assert.equal(bound.status, 200, JSON.stringify(bound.body));
   const first = await f.nweb.app.sora.runOnce();
   assert.deepEqual(first, { photos: 6, groups: 1, drafts: 1, cards: 3, sent: 1, pushFailures: 0 });
   const list = async client => (await client.req('GET', '/api/candidates')).body.candidates;

@@ -76,7 +76,7 @@ final class DailyUploadReminder {
         item.timeZone = .current
         item.repeatCalendar = .current
         item.repeatInterval = .day
-        item.alertTitle = "照片备份"
+        item.alertTitle = "相册同步"
         item.alertBody = "打开 App，看看有没有照片需要上传。"
         item.soundName = UILocalNotificationDefaultSoundName
         item.userInfo = ["kind": kind, "url": "/photos/library"]
@@ -122,8 +122,8 @@ final class DailyUploadReminder {
                                                  wifi: current.status == .satisfied && current.usesInterfaceType(.wifi),
                                                  pending: pending, settings: self.settings) else { finish(.noData); return }
                         let content = UNMutableNotificationContent()
-                        content.title = "照片备份"
-                        content.body = "还有照片没传完，点开继续备份。"
+                        content.title = "相册同步"
+                        content.body = "还有照片没传完，点开继续同步。"
                         content.sound = .default
                         content.userInfo = ["kind": self.kind, "url": "/photos/library"]
                         do {

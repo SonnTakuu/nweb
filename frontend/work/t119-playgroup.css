@@ -1,0 +1,22 @@
+.group119{padding:8px 16px;min-width:0}.group119.g119-solo{padding-inline:0}.group119 p{margin:4px 0 0;color:var(--tx);font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.group119 .cap.txt{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;padding:7px 14px;border-radius:999px}.group119 .cap.txt>svg{flex:none;width:18px;height:18px}
+#wdet .wh+.group119.g119-solo{padding-inline:18px}
+.dq-member-row{display:flex;align-items:center;gap:4px;margin-top:6px;min-width:0}.dq-mritem{width:52px;flex:none;display:grid;justify-items:center;gap:2px}.dq-member-row button{display:grid;place-items:center;border-radius:999px;padding:0;color:var(--accent);background:var(--sel);width:44px;height:44px;position:relative}.dq-member-row .dq-mrmore{width:auto;min-width:48px;padding-inline:8px}.dq-member-row .pav{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;overflow:hidden;color:white}.dq-member-row img{width:100%;height:100%;object-fit:cover}.dq-member-row .dq-mritem>small{display:block;max-width:52px;margin:0;text-align:center;color:var(--ink);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dq-mrempty{color:var(--ink2);font-size:14px;line-height:1.4;flex:1}
+.g119x{position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;background:#ff9f0a;box-shadow:0 0 0 2px var(--bg,#fff)}
+#gpick .sheet{display:flex;flex-direction:column;overflow:hidden}#gpick .sheet>header{position:relative;flex:none;inset:auto;margin:0}#gpick header b{flex:1;text-align:center}
+#gpick .gscroll{overflow:auto;min-height:0;padding-bottom:16px}
+#gpick .li{position:relative}#gpick .li .g119x{top:6px;left:44px;right:auto}
+#gpick .sxt{display:grid;flex:1;min-width:0;text-align:start}#gpick .sxt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gpick .sxt small{margin:0;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gpick .g119ck{flex:none}
+#gpick .li .pav img{width:17px;height:22px;object-fit:cover;display:block}
+#gpick .li[disabled]{opacity:.72}
+html[data-nc~=close] #gpick header [data-gcancel],html[data-nc~=done] #gpick header [data-gdone]{visibility:hidden}
+.cw small.g119cw{display:flex;align-items:center;gap:4px}.cw small.g119cw>svg{flex:none;width:14px;height:14px;margin:0}.cw small.g119cw>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:699.98px){html.dqcb #gpick .sheet{min-height:72%;width:calc(100% - var(--dqcw,84px));left:calc((100% - var(--dqcw,84px))/2);right:auto;max-width:none;align-self:flex-start;margin-right:auto;padding-right:0}}
+/* 剧详情：头像排和标题、蓝色按钮同一条左边（.spb 已留 18 点；头像在 52 点格里居中，往回 4 点让圆边对齐） */
+#ov .sp .group119:not(.g119-solo){padding-inline:0}#ov .sp .group119 .dq-member-row{margin-inline-start:-4px}
+/* 选人面板和点头像的小窗都压在正文上：用素材库菜单阅读材质（ui.menu / token.reading-surface：.glass.menu 的浅 246,246,248／深 40,40,44 加 blur(18px) saturate(1.8)），
+   底色照 T-269 选字小条的先例从 .86 加到 .97，背后的字读不出来；分组底叠在这层上也就不透。模糊照旧保留。 */
+html[data-glass] #gpick .glass.sheet,html[data-glass] #chm[data-k=t119].glass.menu{background:rgba(246,246,248,.97)!important;--glass-optics:blur(18px) saturate(1.8)}
+@media (prefers-color-scheme:dark){html[data-glass]:not(.th-l) #gpick .glass.sheet,html[data-glass]:not(.th-l) #chm[data-k=t119].glass.menu{background:rgba(40,40,44,.97)!important}}
+html[data-glass].th-d #gpick .glass.sheet,html[data-glass].th-d #chm[data-k=t119].glass.menu{background:rgba(40,40,44,.97)!important}

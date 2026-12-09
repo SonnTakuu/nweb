@@ -1,0 +1,119 @@
+/* ui.glass 液态玻璃材质正本（Digitaq Kit web/glass.css）。各产品模板在原位写 KIT 占位引用，不各写一份。
+   材质只随透明度滑块（html[data-glass]）和主题变，不随底下的内容变（产品决定）：滚动时底下进来文字、灰卡、照片，
+   控件的底色、不透明度、模糊、饱和度都不动，让内容自然透出；可读性只靠字色／图标色按明暗切换（.on-dark，带滞回）。
+   允许的固定变体（菜单、面板、阅读面、照片上、暗底）登记在 glass-variants.json；tools/glass_material_check.py 按它核对。 */
+/* 唯一来源（T-333）：玻璃材质只在这一份定义。T-280「通透↔浓」滑块只写 html[data-glass]（0–100），由产品的换算脚本写 --glass-fill／--glass-blur；
+   T-309「切明暗重算字色」只切 --glass-theme-base（html.th-d／th-l 或系统暗色），字色由 .on-dark 重判。两处都不另写底色、模糊、字色数值；原生端（APL）只抄这里的数值。 */
+/* FX2 continuous material. --glass-fill/--glass-blur are supplied by
+   glass-tone.js from html[data-glass] (0..100). Keep this CSS declarative so
+   old glass surfaces and WebKit, where SVG backdrop displacement is limited,
+   still receive the same tint, blur and edge highlight. */
+html[data-glass] {
+  /* 规范第 3 节「透明度」三档（Apple clear／regular／更实）与整体偏移（12-01）。三档现在取滑块换算出的同名底色，
+     滑块一动三档一起变（＝整体偏移）；--glass-offset 是再叠在三档上的偏移量（-1..1，默认 0），给以后把滑块改成纯偏移时用。
+     各档默认值还没按 iOS 27.2 模拟器系统控件对齐，对齐后只改这三行。 */
+  --glass-tier-clear: var(--glass-photo-fill);
+  --glass-tier-regular: var(--glass-fill);
+  --glass-tier-thick: var(--glass-panel-fill);
+  --glass-offset: 0;
+  --glass-base: var(--glass-theme-base,255,255,255);
+  --glass-fill: 0;
+  --glass-blur: 2.5px;
+  --glass-light: 1.003;
+  --glass-sat: 1.82;
+  --glass-text-fill: .74;
+  --glass-photo-fill: .35;   /* 照片、视频上的控件＝最通透一档（玻璃本身不加底）＋亮处垫的 35% 暗层（设计规范 3.1 第 4 条）；原来 .73 近乎实底，与条文不符（T-349 返修） */
+  --glass-menu-fill: .81;
+  --glass-dark-fill: .71;
+  --glass-panel-fill: .56;
+  --glass-overlay-fill: .58;
+  --glass-media-fill: .60;
+  --glass-highlight: .40;
+  --glass-shadow: .14;
+  --glass-edge-alpha: .30;
+  --glass-optics: blur(var(--glass-blur)) brightness(var(--glass-light)) saturate(var(--glass-sat));
+  --glass-bend: ;
+}
+@media (prefers-color-scheme:dark) { html:not(.th-l) { --glass-theme-base: 25,25,28; } }
+html.th-d { --glass-theme-base: 25,25,28; }
+
+/* Every glass surface gets the same base material. The before layer is a
+   CSS-only rim highlight: it is visible in Safari/iOS even when SVG
+   backdrop displacement is unavailable. It never covers the content. */
+.glass {
+  --glass-base: var(--glass-theme-base,255,255,255);
+  --glass-min-fill: 0;
+  background: rgba(var(--glass-base),max(var(--glass-fill),var(--glass-min-fill)));
+  background: rgba(var(--glass-base),clamp(0,max(var(--glass-fill),var(--glass-min-fill)) + var(--glass-offset,0),.98));
+  -webkit-backdrop-filter: var(--glass-optics) var(--glass-bend);
+  backdrop-filter: var(--glass-optics) var(--glass-bend);
+  box-shadow: var(--shadow), inset 0 0 0 .5px rgba(255,255,255,var(--glass-edge-alpha)),
+    inset 0 .5px 0 rgba(255,255,255,var(--glass-highlight)),
+    inset 0 -.5px 0 rgba(0,0,0,var(--glass-shadow));
+}
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,var(--glass-highlight));
+}
+.glass[data-tn] { color: #111; --glass-base: 255,255,255; }
+/* .on-dark is the sampler's ink decision: in the light theme it only turns the ink white (the material stays clear, 11-30);
+   the dark backing belongs to the dark theme, where every control carries it all the time, and to .on-photo (set by the
+   photo / video views themselves, never by scrolling). */
+.glass.on-dark, .glass.on-photo { color: white; }
+.glass.on-photo { --glass-base: 0,0,0; --glass-min-fill: var(--glass-photo-fill); }
+@media (prefers-color-scheme:dark) { html:not(.th-l) .glass.on-dark:not(.on-photo) { --glass-base: 0,0,0; --glass-min-fill: var(--glass-dark-fill); } }
+html.th-d .glass.on-dark:not(.on-photo) { --glass-base: 0,0,0; --glass-min-fill: var(--glass-dark-fill); }
+.glass.menu { --glass-min-fill: var(--glass-menu-fill); }
+/* 更实一档（规范 3.1：检查器尾侧栏、对话这类字多的浮层）：底取 --glass-tier-thick，模糊同面板 */
+.glass.thick { --glass-min-fill: var(--glass-tier-thick); --glass-optics: blur(18px) saturate(1.8); }
+/* 浮在正文上的圆钮（右下「＋」、对话圆钮这类不随滚动、一直压在文字上的控件；产品决定 主会话：透出底下的字）：
+   固定用 --glass-text-fill 当底（随透明度滑块走，不随底下内容变），登记在 glass-variants.json「浮在正文上的控件」 */
+.glass.over-text { --glass-min-fill: var(--glass-text-fill); }
+@media (prefers-color-scheme:dark) { html:not(.th-l) .glass.over-text.on-dark:not(.on-photo) { --glass-min-fill: max(var(--glass-dark-fill),var(--glass-text-fill)); } }
+html.th-d .glass.over-text.on-dark:not(.on-photo) { --glass-min-fill: max(var(--glass-dark-fill),var(--glass-text-fill)); }
+
+/* 玻璃面上、内容层里的控件（规范 3.1 第 2、3 条，12-01）：不再各自套玻璃——边栏、面板、菜单、对话面板里的按钮，
+   随内容滚走的搜索框、选项条和内容里的按钮，用填充底（.ctl-fill，iOS tertiarySystemFill）或无底（.ctl-bare）。 */
+.ctl-fill { background: rgba(118,118,128,.12); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+@media (prefers-color-scheme:dark) { html:not(.th-l) .ctl-fill { background: rgba(118,118,128,.24); } }
+html.th-d .ctl-fill { background: rgba(118,118,128,.24); }
+.ctl-bare { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+@media (prefers-contrast: more) { .ctl-fill { background: rgba(118,118,128,.28); box-shadow: inset 0 0 0 1px rgba(118,118,128,.6); } }
+
+/* 规范 3.1 第 5 条：三种无障碍设置下的退化（数值是 12-01 正本写的【选择】；T-349 从正本落进素材库）。
+   网页读媒体查询；WebKit 没有 prefers-reduced-transparency，原生壳读系统设置后给 <html> 加同名类 dq-rt／dq-hc／dq-rm，两种写法同一组值。 */
+/* 降低透明度：所有玻璃（含固定厚度的）.96 实底，去模糊、饱和、折射；滚动边缘渐隐隐藏 */
+@media (prefers-reduced-transparency: reduce) {
+  .glass { --glass-min-fill:.96 !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important; }
+  .glass:is(.sheet,.dq-insp) { background: rgba(246,246,248,.96) !important; }
+  html.th-d .glass:is(.sheet,.dq-insp) { background: rgba(40,40,44,.96) !important; }
+  .edge { display: none !important; }
+}
+html.dq-rt .glass { --glass-min-fill:.96 !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important; }
+html.dq-rt .glass:is(.sheet,.dq-insp) { background: rgba(246,246,248,.96) !important; }
+html.dq-rt.th-d .glass:is(.sheet,.dq-insp) { background: rgba(40,40,44,.96) !important; }
+html.dq-rt .edge { display: none !important; }
+/* 增强对比度：底不透明（同上 .96），描边 1px 清晰可见，玻璃上的字纯黑／纯白 */
+@media (prefers-contrast: more) {
+  .glass { --glass-min-fill:.96 !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;
+    box-shadow: var(--shadow), inset 0 0 0 1px rgba(var(--hc-edge,0,0,0),.7) !important; color: #000; }
+  .glass:is(.sheet,.dq-insp) { background: rgba(255,255,255,.96) !important; }
+  html.th-d .glass, .glass.on-dark, .glass.on-photo { color: #fff; --hc-edge: 255,255,255; }
+  html.th-d .glass:is(.sheet,.dq-insp) { background: rgba(28,28,30,.96) !important; }
+}
+html.dq-hc .glass { --glass-min-fill:.96 !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;
+    box-shadow: var(--shadow), inset 0 0 0 1px rgba(var(--hc-edge,0,0,0),.7) !important; color: #000; }
+html.dq-hc .glass:is(.sheet,.dq-insp) { background: rgba(255,255,255,.96) !important; }
+html.dq-hc.th-d .glass, html.dq-hc .glass.on-dark, html.dq-hc .glass.on-photo { color: #fff; --hc-edge: 255,255,255; }
+html.dq-hc.th-d .glass:is(.sheet,.dq-insp) { background: rgba(28,28,30,.96) !important; }
+/* 减弱动态效果：去掉按压放大和透镜变形；位移、弹出类转场改淡入淡出（面板见 web/sheet.css），弹簧不回弹 */
+@media (prefers-reduced-motion: reduce) {
+  .press:active { transform: none !important; }
+  .glass { --glass-bend: ; transition-timing-function: ease !important; }
+}
+html.dq-rm .press:active { transform: none !important; }
+html.dq-rm .glass { --glass-bend: ; transition-timing-function: ease !important; }

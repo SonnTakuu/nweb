@@ -41,7 +41,7 @@ export const NO_NETWORK = async () => { throw new Error('单测不允许访问�
 // 第四批：opts.outboundHttp / patAdminScope / corsOrigins（config 的三个新键）；opts.outboundOpts：webhook 与 SSO 出站的 resolve / connect
 // （默认一律抛错，单测绝不出网）；nweb.reopen()：在同一个库上重新组装一个 NWeb（模拟重启）。
 export function makeNweb({ postVisibility = 'workspace', defaultLang = 'en', services, nav, log, push, pushSend, now, trustProxy = false, media, mediaGuard, mediaFetch, webDir, sharp = SHARP, imagingOpts,
-  geoEnv = {}, geoFetch = NO_NETWORK, geoOpts, chat, chatOpts, soraWriter, imgProxy, imgProxyOpts = {}, outboundHttp = false, patAdminScope = false, requireLogin = false, directBase, corsOrigins = [], outboundOpts = {}, nviewFrameSrc, videoOpts, videoEnv, work, workOpts, photoEdit, photoEditOpts } = {}) {
+  geoEnv = {}, geoFetch = NO_NETWORK, geoOpts, chat, chatOpts, soraWriter, imgProxy, imgProxyOpts = {}, outboundHttp = false, patAdminScope = false, requireLogin = false, directBase, corsOrigins = [], outboundOpts = {}, nviewFrameSrc, videoOpts, videoEnv, work, workOpts, photoEdit, photoEditOpts, oidcProvider, features } = {}) {
   const tmp = tempDb();
   migrate(tmp.db);
   const dataDir = join(tmp.dir, 'data');
@@ -70,6 +70,10 @@ export function makeNweb({ postVisibility = 'workspace', defaultLang = 'en', ser
     ...(videoEnv ? { videoEnv } : {}),
     // 聊天里的「项目」（docs/18b）：config.work（parseWorkConfig 的结果）；不传 = 关闭
     ...(work ? { work } : {}),
+    // 家庭中心（login-hub）：不传 = 关
+    ...(oidcProvider ? { oidcProvider } : {}),
+    // T-422：品牌功能开关；不传＝没有 features 对象（旧测试形状），家庭系总开关按缺省关
+    ...(features ? { features } : {}),
   };
   const build = () => createApp({ config, db: tmp.db, log: log ?? ((l) => logs.push(l)), pushSend, now, mediaGuard, mediaFetch, sharp, imagingOpts, geoFetch, geoOpts, chatOpts,
     imgProxyOpts: { resolve: NO_NETWORK, connect: NO_NETWORK, ...imgProxyOpts }, outboundOpts: { resolve: NO_NETWORK, connect: NO_NETWORK, ...outboundOpts },

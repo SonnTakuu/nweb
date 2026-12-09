@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import Network
 import UserNotifications
 import Photos
 import UIKit
@@ -82,6 +83,25 @@ final class BackupEngine: NSObject {
     private let tmpDir: URL
 
     // 状态（只在 q 上）
+    // Only a ledger-scoped digest leaves the app. Keep its exact ledger resource and version
+    // across process death (background URLSession task identifiers can change).
+    private struct PhotoFocus: Codable, Equatable {
+        let id: String
+        let localId: String
+        let resource: String
+        let modified: Double
+        var waiting: Bool
+    }
+    private var photoFocus: PhotoFocus?
+    private let photoPathMonitor = NWPathMonitor()
+    private var photoPath: NWPath?
+    private var networkWaitItem: BackupLedger.Item?
+    private var hasRun = false
+    /// T-113：这一轮扫描、算哈希已结束（之前总量会变：还在清点，不报数）。
+    private var countedRound = false
+    /// T-113：这张卡出现时账本里已完成的项数（「本轮」从这里数）。
+    private var activityBase: Int?
+    private var lastPhotoPhase: JobRow.Phase?
     private var phase = "idle"
     private var blockedBy: String?
     private var lastError: (code: String, at: Date)?
@@ -142,6 +162,9 @@ final class BackupEngine: NSObject {
         // retain the last negotiated protocol so its PhotoKit scan does not
         // silently revert an existing phone-sync ledger to protocol 1.
         proto2 = ledger.get("protocol") == "2"
+        if let raw = ledger.get("photoActivityFocus") {
+            photoFocus = try? JSONDecoder().decode(PhotoFocus.self, from: Data(raw.utf8))
+        }
     }
 
     // MARK: 启动
@@ -153,6 +176,11 @@ final class BackupEngine: NSObject {
         NotificationCenter.default.addObserver(forName: UploadRoute.usablePathChanged, object: nil, queue: nil) { [weak self] _ in
             self?.kick(reason: "network-available")
         }
+        photoPathMonitor.pathUpdateHandler = { [weak self] path in
+            self?.photoPath = path
+            self?.refreshPhotoActivity()
+        }
+        photoPathMonitor.start(queue: q)
         _ = UploadRoute.shared
         q.async {
             _ = self.session                                  // 重新连上同名后台会话，接收之前任务的结果
@@ -202,7 +230,14 @@ final class BackupEngine: NSObject {
         q.async {
             if let o = origin { self.ledger.set("origin", o) }
             var s = self.settings
-            if let v = p["enabled"] as? Bool { s.enabled = v }
+            if let v = p["enabled"] as? Bool {
+                s.enabled = v
+                // Old device-global settings alone do not prove who enabled local media.
+                let binding = v ? origin.flatMap(URL.init(string:)).flatMap { url in
+                    self.cookieLocked(for: url, liveOnly: true).flatMap { MomentMedia.scope(url, cookie: $0) }
+                } : nil
+                self.ledger.set("momentBackupScope", binding?.key)
+            }
             if let a = p["albums"] as? [String: Any] {
                 if let inc = a["include"] as? [String] { s.include = inc.isEmpty ? ["all"] : inc }
                 if let exc = a["exclude"] as? [String] { s.exclude = exc }
@@ -252,6 +287,7 @@ final class BackupEngine: NSObject {
             if albumChanged { self.invalidateAlbumCache() }
             BackupExtensionControl.refreshSharedSettings()
             PhotoBackupScheduler.scheduleCatchUp()
+            self.refreshPhotoActivity()
             done(self.statusLocked())
             if s.enabled && !s.paused { self.runLocked(budget: nil, kind: "configure", done: nil) }
         }
@@ -334,6 +370,9 @@ final class BackupEngine: NSObject {
                 self.q.async {
                     self.invalidateAlbumCache()
                     self.ledger.reset()
+                    self.photoFocus = nil
+                    self.activityBase = nil
+                    JobActivityHub.post(.backup, nil)
                     try? FileManager.default.removeItem(at: self.tmpDir)
                     try? FileManager.default.createDirectory(at: self.tmpDir, withIntermediateDirectories: true)
                     self.account = nil; self.blockedBy = nil; self.lastError = nil; self.progress = [:]
@@ -446,9 +485,11 @@ final class BackupEngine: NSObject {
 
     // MARK: 一轮
 
-    private func runLocked(budget: TimeInterval?, kind: String, done: (([String: Any]) -> Void)?) {
+    private func runLocked(budget: TimeInterval?, kind: String, momentCookie: String? = nil, momentId: String? = nil, target: BackupLedger.Item? = nil, done: (([String: Any]) -> Void)?) {
         if running { rerun = true; done?(["queued": 0, "uploaded": 0, "remaining": pendingCount(), "blockedBy": blockedBy ?? NSNull(), "busy": true]); return }
         running = true
+        hasRun = true
+        networkWaitItem = nil
         let deadline = budget.map { Date().addingTimeInterval($0) }
         let started = Date()
         let doneBefore = ledger.count("state='done'")
@@ -459,30 +500,33 @@ final class BackupEngine: NSObject {
             phase = blocked == nil ? (ledger.count("state='queued'") > 0 ? "uploading" : "idle") : "blocked"
             let uploadedNow = ledger.count("state='done'") - doneBefore
             running = false
-            delayWake?.cancel()
-            delayWake = nil
-            retryWake?.cancel()
-            retryWake = nil
-            if blocked == "server_unavailable" {
-                // 前台时按退避自己再试（15 秒起、翻倍、上限 5 分钟）；后台仍按系统调度。
-                retryAttempt += 1
-                let wait = min(300.0, 15.0 * pow(2.0, Double(retryAttempt - 1)))
-                let wake = DispatchWorkItem { [weak self] in
-                    guard OfflineStore.appStateName() == "active" else { return }
-                    self?.kick(reason: "server-retry")
+            // A button wake must neither replace nor create whole-library timers.
+            if target == nil {
+                delayWake?.cancel()
+                delayWake = nil
+                retryWake?.cancel()
+                retryWake = nil
+                if blocked == "server_unavailable" {
+                    // 前台时按退避自己再试（15 秒起、翻倍、上限 5 分钟）；后台仍按系统调度。
+                    retryAttempt += 1
+                    let wait = min(300.0, 15.0 * pow(2.0, Double(retryAttempt - 1)))
+                    let wake = DispatchWorkItem { [weak self] in
+                        guard OfflineStore.appStateName() == "active" else { return }
+                        self?.kick(reason: "server-retry")
+                    }
+                    retryWake = wake
+                    q.asyncAfter(deadline: .now() + wait, execute: wake)
+                } else {
+                    retryAttempt = 0
                 }
-                retryWake = wake
-                q.asyncAfter(deadline: .now() + wait, execute: wake)
-            } else {
-                retryAttempt = 0
-            }
-            if blocked == nil, settings.enabled, !settings.paused, settings.delaySeconds > 0 {
-                let cutoff = started.timeIntervalSince1970 - Double(settings.delaySeconds)
-                if let next = ledger.rows("SELECT MIN(created) AS capture FROM items WHERE state IN ('new','hashed') AND prio=0 AND created > ?", [cutoff]).first?["capture"] as? Double {
-                    let wait = next + Double(settings.delaySeconds) - Date().timeIntervalSince1970
-                    let wake = DispatchWorkItem { [weak self] in self?.kick(reason: "capture-delay") }
-                    delayWake = wake
-                    q.asyncAfter(deadline: .now() + max(0.1, wait), execute: wake)
+                if blocked == nil, settings.enabled, !settings.paused, settings.delaySeconds > 0 {
+                    let cutoff = started.timeIntervalSince1970 - Double(settings.delaySeconds)
+                    if let next = ledger.rows("SELECT MIN(created) AS capture FROM items WHERE state IN ('new','hashed') AND prio=0 AND created > ?", [cutoff]).first?["capture"] as? Double {
+                        let wait = next + Double(settings.delaySeconds) - Date().timeIntervalSince1970
+                        let wake = DispatchWorkItem { [weak self] in self?.kick(reason: "capture-delay") }
+                        delayWake = wake
+                        q.asyncAfter(deadline: .now() + max(0.1, wait), execute: wake)
+                    }
                 }
             }
             let r: [String: Any] = ["queued": queuedNow, "uploaded": uploadedNow,
@@ -502,11 +546,16 @@ final class BackupEngine: NSObject {
         }
 
         // 照片智能（I7）：备份没开 / 暂停时，被选去发动态的（prio>0）照样传——只传这几张，不扫相册
-        let prioOnly = (!settings.enabled || settings.paused) && ledger.count("prio>0 AND state IN ('new','hashed','queued')") > 0
+        let prioOnly = momentCookie != nil || (!settings.enabled || settings.paused) && ledger.count("prio>0 AND state IN ('new','hashed','queued')") > 0
         // 跟随手机相册（docs/34 §9.2 矩阵）：备份关着 / 暂停时，已备份过的照片换了 epoch 也要重新核实（只问服务器，不扫相册、不上传），删除检测才能继续
         let verifyOnly = (!settings.enabled || settings.paused) && !prioOnly && ledger.get("protocol") == "2"
             && ledger.count("state='hashed' AND receipt IS NULL AND asset_id IS NOT NULL AND (last_error IS NULL OR last_error != 'checked')") > 0
-        let pf = prioOnly ? " AND prio>0" : (verifyOnly ? " AND asset_id IS NOT NULL" : "")
+        var pf = prioOnly ? " AND prio>0" : (verifyOnly ? " AND asset_id IS NOT NULL" : "")
+        var args: [Any?] = []
+        if let target {
+            pf += " AND local_id=? AND resource=? AND modified=?"
+            args = [target.localId, target.resource, target.modified]
+        }
         guard settings.enabled || prioOnly || verifyOnly else { return finish("disabled") }
         guard !settings.paused || prioOnly || verifyOnly else { return finish("paused") }
         let perm = PHPhotoLibrary.authorizationStatus(for: .readWrite)
@@ -516,17 +565,16 @@ final class BackupEngine: NSObject {
         guard let origin = BackupAuth.origin(saved: ledger.get("origin")) else { return finish("not_logged_in") }
 
         phase = "checking"; emitStatus(force: false)
-        let cookieSem = DispatchSemaphore(value: 0)
-        var cookie: String?
-        BackupAuth.cookieHeader(for: origin) { cookie = $0; cookieSem.signal() }
-        _ = cookieSem.wait(timeout: .now() + 6)
-        guard let cookie else { return finish("not_logged_in") }
+        guard let cookie = momentCookie ?? cookieLocked(for: origin) else { return finish("not_logged_in") }
 
         // 服务器配置：是否可备份、当前绑定的 Immich 账号
         let (code, body, _) = BackupAuth.request("GET", origin, "/api/photos/backup/config", cookie: cookie)
         guard code == 200, let cfg = body as? [String: Any] else {
             note(code == 401 ? "not_logged_in" : "server_\(code)")
             return finish(code == 401 ? "not_logged_in" : "server_unavailable")
+        }
+        if momentId != nil && (cfg["enabled"] as? Bool != true || PSCore.protocol2(fromConfig: cfg) != proto2) {
+            return finish("backup_protocol_changed")
         }
         serverCfg = cfg
         if (cfg["enabled"] as? Bool) != true {
@@ -556,9 +604,20 @@ final class BackupEngine: NSObject {
         if (ledger.get("protocol") ?? "1") != (p2 ? "2" : "1") { switchProtocol(p2); return finish("protocol_switch") }
         proto2 = p2
 
+        // Legacy backup runs may resume after navigation or restart. Bind picker-selected work to
+        // the member as well as Immich; do not let a future queue drain use another member's cookie.
+        var momentArgs: [Any?] = []
+        if momentId != nil || !ledger.rows("SELECT 1 FROM kv WHERE key GLOB 'momentQueue:*' LIMIT 1").isEmpty {
+            let current = cookieLocked(for: origin, liveOnly: true) == cookie ? MomentMedia.scope(origin, cookie: cookie) : nil
+            let filter = MomentMediaRules.queueFilter(scope: current?.account == accId ? current?.key : nil, selected: momentId)
+            pf += filter.sql; momentArgs = filter.args
+        }
         // ① 扫描
         phase = "scanning"; emitStatus(force: false)
-        if !prioOnly && !verifyOnly { scan() }
+        // T-113：扫描、算哈希期间总量会变（还在清点，不报数）；轮到上传才算数清了。
+        // 在扫描之前就停下的一轮（等充电、没登录…）沿用上一次数清的结果。
+        if target == nil && !prioOnly && !verifyOnly { countedRound = false; refreshPhotoActivity(); scan() }
+        refreshPhotoActivity() // Start before hashing/export can keep this queue busy in foreground.
 
         // Discover immediately so the persistent PhotoKit token may advance. The ledger
         // keeps young assets eligible for a later run even across process restarts.
@@ -567,7 +626,7 @@ final class BackupEngine: NSObject {
         // ② 算哈希（有时间预算就看时间）
         phase = "hashing"; emitStatus(force: false)
         let maxCheck = (cfg["maxCheck"] as? Int) ?? 200
-        while let batch = Optional(ledger.itemsReady(before: cutoff, where: "state='new'" + pf, order: "prio DESC, created DESC", limit: 32)), !batch.isEmpty {
+        while let batch = Optional(ledger.itemsReady(before: cutoff, where: "state='new'" + pf, args + momentArgs, order: "prio DESC, created DESC", limit: 32)), !batch.isEmpty {
             if let d = deadline, Date() > d { break }
             for var it in batch {
                 if let d = deadline, Date() > d { break }
@@ -585,14 +644,14 @@ final class BackupEngine: NSObject {
         if proto2 && device == nil { PhoneSyncEngine.shared.sync(reason: "backup-needs-device") { _ in }; return finish("phone_device_pending") }
         let uncheckedWhere = proto2 ? "state='hashed' AND receipt IS NULL AND (last_error IS NULL OR last_error != 'checked')"
                                     : "state='hashed' AND asset_id IS NULL AND (last_error IS NULL OR last_error != 'checked')"
-        let unchecked = ledger.itemsReady(before: cutoff, where: uncheckedWhere + pf, order: "prio DESC, created DESC", limit: 5000)
+        let unchecked = ledger.itemsReady(before: cutoff, where: uncheckedWhere + pf, args + momentArgs, order: "prio DESC, created DESC", limit: 5000)
         for chunk in stride(from: 0, to: unchecked.count, by: maxCheck).map({ Array(unchecked[$0..<min($0 + maxCheck, unchecked.count)]) }) {
             if let d = deadline, Date() > d { break }
             let payload: [String: Any] = ["items": chunk.map {
                 PSCore.checkItem(key: $0.key, sha1: $0.sha1 ?? "", ledgerName: $0.resource, localId: $0.localId,
                                  revision: proto2 ? PhoneSyncEngine.shared.revision($0.localId) : 1, bytes: $0.size, device: device)
             }]
-            let (c, b, _) = BackupAuth.request("POST", origin, "/api/photos/backup/check", cookie: cookie, json: payload)
+            let (c, b, _) = BackupAuth.request("POST", origin, "/api/photos/backup/check", cookie: cookie, json: payload, protocol2: proto2)
             guard c == 200, let res = (b as? [String: Any])?["results"] as? [[String: Any]] else { note("check_\(c)"); break }
             var byKey: [String: [String: Any]] = [:]
             res.forEach { if let k = $0["id"] as? String { byKey[k] = $0 } }
@@ -628,10 +687,10 @@ final class BackupEngine: NSObject {
         if verifyOnly { return finish(nil) }
         let fg = active
         if BackupExtensionControl.isActive && !fg { return finish(nil) }
-        phase = "uploading"; emitStatus(force: false)
+        phase = "uploading"; countedRound = true; emitStatus(force: false)
         let maxConc = max(1, min((cfg["maxConcurrent"] as? Int) ?? 4, 8))
         var inflight = ledger.count("state='queued'")
-        let candidates = ledger.itemsReady(before: cutoff, where: "state='hashed' AND last_error='checked'" + pf, order: "prio DESC, created DESC", limit: 200)
+        let candidates = ledger.itemsReady(before: cutoff, where: "state='hashed' AND last_error='checked'" + pf, args + momentArgs, order: "prio DESC, created DESC", limit: 200)
         for var it in candidates {
             if inflight >= maxConc { break }
             // 照片智能（I7）：还没甄选的组里「不是最佳」的照片先缓传（最多 holdHours，docs/24 §3.4）
@@ -646,6 +705,15 @@ final class BackupEngine: NSObject {
             }
             it.tempPath = file.path
             ledger.update(it)
+            if let expected = ledger.get("momentQueue:" + it.localId) {
+                guard let asset = MomentMedia.asset(it.localId),
+                      (asset.modificationDate ?? asset.creationDate)?.timeIntervalSince1970 == it.modified,
+                      cookieLocked(for: origin, liveOnly: true) == cookie,
+                      let scope = MomentMedia.scope(origin, cookie: cookie), scope.key == expected, scope.sync == proto2,
+                      MomentMediaRules.automatic(enabled: settings.enabled, paused: settings.paused, account: account?.id,
+                          activeAccount: scope.account, recordedScope: ledger.get("momentBackupScope"), activeScope: scope.key)
+                        || MomentMedia.deviceReady(scope, origin: origin, cookie: cookie) else { continue }
+            }
             let base: URL
             if ledger.get("proxy:" + it.key) == "1" { base = origin }
             else if cfg["resumable"] as? Bool != true, let saved = ledger.get("uploadBase:" + it.key), let pinned = URL(string: saved) { base = pinned }
@@ -684,7 +752,7 @@ final class BackupEngine: NSObject {
                     let blocked = uploadFailed(it, code: e, sentP2: proto2)
                     if let blocked { rerun = false; return finish(blocked) }
                     // Only retry transient preparation failures; terminal items must stay failed.
-                    if e.hasPrefix("prepare_") { rerun = rerun || it.attempts + 1 < 3 }
+                    if e.hasPrefix("prepare_"), target == nil { rerun = rerun || it.attempts + 1 < 3 }
                     continue
                 }
             }
@@ -698,7 +766,7 @@ final class BackupEngine: NSObject {
             task.resume()
             inflight += 1; queuedNow += 1
         }
-        stackEditedLocked(origin: origin, cookie: cookie)
+        if momentId == nil && target == nil { stackEditedLocked(origin: origin, cookie: cookie) }
         finish(nil)
     }
 
@@ -719,7 +787,12 @@ final class BackupEngine: NSObject {
             self.failureNoticeWake = nil
             let failed = self.ledger.count("state='failed'")
             let noticed = Int(self.ledger.get(Self.noticedFailedKey) ?? "") ?? 0
-            guard failed > noticed else { return }
+            // T-113：正常完成不通知；有新的失败才提醒。锁屏卡正写着这件事的「需处理」时不再另发一条（记作已告知）。
+            let showing = JobActivityHub.showsNeed(.backup)
+            guard JobRules.backupFailureNotice(failed: failed, alreadyNoticed: noticed, activityShowsNeed: showing) else {
+                if showing, failed > noticed { self.ledger.set(Self.noticedFailedKey, String(failed)) }
+                return
+            }
             // Only count it as told once the notification was really handed to the system (it may not be allowed yet).
             Self.postFailureNotice(count: failed) { [weak self] sent in
                 self?.q.async {
@@ -745,8 +818,8 @@ final class BackupEngine: NSObject {
         center.getNotificationSettings { s in
             guard [.authorized, .provisional, .ephemeral].contains(s.authorizationStatus) else { return posted(false) }
             let content = UNMutableNotificationContent()
-            content.title = "照片备份"
-            content.body = "有 \(count) 张照片没备份上，点开看原因，可以重试。"
+            content.title = "相册同步"
+            content.body = "有 \(count) 张照片没同步上，点开看原因，可以重试。"
             content.sound = .default
             content.userInfo = ["kind": "backup.failed", "url": "/photos/library"]
             center.add(UNNotificationRequest(identifier: "backup.failed", content: content, trigger: nil)) { error in
@@ -1078,10 +1151,10 @@ final class BackupEngine: NSObject {
         }
     }
 
-    private func cookieLocked(for origin: URL) -> String? {
+    private func cookieLocked(for origin: URL, liveOnly: Bool = false) -> String? {
         let sem = DispatchSemaphore(value: 0)
         var cookie: String?
-        BackupAuth.cookieHeader(for: origin) { value in
+        BackupAuth.cookieHeader(for: origin, liveOnly: liveOnly) { value in
             cookie = value
             sem.signal()
         }
@@ -1382,6 +1455,7 @@ final class BackupEngine: NSObject {
         // The next foreground/background wake retries the same item.
         if e.hasPrefix("network_") || e == "prepare_0" {
             requeue(it, error: e, countAttempt: false, keepFile: true)
+            networkWaitItem = it
             blockedBy = "network_unavailable"
             note(e)
             return "network_unavailable"
@@ -1496,10 +1570,104 @@ final class BackupEngine: NSObject {
                 "createdAt": ISO8601DateFormatter().string(from: Date(timeIntervalSince1970: it.created))]
     }
 
+    private func readyPhotoItem(_ focus: PhotoFocus? = nil) -> BackupLedger.Item? {
+        let cutoff = settings.delaySeconds > 0 ? Date().timeIntervalSince1970 - Double(settings.delaySeconds) : nil
+        var clause = "state IN ('new','hashed','queued')"
+        var args: [Any?] = []
+        if let focus {
+            clause += " AND local_id=? AND resource=? AND modified=?"
+            args = [focus.localId, focus.resource, focus.modified]
+        }
+        if let cutoff {
+            clause += " AND (state='queued' OR prio>0 OR created<=?)"
+            args.append(cutoff)
+        }
+        return ledger.items(where: clause, args, order: "(state='queued') DESC, prio DESC, created DESC, local_id, resource", limit: 1).first
+    }
+
+    private func setPhotoFocus(_ focus: PhotoFocus?) {
+        guard focus != photoFocus else { return }
+        photoFocus = focus
+        ledger.set("photoActivityFocus", focus.flatMap { try? JSONEncoder().encode($0) }.flatMap { String(data: $0, encoding: .utf8) })
+    }
+
+    private var isDisconnected: Bool { photoPath?.status == .unsatisfied }
+
+    /// T-113：报「照片备份」那一行给 JobActivityHub（和下载、发布共用一个活动）。在 q 上调用。
+    /// 还在清点（这一轮扫描、算哈希没结束）时不报数；等待中写原因和自动继续的条件；
+    /// 断网要重试、没登录、空间不够、有项没传上是需处理；本轮传完写结果，不另发通知。
+    private func refreshPhotoActivity() {
+        func clear() { setPhotoFocus(nil); activityBase = nil; lastPhotoPhase = nil; JobActivityHub.post(.backup, nil) }
+        guard settings.enabled, !settings.paused, Self.photoAccessGranted else { return clear() }
+        // A path callback at cold launch is not a new engine outcome. Preserve
+        // the last actionable wait until the scheduler (or its retry) runs.
+        if !hasRun, let focus = photoFocus, readyPhotoItem(focus) != nil { return }
+        let reason = running ? nil : blockedBy
+        var item: BackupLedger.Item?
+        if reason == "network_unavailable", let waiting = networkWaitItem {
+            item = ledger.items(where: "local_id=? AND resource=? AND modified=? AND state IN ('new','hashed','queued')",
+                                [waiting.localId, waiting.resource, waiting.modified], limit: 1).first
+            if item == nil { return clear() }
+        } else {
+            item = photoFocus.flatMap({ readyPhotoItem($0) }) ?? readyPhotoItem()
+        }
+        var focus: PhotoFocus?
+        if let item {
+            let scope = ledger.get("photoActivityNamespace") ?? {
+                let value = UUID().uuidString; ledger.set("photoActivityNamespace", value); return value
+            }()
+            let identity = "\(scope):\(item.key):\(item.modified.bitPattern)"
+            let id = SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined()
+            focus = PhotoFocus(id: id, localId: item.localId, resource: item.resource, modified: item.modified, waiting: false)
+        }
+        let doneNow = ledger.count("state='done'")
+        var input = JobRules.BackupInput()
+        input.running = running
+        input.blockedBy = blockedBy
+        input.disconnected = isDisconnected
+        input.counted = countedRound
+        input.uploading = ledger.count("state='queued'") > 0
+        input.left = pendingCount()
+        input.failed = ledger.count("state='failed'")
+        input.roundDone = max(0, doneNow - (activityBase ?? doneNow))
+        input.retryId = focus?.id
+        input.at = Date().timeIntervalSince1970
+        guard var row = JobRules.backup(input) else { return clear() }
+        // 上一件做完（或需处理）后又开始新的一轮：从这里重新数「本轮」。
+        if activityBase == nil || (row.phase == .run && (lastPhotoPhase == .done || lastPhotoPhase == .need)) {
+            activityBase = doneNow
+            input.roundDone = 0
+            row = JobRules.backup(input) ?? row
+        }
+        lastPhotoPhase = row.phase
+        if var f = focus {
+            f.waiting = row.action == .retry
+            setPhotoFocus(f)
+        } else {
+            setPhotoFocus(nil)
+        }
+        JobActivityHub.post(.backup, row)
+    }
+
+    /// A button is a wake, never a policy override or a replay of an upload.
+    /// Resolve its opaque id again on the serial queue, including after relaunch.
+    func retryPhotoActivity(id: String) async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            q.async {
+                defer { continuation.resume() }
+                guard self.settings.enabled, !self.settings.paused, Self.photoAccessGranted,
+                      let focus = self.photoFocus, focus.waiting, focus.id == id,
+                      let item = self.readyPhotoItem(focus), !self.isDisconnected else { return }
+                self.runLocked(budget: 20, kind: "activity-retry", target: item, done: nil)
+            }
+        }
+    }
+
     private func emitStatus(force: Bool) {
         let now = Date()
         if force || now.timeIntervalSince(lastStatusEmit) >= 1 {
             lastStatusEmit = now; statusEmitPending = false
+            refreshPhotoActivity()
             emit("backup.status", statusLocked())
         } else if !statusEmitPending {
             statusEmitPending = true
@@ -1602,40 +1770,116 @@ extension BackupEngine {
     /// 把这几张排到最前面。level：2 = 发动态、1 = 甄选后保留。allowCellular = 只对这几张、这一次允许走流量。
     /// 不管备份有没有打开、选没选这个相册都会传（发动态要用）。已经在传、却还不许走流量的，撤下来按新设置重排。
     func prioritize(localIds: [String], level: Int, allowCellular: Bool, done: @escaping ([String: Any]) -> Void) {
-        q.async {
-            let ids = Array(Set(localIds)).prefix(500)
-            var known = Set(self.ledger.rows("SELECT DISTINCT local_id FROM items WHERE local_id IN (\(ids.map { _ in "?" }.joined(separator: ",")))", Array(ids)).compactMap { $0["local_id"] as? String })
-            let missing = ids.filter { !known.contains($0) }
-            if !missing.isEmpty {
-                PHAsset.fetchAssets(withLocalIdentifiers: Array(missing), options: nil).enumerateObjects { a, _, _ in
-                    if self.discover(a, manual: true) > 0 { known.insert(a.localIdentifier) }
-                }
-            }
-            var requeueTasks = Set<Int>()
-            for id in ids {
-                if allowCellular {
-                    for it in self.ledger.items(where: "local_id=? AND state='queued' AND cellular=0", [id], limit: 4) { if let t = it.taskId { requeueTasks.insert(t) } }
-                }
-                self.ledger.exec("""
-                UPDATE items SET prio=MAX(prio, ?),
-                  cellular=CASE WHEN ? THEN 1 WHEN kind='video' THEN ? ELSE ? END,
-                  attempts=CASE WHEN state='failed' AND last_error NOT IN ('unsupported_format','too_large') THEN 0 ELSE attempts END,
-                  state=CASE WHEN state='failed' AND last_error NOT IN ('unsupported_format','too_large') THEN (CASE WHEN sha1 IS NULL THEN 'new' ELSE 'hashed' END) ELSE state END
-                WHERE local_id=?
-                """, [level, allowCellular, !self.settings.wifiOnly && self.settings.videosCellular,
-                      !self.settings.wifiOnly && self.settings.photosCellular, id])      // 没同意走流量：按「现在的」备份设置重算（旧行可能是关仅 Wi‑Fi 时记下的）
-            }
-            self.log("prioritize \(ids.count) (level \(level), cellular \(allowCellular)); requeue \(requeueTasks.count)")
-            let go = {
-                done(self.postStatus(localIds: Array(ids)))
-                self.runLocked(budget: nil, kind: "priority", done: nil)
-            }
-            guard !requeueTasks.isEmpty else { return go() }
-            self.session.getAllTasks { tasks in
-                tasks.filter { requeueTasks.contains($0.taskIdentifier) }.forEach { $0.cancel() }     // 回调里按 cancelled 退回重排
-                self.q.asyncAfter(deadline: .now() + 0.5) { go() }
+        q.async { self.prioritizeLocked(localIds: localIds, level: level, allowCellular: allowCellular, done: done) }
+    }
+
+    private func prioritizeLocked(localIds: [String], level: Int, allowCellular: Bool, momentCookie: String? = nil, done: @escaping ([String: Any]) -> Void) {
+        let ids = Array(Set(localIds)).prefix(500)
+        var known = Set(self.ledger.rows("SELECT DISTINCT local_id FROM items WHERE local_id IN (\(ids.map { _ in "?" }.joined(separator: ",")))", Array(ids)).compactMap { $0["local_id"] as? String })
+        let missing = ids.filter { !known.contains($0) }
+        if !missing.isEmpty {
+            PHAsset.fetchAssets(withLocalIdentifiers: Array(missing), options: nil).enumerateObjects { a, _, _ in
+                if self.discover(a, manual: true) > 0 { known.insert(a.localIdentifier) }
             }
         }
+        var requeueTasks = Set<Int>()
+        for id in ids {
+            if allowCellular {
+                for it in self.ledger.items(where: "local_id=? AND state='queued' AND cellular=0", [id], limit: 4) { if let t = it.taskId { requeueTasks.insert(t) } }
+            }
+            self.ledger.exec("""
+            UPDATE items SET prio=MAX(prio, ?),
+              cellular=CASE WHEN ? THEN 1 WHEN kind='video' THEN ? ELSE ? END,
+              attempts=CASE WHEN state='failed' AND last_error NOT IN ('unsupported_format','too_large') THEN 0 ELSE attempts END,
+              state=CASE WHEN state='failed' AND last_error NOT IN ('unsupported_format','too_large') THEN (CASE WHEN sha1 IS NULL THEN 'new' ELSE 'hashed' END) ELSE state END
+            WHERE local_id=?
+            """, [level, allowCellular, !self.settings.wifiOnly && self.settings.videosCellular,
+                  !self.settings.wifiOnly && self.settings.photosCellular, id])      // 没同意走流量：按「现在的」备份设置重算（旧行可能是关仅 Wi‑Fi 时记下的）
+        }
+        self.log("prioritize \(ids.count) (level \(level), cellular \(allowCellular)); requeue \(requeueTasks.count)")
+        let go = {
+            done(self.postStatus(localIds: Array(ids)))
+            self.runLocked(budget: nil, kind: "priority", momentCookie: momentCookie, momentId: momentCookie == nil ? nil : ids.first, done: nil)
+        }
+        guard !requeueTasks.isEmpty else { return go() }
+        self.session.getAllTasks { tasks in
+            tasks.filter { requeueTasks.contains($0.taskIdentifier) }.forEach { $0.cancel() }     // 回调里按 cancelled 退回重排
+            self.q.asyncAfter(deadline: .now() + 0.5) { go() }
+        }
+    }
+
+    /// Resolves on receipt, without overriding cellular settings or asking for Photos access.
+    func momentMedia(_ type: String, _ payload: [String: Any], origin: URL, confirm: @escaping (MomentMedia.Scope, @escaping (Bool) -> Void) -> Void, done: @escaping ([String: Any]) -> Void) {
+        let deadline = Date().addingTimeInterval(90)
+        func attempt(expected: String?, prioritized: Bool, confirmed: Bool = false) {
+            guard MomentMedia.authorized else { return done(["error": "permission_required"]) }
+            let storedOrigin = self.ledger.get("origin").flatMap(URL.init(string:))
+            guard let saved = BackupAuth.origin(saved: self.ledger.get("origin")),
+                  OfflineStore.originString(saved) == OfflineStore.originString(origin),
+                  let cookie = self.cookieLocked(for: origin, liveOnly: true),
+                  let scope = MomentMedia.scope(origin, cookie: cookie), self.account == nil || scope.account == self.account?.id,
+                  expected == nil || expected == scope.key else { return done(["error": "account_unverified"]) }
+            guard self.proto2 == scope.sync, (self.ledger.get("protocol") == "2") == scope.sync else {
+                return done(["error": "backup_protocol_changed"])
+            }
+            let probe = type == "moment.mediaList" && payload["probe"] as? Bool == true
+            guard probe || payload["scope"] as? String == scope.key else { return done(["error": "account_unverified"]) }
+            let legacy = storedOrigin.map(OfflineStore.originString) == OfflineStore.originString(origin) && MomentMediaRules.needsConfirmation(enabled: self.settings.enabled, paused: self.settings.paused,
+                account: self.account?.id, activeAccount: scope.account, recordedScope: self.ledger.get("momentBackupScope"))
+            let extensionMatches = legacy ? MomentMedia.legacyExtension(scope, origin: origin, cookie: cookie) : nil
+            if legacy && (extensionMatches == true || (extensionMatches == nil && confirmed)) {
+                self.ledger.set("momentBackupScope", scope.key)
+            }
+            let automatic = MomentMediaRules.automatic(enabled: self.settings.enabled, paused: self.settings.paused,
+                account: self.account?.id, activeAccount: scope.account, recordedScope: self.ledger.get("momentBackupScope"), activeScope: scope.key)
+            guard automatic || MomentMedia.deviceReady(scope, origin: origin, cookie: cookie) else {
+                guard legacy, extensionMatches == nil, type == "moment.mediaList" else { return done(["error": "backup_disabled"]) }
+                if probe { return done(["scope": scope.key]) } // No PhotoKit identifiers or previews yet.
+                return confirm(scope) { ok in
+                    guard ok else { return done(["error": "backup_disabled"]) }
+                    self.q.async { attempt(expected: scope.key, prioritized: false, confirmed: true) }
+                }
+            }
+            func stillCurrent() -> Bool {
+                guard MomentMedia.authorized, self.cookieLocked(for: origin, liveOnly: true) == cookie,
+                      let fresh = MomentMedia.scope(origin, cookie: cookie), fresh.key == scope.key, fresh.sync == scope.sync else { return false }
+                return automatic || MomentMedia.deviceReady(fresh, origin: origin, cookie: cookie)
+            }
+            if let expected = payload["scope"] as? String, expected != scope.key { return done(["error": "account_unverified"]) }
+            if type == "moment.mediaList" {
+                if payload["probe"] as? Bool == true { return done(["scope": scope.key]) }
+                let (assets, next) = MomentMedia.page(offset: payload["offset"] as? Int ?? 0, limit: payload["limit"] as? Int ?? 24)
+                let ids = MomentMedia.checked(assets.compactMap { MomentMedia.candidate($0, ledger: self.ledger, protocol2: scope.sync) }, origin: origin, cookie: cookie)
+                // Detail verification is opportunistic on list; do not hold a page for N network requests.
+                let until = Date().addingTimeInterval(1)
+                let rows = assets.map { a in autoreleasepool {
+                    let remote = Date() < until ? ids[a.localIdentifier].flatMap { MomentMedia.visible($0, for: a, origin: origin, cookie: cookie) ? $0 : nil } : nil
+                    return MomentMedia.row(a, remoteId: remote)
+                } }
+                guard stillCurrent(), assets.allSatisfy({ a in MomentMedia.asset(a.localIdentifier).map { $0.modificationDate == a.modificationDate } == true }) else { return done(["error": "library_changed"]) }
+                return done(["items": rows, "scope": scope.key, "nextOffset": next as Any? ?? NSNull()])
+            }
+            guard let id = payload["localId"] as? String, !id.isEmpty, id.utf8.count < 500,
+                  let a = MomentMedia.asset(id), let role = MomentMedia.displayResource(a, protocol2: scope.sync) else { return done(["error": "missing_asset"]) }
+            if let item = MomentMedia.candidate(a, ledger: self.ledger, protocol2: scope.sync) {
+                guard let remote = MomentMedia.checked([item], origin: origin, cookie: cookie, requirePhoneReceipt: scope.sync)[id],
+                      MomentMedia.visible(remote, for: a, origin: origin, cookie: cookie), stillCurrent(), let fresh = MomentMedia.asset(id),
+                      fresh.modificationDate == a.modificationDate else { return done(["error": "asset_unverified"]) }
+                return done(["localId": id, "remoteId": remote])
+            }
+            guard Date() < deadline else { return done(["error": "backup_pending"]) }
+            func poll() { self.q.asyncAfter(deadline: .now() + 2) { attempt(expected: scope.key, prioritized: true) } }
+            if !prioritized {
+                guard stillCurrent(), let fresh = MomentMedia.asset(id), fresh.modificationDate == a.modificationDate else { return done(["error": "library_changed"]) }
+                self.ledger.set("momentQueue:" + id, scope.key)
+                guard self.ledger.get("momentQueue:" + id) == scope.key else { return done(["error": "backup_failed"]) }
+                _ = self.discover(a, manual: true)
+                self.prioritizeLocked(localIds: [id], level: 2, allowCellular: false, momentCookie: cookie) { _ in poll() }
+            } else if self.ledger.items(where: "local_id=? AND resource=?", [id, role], limit: 1).first?.state == "failed" {
+                done(["error": "backup_failed"])
+            } else { poll() }
+        }
+        q.async { attempt(expected: nil, prioritized: false) }
     }
 
     /// 发动态的这几张传到哪了（直接读账本，不等引擎的队列）

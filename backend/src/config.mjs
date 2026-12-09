@@ -31,6 +31,7 @@ import { parseApnsConfig } from './apns.mjs';
 import { parseProductConfig } from './product-config.mjs';
 import { FEATURE_DEFAULTS, FEATURE_ENV_KEYS } from './deployment-config.mjs';
 export { parseCollabConfig } from './collab/config.mjs';
+import { parseOidcClients } from './oidc-clients.mjs';
 
 const REQUIRED = [
   'NWEB_PORT',
@@ -347,7 +348,7 @@ export function loadConfig(env = process.env, { brandFeatures = {} } = {}) {
   const origin = parseHttpUrl(env.NWEB_PUBLIC_ORIGIN);
   if (!origin) throw new ConfigError('环境变量 NWEB_PUBLIC_ORIGIN 必须是 http:// 或 https:// 开头的地址');
 
-  // 0.6.49：App 大文件直连入口，只收 https；空 = /api/config 不返回 directBase。
+  // 0.6.51：App 大文件直连入口，只收 https；空 = /api/config 不返回 directBase。
   const directRaw = env.NWEB_DIRECT_BASE === undefined ? '' : String(env.NWEB_DIRECT_BASE).trim();
   const directUrl = directRaw ? parseHttpUrl(directRaw) : null;
   if (directRaw && directUrl?.protocol !== 'https:') throw new ConfigError('环境变量 NWEB_DIRECT_BASE 必须是 https:// 开头的地址');
@@ -383,6 +384,8 @@ export function loadConfig(env = process.env, { brandFeatures = {} } = {}) {
     features,
     phoneSync: features.phoneSync,
     secretKey,
+    // 家庭中心（login-hub）：TYDD 当 OpenID 提供方，Sora、Dev 用「用 TYDD 登录」。默认关（src/oidc-provider.mjs）。
+    oidcProvider: { enabled: String(env.NWEB_OIDC_PROVIDER ?? '').trim() === 'on', clients: parseOidcClients(env.NWEB_OIDC_CLIENTS), brand: String(env.NWEB_OIDC_BRAND ?? '').trim() || 'TYDD' },
     // 前端静态文件目录（绝对路径）
     webDir,
     // 0.6.11 视频上传 / 截取（只能在 .env 里设，改完重启）：ffmpeg / ffprobe 的位置、Quick Sync 用的显卡设备、
@@ -516,7 +519,7 @@ export function parseDynamicSections(env, only = null) {
       imgProxy,
       outboundHttp: onOff('NWEB_OUTBOUND_HTTP', 'off'),
       patAdminScope: onOff('NWEB_PAT_ADMIN_SCOPE', 'off'),
-      // 0.6.49：没登录只显示登录页——开着时未登录访客拿不到任何动态、照片、视频（含公开帖和 /api/public/*），见 server.mjs requireLoginGuard。
+      // 0.6.51：没登录只显示登录页——开着时未登录访客拿不到任何动态、照片、视频（含公开帖和 /api/public/*），见 server.mjs requireLoginGuard。
       requireLogin: onOff('NWEB_REQUIRE_LOGIN', 'off'),
       corsOrigins: parseCorsOrigins(env.NWEB_CORS_ORIGINS),
       // 0.6.4：NView 外壳（/nview/）能用 iframe 装载的来源（CSP frame-src 的来源列表）

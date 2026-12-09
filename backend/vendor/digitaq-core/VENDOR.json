@@ -1,0 +1,7 @@
+{
+  "name": "digitaq-core",
+  "version": "0.5.6",
+  "ref": "v0.5.6",
+  "commit": "2dcdcee154fa4f7dc7cd03940683df0d88607e38",
+  "note": "t_a53f7db4：只取入 src/oidc（灰字引用素材库 kit-v1.2.5 token.color）；t_cfcb84c0（T-368）：另取入 src/festive 与 package.json 的 ./festive 导出（digitaq-core a4548cc04e87b32c09d8f2ed625cabc7a058f02f）；T-373：src/wishpool 与 connect 的许愿池部分取自 v0.5.3（510e836）；T-372：v0.5.6＝v0.5.3 上叠聊天面（676010f 0.5.4、880ea46 0.5.5），取自 be/T-372-home-0.5.6 2dcdcee"
+}

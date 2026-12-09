@@ -43,7 +43,7 @@ async function main() {
   try {
     const args = parseArgs(process.argv.slice(2));
     db = openExistingDb(args.db ?? process.env.NWEB_DB_PATH);
-    if (!db.prepare(`SELECT 1 FROM sqlite_master WHERE name = 'nweb_isolated_user'`).get()) throw new RecoveryError('库里还没有隔离账号表：请先用 0.6.49 或更新的镜像启动一次服务（启动时自动迁移）');
+    if (!db.prepare(`SELECT 1 FROM sqlite_master WHERE name = 'nweb_isolated_user'`).get()) throw new RecoveryError('库里还没有隔离账号表：请先用 0.6.51 或更新的镜像启动一次服务（启动时自动迁移）');
     if (args.cmd === 'create') {
       const r = await createIsolatedUser(db, args.username, args.name, await readStdinLine());
       console.log(`${r.created ? '已建' : '已重设密码：'}隔离账号 ${r.username}（id ${r.userId}，普通用户，不是管理员）。`);

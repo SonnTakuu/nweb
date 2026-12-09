@@ -1,0 +1,81 @@
+/*@@seg:t01*/
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;padding:8px 16px}
+/*@@seg:t02*/
+.pc i{aspect-ratio:16/9;border-radius:var(--r-card)}
+.pc i,.cw i,.po i{--dq-slot-pad:calc(var(--r-card) - 9px)}   /* 时长角标（高 18、半径 9）和封面圆角同心：离边＝封面圆角－9（T-411 甲：concentric-radius），随主题圆角走 */
+.pc div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 2px}.pc b{font-size:14px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pc small{font-size:12px;color:var(--ink2);white-space:nowrap}
+/*@@seg:t03*/
+.rowh{font-size:20px;margin:14px 16px 10px}
+.hrow{display:flex;gap:12px;overflow-x:auto;padding:0 16px 6px;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none}.hrow>*{flex:none;scroll-snap-align:start;cursor:pointer}
+.hrow[data-c=ScrollView][data-axis=horizontal]{gap:12px;align-items:stretch;padding-top:0;padding-bottom:6px;scroll-snap-type:x proximity;scrollbar-width:thin}   /* 横滚行换成底座 ScrollView 后，保持原来的行距、对齐、底边留白和停靠；滚动条改细条露出（显示预检：横向滚动＋藏滚动条＋内容被边缘切＝错；触屏的叠加滚动条平时不占地方） */
+/*@@seg:t05*/
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 12px;padding:8px 16px}.pgrid .po{width:auto;cursor:pointer;min-width:0}
+.po i u{background:var(--accent-fill,var(--accent));text-decoration:none}
+.pgrid+.pcards,.albs+.pgrid,.albs+.pcards{padding-top:14px}
+.rowh:has(.rowall){display:flex;align-items:baseline;justify-content:space-between;gap:12px}.rowh .rowt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rowh .rowall{flex:none;font-size:15px;font-weight:600;color:var(--accent)}   /* T-293 ⑨：区块右边写「全部」 */
+.rowh .rowb{display:inline-flex;align-items:center;gap:2px;font:inherit;font-weight:700;color:inherit;max-width:100%}
+/*@@seg:t06*/
+.vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px 14px;padding:4px 16px 8px}
+.vb{cursor:pointer;min-width:0}.vb i{display:block;position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:16px;--dq-slot-pad:7px;--dq-bar-h:4px}.vb i u{background:var(--accent-fill,var(--accent));text-decoration:none}
+.vb b{display:block;font-size:17px;font-weight:600;margin:9px 2px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vb small{display:block;font-size:13px;color:var(--ink2);margin:0 2px}
+/*@@seg:t07*/
+.pc.cl div{display:block}.pc.cl small{display:block;margin-top:2px}
+/*@@seg:t09*/
+.vb4bar{display:flex;align-items:center;gap:12px;min-height:44px;padding:2px var(--dq-inset-trailing) 4px var(--dq-inset-leading)}
+.vb4ct{flex:1;min-width:0;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vb4btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px 8px 11px;line-height:18px;font-size:14px;font-weight:600;flex:none;max-width:70%;--dq-icon-size:16px}
+/*@@seg:t10*/
+.vb4btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vb4btn .ic:last-child{--dq-icon-size:14px;opacity:.6}
+.vb4bar+.pgrid,.vb4bar+.albs{padding-top:4px}.vb4bar+.crumb{padding-top:0}
+/* 方块网格：和照片模块同一种格子（--gap 间隔、不圆角），只是左右让出安全区 */
+.grid.vb4g{padding-left:calc(var(--dq-inset-leading) - 16px);padding-right:calc(var(--dq-inset-trailing) - 16px)}
+.albs+.grid.vb4g,.crumb+.grid.vb4g{margin-top:6px}
+.vb4q{position:relative;overflow:hidden;cursor:pointer}
+.vb4q u{background:var(--accent-fill,var(--accent));text-decoration:none}
+.vb4q{--dq-icon-size:28px}.vb4q.vb4noi{display:grid!important;place-items:center}.vb4q.vb4noi>.ic{opacity:.35;stroke-width:1.5}
+/* 海报墙：角标（剧还剩几集的数字 / 看完的对勾） */
+.vb4p i{position:relative}
+/* 最新·混合库里横图的卡（data-item=xl，宽 320）与 120×180 海报等高 */
+.latest-wide>i{aspect-ratio:16/9}
+.latest-wide>i>img{object-fit:contain}
+.vb4bd,.vb4ok{font-style:normal;--dq-slot-pad:6px;min-width:22px;padding:0 6px;border-radius:11px;display:flex;align-items:center;justify-content:center;text-decoration:none;
+ font-size:12px;font-weight:700;line-height:22px;font-variant-numeric:tabular-nums;color:#fff;background:var(--accent-fill,var(--accent));box-shadow:0 1px 3px rgba(0,0,0,.28);pointer-events:none}
+.vb4ok{padding:0;--dq-round:22px;--dq-slot-icon:13px;background:rgba(30,30,32,.42);-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3)}
+.vb4ok .ic{stroke-width:3}
+html.sel .vb4bd,html.sel .vb4ok{display:none}
+/* 没有海报的视频：横图居中完整显示，同一张图放大模糊铺底（不裁掉画面） */
+.po i.vb4ls{background:#1c1c1e}
+.vb4ls img{width:100%;height:100%;opacity:0;transition:opacity .25s}.vb4ls img.ok{opacity:1}   /* 图进了 Overlay 槽（不再是 .lz 的直接子项）：铺满、淡入照旧 */
+@media (prefers-reduced-motion:reduce){.vb4ls img{transition:none}}
+.vb4ls .vb4bg{width:100%;height:100%;object-fit:cover;transform:scale(1.32);filter:blur(12px) saturate(1.25) brightness(.78)}   /* 放大 1.32 倍铺底（blur 随放大，12×1.32≈16） */
+.vb4ls img.vb4fg{object-fit:contain}.vb4ls span.vb4fg{width:100%;aspect-ratio:16/9;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+/* 什么图都没有：占位（图标 + 标题 + 年份） */
+.po i.vb4ph{background:linear-gradient(165deg,rgba(120,120,128,.22),rgba(120,120,128,.1))}
+.vb4ph .vb4pt[data-slot]{font-style:normal;flex-direction:column;gap:6px;padding:10px 8px;text-align:center;color:var(--ink2);--dq-slot-icon:26px}
+.vb4pt .ic{stroke-width:1.5;opacity:.7}
+.vb4pt b{font-size:13px;font-weight:600;line-height:1.25;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.vb4pt small{font-size:11px}
+/* 推荐行「暂时取不到」 */
+.rcna{display:flex;align-items:center;gap:12px;margin:0 var(--dq-inset-trailing) 12px var(--dq-inset-leading);font-size:14px;color:var(--ink2)}.rcna span{flex:1;min-width:0}
+/* b104：卡片标题不出格（截图反馈：家庭视频库里长文件名压到隔壁卡片的标题上）。
+   标题最多两行，再长省略；没有空格的长串（文件名、时间戳）也能断开；第二行（时长 / 年份）单独一行、一行内省略，不和标题挤在一起。
+   网格里的格子 min-width:0（否则长标题把格子撑出列宽）；虚拟化网格里标题一律占两行高，每行格子一样高（wv 按一格量行高）。 */
+.po b,.cw b,.pc b,.vb b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;overflow-wrap:anywhere;word-break:normal;text-overflow:clip;line-height:1.3;min-width:0;max-width:100%}
+.po small,.cw small,.pc small,.vb small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:100%}
+.pc>div{display:block;min-width:0;padding:8px 2px}.pc>div>small{margin-top:2px}
+.pgrid>*,.pcards>*,.vlist>*,.albs>*{min-width:0}
+.wvg>.po>b,.pgrid>.po>b,.wvg>.pc>div>b,.pcards>.pc>div>b,.wvg>.vb>div>b,.vlist>.vb>div>b{min-height:2.6em}
+/* b104 第二批：推荐页按类型分行。行和标题都留在内容区（Duo 外屏不伸进控件列）；卡片是海报墙同一种竖版卡片，标题最多两行 */
+#view .rowh[data-rch]{margin-left:var(--dq-inset-leading);margin-right:var(--dq-inset-trailing)}
+/* r0638 (V-20 / D-02): rcempty() marks a dismissed row hidden.  Keep the
+   flex row from overriding the hidden attribute, and let the ordinary
+   Videos-home rows (not recommendation rows) stop before Duo's safe column. */
+#view .hrow[hidden]{display:none!important}
+/*@@seg:t11*/
+.hrow.rcg{align-items:flex-start}
+.rcp>b{min-height:2.6em}
+/* T-346（乙，按 21144977 重写）：窄屏分类条无玻璃底（ui.scope-chips plain＋bleed:host 自己铺到屏幕边，这里只去掉宿主 .chips 的左右内边距，让条的首尾内边距由组件按 --dq-host-* 给）；横卡没有图时的占位（Overlay 居中槽） */
+.chips.vplain{padding-left:0;padding-right:0}
+.cwph{background:rgba(120,120,128,.14);color:var(--ink2);--dq-slot-icon:36px}.cwph .ic{stroke-width:1.5}
+/* 合车 SV 12-08：筛选圆钮在「全部视频」页（aria-pressed=true）要有已筛选的样子——accent 填充、白图标，同 #pxlv/#b88ocr 的开态 */
+#flbtn[aria-pressed="true"]{background:var(--accent-fill,var(--accent))!important;color:#fff!important}

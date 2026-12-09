@@ -7,6 +7,8 @@ import { parseSlugs, ConfigError, parseCorsOrigins } from '../../src/config.mjs'
 import { open as openSecret } from '../../src/secret-box.mjs';
 import { S3_SECRET_AAD } from '../../src/instance-schema.mjs';
 import { VERSION } from '../../src/server.mjs';
+import { readFileSync } from 'node:fs';
+const PKG_VERSION = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version; // 跟 package.json 走，发版改号不再改测试
 
 const PW = 'alice-password-1';
 let nweb, alice, A, B, M;
@@ -130,7 +132,7 @@ test('保留路径名多了 explore、u、memos、nview（0.6.3）、m（0.6.4�
   for (const name of ['explore', 'u', 'memos', 'nview', 'm']) assert.throws(() => parseSlugs({ NWEB_SVC_POSTS_SLUG: name }, {}), ConfigError, name);
   assert.deepEqual(parseCorsOrigins('https://a.example.com, http://b.example.com:8080'), ['https://a.example.com', 'http://b.example.com:8080']);
   for (const bad of ['*', 'https://a.example.com/path', 'ftp://x.example.com', 'nope']) assert.throws(() => parseCorsOrigins(bad), ConfigError, bad);
-  assert.equal(VERSION, '0.6.49');
+  assert.equal(VERSION, PKG_VERSION);
 });
 
 test('收件箱的系统通知：自己能看、标已读、删；别人看不到', async () => {

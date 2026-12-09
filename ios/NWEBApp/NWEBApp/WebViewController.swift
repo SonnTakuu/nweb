@@ -263,6 +263,7 @@ final class WebViewController: UIViewController {
             caps["photos"] = PhotoPicker.capability
             caps["photoAI"] = PhotoAIBridge.capability
             caps["photoActions"] = PhotoViewerActions.capability
+            caps["momentMedia"] = ["version": 1]
             caps["localPhotos"] = ["version": 1]
             caps["phoneSync"] = PhoneSyncEngine.capability
         }
@@ -312,7 +313,7 @@ final class WebViewController: UIViewController {
         let json = Self.json(nativeInfo())
         let ucc = webView.configuration.userContentController
         ucc.removeAllUserScripts()
-        var src = nativeScript(json) + NativeBridge.helperScript + "\n;" + PhoneSyncWeb.script + "\n;"
+        var src = nativeScript(json) + NativeBridge.helperScript + "\n;"
         if ShellConfig.diagEnabled {
             // 走查用：记下每次触点落在哪、落到了什么元素上（验证系统列能不能点）。
             src += "window.__nwebTaps=window.__nwebTaps||[];addEventListener('pointerdown',function(e){var t=e.target;window.__nwebTaps.push({x:Math.round(e.clientX),y:Math.round(e.clientY),el:(t.tagName||'')+(t.id?'#'+t.id:'')+(t.className&&t.className.baseVal===undefined?'.'+String(t.className).split(' ').join('.'):'')})},true);"
@@ -432,7 +433,7 @@ final class WebViewController: UIViewController {
                 }
             }
         })
-        a.addAction(UIAlertAction(title: "照片备份：现在跑一轮", style: .default) { [weak self] _ in
+        a.addAction(UIAlertAction(title: "相册同步：现在跑一轮", style: .default) { [weak self] _ in
             BackupEngine.shared.runOnce(budget: nil, kind: "debug-menu") { r in
                 DispatchQueue.main.async { self?.dumpDiag(reason: "backup-run") }
                 BackupEngine.shared.log("debug menu run: \(OfflineStore.jsonString(r))")

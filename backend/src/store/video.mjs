@@ -194,6 +194,8 @@ export function createVideoStore(db) {
     files: {
       ...files,
       byItem: (itemId) => files.where(`item_id = ? AND status = 'active' LIMIT 1`, itemId)[0] ?? null,
+      isTrashed: (itemId) => files.count(`item_id = ? AND status = 'trashed'`, itemId) > 0,
+      trashedItemIds: (libraryId) => db.prepare(`SELECT item_id FROM nweb_video_file WHERE library_id = ? AND status = 'trashed' AND item_id IS NOT NULL`).all(libraryId).map((r) => r.item_id),
       listMine: (ownerId, { before = Number.MAX_SAFE_INTEGER, limit = 50 }) => files.where(
         `owner_id = ? AND status = 'active' AND item_id IS NOT NULL AND created_at < ? ORDER BY created_at DESC LIMIT ?`, ownerId, before, limit),
       listTrash: () => files.where(`status = 'trashed' ORDER BY deleted_at DESC`),

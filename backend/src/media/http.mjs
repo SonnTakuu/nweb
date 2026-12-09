@@ -206,6 +206,9 @@ export function mediaInfo(item) {
     h: video?.h ?? item.h ?? null,
     videoCodec: video?.codec ?? null,
     videoBitDepth: video?.bitDepth ?? null,
+    videoTag: video?.codecTag ?? null,
+    videoRange: video?.videoRange ?? null,
+    dvNoBase: video?.dvNoBase === true,
     audioCodec: audioDefault?.codec ?? null,
     audio: audios.map((a) => ({ index: a.index, title: a.title, lang: a.lang, codec: a.codec, channels: a.channels, isDefault: a.isDefault })),
     // SB1：name＝作者写的轨道名；styled＝ASS/SSA（带样式，网页用 libass 画，见 ASSSUB.md）。

@@ -16,7 +16,7 @@ function fakeNet() {
   const n = { dns, requests: [], script: [], resolves: 0 };
   n.resolve = async (host) => {
     n.resolves++;
-    if (host === 'rebind.example.com' && n.resolves > 1) return [{ address: '10.0.0.7', family: 4 }];
+    if (host === 'rebind.example.com' && n.resolves > 1) return [{ address: '10.0.0.1', family: 4 }];
     const a = dns.get(host);
     if (!a) throw new Error('nx');
     return [{ address: a, family: 4 }];

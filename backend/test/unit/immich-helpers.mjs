@@ -16,7 +16,7 @@ export const testGuard = () => createNetGuard({ allowLoopback: true, selfHosts: 
 export async function setupImmich({ seed = true, nwebOpts = {} } = {}) {
   const im = await startImmichDouble();
   const fam = seed ? seedFamily(im) : null;
-  const nweb = makeNweb({ media: { embyUrlDefault: null, readState: 'local' }, mediaGuard: testGuard(), ...nwebOpts });
+  const nweb = makeNweb({ media: { embyUrlDefault: null, readState: 'local' }, mediaGuard: testGuard(), features: { family: true }, ...nwebOpts });
   const users = {
     boss: await nweb.addUser({ username: 'boss', password: PW.boss, role: 'admin' }),
     dad: await nweb.addUser({ username: 'dad', password: PW.dad }),
@@ -68,7 +68,7 @@ export async function setupImmich({ seed = true, nwebOpts = {} } = {}) {
     const nodeFor = (name) => current.nodes.find((n) => n.userId === t.users[name].id) ?? null;
     for (const name of [from, to]) {
       if (!nodeFor(name)) {
-        const r = await actor.req('POST', '/api/people-graph/persons', { json: { userId: t.users[name].id } });
+        const r = await (await t.login(name)).req('POST', '/api/people-graph/persons', { json: { userId: t.users[name].id } }); // 账户节点只能本人（或管理员）建
         assert.equal(r.status, 201, JSON.stringify(r.body));
         current = await graph();
       }

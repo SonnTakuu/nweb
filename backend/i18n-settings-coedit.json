@@ -1,13 +1,34 @@
 {
   "en": {
+    "settings.user.post_editors.label": "Default editors",
+    "settings.user.post_editors.help": "Choose who can edit your new posts. Existing posts stay unchanged.",
+    "settings.user.post_editors.option.family": "Whole family",
+    "settings.user.post_editors.option.me": "Only me",
+    "settings.user.post_editors.option.custom": "Specific people",
+    "settings.user.post_editors_custom.label": "Selected editors",
+    "settings.user.post_editors_custom.help": "Family members to include when you choose specific people.",
     "settings.user.push.posts.coedit.label": "Family edits",
     "settings.user.push.posts.coedit.help": "Notify me when family edit or add photos to a shared post. Changes by one person are combined for ten minutes."
   },
   "zh": {
+    "settings.user.post_editors.label": "默认谁能编辑",
+    "settings.user.post_editors.help": "选择新动态的默认编辑者，已发动态不变。",
+    "settings.user.post_editors.option.family": "全家",
+    "settings.user.post_editors.option.me": "只有我",
+    "settings.user.post_editors.option.custom": "指定的人",
+    "settings.user.post_editors_custom.label": "指定的编辑者",
+    "settings.user.post_editors_custom.help": "选择「指定的人」时默认带上的家人。",
     "settings.user.push.posts.coedit.label": "家人一起编辑",
     "settings.user.push.posts.coedit.help": "家人改动态或加照片时通知我，同一个人的修改在十分钟内合并。"
   },
   "ja": {
+    "settings.user.post_editors.label": "デフォルトの編集者",
+    "settings.user.post_editors.help": "新しい投稿を編集できる人を選びます。過去の投稿は変わりません。",
+    "settings.user.post_editors.option.family": "家族全員",
+    "settings.user.post_editors.option.me": "自分だけ",
+    "settings.user.post_editors.option.custom": "指定した人",
+    "settings.user.post_editors_custom.label": "指定した編集者",
+    "settings.user.post_editors_custom.help": "「指定した人」を選んだときに追加する家族です。",
     "settings.user.push.posts.coedit.label": "家族との共同編集",
     "settings.user.push.posts.coedit.help": "家族が投稿を編集したり写真を追加した際に通知します。同じ人の変更は10分間まとめられます。"
   }

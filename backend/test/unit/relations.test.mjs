@@ -37,8 +37,10 @@ test('家人共享节点、未入图账户、生日和私有节点权限', async
     const { node: me } = await req(dad, 'POST', '/persons', { userId: t.users.dad.id, birthDate:'1990-02-11' }, 201);
     assert.equal((await req(dad, 'GET')).meId, me.id);
     assert.equal((await req(mom, 'GET', '/unplaced')).accounts.length, 3);
-    const { node: renamed } = await req(mom, 'PATCH', `/persons/${me.id}`, { name: '共享改名' });
-    assert.equal(renamed.name, '共享改名');
+    // T-369：账户节点只有本人或管理员能改。
+    await req(mom, 'PATCH', `/persons/${me.id}`, { name: '共享改名' }, 403);
+    const { node: renamed } = await req(dad, 'PATCH', `/persons/${me.id}`, { name: '本人改名' });
+    assert.equal(renamed.name, '本人改名');
     await req(mom, 'PATCH', `/persons/${me.id}`, { birthDate: null }, 403);
     const { node: manual } = await req(dad, 'POST', '/persons', { name:'Friend' }, 201);
     assert.equal((await req(mom, 'PATCH', `/persons/${manual.id}`, { birthDate:'2000-02-29' })).node.birthDate,'2000-02-29');
@@ -47,8 +49,9 @@ test('家人共享节点、未入图账户、生日和私有节点权限', async
     await req(mom, 'PATCH', `/persons/${priv.id}`, { name:'不该改到' }, 404);
     assert.equal((await req(mom, 'PATCH', `/persons/${manual.id}`, { userId: t.users.kid.id, birthDate: null }, 403)).error.code,'forbidden');
     await req(mom, 'PATCH', `/persons/${manual.id}`, { birthDate: null });
-    await req(mom, 'PATCH', `/persons/${manual.id}`, { userId: t.users.kid.id });
-    await req(mom, 'DELETE', `/persons/${manual.id}`);
+    await req(await t.login('boss'), 'PATCH', `/persons/${manual.id}`, { userId: t.users.kid.id }); // 绑账户只能本人或管理员
+    await req(mom, 'DELETE', `/persons/${manual.id}`, undefined, 403);
+    await req(await t.login('boss'), 'DELETE', `/persons/${manual.id}`);
     assert.ok((await req(dad, 'GET', '/unplaced')).accounts.some(a => a.userId === t.users.kid.id));
     assert.ok(t.nweb.db.prepare('SELECT deleted_at FROM nweb_person WHERE id=?').get(manual.id).deleted_at);
     t.nweb.db.prepare("UPDATE user SET row_status='ARCHIVED' WHERE id=?").run(t.users.dad.id);

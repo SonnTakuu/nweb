@@ -33,3 +33,14 @@ export const RELATIONS_MIGRATION = {
     )`,
   ],
 };
+
+// v102（T-369）：动物形象沿用 T-368 的 nweb_member_profile.animal，这里只给它加头像和最后改动人；
+// 亲子线带 role（father|mother，可空）以分父系／母系。
+export const PROFILE_MIGRATION = {
+  version: 102,
+  statements: [
+    `ALTER TABLE nweb_member_profile ADD COLUMN avatar TEXT`,
+    `ALTER TABLE nweb_member_profile ADD COLUMN updated_by INTEGER`,
+    `ALTER TABLE nweb_person_edge ADD COLUMN role TEXT CHECK (role IN ('father','mother'))`,
+  ],
+};

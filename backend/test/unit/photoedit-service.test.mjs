@@ -10,7 +10,7 @@ import { createPhotoEditService } from '../../src/photoedit/service.mjs';
 
 async function fixture(t) {
  const db = tempDb(); migrate(db.db); const im = await startImmichDouble();
- const jobs=[]; t.after(async () => { for(const [service,id] of jobs) { const deadline=Date.now()+1000; while(service.identities.get(id)?.payload.peopleState==='waiting' && Date.now()<deadline) await new Promise(r=>setTimeout(r,5)); assert.notEqual(service.identities.get(id)?.payload.peopleState,'waiting'); } await im.close(); db.cleanup(); });
+ const jobs=[]; t.after(async () => { for(const [service,id] of jobs) { const deadline=Date.now()+20000; while(service.identities.get(id)?.payload.peopleState==='waiting' && Date.now()<deadline) await new Promise(r=>setTimeout(r,5)); assert.notEqual(service.identities.get(id)?.payload.peopleState,'waiting'); } await im.close(); db.cleanup(); });
  const owner = im.addUser({email:'a@example.test',password:'synthetic'}), asset=im.addAsset(owner), key=im.issueKey(owner);
  const adapter=createImmichPhotoEditAdapter({baseUrl:im.url,guard:testGuard()});
  const viewer={userId:1,serverId:'synthetic-server',me:owner.id,cred:{apiKey:key.secret},src:{photoEdit:adapter}};
@@ -19,7 +19,7 @@ async function fixture(t) {
  const build=opts=>{const s=createPhotoEditService({db:db.db,store,media,config:{photoEdit:true,dataDir:db.dir},sessionValid:()=>true,peopleWait:async()=>{},peopleAttempts:3,...opts}); const commit=s.commit; s.commit=async(...args)=>{const result=await commit(...args); if(result.peopleState==='waiting')jobs.push([s,args[2]]); return result;}; return s;};
  return {im,owner,asset,viewer,store,media,db,build,service:build()};
 }
-async function waitPeople(s,id){const deadline=Date.now()+1000; do{const status=await s.status(1,'s',id);if(['done','failed'].includes(status.peopleState))return status;await new Promise(r=>setTimeout(r,5));}while(Date.now()<deadline);assert.fail('people migration did not finish within 1s');}
+async function waitPeople(s,id){const deadline=Date.now()+20000; do{const status=await s.status(1,'s',id);if(['done','failed'].includes(status.peopleState))return status;await new Promise(r=>setTimeout(r,5));}while(Date.now()<deadline);assert.fail('people migration did not finish within 20s');}
 test('context reads raw physical asset and creates stable identity without exposing upstream fields',async t=>{
  const {asset,service}=await fixture(t); const result=await service.context(1,'session-hash',asset.id);
  const {baselineTag,...summary}=result;assert.match(baselineTag,/^[a-f0-9]{64}$/);

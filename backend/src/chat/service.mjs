@@ -29,6 +29,9 @@ import { plainText } from '../render-html.mjs';
 import { createTranscriber } from './transcriber.mjs';
 import { checkEffect, effectOf, hiddenPreview, EFFECT_ERROR_TEXT } from './effects.mjs';
 import { createLiveLocation } from './live-location.mjs';
+import { createMediation } from './mediation.mjs';
+import { checkButtons, buttonsView, BUTTON_ID_RE } from './buttons.mjs';
+import { splitTreat, treatView, TREAT_MARK, TREAT_THANKS, TREAT_THANKS_LATE, TREAT_RULE } from './treat.mjs'; // T-360 要猫条
 import { SESSION_ICONS, ICON_COLORS, checkIcon } from './session-meta.mjs';
 
 export const MAX_TEXT_CHARS = 4000;
@@ -107,7 +110,7 @@ const parseJson = (t) => { if (!t) return null; try { return JSON.parse(t); } ca
 
 export function createChat({
   config, store, chatStore, settings, push, imaging = null, hub, assistant, stt: sttBridge, tts, now = Date.now, log = () => {},
-  notifyReplyHandler = null, channel = null, agentStore = null, sttQueue = {}, liveStore = null, liveOpts = {}, extraBots = new Map(), activity = null,
+  notifyReplyHandler = null, channel = null, agentStore = null, sttQueue = {}, liveStore = null, liveOpts = {}, mediationStore = null, mediationOpts = {}, extraBots = new Map(), activity = null,
 }) {
   const cs = chatStore;
   // 隔离账号（示例账号）对聊天不存在：按 id 找人时当没有这个用户。
@@ -197,6 +200,10 @@ export function createChat({
         effect: effectOf(r),
         ...(workRefOf(r) ? { workRef: workRefOf(r) } : {}), // 项目功能的引用（docs/18b）：只有带了的消息才有这一项
         ...(collab && collabActive(meId, ctx.conv) && collabRefOf(r) ? { collabRef: collabRefOf(r) } : {}),
+        ...(buttonsOf(r, ctx.conv) ? { buttons: buttonsOf(r, ctx.conv) } : {}), // T-079：只有助手会话里助手的文字消息才可能有
+        ...(treatOf(r, ctx.conv) ? { treat: treatOf(r, ctx.conv) } : {}), // T-360 要猫条
+        ...(r.sender_type === 'assistant' && ctx.conv?.type === 'assistant' && parseJson(r.meta)?.treatThanks === true ? { treatThanks: true } : {}), // 喂后的开心回复（界面上字小一号的动作、不算「结果已交」）
+        ...(mediationOf(r) ? { mediation: mediationOf(r) } : {}), // T-372：中间人转达的消息（原话、替谁转达、是否兜底）
         file: recalled || r.kind === 'voice' ? null : fileView(f),
         voice: r.kind === 'voice' && !recalled ? {
           durationMs: r.voice_ms, waveform: parseJson(r.waveform), mime: f?.mime ?? null, url: f ? fileUrl(f) : null, size: f?.size ?? null,
@@ -409,6 +416,22 @@ export function createChat({
   }
   const workRefOf = (row) => parseJson(row.meta)?.workRef ?? null;
   const collabRefOf = (row) => parseJson(row.meta)?.collabRef ?? null;
+  // 中间人模式（T-372）：转达消息的 meta.mediation = { senderUserId, senderName, original, fallback }。对方据此「点开看原话」。
+  const mediationOf = (row) => parseJson(row.meta)?.mediation ?? null;
+  const buttonsOf = (row, conv) => (row.sender_type === 'assistant' && row.kind === 'text' && row.recalled_ms === null && conv?.type === 'assistant'
+    ? buttonsView(parseJson(row.meta)?.buttons, now()) : null);
+  // T-360 要猫条：只有助手会话里助手的文字消息才可能有。「结果已交」＝这条之后助手又说过正经话（不算喂后的开心回复、不算另一条要猫条）
+  const treatOf = (row, conv) => {
+    if (!(row.sender_type === 'assistant' && row.kind === 'text' && row.recalled_ms === null && conv?.type === 'assistant')) return null;
+    const v = treatView(parseJson(row.meta)?.treat);
+    return v ? { ...v, done: cs.assistantSaidAfter(conv.id, row.seq) } : null;
+  };
+  // 助手这句话末尾带了〔要猫条〕：去掉标记；这一轮（两次本人发言之间）还没要过才算要猫条消息，否则只去标记、不当要猫条
+  const treatSplit = (conv, text) => {
+    if (conv?.type !== 'assistant' || typeof text !== 'string') return { text, treat: false };
+    const r = splitTreat(text);
+    return { text: r.text, treat: r.mark && r.text !== '' && !cs.treatSince(conv.id) };
+  };
 
   const activeMemberIds = (convId) => cs.members(convId).map((m) => m.user_id);
 
@@ -447,10 +470,11 @@ export function createChat({
 
   // 消息落库后：给会话里除发送者外、没静音、没开着这个会话的活跃成员各推一条（后台，不阻塞响应）。
   // opts（0.6.5）：senderId = 按谁发的算（系统消息替某人推，如「开始共享实时位置」）；textFor(lang) = 正文（不给 = 按消息内容）。
-  function schedulePush(conv, row, { senderId = row.sender_id, textFor = null } = {}) {
+  // opts.excludeUserId（T-372）：额外的「不推给谁」（助手名义替某人转达时，不推给原发送者）。
+  function schedulePush(conv, row, { senderId = row.sender_id, textFor = null, excludeUserId = null } = {}) {
     if (!push?.enabled) return;
     const kind = row.sender_type === 'assistant' ? 'chat.assistant' : pushKind(conv.type);
-    const recipients = cs.members(conv.id).filter((m) => m.user_id !== senderId && m.row_status === 'NORMAL');
+    const recipients = cs.members(conv.id).filter((m) => m.user_id !== (excludeUserId ?? senderId) && m.row_status === 'NORMAL');
     const senderUser = senderId !== null ? liveUser(senderId) : null;
     const url = appUrl(config.slugs, 'chat', `list/~c/${conv.uid}`);
     push.background(async () => {
@@ -484,7 +508,7 @@ export function createChat({
     return { sttState: 'pending' };
   }
 
-  function deliver(conv, fields, afterCommit = fn => fn()) {
+  function deliver(conv, fields, afterCommit = fn => fn(), opts = {}) {
     const insert = () => {
       const result = cs.insertMessage(conv.id, { ...fields, ...sttFields(fields) });
       if (result.created && fields.senderType === 'user' && collabActive(fields.senderId, conv)) collab.created?.({ userId: fields.senderId, conv, msg: result.msg, ref: collabRefOf(result.msg) });
@@ -496,14 +520,46 @@ export function createChat({
     const ids = activeMemberIds(conv.id);
     afterCommit(() => {
       publishMessage('message.new', fresh, msg, ids);
-      publishUnread(ids.filter((u) => u !== fields.senderId));
-      if (fields.kind !== 'system') schedulePush(fresh, msg);
+      publishUnread(ids.filter((u) => u !== (opts.excludeUserId ?? fields.senderId)));
+      if (fields.kind !== 'system') schedulePush(fresh, msg, { excludeUserId: opts.excludeUserId });
       if (msg.kind === 'voice' && msg.stt_state === 'pending') transcriber.enqueue(msg.id);
     });
     return { msg, created };
   }
 
   const systemMessage = (conv, code, extra = {}) => deliver(conv, { senderType: 'system', kind: 'system', card: JSON.stringify({ code, ...extra }) });
+
+  // ---- 中间人模式（T-372，聊天共用规格 §3 的会话级开关版）----
+  // 「Sora 总结」复用现有助手桥（assistant.send，同 dispatchAssistant 的接入），不新接外部服务；桥不可用 / 出错 → 走 60 秒原话兜底。
+  // channel（Home 正式的接法）：入队 mediation_summarize 更新给适配器，整理稿由适配器经 POST /api/chat/mediation/:id/summary 送回；
+  // 其它桥（http / echo / 单测注入）：直接 assistant.send。
+  const summarizeViaAssistant = (conv, senderUserId, texts, mediationUid, { previous = null, notes = [] } = {}) => {
+    const instruction = '请概括下面这个人说的几句话，只概括他说的意思，不要添加任何他没说过的内容；用平实的口吻，一两句话。';
+    if (channel) {
+      channel.enqueue('mediation_summarize', { mediationId: mediationUid, conversation: agentConvInfo(conv), from: agentUser(senderUserId), count: texts.length, texts, ...(notes.length ? { previous, notes } : {}), instruction, replyPath: `/api/chat/mediation/${mediationUid}/summary` });
+      return Promise.resolve({ pending: true });
+    }
+    return new Promise((resolve, reject) => {
+      const u = liveUser(senderUserId);
+      let done = false;
+      const emit = (ev) => { if (ev?.type === 'final') { done = true; resolve({ text: typeof ev.text === 'string' ? ev.text : '' }); } };
+      const req = {
+        requestId: newUid(),
+        agent: chatConfig.assistant.agent,
+        user: { id: senderUserId, username: u?.username ?? null, displayName: u?.displayName ?? null, lang: settings.getAll(senderUserId).lang },
+        conversationId: conv.uid,
+        message: { id: newUid(), kind: 'text', text: `${instruction}\n\n${texts.join('\n')}${notes.length ? `\n\n上一稿：${previous ?? '（无）'}\n他补充说：${notes.join('；')}` : ''}`, createdAt: iso(now()), effect: null, voice: null, file: null },
+        context: { via: 'mediator', card: null, replyTo: null },
+        callbackUrl: `${config.publicOrigin}/api/chat/assistant/reply`,
+      };
+      logLine('chat_mediation_summarize', { conversationId: conv.uid });
+      Promise.resolve().then(() => assistant.send(req, emit)).then(() => { if (!done) reject(new Error('assistant_no_final')); }).catch(reject);
+    });
+  };
+  const mediation = mediationStore ? createMediation({
+    cs, ms: mediationStore, hub, store, access, resolveUid, deliver, systemMessage, activeMemberIds,
+    summarize: summarizeViaAssistant, now, log, ...mediationOpts,
+  }) : null;
 
   // ---- 会话 ----
 
@@ -955,6 +1011,11 @@ export function createChat({
       fields.replyToId = rep.id;
     }
     hit('send', userId);
+    // 中间人模式（T-372）：开着、单聊、文字、非急事 → 进「待转达批」，不直接投递。
+    if (kind === 'text' && body.urgent !== true && mediation) {
+      const med = mediation.collect(userId, conv, fields.body, clientId);
+      if (med) return { mediation: med.mediation, created: med.created };
+    }
     const { msg, created } = deliver(conv, fields);
     const freshMe = cs.member(conv.id, userId);
     const view = messageViews([msg], { me: freshMe, conv: cs.getConvById(conv.id) })[0];
@@ -1354,6 +1415,8 @@ export function createChat({
     const conv = cs.getConvById(entry.convId);
     if (!conv || !cs.member(conv.id, entry.userId)) return null;
     let body = typeof text === 'string' ? clip(text.replace(/\r\n?/g, '\n').trim(), MAX_TEXT_CHARS) : '';
+    const tr = treatSplit(conv, body);   // T-360：句尾的 〔要猫条〕 标记去掉（语音回复时转写文字里也不留标记）
+    body = tr.text;
     let v = voice;
     if (!v && entry.userKind === 'voice' && tts?.available && body) {
       try { v = await tts.synthesize({ text: body, lang: settings.getAll(entry.userId).lang }); } catch { v = null; }
@@ -1373,7 +1436,7 @@ export function createChat({
     const wf = fileRow && Array.isArray(v.waveform) && v.waveform.length <= 128 && v.waveform.every((x) => Number.isInteger(x) && x >= 0 && x <= 255) ? JSON.stringify(v.waveform) : null;
     const { msg } = deliver(conv, fileRow
       ? { senderType: 'assistant', kind: 'voice', fileId: fileRow.id, voiceMs: durationMs, waveform: wf, transcript: body || null, replyToId: entry.via === 'notify' ? entry.msgId : null }
-      : { senderType: 'assistant', kind: 'text', body, replyToId: entry.via === 'notify' ? entry.msgId : null });
+      : { senderType: 'assistant', kind: 'text', body, replyToId: entry.via === 'notify' ? entry.msgId : null, ...(tr.treat && !fileRow ? { meta: JSON.stringify({ treat: { fed: false } }) } : {}) });
     logLine('chat_assistant_reply', { requestId: entry.requestId, late: prevState === 'failed' });
     return msg;
   }
@@ -1413,7 +1476,6 @@ export function createChat({
     const f = row.file_id !== null ? cs.filesByIds([row.file_id]).get(row.file_id) : null;
     const rep = row.reply_to_id !== null ? cs.getMsgById(row.reply_to_id) : null;
     const repCard = rep && rep.kind === 'card' && rep.recalled_ms === null ? parseJson(rep.card) : null;
-    void conv;
     return {
       id: row.uid, seq: row.seq, ts: iso(row.created_ms),
       type: row.kind === 'card' ? 'text' : row.kind,
@@ -1425,6 +1487,7 @@ export function createChat({
       effect: effectOf(row),
       ...(workRefOf(row) ? { workRef: workRefOf(row) } : {}), // docs/18b：用户在项目会话里「回答 ❓ 卡 / 建任务 / 问某张卡」时带的引用（没有就没有这一项）
       ...(collab && collabRefOf(row) ? { collabRef: collabRefOf(row) } : {}),
+      ...(buttonsOf(row, conv) ? { buttons: buttonsOf(row, conv) } : {}), // T-079
       // 0.6.2：语音的转写状态（同用户端的 transcript；功能关着为 null）。pending = NWEB 正在转，完成后另发一条 message_transcribed 更新。
       ...(row.kind === 'voice' ? { transcript: transcriptView(row) } : {}),
     };
@@ -1437,7 +1500,8 @@ export function createChat({
     const fresh = cs.getMsgById(msg.id);
     const ch = chanOf(conv);
     ch.enqueue('message', {
-      conversation: agentConvInfo(cs.getConvById(conv.id)), from: agentUser(userId), message: agentMessageInfo(fresh, conv),
+      conversation: { ...agentConvInfo(cs.getConvById(conv.id)), ...(conv.type === 'assistant' ? { treat: { mark: TREAT_MARK, rule: TREAT_RULE } } : {}) }, // T-360：适配器把 treat.rule 放进每轮提示；助手按人设要猫条时句尾写 treat.mark
+      from: agentUser(userId), message: agentMessageInfo(fresh, conv),
       context: { via, card: card ? { id: card.id, source: card.source, title: card.title, body: card.body ?? '', action: card.action ?? null } : null },
     });
     hub.publish([userId], 'assistant.status', { conversationId: conv.uid, stage: 'queued', online: ch.online() }, { durable: false });
@@ -1545,12 +1609,21 @@ export function createChat({
     if (dup) return { message: agentMessageInfo(dup, conv), created: false };
     if (!['text', 'image', 'file', 'voice'].includes(type)) throw bad('bad_request', 'type 只能是 text、image、file 或 voice');
     const fields = { senderType: 'assistant', kind: type, clientId: cid, effect: effectOrThrow(effect, type) };
-    if (collabActive(ownerId, conv) && body.collabRef != null) fields.meta = JSON.stringify({ collabRef: collab.validateRef(body.collabRef) });
+    const meta = {};
+    if (collabActive(ownerId, conv) && body.collabRef != null) meta.collabRef = collab.validateRef(body.collabRef);
+    if (body.buttons !== undefined && body.buttons !== null) {
+      if (conv.type !== 'assistant' || type !== 'text') throw bad('buttons_not_allowed', '只有助手会话里的文字消息能带按钮');
+      meta.buttons = agentButtons(body.buttons);
+    }
+    if (Object.keys(meta).length) fields.meta = JSON.stringify(meta);
     hit('agentSend', bot === null ? 'bot' : `bot:${bot}`);
     if (type === 'text') {
       if (typeof text !== 'string' || !text.trim()) throw bad('empty_message', '请给 text');
       if (cps(text) > MAX_TEXT_CHARS) throw bad('message_too_long', `一条消息最多 ${MAX_TEXT_CHARS} 个字，请分段发送`);
-      fields.body = text.replace(/\r\n?/g, '\n');
+      const tr = treatSplit(conv, text.replace(/\r\n?/g, '\n'));   // T-360：句尾 〔要猫条〕 去标记，这条画成要猫条消息
+      if (!tr.text.trim()) throw bad('empty_message', '请给 text');
+      fields.body = tr.text;
+      if (tr.treat) { meta.treat = { fed: false }; fields.meta = JSON.stringify(meta); }
     } else if (['image', 'file', 'voice'].includes(type)) {
       const f = typeof fileId === 'string' ? cs.getFile(fileId) : null;
       if (!f || f.conv_id !== conv.id || f.uploader_id !== null || f.kind !== type || f.msg_id !== null) throw bad('bad_file', '这个文件不能用（要先用 /api/agent/files 传到这个会话，且还没发过）');
@@ -1631,19 +1704,98 @@ export function createChat({
     const { conv } = agentConv(cs.getConvById(row.conv_id)?.uid, bot);
     return { row, conv };
   }
-  function agentEdit(mid, text, bot = null) {
+  const agentButtons = (raw) => {
+    const r = checkButtons(raw, now());
+    if (r.error) throw bad('bad_buttons', r.error);
+    return r.buttons;
+  };
+  // text / buttons 可以只给一个。text：流式文字更新（每秒最多 1 次，不清按钮、不动其他 meta）；
+  // buttons：对象 = 整体替换，null = 清除（只改按钮，不受文字更新的限速、不算编辑次数）。第 2 个参数也可以直接是 { text?, buttons? }。
+  function agentEdit(mid, textOrBody, bot = null, buttonsArg = undefined) {
+    const obj = textOrBody !== null && typeof textOrBody === 'object' && !Array.isArray(textOrBody);
+    const text = obj ? textOrBody.text : textOrBody;
+    const buttons = obj && Object.hasOwn(textOrBody, 'buttons') ? textOrBody.buttons : buttonsArg;
     const { row, conv } = agentMsg(mid, bot);
     if (row.recalled_ms !== null || (row.kind !== 'text' && row.kind !== 'image' && row.kind !== 'file')) throw bad('not_editable', '这条消息不能改');
-    if (typeof text !== 'string' || !text.trim()) throw bad('empty_message', '请给 text');
-    if (cps(text) > MAX_TEXT_CHARS) throw bad('message_too_long', `一条消息最多 ${MAX_TEXT_CHARS} 个字，请分段发送`);
-    const t = now();
-    const last = agentEdits.get(row.id) ?? 0;
-    if (t - last < AGENT_EDIT_INTERVAL_MS) throw limited(AGENT_EDIT_INTERVAL_MS - (t - last));
-    agentEdits.set(row.id, t);
-    if (agentEdits.size > 10_000) for (const [k, v] of agentEdits) if (t - v > AGENT_EDIT_INTERVAL_MS) agentEdits.delete(k);
-    const updated = cs.editMessage(row.id, text.replace(/\r\n?/g, '\n'));
+    const hasText = text !== undefined && !(buttons !== undefined && text === null);
+    if (!hasText && buttons === undefined) throw bad('empty_message', '请给 text 或 buttons');
+    let nextButtons;
+    if (buttons !== undefined) {
+      if (buttons === null) nextButtons = null;
+      else {
+        if (conv.type !== 'assistant' || row.kind !== 'text') throw bad('buttons_not_allowed', '只有助手会话里的文字消息能带按钮');
+        nextButtons = agentButtons(buttons);
+      }
+    }
+    let body = null;
+    let nextTreat = null;
+    if (hasText) {
+      if (typeof text !== 'string' || !text.trim()) throw bad('empty_message', '请给 text');
+      if (cps(text) > MAX_TEXT_CHARS) throw bad('message_too_long', `一条消息最多 ${MAX_TEXT_CHARS} 个字，请分段发送`);
+      if (buttons === undefined) {
+        const t = now();
+        const last = agentEdits.get(row.id) ?? 0;
+        if (t - last < AGENT_EDIT_INTERVAL_MS) throw limited(AGENT_EDIT_INTERVAL_MS - (t - last));
+        agentEdits.set(row.id, t);
+        if (agentEdits.size > 10_000) for (const [k, v] of agentEdits) if (t - v > AGENT_EDIT_INTERVAL_MS) agentEdits.delete(k);
+      }
+      body = text.replace(/\r\n?/g, '\n');
+      // T-360：流式／改写里句尾带了 〔要猫条〕：去标记；这一轮没要过、这条也还不是要猫条消息时，把它记成要猫条消息
+      if (conv.type === 'assistant' && row.kind === 'text') {
+        const sp = splitTreat(body);
+        if (sp.mark && sp.text) {
+          body = sp.text;
+          if (!parseJson(row.meta)?.treat && !cs.treatSince(conv.id)) nextTreat = { fed: false };
+        }
+      }
+    }
+    let updated = row;
+    const apply = () => {
+      if (body !== null) updated = cs.editMessage(row.id, body);
+      if (nextTreat) updated = cs.setTreat(row.id, nextTreat);
+      if (nextButtons !== undefined) updated = cs.setButtons(row.id, nextButtons);
+    };
+    cs.tx(apply);
     publishMessage('message.update', conv, updated, activeMemberIds(conv.id));
     return { message: agentMessageInfo(updated, conv) };
+  }
+
+  // 成员点按钮（T-079）：只记录选择并通知适配器，业务由适配器做。重复点、过期、面板（revision）对不上 → 409 button_expired。
+  function buttonClick(userId, uid, mid, body) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw bad('bad_request', '请求格式不对');
+    const { panelId, buttonId } = body;
+    if (typeof panelId !== 'string' || !BUTTON_ID_RE.test(panelId) || typeof buttonId !== 'string' || !BUTTON_ID_RE.test(buttonId)) throw bad('bad_button', '请给 panelId 和 buttonId');
+    const { conv, me } = access(userId, resolveUid(userId, uid));
+    const row = findMsg(conv, me, mid);
+    if (conv.type !== 'assistant') throw bad('not_assistant', '只有助手会话里的按钮能点');
+    if (row.sender_type !== 'assistant' || row.kind !== 'text' || row.recalled_ms !== null) throw bad('not_assistant', '这条消息没有按钮');
+    const ch = chanOf(conv);
+    if (!ch) throw new AppError(503, 'assistant_unavailable', '助手现在不可用');
+    const r = cs.claimButton(row.id, panelId, buttonId, now(), () => {
+      ch.enqueue('button_click', { conversation: agentConvInfo(cs.getConvById(conv.id)), from: agentUser(userId), message: { id: row.uid }, button: { panelId, id: buttonId } });
+    });
+    if (r.error === 'bad_button') throw bad('bad_button', '没有这个按钮');
+    if (r.error) throw new AppError(409, 'button_expired', '这组按钮已经用过或已失效');
+    publishMessage('message.update', conv, r.msg, activeMemberIds(conv.id));
+    logLine('chat_button_click', { conversationId: conv.uid, messageId: row.uid, userId }); // 审计：不含按钮内容
+    return { message: messageViews([r.msg], { me, conv })[0] };
+  }
+  // 喂猫条（T-360）：只在 App 里记一下、回一句开心的话；不交给助手、不影响它做事和交结果，不涉及钱或积分。每条只能喂一次。
+  function feedTreat(userId, uid, mid) {
+    const { conv, me } = access(userId, resolveUid(userId, uid));
+    const row = findMsg(conv, me, mid);
+    if (conv.type !== 'assistant') throw bad('not_assistant', '只有助手会话里有要猫条');
+    if (row.sender_type !== 'assistant' || row.kind !== 'text' || row.recalled_ms !== null || !parseJson(row.meta)?.treat) throw new AppError(404, 'not_found', '找不到这条要猫条的消息');
+    let thanks = null;
+    const r = cs.claimTreat(row.id, () => {
+      const later = cs.assistantSaidAfter(conv.id, row.seq);   // 结果已经交了才喂：不再说「结果一回来」
+      thanks = deliver(conv, { senderType: 'assistant', kind: 'text', body: later ? TREAT_THANKS_LATE : TREAT_THANKS, meta: JSON.stringify({ treatThanks: true }) }).msg;
+    });
+    if (r.error === 'gone') throw new AppError(404, 'not_found', '找不到这条要猫条的消息');
+    const msg = r.msg ?? cs.getMsgById(row.id);
+    if (!r.error) publishMessage('message.update', conv, msg, activeMemberIds(conv.id));
+    logLine('chat_treat_fed', { conversationId: conv.uid, messageId: row.uid, userId, again: r.error === 'fed' }); // 审计：不含内容
+    return { message: messageViews([msg], { me, conv })[0], messages: thanks ? messageViews([thanks], { me, conv }) : [] };
   }
   function agentDelete(mid, bot = null) {
     const { row, conv } = agentMsg(mid, bot);
@@ -1712,7 +1864,7 @@ export function createChat({
         bot,
         me: () => agentMe(bot), updateConversation: (uid, body) => agentUpdateConversation(uid, body, bot), conversation: (uid) => agentConversation(uid, bot),
         user: (id) => agentUserInfo(id, bot), send: (body) => agentSend(body, bot), upload: (cid, file, kind) => agentUpload(cid, file, kind, bot),
-        edit: (mid, text) => agentEdit(mid, text, bot), remove: (mid) => agentDelete(mid, bot), typing: (body) => agentTyping(body, bot), read: (body) => agentRead(body, bot), activity: (body) => agentActivity(body, bot),
+        edit: (mid, text, buttons) => agentEdit(mid, text, bot, buttons), remove: (mid) => agentDelete(mid, bot), typing: (body) => agentTyping(body, bot), read: (body) => agentRead(body, bot), activity: (body) => agentActivity(body, bot),
         createConversation: (body) => agentCreateConversation(body, bot), file: (fid) => agentFile(fid, bot), history: (uid, opts) => agentHistory(uid, opts, bot),
         userConversations: (userId, opts) => agentUserConversations(userId, opts, bot),
         notify: (to, card, opts) => { if (bot !== null) throw new AppError(404, 'not_found', '没有这个接口'); return notifySystem(to, card, opts); },
@@ -1773,7 +1925,7 @@ export function createChat({
 
   return {
     list, get, createDm, createGroup, rename, updateConversation, suggestConversation, addMembers, removeMember, setMute, read, markUnread, hide, batch,
-    messages, send, edit, remove, heard, transcribeById, upload, fileFor, typing, search, contacts, unreadCount,
+    messages, send, edit, buttonClick, feedTreat, remove, heard, transcribeById, upload, fileFor, typing, search, contacts, unreadCount,
     notifySystem, assistantReply, voiceFileBySignature, publicConfig, resolveUid, access, activityFor,
     createAssistantConv, dmWith, sendToPeer, profile, me, userChanged, configChanged, assistantAllow, setAssistantAllow, assistantAllowed,
     agent: agentFor(null),
@@ -1793,6 +1945,7 @@ export function createChat({
       if (b.tts) tts = b.tts;
     },
     live,
+    mediation, // T-372：中间人模式（pref / setPref / batchFor / confirm / cancel / sweep）
     pendingRequests: () => [...pending.values()].map(({ requestId, state, via }) => ({ requestId, state, via })),
     limiters,
   };

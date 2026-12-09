@@ -114,6 +114,15 @@ export async function startEmbyDouble({ host = '127.0.0.1' } = {}) {
     return base;
   };
 
+  // 真 Emby 4.10.2：请求带了 Fields 却没点名 Width / Height，列表和单条都不回宽高（T-362 在测试 Emby 上实测；不带 Fields 的单条才默认给）。
+  function dimsByFields(d, q) {
+    if (!q.has('Fields')) return d;
+    const f = q.get('Fields').split(',');
+    if (!f.includes('Width')) delete d.Width;
+    if (!f.includes('Height')) delete d.Height;
+    return d;
+  }
+
   function dto(uid, item, { full = false } = {}) {
     const { lib, Chapters, MediaStreams, Size, ...rest } = item;
     const out = { ...rest, ServerId: state.server.Id, UserData: udDto(uid, item.Id) };
@@ -283,7 +292,7 @@ export async function startEmbyDouble({ host = '127.0.0.1' } = {}) {
         const { page, total } = queryItems(u, q);
         // 真 Emby 4.10.2 的列表默认不返回 PremiereDate，要在 Fields 里点名（T-077 在 MINI 的库上实测）。
         const wantPD = (q.get('Fields') ?? '').split(',').includes('PremiereDate');
-        const out = { Items: page.map((it) => { const d = dto(u.Id, it); if (!wantPD) delete d.PremiereDate; return d; }) };
+        const out = { Items: page.map((it) => { const d = dimsByFields(dto(u.Id, it), q); if (!wantPD) delete d.PremiereDate; return d; }) };
         // EnableTotalRecordCount=false 时不算总数（真 Emby 此时返回的 TotalRecordCount 值不可靠，这里记下来给测试检查）。
         if (q.get('EnableTotalRecordCount') !== 'false') { out.TotalRecordCount = total; state.countedQueries = (state.countedQueries ?? 0) + 1; }
         return send(res, 200, out);
@@ -306,7 +315,7 @@ export async function startEmbyDouble({ host = '127.0.0.1' } = {}) {
       if ((m = rest.match(/^Items\/([^/]+)$/)) && req.method === 'GET') {
         const it = state.items.get(m[1]);
         if (!it || !canSee(u, it.lib)) return send(res, 404, undefined);
-        return send(res, 200, dto(u.Id, it, { full: true }));
+        return send(res, 200, dimsByFields(dto(u.Id, it, { full: true }), q));
       }
       if ((m = rest.match(/^Items\/([^/]+)\/UserData$/)) && req.method === 'POST') {
         const it = state.items.get(m[1]);
@@ -349,7 +358,9 @@ export async function startEmbyDouble({ host = '127.0.0.1' } = {}) {
       let list = [...state.items.values()].filter((it) => it.Type === type && it.SeriesId === s.Id);
       if (type === 'Episode' && q.get('SeasonId')) list = list.filter((it) => it.SeasonId === q.get('SeasonId'));
       list.sort((a, b) => (a.ParentIndexNumber ?? 0) - (b.ParentIndexNumber ?? 0) || (a.IndexNumber ?? 0) - (b.IndexNumber ?? 0));
-      return send(res, 200, { Items: list.map((it) => dto(u.Id, it)), TotalRecordCount: list.length });
+      // 真 Emby 4.10.2 的列表 UserData 默认不带 LastPlayedDate，Fields 里点名 UserDataLastPlayedDate 才给（T-119 在测试 Emby 上实测）。
+      const wantLP = (q.get('Fields') ?? '').split(',').includes('UserDataLastPlayedDate');
+      return send(res, 200, { Items: list.map((it) => { const d = dto(u.Id, it); if (!wantLP) d.UserData = { ...d.UserData, LastPlayedDate: undefined }; return d; }), TotalRecordCount: list.length });
     }
 
     const visible = (id) => { const it = state.items.get(id); return it && canSee(u, it.lib) ? it : null; };
@@ -536,8 +547,10 @@ export async function startEmbyDouble({ host = '127.0.0.1' } = {}) {
         return res.end(Buffer.from(`TS:${sub}`));
       }
       if ((m = sub.match(/^([^/]+)\/Subtitles\/(\d+)\/Stream\.vtt$/))) {
+        state.vttHits = (state.vttHits ?? 0) + 1;
+        state.vttRanges = [...(state.vttRanges ?? []), req.headers.range ?? null];
         res.writeHead(200, { 'content-type': 'text/vtt' });
-        return res.end('WEBVTT\n\n00:00.000 --> 00:01.000\nhi\n');
+        return res.end(state.vttBody ?? 'WEBVTT\n\n00:00.000 --> 00:01.000\nhi\n');
       }
       // SB1：内嵌 ASS 原样输出（真 Emby 4.10.2：text/x-ssa）与 MKV 附件（字体）。
       if ((m = sub.match(/^([^/]+)\/Subtitles\/(\d+)\/Stream\.ass$/))) {

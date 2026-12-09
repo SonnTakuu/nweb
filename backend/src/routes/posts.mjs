@@ -642,10 +642,10 @@ export function postRoutes({ store, sessions, settings, push, imaging, geoServic
       : draftRaw === false || draftRaw === 'false' || draftRaw === '0' ? false
       : (() => { throw new AppError(400, 'bad_draft', 'draft 要是布尔值'); })();
     const attachmentIds = parseIds(form.attachmentIds);
-    const participants = parseParticipantIds(form.participants);
+    const participants = form.participants === undefined ? null : parseParticipantIds(form.participants);
     const mediaOrder = parseMediaOrder(form.mediaOrder);
-    if (participants.includes(viewer.userId)) throw new AppError(400, 'bad_participants', '作者不需要加到参与者里');
-    for (const id of participants) {
+    if (participants?.includes(viewer.userId)) throw new AppError(400, 'bad_participants', '作者不需要加到参与者里');
+    for (const id of participants ?? []) {
       const u = store.users.getById(id);
       if (!u || u.disabled || !['user', 'admin'].includes(u.role)) throw new AppError(400, 'bad_participants', '参与者必须是启用中的家庭成员');
     }

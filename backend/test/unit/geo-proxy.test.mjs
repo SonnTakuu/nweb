@@ -9,6 +9,8 @@ import { fakeGeoUpstream, TILE_PNG } from './geo-double.mjs';
 import { createApp } from '../../src/server.mjs';
 import { parseGeoConfig } from '../../src/geo/config.mjs';
 import { overpassQuery } from '../../src/geo/providers/osm.mjs';
+import { readFileSync } from 'node:fs';
+const PKG_VERSION = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version; // 跟 package.json 走，发版改号不再改测试
 
 const KEY = 'secretGeoKey0123456789abcdef00';
 const FAST = {
@@ -313,7 +315,7 @@ describe('瓦片', () => {
       const call = up.calls.at(-1);
       assert.equal(call.url.pathname, '/v1/tile/dark-matter/16/57400/26000@2x.png');
       assert.equal(call.url.searchParams.get('apiKey'), KEY);
-      assert.equal(call.headers['user-agent'], 'NWeb/0.6.49 (+ops@example.org)');
+      assert.equal(call.headers['user-agent'], `NWeb/${PKG_VERSION} (+ops@example.org)`);
       assert.equal((await admin.req('GET', '/api/admin/geo')).body.geo.usage.usedCredits, 0.25);
       for (const p of ['satellite/1/0/0.png', 'osm-bright/20/0/0.png', 'osm-bright/2/4/0.png', 'osm-bright/2/0/4.png', 'osm-bright/2/0/x.png', 'osm-bright/2/0/1@3x.png']) {
         assert.equal((await amy.req('GET', `/api/geo/tiles/${p}`)).status, 400, p);
@@ -371,7 +373,7 @@ describe('隐私：密钥、坐标、搜索词', () => {
       // 逐行解析、逐个值查（time 除外）：访问日志的 time 是真实时钟的 ISO 串（「…:35.1xxZ」），整段搜「35.1」会被它误伤
       const values = nweb.logs.flatMap((l) => { try { return leaves(JSON.parse(l), { skipKeys: ['time'], numbers: true }).strings; } catch { return [l]; } });
       for (const s of ['34.70', '135.49', '35.1', '136.2', '秘密', '%E7%A7%98']) assert.ok(!values.some((v) => v.includes(s)), s);
-      assert.ok(up.calls.every((c) => c.headers['user-agent'] === 'NWeb/0.6.49 (+https://nweb.example.org)'));
+      assert.ok(up.calls.every((c) => c.headers['user-agent'] === `NWeb/${PKG_VERSION} (+https://nweb.example.org)`));
     } finally { nweb.cleanup(); }
   });
 });

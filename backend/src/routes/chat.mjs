@@ -90,6 +90,19 @@ export function chatRoutes(deps) {
     return streamFile(c, f, file);
   });
 
+  // 中间人模式（T-372）：Sora 适配器把整理稿送回。同 /notify、/assistant/reply，走服务间令牌（NWEB_AGENT_TOKEN 里任意一个），不走会话登录；
+  // 不碰 /api/agent/*。{ text, count? } 回整理稿，或 { question, count? } 回一个问题（批进 asking）：count = mediation_summarize 更新里的 count，批变了 → 409 stale_summary。
+  r.post('/mediation/:id/summary', bodyLimit({ maxSize: JSON_LIMIT, onError: tooLarge }), async (c) => {
+    const toks = config.chat?.agentTokens ?? [];
+    if (config.chat?.assistant?.bridge !== 'channel' || toks.length === 0) return apiError(c, 404, 'not_found', '没有这个接口');
+    let ok = false;
+    for (const t of toks) ok = tokenMatches(c.req.header('authorization'), t) || ok;
+    if (!ok) return apiError(c, 401, 'bad_token', '令牌不对');
+    const b = await json(c);
+    const count = Number.isInteger(b.count) ? b.count : null;
+    return c.json(typeof b.question === 'string' ? chat.mediation.submitQuestion(c.req.param('id'), b.question, count) : chat.mediation.submitSummary(c.req.param('id'), b.text, count));
+  });
+
   // ---- 以下都要登录 ----
   r.use('*', requireLogin(deps));
   const uid = (c) => c.get('userId');
@@ -198,6 +211,23 @@ export function chatRoutes(deps) {
   r.put('/conversations/:cid/live-location/me', bodyLimit({ maxSize: 4096, onError: tooLarge }), async (c) => c.json(chat.live.report(uid(c), c.req.param('cid'), await json(c))));
   r.delete('/conversations/:cid/live-location/me', (c) => c.json(chat.live.stop(uid(c), c.req.param('cid'))));
 
+  // 中间人模式（T-372）：会话级开关（两人共用）+ 发送者自己的待转达批。
+  r.get('/conversations/:cid/mediation', (c) => c.json(chat.mediation.pref(uid(c), c.req.param('cid'))));
+  r.put('/conversations/:cid/mediation', async (c) => {
+    const b = await json(c);
+    if (typeof b.enabled !== 'boolean') return apiError(c, 400, 'bad_request', '请说明是否开启');
+    return c.json(chat.mediation.setPref(uid(c), c.req.param('cid'), b.enabled));
+  });
+  r.get('/conversations/:cid/mediation/batch', (c) => c.json({ batch: chat.mediation.batchFor(uid(c), c.req.param('cid')) }));
+  r.post('/conversations/:cid/mediation/confirm', async (c) => {
+    const b = await c.req.json().catch(() => null);
+    const draft = b && typeof b === 'object' && !Array.isArray(b) && typeof b.draft === 'string' ? b.draft : null;
+    return c.json(chat.mediation.confirm(uid(c), c.req.param('cid'), { draft }));
+  });
+  r.post('/conversations/:cid/mediation/revise', async (c) => c.json(chat.mediation.revise(uid(c), c.req.param('cid'), { note: (await json(c)).note })));
+  r.post('/conversations/:cid/mediation/answer', async (c) => c.json(chat.mediation.answer(uid(c), c.req.param('cid'), { text: (await json(c)).text })));
+  r.post('/conversations/:cid/mediation/cancel', (c) => c.json(chat.mediation.cancel(uid(c), c.req.param('cid'))));
+
   // 消息
   r.get('/conversations/:cid/messages', (c) => {
     const limit = intParam(c.req.query('limit'), 'limit') ?? PAGE_DEFAULT;
@@ -207,13 +237,16 @@ export function chatRoutes(deps) {
   });
   r.post('/conversations/:cid/messages', bodyLimit({ maxSize: JSON_LIMIT, onError: tooLarge }), async (c) => {
     const res = await chat.send(uid(c), c.req.param('cid'), await json(c));
-    return c.json({ message: res.message }, res.created ? 201 : 200);
+    return c.json(res.mediation ? { mediation: res.mediation } : { message: res.message }, res.created ? 201 : 200);
   });
   r.patch('/conversations/:cid/messages/:mid', async (c) => {
     const b = await json(c);
     return c.json(chat.edit(uid(c), c.req.param('cid'), c.req.param('mid'), b.text));
   });
   r.delete('/conversations/:cid/messages/:mid', (c) => c.json(chat.remove(uid(c), c.req.param('cid'), c.req.param('mid'), c.req.query('for') || 'me')));
+  // 助手消息按钮（T-079）：{ panelId, buttonId } → { message }；重复 / 过期 / 面板对不上 409 button_expired。
+  r.post('/conversations/:cid/messages/:mid/treat', async (c) => c.json(chat.feedTreat(uid(c), c.req.param('cid'), c.req.param('mid')))); // T-360 喂猫条
+  r.post('/conversations/:cid/messages/:mid/buttons', bodyLimit({ maxSize: 4096, onError: tooLarge }), async (c) => c.json(chat.buttonClick(uid(c), c.req.param('cid'), c.req.param('mid'), await json(c))));
   r.put('/conversations/:cid/messages/:mid/heard', (c) => c.json(chat.heard(uid(c), c.req.param('cid'), c.req.param('mid'))));
   // 转文字（0.6.2，05 §23.4）：语音自动转写；这两个接口用于 none / failed / skipped 时手动重新排队。排上了 202，其余 200（回当前状态）。
   r.post('/messages/:mid/transcribe', (c) => { const res = chat.transcribeById(uid(c), c.req.param('mid')); return c.json(res, res.queued ? 202 : 200); });

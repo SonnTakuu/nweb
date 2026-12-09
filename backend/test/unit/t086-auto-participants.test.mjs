@@ -96,7 +96,7 @@ test('迁移补旧动态：只加不删、跑两遍一致；新加入的家人�
     assert.deepEqual(snap(), a);
     // 新成员：管理员接口建号
     const adm = await login(n, 'sora', 'sora-password');
-    const mk = await adm.req('POST', '/api/admin/users', { json: { username: 'newbie', password: 'newbie-password', displayName: 'N' } });
+    const mk = await adm.req('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: 'newbie', password: 'newbie-password', displayName: 'N' } });
     assert.equal(mk.status, 201, JSON.stringify(mk.body));
     const nid = mk.body.user.id;
     assert.ok(store.coedit.config(p1.id).participants.includes(nid));
@@ -139,7 +139,7 @@ test('私密动态：新家人加入、迁移补旧动态都跳过 private', asy
     assert.equal(n.store.coedit.syncAuto(), 1);
     assert.deepEqual(n.store.coedit.config(pri.id).participants, []);
     const adm = await login(n, 'sora', 'sora-password');
-    const mk = await adm.req('POST', '/api/admin/users', { json: { username: 'newbie', password: 'newbie-password', displayName: 'N' } });
+    const mk = await adm.req('POST', '/api/admin/users', { json: { animal: 'animal.bear', username: 'newbie', password: 'newbie-password', displayName: 'N' } });
     assert.equal(mk.status, 201);
     assert.deepEqual(n.store.coedit.config(pri.id).participants, []);
     assert.ok(n.store.coedit.config(pubp.id).participants.includes(mk.body.user.id));

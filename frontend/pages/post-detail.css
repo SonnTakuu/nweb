@@ -1,0 +1,201 @@
+/* 动态详情与发动态的样式（T-411，卡 t_79a5276a）：单行规则原位内联，次序不变。 */
+/*@@seg:t01*/
+.pd{max-width:680px;margin:0 auto;padding:0 16px}.pd .post{background:none;padding:0}.pd h2{font-size:15px;color:var(--ink2);margin:18px 0 8px;font-weight:600}
+/*@@seg:t02*/
+.pd .post.full{margin-top:4px}
+/*@@seg:t03*/
+/* 发布 / 编辑面板 */
+.cpvis{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:12px 16px 0;font-size:13px;color:var(--ink2)}.cpvis>span{flex:none;padding-left:4px}
+.cpatts{display:grid;gap:8px;margin:12px 16px 0}.cpatts:empty{display:none}
+.cpa{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:rgba(120,120,128,.12)}.cpa.err{box-shadow:inset 0 0 0 1px rgba(255,59,48,.6)}
+.cpa>i{flex:none;width:44px;height:44px;border-radius:10px;background:center/cover rgba(120,120,128,.2);display:grid;place-items:center}.cpa>i .ic{width:20px;height:20px}
+.cpa>span{flex:1;min-width:0}.cpa>span>b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpa small{color:var(--ink2);font-size:12px}.cpa.err small{color:var(--red-ink)}
+.cpa u{display:block;height:4px;border-radius:2px;background:rgba(120,120,128,.25);margin-top:5px;overflow:hidden}.cpa u b{display:block;height:100%;background:var(--accent-fill,var(--accent));border-radius:2px;transition:width .15s}
+.cpa button{flex:none;min-width:32px;min-height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}.cpa button .ic{width:18px;height:18px}
+.cpacts{margin:12px 16px 0}.cpadd{min-height:38px;padding:0 14px;border-radius:19px;background:var(--sel);display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;cursor:pointer}.cpadd .ic{width:18px;height:18px}
+.cperr{margin:8px 20px 0;color:var(--red-ink)}.cperr:empty{display:none}
+.cp .gn{margin:10px 20px 0}
+/*@@seg:t04*/
+.pcm{margin-top:6px}.pcmh{font-size:15px;color:var(--ink2);margin:18px 0 10px;font-weight:600}
+/*@@seg:t05*/
+.pcmore{display:block;margin:4px auto 12px}
+#pdv .pd{padding-bottom:calc(var(--pcin,0px) + 20px)}
+.pcin{position:fixed;z-index:3;left:50%;transform:translateX(-50%);width:min(680px,calc(100% - 24px));bottom:var(--dq-tabb);display:flex;flex-direction:column;gap:6px}
+html.imkb .pcin{bottom:calc(var(--dq-kb-h) + 8px)}html.rail .pcin{width:min(680px,calc(var(--use,100%) - 24px));left:calc(var(--use,100%) / 2)}
+.pcatts{display:grid;gap:6px}.pcatts:empty{display:none}.pcatts .cpa{background:var(--page);box-shadow:var(--shadow)}
+.pcrow{display:flex;align-items:flex-end;gap:8px}.pcrow>.round{flex:none}
+.pcbox{flex:1;min-width:0;display:flex;align-items:flex-end;gap:4px;min-height:44px;padding:4px 4px 4px 14px;border-radius:22px}
+.pcbox textarea{flex:1;min-width:0;min-height:36px;max-height:140px;border:0;background:none;outline:0;resize:none;font:inherit;font-size:16px;line-height:20px;padding:8px 0;color:inherit}.pcbox textarea::placeholder{color:var(--ink2);opacity:1}
+.pcsend{flex:none;min-width:36px;min-height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(120,120,128,.3);color:#fff}.pcsend.go{background:var(--accent-fill,var(--accent))}.pcsend .ic{width:19px;height:19px;stroke-width:2.4}.pcsend:disabled{opacity:.6}
+.cplim{flex:none;align-self:center;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}.cplim.bad{color:var(--red-ink);font-weight:600}.cplim[hidden]{display:none}
+.cplimw{display:flex;justify-content:flex-end;margin:4px 20px 0}.cplimw .cplim{padding:0}
+.cpadds{display:flex;gap:8px;flex-wrap:wrap}
+/*@@seg:t06*/
+/* 发布面板：位置按钮、位置标签、建议 */
+.cploc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 16px 0}.cploc:empty{display:none}
+/*@@seg:t07*/
+.cpsug{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;font-size:13.5px;font-weight:600;max-width:100%;animation:fdin .25s}.cpsug span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpsug .ic{width:15px;height:15px;color:var(--accent);flex:none}
+.cpadd[data-cploc]{font:inherit;color:inherit}.cpadd[data-cploc][hidden]{display:none}
+/*@@seg:t08*/
+.cprelw:empty{display:none}.cprels{margin:10px 16px 0}
+/*@@seg:t09*/
+.cpadds{flex-wrap:nowrap !important;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding-right:34px;padding-bottom:6px}.cpadds>.cpadd{flex:none;scroll-snap-align:start;white-space:nowrap}   /* T-293 ④：附件一行排开，放不下横着滑，右边露出半个 */
+.cpmore{margin:12px 0 0}.cpmore .grp{border-radius:30px}.cpmore .scal-dtr{padding-right:12px}.cpmore .scal-dtr .sxt{flex:none;white-space:nowrap}.cpmore .scal-dtv{flex:1;min-width:0;justify-content:flex-end}.cpmore .scal-dtv{flex-wrap:wrap}.cpmore .scal-df[type=date]{width:156px;flex:none}.cpmore .scal-df[type=time]{width:112px;flex:none}.cpmore summary{display:flex;align-items:center;gap:6px;margin:0 20px 8px;cursor:pointer;color:var(--ink2);font-size:14px;font-weight:600;list-style:none}.cpmore summary::-webkit-details-marker{display:none}.cpmore summary .ic{width:16px;height:16px}
+.cpmore input[type=datetime-local]{flex:1;min-width:0;text-align:right;min-height:44px;border:0;background:none;font:inherit;color:var(--ink);outline:0}
+.cpa button[data-cpren]{opacity:.7}
+/*@@seg:t10*/
+/* ===== 所见即所得编辑器：样式正本在素材库 mod.md-editor（kit/web/md-editor.css 镜像，sync.sh 生成，不要手改）；下面只留宿主适配 ===== */
+.cped{margin:8px 20px 0;position:relative}
+/*@@seg:t11*/
+.sheet.cp.pmb{bottom:var(--dq-kb-h,0px);max-height:calc(100% - var(--dq-kb-h,0px) - 12px);transition:bottom .2s}
+#cpt[hidden]{display:none!important}
+/*@@seg:t12*/
+/* 宽屏发布面板：编辑器工具条在常规尺寸下要一行放得下（动态按钮组只是窄窗口的兜底） */
+.sheet.cp.pmt{width:min(720px,calc(var(--use,100vw) - 32px))}
+/*@@seg:t13*/
+/* 发布面板「插入」组：位置按钮原来 font:inherit 把字号 / 字重冲成了 17px 常规（比别的大一号）；收起组里不换行、不挤压（放不下就收进「…」，不把「照片或文件」挤成两行）；38 高的胶囊点击区补到 44 */
+.cpadd[data-cploc]{font-size:15px;font-weight:600}
+[data-fga=cpadds]{flex-wrap:nowrap;min-height:44px;align-items:center}
+[data-fga=cpadds]>*{flex:none;white-space:nowrap}
+.cpadd{position:relative}
+.cpadd::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+/*@@seg:t14*/
+html.nat.rail .pd{padding-right:var(--dq-inset-trailing)}
+/*@@seg:t15*/
+html.nat.rail .pcin{width:min(680px,calc(var(--use,100%) - var(--dq-safe-r) - 24px));left:calc((var(--use,100%) - var(--dq-safe-r)) / 2)}
+/*@@seg:t16*/
+/* b32（0.6.13）：发布按钮上的可见范围标识 */
+#cppub.cppubv{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}#cppub.cppubv .ic{width:17px;height:17px;flex:none}
+#cppub.cppubv span{max-width:5.6em;overflow:hidden;text-overflow:ellipsis}
+/*@@seg:t17*/
+/* the two layers of the open / close animation (only transform and opacity change) */
+.pdg,.pdc{position:absolute;margin:0!important;pointer-events:none;transform-origin:0 0;will-change:transform,opacity}
+.pdc{overflow:hidden}
+/* wide, with media: media pane left, reading column right */
+#pdv.pd2{display:flex;overflow:hidden;padding:var(--hd) 0 0;animation:fdin .2s}
+#pdv .pdm{flex:1 1 0;min-width:0;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:0 16px 12px;touch-action:pan-y pinch-zoom}   /* contents: b39 */
+#pdv .pdr{flex:0 0 clamp(360px,38%,420px);min-width:0;display:flex;flex-direction:column;border-left:.5px solid rgba(120,120,128,.24)}
+#pdv .pdsc{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y pinch-zoom}
+#pdv .pdsc::-webkit-scrollbar{display:none}
+#pdv .pdsc>.pd{max-width:none;padding:0 16px 20px}
+#pdv :is(.pdr,.pdf)>.pcin{position:static;flex:none;transform:none;left:auto;width:auto;margin:6px 12px max(12px,var(--dq-safe-b))}
+html.imkb #pdv:is(.pd2,.pdfw){padding-bottom:var(--dq-kb-h)}
+html.nat.rail #pdv.pd2{padding-right:var(--dq-safe-r)}
+/* wide, text only: floating window. left:50% + translate(-50%,0) is what the sheet drag-down gesture (b36) expects */
+#pdv.pdfw{display:flex;align-items:center}
+#pdv>.pdf{position:relative;left:50%;top:auto;bottom:auto;transform:translate(-50%,0);flex:none;width:min(600px,calc(100% - 32px));max-height:86%;display:flex;flex-direction:column;overflow:hidden;padding:0;border-radius:30px;animation:none}
+#pdv>.pdf>header{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:0 12px 0 20px;touch-action:none}#pdv>.pdf>header b{font-size:17px}
+#pdv>.pdf>header button{min-height:44px;padding:0 14px;border-radius:999px;font-weight:600;color:var(--accent)}
+#pdv>.pdf{background:rgba(246,246,248,.86);color:var(--ink);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:var(--shadow),inset 0 0 0 .5px var(--edge)}   /* the sheet material, without the lens */
+/*@@seg:t18*/
+#pdv>.pdf{left:calc(50% + (var(--dq-safe-l,0px) - var(--dq-safe-r,0px)) / 2);max-width:calc(100% - var(--dq-safe-l,0px) - var(--dq-safe-r,0px))}   /* b95：原为 html.nat 下只扣 --sr；改成按内容区居中、不依赖 html.nat */
+#pdv>.pdf>.pcin{margin-bottom:12px}
+/* entrance: none for a re-render in place (pdk) and while the JS animation runs (pdan: also no backdrop filters under a fading layer) */
+#pdv.pdk,#pdv.pg.pdan{animation:none}
+#pdv.pdan .glass,#pdv.pdan>.pdf{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (prefers-reduced-motion:reduce){#pdv{animation:none!important}}
+/* ---- b39: media pane of the two-pane detail = one large item + the photo viewer's thumbnail strip (work/b39-pdetail2.js) ---- */
+#pdv .pdmv{flex:1 1 0;min-height:0;container-type:size;display:grid;place-items:center}
+#pdv .pdml{display:block;position:relative;overflow:hidden;width:min(100cqw,calc(100cqh * var(--a,1)));aspect-ratio:var(--a,1);border-radius:14px;cursor:zoom-in}   /* fitted, never cropped */
+#pdv .pdml.pimg{background:rgba(120,120,128,.14)}
+#pdv .pdml img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+#pdv .pdmv .pvid{margin:0;width:min(100cqw,calc(100cqh * var(--a,1.7778)));max-height:100cqh}#pdv .pdmv .pvid video{max-height:100cqh}
+#pdv .pdm .tb{position:relative;flex:none;left:auto;bottom:auto;width:100%;margin-top:8px}
+#pdv .pdmn{position:absolute;z-index:2;top:8px;right:24px;padding:3px 10px;border-radius:12px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none}
+/*@@seg:t19*/
+/* A. b52 map tile as a pane item: fitted like the photos (4:3), the tile layer positioned as in the feed grid */
+#pdv .pdmv .gpmc.pdmp{display:block;position:relative;overflow:hidden;width:min(100cqw,calc(100cqh * var(--a,1.3333)));aspect-ratio:var(--a,1.3333);border-radius:14px;cursor:pointer;background:rgba(120,120,128,.14);isolation:isolate;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pdv .pdmv .pmtl>*{position:absolute;right:auto;bottom:auto;max-width:none;display:block;object-fit:fill}
+#pdtb i.gpmc{background:rgba(120,120,128,.22)}   /* its strip tile: a neutral square (no picture of its own) */
+/*@@seg:t20*/
+.cpa>i.cpembi{width:64px;height:36px;border-radius:8px;overflow:hidden;display:block}
+/*@@seg:t21*/
+#pdv .pdmi .pemb{margin-bottom:0}
+#pdv .pdmi .pembf{max-height:calc(100cqh - 88px)}
+/*@@seg:t22*/
+/* ===== b47-merge-fix B: b45 embedded video card as an item of b39's media pane: fitted so the 16:9 picture + the 56 px row fit ===== */
+#pdv .pdmv>.pemb{margin:0;width:min(100cqw,calc((100cqh - 56px) * 1.7778))}
+/*@@seg:t23*/
+/* ---- b50: "+" menu, media-first flow, composer thumbnails, photo locations ---- */
+#chm[data-k="plus"],.plsmed,.plsloc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.plsmed{display:flex;gap:8px;margin:2px 0 0;padding:6px 16px 8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x}
+.plsmed::-webkit-scrollbar{display:none}
+.plst{position:relative;flex:none;width:84px;height:84px;border-radius:14px;overflow:hidden;background:rgba(120,120,128,.16);cursor:pointer;outline-offset:2px}
+.plst:focus-visible{outline:2px solid var(--accent)}
+.plsi{position:absolute;inset:0;display:grid;place-items:center;background-size:cover;background-position:center;color:var(--ink2)}
+.plsi .ic{width:26px;height:26px}
+.plsn,.plsdu{position:absolute;left:5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:rgba(0,0,0,.5);color:#fff;font-size:11px;font-weight:600;line-height:18px;font-style:normal;text-align:center;font-variant-numeric:tabular-nums}
+.plsn{top:5px}.plsdu{bottom:5px}.plsdu.plsvi{display:grid;place-items:center;padding:0}.plsdu .ic{width:10px;height:10px;fill:#fff;stroke:#fff}
+.plsx{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
+.plsx .ic{width:14px;height:14px;stroke-width:2.6}
+.plsx::after{content:"";position:absolute;inset:-4px -4px -10px -10px}
+.plst u{position:absolute;left:6px;right:6px;bottom:6px;height:4px;border-radius:2px;background:rgba(255,255,255,.45);overflow:hidden;text-decoration:none}
+.plst u b{display:block;height:100%;background:#fff;border-radius:2px;transition:width .15s}
+/*@@seg:t24*/
+.plst.up .plsi{opacity:.55}.plst.up .plsdu{display:none}
+.plst.err{box-shadow:inset 0 0 0 2px #ff3b30}
+.plsre{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.4);color:#fff}.plsre .ic{width:22px;height:22px}
+.plst.err .plsx{z-index:1}
+.plst.drag{opacity:.8;transform:scale(1.06);z-index:2;box-shadow:var(--shadow)}
+.plsadd{flex:none;width:84px;height:84px;border-radius:14px;border:1.5px dashed rgba(120,120,128,.5);display:grid;place-items:center;color:var(--ink2)}
+.plsadd .ic{width:24px;height:24px}
+/* picked video preview */
+#plsvp{background:rgba(0,0,0,.86)}
+.plsvpb{position:absolute;inset:calc(var(--dq-safe-t) + 60px) 0 calc(var(--dq-safe-b) + 24px);display:grid;place-items:center;pointer-events:none}
+.plsvpb video{max-width:100%;max-height:100%;pointer-events:auto;background:#000}.plsvpv{position:relative;line-height:0;max-width:100%;pointer-events:auto}.plsvpv video{display:block;width:100%;max-height:calc(100dvh - var(--dq-safe-t) - var(--dq-safe-b) - 84px)}
+.plsvpx{position:absolute;left:calc(var(--dq-safe-l) + 12px);top:calc(var(--dq-top) + 0px);color:#fff}
+/* details mode: location row + switch */
+.plsloc{margin:12px 0 0}.plsloc[hidden]{display:none}
+.plslr{width:100%;gap:10px;justify-content:flex-start;text-align:left;color:inherit;font-size:16px}
+.plslr+.plslr{box-shadow:inset 0 .5px 0 rgba(120,120,128,.3)}
+.plslr>.ic{flex:none;width:20px;height:20px;color:var(--ink2)}
+.plslr>.sxt{flex:1 1 auto;min-width:0}.plslr>.sxt small{display:block;font-size:12px;color:var(--ink2)}
+.plslr>small{flex:0 1 auto;min-width:0;max-width:58%;color:var(--ink2);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plslr>small+.ic{width:16px;height:16px;opacity:.6}
+.plsgeo{min-height:56px}.plsgeo[aria-checked=true] .sw{background:#34c759}.plsgeo[aria-checked=true] .sw:after{transform:translateX(20px)}
+html[data-thc] .plsgeo[aria-checked=true] .sw{background:var(--thd)}
+.sheet.cp.plsd #cploc .lpchip,.sheet.cp.plsd .cpadd[data-cploc]{display:none}
+/* place chooser: places found in the photos */
+.lpc.lpth.plsgc .ic{display:none}
+.plsgh{display:flex;gap:10px;align-items:flex-start;margin:8px 16px;padding:10px 12px;border-radius:14px;background:rgba(120,120,128,.12);color:var(--ink2);font-size:13px;line-height:1.4}
+.plsgh .ic{flex:none;width:18px;height:18px;margin-top:1px}
+/* Immich / library picker (the Photos page in selection mode): one primary "Next (N)" button */
+html.plk .selbar .plkok{width:auto;min-width:120px;height:48px;flex-direction:row;gap:4px;padding:0 14px 0 20px;font-size:16px;background:var(--accent-fill,var(--accent));color:#fff}
+html.plk .selbar .plkok .ic{width:18px;height:18px}
+html.plk .selbar .plkok:disabled{opacity:.45}
+/*@@seg:t25*/
+html.rail.plk .selbar .plkok{width:44px;min-width:0;height:50px;padding:0;font-size:0;gap:0;position:relative}
+html.rail.plk .selbar .plkok:not(:disabled)::after{content:attr(data-n);position:absolute;right:-2px;top:-2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#fff;color:#000;font-size:11px;font-weight:600;line-height:18px;box-shadow:0 0 0 .5px rgba(0,0,0,.2)}
+/* details mode on phones: a full page that is exactly the visible area */
+@media (max-width:699px){
+ .sheet.cp.plsd{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%);max-height:none;border-radius:0;transition:none}
+ .sheet.cp.plsd>header{border-radius:0;height:calc(56px + var(--dq-safe-t));padding-top:var(--dq-safe-t)}
+ .sheet.cp.plsd>header::before{display:none}
+}
+/* Shared composer: only its body scrolls; header and format tools stay reachable. */
+.sheetwrap>.sheet.cp{display:flex;flex-direction:column;overflow:hidden;top:calc(var(--vvt,0px) + var(--vvh,100%) / 2);bottom:auto;max-height:calc(var(--vvh,100%) - 24px);padding-bottom:0}
+.sheet.cp #cpformat{flex:none;white-space:nowrap;margin-inline:4px;padding-inline:12px}
+.sheet.cp:has(#cpformat)>header>b{flex:1;min-width:0}
+.sheet.cp>#cpbar[hidden]{display:none}
+.sheet.cp>#cpbar.pmtop{flex:none;margin-bottom:6px}
+.sheet.cp:has(#cpformat):focus-within>.pmbot{padding-bottom:6px}
+.sheet.cp>header{flex:none}
+.cpbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px}
+.sheet.cp>.pmbar.pmbot{position:relative;bottom:auto;flex:none;margin-top:0;margin-bottom:0}
+@media (max-width:699px){
+ .sheetwrap>.sheet.cp{width:100%;top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%);max-height:none;border-radius:0;transition:none}
+ .sheet.cp>header{height:calc(56px + var(--dq-safe-t));padding-top:var(--dq-safe-t)}
+ .sheet.cp>header::before{display:none}
+}
+/*@@seg:t26*/
+#pdmv{position:relative}
+/*@@seg:t27*/
+html:root[data-thc] .cpa u b{background:var(--tbmx)}
+/*@@seg:t28*/
+.plst.w1ord-sel{box-shadow:0 0 0 2px var(--page),0 0 0 4px var(--accent);z-index:3}
+.w1order{position:absolute;inset:0;z-index:4;pointer-events:none;display:none;align-items:center;justify-content:space-between;padding:0 2px}
+.plst.w1ord-sel .w1order{display:flex}
+.w1order button{pointer-events:auto;width:28px;height:36px;border-radius:18px;background:rgba(0,0,0,.68);color:#fff;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.w1order button:disabled{opacity:.3}
+.w1order .ic{width:18px;height:18px;stroke-width:2.5}
+.plst.w1ord-sel .plsn,.plst.w1ord-sel .plsdu{opacity:.3}

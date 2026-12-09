@@ -77,6 +77,8 @@ export const INSTANCE_FIELDS = Object.freeze([
   { group: 'nweb', key: 'ssoAllowPrivateNetwork', type: 'bool', default: false, effective: true, scope: 'backend' },
   // 0.6.5：聊天的实时定位共享（05-聊天.md §25）。默认开；关掉后 /api/chat/conversations/:id/live-location* 404、/api/config.chat.liveLocation = false，进行中的共享立即结束。
   { group: 'nweb', key: 'chatLiveLocation', type: 'bool', default: true, effective: true, scope: 'backend' },
+  // T-119：播放小组（剧集 / 电影共用进度）。缺省取品牌的 features.playGroups（TYDD 开，NWEB、MINI 关）；关掉后入口隐藏、进度不再同步，小组和记录都留着。
+  { group: 'nweb', key: 'playGroups', type: 'bool', default: false, effective: true, scope: 'backend' },
   // T-086：默认全员参与的作者（用户名，空 = 不启用）。TYDD 填 Sora 的用户名，其他实例留空。
   { group: 'nweb', key: 'autoParticipantsAuthor', type: 'string', default: '', maxLength: 32, effective: true, scope: 'backend' },
   { group: 'nweb', key: 'photos.phoneSync.largeBatchThreshold', type: 'int', default: 100, min: 1, max: 1000, effective: true, scope: 'backend' },

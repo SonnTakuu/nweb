@@ -14,9 +14,11 @@ export function resourceMethods(ctx){
  const ids=p=>[...new Set(p.resources.map(r=>r.assetId))];
  const managedElsewhere=(s,p)=>p.resources.some(r=>!r.createdByPhone)||ctx.db.prepare("SELECT data FROM nweb_phone_record WHERE kind='photo' AND json_extract(data,'$.serverId')=? AND json_extract(data,'$.ownerId')=?").all(p.serverId,p.ownerId).map(r=>JSON.parse(r.data)).some(other=>other.photoKey!==p.photoKey&&other.resources.some(r=>ids(p).includes(r.assetId)));
  async function assets(uid,p){const v=media.immich.viewer(uid);const result=[];for(const id of ids(p)){const a=await upstream(uid,`/assets/${encodeURIComponent(id)}`,{missing:true});if(a&&a.ownerId!==v.me)fail(404,'not_found');if(a&&typeof a.isTrashed!=='boolean')fail(502,'immich_unavailable');result.push(a);}return result;}
- const groupReady=(uid,p)=>{const edit=media.photoEdit;if(p.editLogicalPhotoId||edit&&(!edit.identities?.find||ids(p).some(id=>edit.identities.find(media.immich.viewer(uid).serverId,id))))fail(409,'version_group_not_ready');};
+ const editManaged=(uid,p)=>{const edit=media.photoEdit;return Boolean(p.editLogicalPhotoId||edit&&(!edit.identities?.find||ids(p).some(id=>edit.identities.find(media.immich.viewer(uid).serverId,id))));};
+ const groupReady=(uid,p)=>{if(editManaged(uid,p))fail(409,'version_group_not_ready');};
  async function checkResources(uid,p){
-  groupReady(uid,p);const reasons=[];const aa=await assets(uid,p);
+  // Per photo (docs/34 §3.1): an editor-managed photo is held back without failing the rest of the batch.
+  if(editManaged(uid,p))return ['version_group_not_ready'];const reasons=[];const aa=await assets(uid,p);
   for(let i=0;i<aa.length;i++){const a=aa[i];if(!a){reasons.push('missing');continue;}if(a.isTrashed){reasons.push('trashed');continue;}for(const r of p.resources.filter(r=>r.assetId===a.id)){
    const checksum=typeof a.checksum==='string'&&/^[A-Za-z0-9+/]{27}=$/.test(a.checksum)?Buffer.from(a.checksum,'base64').toString('hex'):a.checksum;
    if(checksum!==r.sha1||a.exifInfo?.fileSizeInByte!==r.bytes||a.isOffline===true)reasons.push(`${r.version}_mismatch`);

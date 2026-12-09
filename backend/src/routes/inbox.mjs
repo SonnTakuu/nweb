@@ -11,7 +11,7 @@
 //                  postId, commentId, snippet, available }
 //   comment：有人评论了我的动态（postId = 我的动态，commentId = 那条评论）；
 //   mention：有人在动态（commentId = null）或评论里 @ 了我。
-//   system（第四批）：系统通知，多一个 system: { kind, ref, title }；kind = 'webhook_disabled'（ref = webhook id，title = 它的名称）。
+//   system（第四批）：系统通知，多一个 system: { kind, ref, title }；kind = 'webhook_disabled'（ref = webhook id，title = 它的名称）；kind = 'wishpool'（T-373 许愿池，ref = '<池 id>:<new|funded|redeemed|used>'，title = 整句中文，由 digitaq-core wishpool 写入）。
 //   available = 现在还看得到那条内容。看不到（被删、被改成 private、被归档……）时 postId / commentId / snippet 都是 null。
 //   snippet：那条评论（或 @ 我的那条）的正文开头，最多 SNIPPET_CHARS 个字；站内通知可以显示摘要（不受 push.preview 影响）。
 

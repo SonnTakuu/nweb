@@ -1,0 +1,20 @@
+/* w-library-lock: existing NWEB glass tokens only; no new visual language. */
+[data-phxpg="locked"]{background:var(--sxbg);overflow:hidden;padding:0;display:flex;flex-direction:column}
+/* 推入页壳（.pg）里只放一个 NavigationStack（盖住标签栏），页头 ptop 是外壳的，正文是它里面的 ScrollView：顶部让开页头（--hd），左右、底部让开取容器的 inset；原来没有上下渐隐，不取容器默认的边缘渐隐 */
+[data-phxpg="locked"] .wl-body{display:block;--dq-inset-top:var(--hd);gap:0;padding-top:18px;padding-bottom:16px;color:var(--ink);touch-action:pan-y pinch-zoom;-webkit-mask-image:none;mask-image:none}
+[data-phxpg="locked"] .wl-body::before,[data-phxpg="locked"] .wl-body::after{display:block;margin:0}
+.wl-card{max-width:520px;margin:4vh auto 0;padding:22px;border-radius:22px;background:var(--sxcard);box-shadow:var(--shadow,0 8px 30px rgba(0,0,0,.08))}
+.wl-card h2{margin:0 0 16px;font-size:22px;line-height:1.25}
+.wl-form{display:grid;gap:12px}.wl-field{display:grid;gap:6px}.wl-field>span{font-size:13px;color:var(--ink2)}
+.wl-field input{width:100%;box-sizing:border-box;min-height:46px;border:0;border-radius:12px;padding:10px 12px;background:rgba(120,120,128,.14);color:var(--ink);font:inherit;font-size:17px;outline:0}
+.wl-field input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.wl-note{margin:0;color:var(--ink2);font-size:13px;line-height:1.45}.wl-error{margin:12px 2px 0;color:#c62828;font-size:14px}
+.wl-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 auto 14px;max-width:900px}.wl-state{font-size:14px;color:var(--ink2);flex:1;min-width:160px}.wl-actions{display:flex;gap:6px;flex-wrap:wrap}.wl-actions button{min-height:36px}
+.wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:3px;max-width:1100px;margin:0 auto}.wl-tile{position:relative;display:block;aspect-ratio:1;border:0;padding:0;overflow:hidden;border-radius:10px;background:rgba(120,120,128,.14);color:var(--ink);cursor:pointer}.wl-tile img{width:100%;height:100%;display:block;object-fit:cover}.wl-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.wl-mk{--dq-slot-pad:8px;--dq-slot-icon:15px}.wl-mark{display:grid;place-items:center;min-width:26px;min-height:26px;border-radius:50%;background:rgba(0,0,0,.52);color:#fff}
+.wl-single{display:block;max-width:100%;max-height:70vh;margin:auto;object-fit:contain}
+@media(max-width:520px){.wl-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wl-card{margin-top:2vh;padding:18px;border-radius:18px}.wl-actions{width:100%}.wl-actions button{flex:1}}
+
+[data-phxpg="locked"] .wl-body.wl-viewing{display:flex;flex-direction:column;overflow:hidden}   /* 原来这一屏 gap 12：落在大图和按钮之间，改成大图下边距，容器的上下占位不跟着多出 12 */
+.wl-stage{flex:1;min-height:0;display:grid;place-items:center;margin-bottom:12px}
+.wl-stage .wl-single{width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain}
+.wl-viewing .wl-actions{width:100%;justify-content:center;margin:0 auto}
+.wl-actions button{height:auto;min-height:44px;line-height:1.25;padding-block:7px}

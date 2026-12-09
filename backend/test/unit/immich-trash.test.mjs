@@ -3,12 +3,10 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {setupImmich} from './immich-helpers.mjs';
 
-test('删除默认关闭；开启后混批跳过伙伴/动态引用/不可见，永远只进回收站',async()=>{
+test('回收站删除不依赖 allowTrash；混批跳过伙伴/动态引用/不可见，永远只进回收站',async()=>{
  const t=await setupImmich();try{
  const admin=await t.connect();const dad=await t.bound('dad'),F=t.fam;
- let r=await dad.req('DELETE','/api/photos',{json:{ids:[F.dadPlain.id]}});
- assert.equal(r.status,404);assert.equal(r.body.error.code,'feature_unavailable');
- r=await admin.req('PUT','/api/admin/media/photos',{json:{source:'immich',allowTrash:true}});
+ let r=await admin.req('PUT','/api/admin/media/photos',{json:{source:'immich',allowTrash:true}});
  assert.equal(r.status,200,JSON.stringify(r.body));
  const im=t.nweb.app.media.immich,v=im.viewer(t.users.dad.id);
  t.nweb.store.photoProtect.addRefs('immich',v.serverId,'post-test',[F.dadGps.id]);

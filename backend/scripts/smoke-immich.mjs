@@ -47,7 +47,8 @@ export async function immichSmoke({ boss, carol, show, lan, logs }) {
       `${alb.status} count=${alb.body?.count}；列表 ${mine.body?.items?.length} 个`);
     const arch = await carol('PUT', '/api/photos/batch', { json: { ids: [photo.id], archived: true } });
     const trashOff = await carol('DELETE', '/api/photos', { json: { ids: [photo.id] } });
-    show('0.6.16：批量归档自己的照片；管理员没开「移入回收站」时删除被拒、照片还在', arch.status === 200 && arch.body?.updated?.includes(photo.id) && trashOff.status !== 200 && !im.state.assets.get(photo.id).isTrashed,
+    // T-386：软删除（进回收站、可找回）不再受管理员 allowTrash 管；已归档的照片删除也是 200 并进回收站
+    show('0.6.16/T-386：批量归档自己的照片；没开 allowTrash 时删除也是进回收站（200、isTrashed）', arch.status === 200 && arch.body?.updated?.includes(photo.id) && trashOff.status === 200 && im.state.assets.get(photo.id).isTrashed === true,
       `归档 ${arch.status}；删除 ${trashOff.status} ${trashOff.body?.error?.code ?? ''}`);
 
     const leaked = logs.filter((l) => [...im.state.secrets].some((s) => l.includes(s)) || l.includes(im.url));

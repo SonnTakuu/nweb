@@ -1,0 +1,37 @@
+/* Layout hooks only. Material, controls and typography stay on NWEB primitives. */
+.wsa-menu-host{margin-top:2px}
+.wsa-menu-standalone{padding:4px 0 8px}
+.wsa-loading{display:flex;align-items:center;justify-content:center;gap:8px;min-height:96px;padding:18px;color:var(--ink2)}
+.wsa-error{padding:24px;text-align:center}
+.wsa-toolbar{display:flex;justify-content:flex-end;padding:0 16px 12px}
+.wsa-members-list,.wsa-partner-list,.wsa-activity-list{margin:0 16px}
+.wsa-member-row,.wsa-partner-row,.wsa-activity-row{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 12px 6px 16px}
+.wsa-member-row+.wsa-member-row,.wsa-partner-row+.wsa-partner-row,.wsa-activity-row+.wsa-activity-row{box-shadow:inset 0 .5px 0 var(--sxsep,rgba(120,120,128,.3))}
+.wsa-avatar{display:grid;place-items:center;flex:none;min-width:34px;min-height:34px;border-radius:50%;background:rgba(120,120,128,.16);color:var(--accent);font-style:normal;font-weight:700}
+.wsa-role{min-height:34px;max-width:130px;padding:0 8px;border:0;border-radius:10px;background:rgba(120,120,128,.14);color:var(--ink);font:inherit;font-size:14px}
+.wsa-member-remove,.wsa-partner-row>[data-wsa-partner-remove]{flex:none;min-width:36px;min-height:36px;padding:0;justify-content:center}
+button.wsa-setting-row{width:calc(100% - 32px);margin:0 16px}
+.wsa-setting-row .sw{flex:none}
+.wsa-stat-row{display:flex;align-items:center;gap:12px;margin:12px 16px;padding:4px}
+.wsa-stat-row>button{margin-left:auto}
+.wsa-comment-form{margin:0 16px}
+.wsa-comment-form textarea{width:100%;box-sizing:border-box}
+.wsa-map-page{display:flex;flex-direction:column;overflow:hidden;background:var(--page)}
+.wsa-map-frame{min-height:280px}   /* Map 容器：铺满页面剩下的空间，自己是定位父级；引擎画在 [data-map-host]，状态说明是 Overlay 槽 c */
+.wsa-map-canvas{isolation:isolate}
+.wsa-map-status{max-width:calc(100% - 40px);pointer-events:none}
+.wsa-map-status>*{pointer-events:auto}
+.wsa-map-count{display:inline-flex;padding:4px 10px}
+/* 推入页壳（.pg）里只放一个 NavigationStack（盖住标签栏），页头 ptop 是外壳的，正文是 ScrollView：顶部让开页头（--hd）；列表自己留 16 的边，容器的左右 inset 不再叠一份；原来没有上下渐隐 */
+.wsa-partner-page{display:flex;flex-direction:column;overflow:hidden;padding:0;background:var(--sxbg,var(--page))}
+#wsaPartnerBody{display:block;--dq-inset-top:var(--hd);gap:0;padding-inline:0;padding-bottom:calc(var(--dq-inset-bottom) + 94px);-webkit-mask-image:none;mask-image:none}
+#wsaPartnerBody::before,#wsaPartnerBody::after{display:block;margin:0}
+.wsa-form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+@media(min-width:700px){.wsa-map-frame{min-height:480px}}
+
+.wsa-panel .sxt>b,.wsa-panel .sxt>small,.wsa-partner-row .sxt>b{display:block;overflow-wrap:anywhere}
+.wsa-panel .sxt>small{color:var(--ink2);font-size:13px}
+.wsa-panel .wsa-member-remove,.wsa-partner-row .wsa-member-remove{flex:0 0 36px;display:grid;place-items:center}
+.wsa-panel .wsa-stat-row>span,.wsa-panel .txt,.wsa-partner-page .ptop>.txt{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.wsa-panel .pxfl>textarea{margin:0;min-width:0}
+/* 分享面板盖在设置（z=2）或看图之上、原生确认框之下的叠放层级归外壳（nweb.tpl.html 里 #pe~.sheetwrap 那一组），本页不写 z-index */

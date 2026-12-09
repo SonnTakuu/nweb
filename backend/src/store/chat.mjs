@@ -492,6 +492,69 @@ export function createChatStore({ db, dataDir, now = Date.now }) {
     });
   }
 
+  // 助手消息按钮（T-079）：存在 meta.buttons，其余 meta（workRef、collabRef、toAgent…）原样保留。buttons = null → 清除。
+  const metaOf = (r) => { try { const m = r?.meta ? JSON.parse(r.meta) : null; return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; } catch { return {}; } };
+  const writeMeta = (msgId, m) => db.prepare('UPDATE nweb_chat_msg SET meta = ? WHERE id = ?').run(Object.keys(m).length ? JSON.stringify(m) : null, msgId);
+  function setButtons(msgId, buttons) {
+    return tx(() => {
+      const m = metaOf(getMsgById(msgId));
+      if (buttons === null) delete m.buttons; else m.buttons = buttons;
+      writeMeta(msgId, m);
+      return getMsgById(msgId);
+    });
+  }
+  // 要猫条（T-360）：meta.treat = { fed }。自上一条本人发言以来这个会话里有没有已经要过一次（每件活最多要一次）。
+  function treatSince(convId) {
+    const row = db.prepare(`SELECT 1 AS x FROM nweb_chat_msg WHERE conv_id = ? AND sender_type = 'assistant' AND kind = 'text' AND recalled_ms IS NULL
+      AND meta LIKE '%"treat"%' AND seq > COALESCE((SELECT MAX(seq) FROM nweb_chat_msg WHERE conv_id = ? AND sender_type = 'user'), 0) LIMIT 1`).get(convId, convId);
+    return Boolean(row);
+  }
+  // 这条之后助手又说过正经话（不算喂后的开心回复、不算另一条要猫条）＝结果已经交了
+  function assistantSaidAfter(convId, seq) {
+    return Boolean(db.prepare(`SELECT 1 AS x FROM nweb_chat_msg WHERE conv_id = ? AND seq > ? AND sender_type = 'assistant' AND recalled_ms IS NULL
+      AND (kind <> 'text' OR (COALESCE(meta, '') NOT LIKE '%"treat"%' AND COALESCE(meta, '') NOT LIKE '%"treatThanks"%')) LIMIT 1`).get(convId, seq));
+  }
+  function setTreat(msgId, treat) {
+    return tx(() => {
+      const m = metaOf(getMsgById(msgId));
+      if (treat === null) delete m.treat; else m.treat = treat;
+      writeMeta(msgId, m);
+      return getMsgById(msgId);
+    });
+  }
+  // 喂：同一个写事务里核对（有要猫条、还没喂）并置 fed，再跑 inTx（写那条开心回复）；并发的两次点击只有一次成功。→ { msg } | { error: 'gone' | 'fed' }
+  function claimTreat(msgId, inTx = () => {}) {
+    return tx(() => {
+      const row = getMsgById(msgId);
+      if (!row || row.recalled_ms !== null) return { error: 'gone' };
+      const m = metaOf(row);
+      if (!m.treat) return { error: 'gone' };
+      if (m.treat.fed === true) return { error: 'fed', msg: row };
+      m.treat = { ...m.treat, fed: true };
+      writeMeta(msgId, m);
+      const msg = getMsgById(msgId);
+      inTx(msg);
+      return { msg };
+    });
+  }
+  // 点击：同一个写事务里核对并置 pending（active、没到期、panelId 对得上、按钮存在），成功后在同一事务里跑 inTx（入队 button_click）；
+  // inTx 抛错整体回滚。→ { msg } | { error: 'gone' | 'expired' | 'bad_button' }。并发的两次点击只有一次成功。
+  function claimButton(msgId, panelId, buttonId, nowMs, inTx = () => {}) {
+    return tx(() => {
+      const row = getMsgById(msgId);
+      if (!row || row.recalled_ms !== null) return { error: 'gone' };
+      const m = metaOf(row);
+      const b = m.buttons;
+      if (!b || b.id !== panelId || b.status !== 'active' || !(b.expiresAt > nowMs)) return { error: 'expired' };
+      if (!b.rows.some((r) => r.some((x) => x.id === buttonId))) return { error: 'bad_button' };
+      m.buttons = { ...b, status: 'pending', selected: [buttonId] };
+      writeMeta(msgId, m);
+      const msg = getMsgById(msgId);
+      inTx(msg);
+      return { msg };
+    });
+  }
+
   // 撤回（对所有人）：留占位行（seq 不空出来），清空正文、卡片、波形、转写；附件行和文件删掉。返回 { msg, files }（提交后删文件）。
   function recallMessage(msgId) {
     const files = [];
@@ -696,7 +759,7 @@ export function createChatStore({ db, dataDir, now = Date.now }) {
     getConv, getConvById, member, members, membersFor, ensureSingleton, findOrCreateDm, findDm, assistantCount, createAssistant, purgeConv,
     listAssistants, listPeople, commonGroups, createGroup, setTitle, setSessionMeta, activeCount, addMembers, removeMember,
     setMuted, markRead, markUnread, hideConv, convForUser, unreadConvCount,
-    getMsg, getMsgById, getMsgByUid, findSystemClientId, setMeta, msgsByIds, findByClientId, lastCardBefore, insertMessage, listMessages, lastVisibleFor, editMessage, recallMessage, hideMessage, visibleTo,
+    getMsg, getMsgById, getMsgByUid, findSystemClientId, setMeta, msgsByIds, findByClientId, lastCardBefore, insertMessage, listMessages, lastVisibleFor, editMessage, tx, setButtons, claimButton, treatSince, assistantSaidAfter, setTreat, claimTreat, recallMessage, hideMessage, visibleTo,
     sttDone, sttFailed, sttGiveUp, sttRequeue, sttPending,
     markHeard, heardFor, peerReadSeq,
     createFile, getFile, filesByIds, sweepUnbound, openFile, removeFiles,

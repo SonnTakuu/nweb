@@ -12,7 +12,17 @@ import { createUserSettingStore } from './store/user-settings.mjs';
 import { PUSH_SETTING_KEYS } from './push-kinds.mjs';
 import { CHAT_SETTINGS } from './chat/settings.mjs';
 
+const EDITOR_MODES = ['family', 'me', 'custom'];
 const REGISTRY = {
+  post_editors: {
+    default: () => 'me',
+    check: (v) => EDITOR_MODES.includes(v) ? null : '默认编辑范围只能是 family、me 或 custom',
+  },
+  post_editors_custom: {
+    default: () => [],
+    check: (v) => Array.isArray(v) && v.length <= 100 && v.every((id) => Number.isSafeInteger(id) && id > 0)
+      && new Set(v).size === v.length ? null : '指定的人必须是 0–100 个不重复的正整数用户 id',
+  },
   'video.autoplay_next': {
     default: () => true,
     check: (v) => (typeof v === 'boolean' ? null : '自动播放下一集只能是开或关'),
@@ -85,6 +95,7 @@ function validMinute(value) {
 // 另外列出不走 /api/settings、但属于「用户级设置」的项（资料、改密码、快捷筛选、已登录设备；第四批起 webhook、访问令牌、SSO 绑定）。
 // 字典键规则：settings.user.<key>.label / .help；枚举选项 settings.user.<key>.option.<value>；分组 settings.user.group.<group>.title。
 const ENUM_OPTIONS = {
+  post_editors: EDITOR_MODES,
   post_visibility: [...VISIBILITIES], post_layout: ['list', 'masonry'], post_sort: ['desc', 'asc'], location_map_app: ['auto', 'apple', 'google'],
   lang: [...LANGS], theme: ['auto', 'light', 'dark'], 'chat.enter_send': ['send', 'newline'],
 };
@@ -113,7 +124,7 @@ export function userSettingsSchema(config) {
     const d = def.default(config);
     const options = ENUM_OPTIONS[key];
     return {
-      key, group: groupOfKey(key), type: options ? 'enum' : typeof d === 'boolean' ? 'bool' : 'string',
+      key, group: groupOfKey(key), type: options ? 'enum' : Array.isArray(d) ? 'list' : typeof d === 'boolean' ? 'bool' : 'string',
       ...(options ? { options: options.map((v) => ({ value: v, labelKey: `settings.user.${key}.option.${v}` })) } : {}),
       default: d, secret: false, effective: true, via: 'settings', path: VIA_PATHS.settings,
       labelKey: `settings.user.${key}.label`, helpKey: `settings.user.${key}.help`,
@@ -130,14 +141,19 @@ export function userSettingsSchema(config) {
   return { groups, items };
 }
 
-export function createSettings({ db, config }) {
+export function createSettings({ db, config, autoAuthorId = () => null }) {
   const store = createUserSettingStore(db);
 
   // 该用户的全部设置，已合并默认值。
   function getAll(userId) {
     const out = {};
     for (const [key, def] of Object.entries(REGISTRY)) out[key] = def.default(config);
-    for (const { key, value } of store.rows(userId)) {
+    const rows = store.rows(userId);
+    const personal = rows.some(({ key }) => key === 'post_editors');
+    const legacy = !personal && userId === autoAuthorId();
+    out.post_editors_source = personal ? 'personal' : legacy ? 'legacy' : 'default';
+    if (legacy) out.post_editors = 'family';
+    for (const { key, value } of rows) {
       if (!(key in REGISTRY)) continue;
       try { out[key] = JSON.parse(value); } catch {}
     }

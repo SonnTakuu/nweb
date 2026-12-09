@@ -6,11 +6,13 @@ import WebKit
 @MainActor
 final class PhotoViewerActions {
     static let shared = PhotoViewerActions()
-    static let capability: [String: Any] = ["v": 1, "save": true, "share": true]
+    static let capability: [String: Any] = ["v": 1, "save": true, "share": true, "delete": true]
     private var busy = false
 
     func handleBridge(type: String, payload: [String: Any], host: WebViewController,
                       reply: @escaping (Any) -> Void, fail: @escaping (String) -> Void) -> Bool {
+        if type == "photos.localMatch" { Self.localMatch(payload, reply: reply); return true }
+        if type == "photos.deleteLocal" { Self.deleteLocal(payload, reply: reply, fail: fail); return true }
         guard type == "photos.save" || type == "photos.share" else { return false }
         guard !busy else { fail("busy"); return true }
         guard let asset = try? PhotoNativeContract.asset(payload),
@@ -69,6 +71,51 @@ final class PhotoViewerActions {
             } catch { fail("photo_action_failed") }
         }
         return true
+    }
+}
+
+// Trash / archive on a photo the phone also has (T-386). Same split as the Immich mobile app's asset viewer
+// (immich-app/immich @ a703878 mobile/lib/presentation/actions/delete.action.dart — DeleteAction._moveToTrash / CleanupLocalAction,
+// shown from mobile/lib/presentation/widgets/asset_viewer/bottom_bar.widget.dart; device copy first, server trash only if that was confirmed):
+// "move to trash" = local copy removed through the system confirmation + server copy into the trash,
+// "delete from device" = local copy only. The server step stays in the page (existing trash / archive API).
+extension PhotoViewerActions {
+    /// Which phone photo is the one already synced as this server asset? nil when the phone has no such photo.
+    nonisolated static func localMatch(_ payload: [String: Any], reply: @escaping (Any) -> Void) {
+        guard let assetId = payload["assetId"] as? String, !assetId.isEmpty, assetId.count < 100 else {
+            return DispatchQueue.main.async { reply(["localId": NSNull()]) }
+        }
+        let url = BackupEngine.shared.ledger.url
+        DispatchQueue.global(qos: .userInitiated).async {
+            var found: Any = NSNull()
+            if let ledger = BackupLedger(reading: url),
+               let id = ledger.rows("SELECT local_id FROM items WHERE asset_id=? AND state IN ('done','skipped') LIMIT 1", [assetId]).first?["local_id"] as? String,
+               PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject != nil { found = id }
+            DispatchQueue.main.async { reply(["localId": found]) }
+        }
+    }
+
+    /// One system confirmation. A photo the phone sync knows goes through its release path so the server learns it was
+    /// removed on purpose (no "deleted locally, please confirm" later); anything else is a plain system removal.
+    nonisolated static func deleteLocal(_ payload: [String: Any], reply: @escaping (Any) -> Void, fail: @escaping (String) -> Void) {
+        guard let id = payload["localId"] as? String, !id.isEmpty, id.count < 200 else {
+            return DispatchQueue.main.async { fail("bad_request") }
+        }
+        let done: ([String: Any]) -> Void = { r in DispatchQueue.main.async { reply(r) } }
+        PhoneSyncEngine.shared.releaseOne(localId: id) { result in
+            if let r = result {
+                let n = r["count"] as? Int ?? 0
+                done(["deleted": n > 0, "state": r["state"] as? String ?? "", "error": r["error"] as? String ?? NSNull()])
+                return
+            }
+            guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject else {
+                return done(["deleted": false, "error": "missing_asset"])
+            }
+            PHPhotoLibrary.shared().performChanges({ PHAssetChangeRequest.deleteAssets([asset] as NSArray) }) { ok, err in
+                let cancelled = (err as NSError?).map { $0.domain == PHPhotosErrorDomain && $0.code == PHPhotosError.userCancelled.rawValue } ?? false
+                done(["deleted": ok, "error": ok || cancelled ? NSNull() : "delete_failed"])
+            }
+        }
     }
 }
 

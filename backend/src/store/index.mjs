@@ -37,6 +37,8 @@ import { createSoraWriting } from './sora-writing.mjs';
 import { createSoraPreference } from './sora-preference.mjs';
 import { createFamilySharing } from './family-sharing.mjs';
 import { createShotClean } from './shot-clean.mjs';
+import { createPlayGroups } from './play-groups.mjs';
+import { createMemberProfiles } from './member-profile.mjs';
 
 export function createStore({ db, dataDir, now }) {
   const users = createUsers(db);
@@ -89,5 +91,5 @@ export function createStore({ db, dataDir, now }) {
   const candidates = createCandidates(db, { ...opts, memos, coedit, soraWriting, soraPreference });
   const shotClean = createShotClean(db, opts); // I-008 截图/录屏清理
   return { db, shotClean, users, instance, attachments, memos, coedit, favs, reactions, inbox, instanceSettings, embyBindings, mediaState, photoSets, locations, geo,
-    search, relations, familySharing, stats, shortcuts, tagOps, sessions, pats, webhooks, idps, nwebInstance, video, mediaRefs, immichBindings, photoProtect, backup, photoIntel, photoPending, soraPreference, soraWriting, candidates, soraEvents: createSoraEvents(db) };
+    search, relations, familySharing, stats, shortcuts, tagOps, sessions, pats, webhooks, idps, nwebInstance, video, mediaRefs, immichBindings, photoProtect, backup, photoIntel, photoPending, soraPreference, soraWriting, candidates, soraEvents: createSoraEvents(db), playGroups: createPlayGroups(db), memberProfiles: createMemberProfiles(db) };
 }

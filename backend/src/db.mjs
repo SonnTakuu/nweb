@@ -15,7 +15,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodeProto } from './store/codec.mjs';
-import { CHAT_MIGRATION, CHAT_MIGRATION_2, CHAT_MIGRATION_3, CHAT_MIGRATION_4, CHAT_MIGRATION_5, CHAT_MIGRATION_6, CHAT_MIGRATION_7 } from './store/chat-schema.mjs';
+import { CHAT_MIGRATION, CHAT_MIGRATION_2, CHAT_MIGRATION_3, CHAT_MIGRATION_4, CHAT_MIGRATION_5, CHAT_MIGRATION_6, CHAT_MIGRATION_7, CHAT_MIGRATION_8, CHAT_MIGRATION_9 } from './store/chat-schema.mjs';
 import { VIDEO_MIGRATION } from './store/video.mjs';
 import { IMMICH_MIGRATION, IMMICH_MIGRATION_2 } from './store/immich-schema.mjs';
 import { RECO_MIGRATION } from './reco/store.mjs';
@@ -36,6 +36,10 @@ import { PUSH_T056_MIGRATION } from './store/push-schema.mjs';
 import { FAMILY_SHARING_MIGRATION } from './store/family-sharing-schema.mjs';
 import { PHOTO_EDIT_MIGRATION } from './photoedit/schema.mjs';
 import { SHOT_CLEAN_MIGRATION } from './store/shot-clean.mjs';
+import { PLAY_GROUPS_MIGRATION, PLAY_GROUPS_OWN_REPORT_MIGRATION } from './store/play-groups.mjs';
+import { MEMBER_PROFILE_MIGRATION } from './store/member-profile.mjs';
+import { PROFILE_MIGRATION } from './store/relations-schema.mjs';
+import { wishpoolMigration } from '#digitaq-core/wishpool/index.mjs';
 
 export class DbError extends Error {}
 
@@ -534,6 +538,20 @@ export const MIGRATIONS = [
   // v91（T-070）：助手的「处理过程」nweb_chat_activity。表结构在 store/chat-schema.mjs，SQL 在 chat/activity.mjs。
   CHAT_MIGRATION_7,
   SHOT_CLEAN_MIGRATION,
+  // v98（T-119 播放小组）：nweb_play_group / _member / _ep。SQL 在 store/play-groups.mjs。
+  PLAY_GROUPS_MIGRATION,
+  // v99（T-119）：nweb_play_group_own_report（NWEB 自己报给 Emby 的进度，重启后仍认得出）。SQL 在 store/play-groups.mjs。
+  PLAY_GROUPS_OWN_REPORT_MIGRATION,
+  // v101（T-368）：成员的动物形象与生日 nweb_member_profile。SQL 在 store/member-profile.mjs。
+  MEMBER_PROFILE_MIGRATION,
+  // v102（T-369）：nweb_member_profile 加 avatar、updated_by；亲子线加 role。SQL 在 store/people-graph.mjs。
+  PROFILE_MIGRATION,
+  // v103（T-373 许愿池；v100 归线 D、v101 归 T-368、v102 归 T-369）：dq_wish_pool／viewer／cowisher／sponsorship／deposit／card／share。共用 Module digitaq-core wishpool，建表 SQL 在 vendor/digitaq-core/src/wishpool/schema.mjs。
+  wishpoolMigration(103),
+  // v104（T-372；v103 归 T-373）：中间人模式（会话级开关 + 待转达批）。SQL 在 store/chat-schema.mjs，逻辑在 chat/mediation.mjs。
+  CHAT_MIGRATION_8,
+  // v105（T-372 补两步）：中间人批加 asking 状态与 question／notes 列（整表重建）。
+  CHAT_MIGRATION_9,
 ];
 
 // 打开数据库。文件不存在时新建（首次启动），但所在目录必须已存在：

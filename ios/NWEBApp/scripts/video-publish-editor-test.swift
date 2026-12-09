@@ -84,8 +84,54 @@ struct VideoPublishEditorTest {
             // expected
         }
 
+        // Handle dragging: the other handle stays and at least 1 s is kept.
+        let r1 = VideoPublishEditorCore.movedRange(start: 0, end: 10, duration: 10, moving: .start, to: 3)
+        check(r1.start == 3 && r1.end == 10, "start handle moves, end stays")
+        let r2 = VideoPublishEditorCore.movedRange(start: 3, end: 10, duration: 10, moving: .start, to: 9.9)
+        check(abs((r2.end - r2.start) - 1) < 0.0001 && r2.end == 10, "start handle cannot pass end minus 1 s")
+        let r3 = VideoPublishEditorCore.movedRange(start: 3, end: 8, duration: 10, moving: .end, to: 3.2)
+        check(r3.start == 3 && abs(r3.end - 4) < 0.0001, "end handle cannot pass start plus 1 s")
+        let r4 = VideoPublishEditorCore.movedRange(start: 3, end: 8, duration: 10, moving: .end, to: 99)
+        check(r4.end == 10, "end handle stops at the duration")
+        let r5 = VideoPublishEditorCore.movedRange(start: 0, end: 10, duration: 10, moving: .start, to: -5)
+        check(r5.start == 0, "start handle stops at zero")
+        let shortMoved = VideoPublishEditorCore.movedRange(start: 0, end: 0.5, duration: 0.5, moving: .start, to: 0.4)
+        check(shortMoved.start == 0, "a sub-second video cannot be trimmed")
+        // A handle result near the 1 s floor must still be a valid trim, not a silent "no trim".
+        let edge = VideoPublishEditorCore.movedRange(start: 4.3, end: 5.3, duration: 12, moving: .start, to: 5.3)
+        check((try? VideoPublishEditorCore.trimRange(start: edge.start, end: edge.end, duration: 12)) != nil, "floating-point 1 s gap is still a valid trim")
+        let mapped = try VideoPublishEditorCore.trimRange(start: 3, end: 8, duration: 10)
+        check(mapped == VideoPublishTrim(start: 3, end: 8, duration: 10), "range maps to a trim")
+
+        // Cover frame must stay inside the kept range.
+        check(VideoPublishEditorCore.coverTime(1, start: 3, end: 8, duration: 10) == 3, "cover before the range snaps to the start")
+        check(VideoPublishEditorCore.coverTime(9, start: 3, end: 8, duration: 10) == 8, "cover after the range snaps to the end")
+        check(VideoPublishEditorCore.coverTime(5, start: 3, end: 8, duration: 10) == 5, "cover inside the range is kept")
+        check(VideoPublishEditorCore.coverTime(10, start: 0, end: 10, duration: 10) < 10, "cover never lands on the final timestamp")
+
+        // Strip geometry.
+        let timeline = VideoPublishTimeline(duration: 20, width: 200)
+        check(timeline.x(for: 5) == 50 && timeline.time(at: 50) == 5, "timeline maps both ways")
+        check(timeline.time(at: -10) == 0 && timeline.time(at: 999) == 20, "timeline clamps")
+
+        // Library kind and default title.
+        check(VideoPublishLibrary(id: "a", name: "TYDD.VLOG", type: "homevideos").isFamily, "homevideos is a family library")
+        check(!VideoPublishLibrary(id: "b", name: "电影", type: "movies").isFamily && !VideoPublishLibrary(id: "c", name: "x").isFamily, "other libraries keep movie fields")
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        let day = calendar.date(from: DateComponents(year: 2026, month: 8, day: 1, hour: 12))!
+        check(VideoPublishEditorCore.defaultTitle(captureDate: day, fileName: "IMG_0001.MOV", family: true) == "2026-08-01", "family title defaults to the capture date")
+        check(VideoPublishEditorCore.defaultTitle(captureDate: day, fileName: "IMG_0001.MOV", family: false) == "IMG_0001", "movie library title keeps the file name")
+        var movieForm = VideoPublishMetaForm(title: "t")
+        movieForm.overview = "简介"
+        movieForm.collection = "合集"
+        movieForm.imdb = "tt1"
+        let familyMeta = try VideoPublishEditorCore.metadata(from: movieForm.keepingTitleAndOverview())
+        check(Set(familyMeta.keys) == ["title", "overview"], "family metadata only carries title and overview")
+        check(VideoPublishEditorCore.timeLabel(75) == "1:15" && VideoPublishEditorCore.timeLabel(3725) == "1:02:05", "time label")
+
         let originalAfter = try Data(contentsOf: sourceURL)
         check(originalAfter == originalBytes, "original source remains byte-identical")
-        print("PASS native video publish core: metadata, protected staging, frame JPEG, short no-trim, and passthrough trim")
+        print("PASS native video publish core: handle ranges, cover frame, family fields, metadata, protected staging, frame JPEG, short no-trim, and passthrough trim")
     }
 }

@@ -67,7 +67,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>$(NWEB_USAGE_NAME) 将你选中的原图或视频存入手机相册。</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>$(NWEB_USAGE_NAME) 读取照片和视频，在时间线显示尚未备份的项目，备份到你自己的服务器，并建议哪些相似照片值得保留或分享。你选择释放空间时，核对备份并经你确认后，才会删除手机上的照片。</string>
+	<string>$(NWEB_USAGE_NAME) 读取照片和视频，在时间线显示尚未相册同步的项目，相册同步到你自己的服务器，并建议哪些相似照片值得保留或分享。你选择释放空间时，核对相册同步并经你确认后，才会删除手机上的照片。</string>
 	<key>NWEBShareInAppGroup</key>
 	<string>$(NWEB_SHARE_IN_GROUP)</string>
 	<key>NWEBSharedKeychainGroup</key>

@@ -14,8 +14,9 @@ import { createAgentChannel } from './agent.mjs';
 import { createOutbound } from '../outbound.mjs';
 import { createLiveStore } from '../store/chat-live.mjs';
 import { createActivity } from './activity.mjs';
+import { createMediationStore } from '../store/chat-mediation.mjs';
 
-export function createChatModule({ config, db, store, settings, push, imaging, log = () => {}, now = Date.now, assistant, stt, tts, fetchImpl, notifyReplyHandler, hubOpts = {}, agentOpts = {}, sttOpts = {}, liveOpts = {}, userAgent = 'NWeb', workAccess = null }) {
+export function createChatModule({ config, db, store, settings, push, imaging, log = () => {}, now = Date.now, assistant, stt, tts, fetchImpl, notifyReplyHandler, hubOpts = {}, agentOpts = {}, sttOpts = {}, liveOpts = {}, mediationOpts = {}, userAgent = 'NWeb', workAccess = null }) {
   const cfgNow = () => config.chat ?? DEFAULT_CHAT_CONFIG; // 0.6.6：聊天配置是实例设置，运行中可改；reconfigure() 在变更后重建桥
   const chatStore = createChatStore({ db, dataDir: config.dataDir, now });
   const hub = createHub({ now, log, checkAlive: (userId, sessionHash) => (sessionHash ? chatStore.sessionAlive(sessionHash, userId) : true), ...hubOpts });
@@ -40,6 +41,8 @@ export function createChatModule({ config, db, store, settings, push, imaging, l
   const sttQueue = { ...(sttOpts.backoffMs ? { backoffMs: sttOpts.backoffMs } : {}), ...(sttOpts.maxRetries !== undefined ? { maxRetries: sttOpts.maxRetries } : {}) };
   // 实时定位共享（0.6.5，05 §25）：liveOpts.sweepMs（单测设 0 = 不开定时器，直接调 chat.live.sweep()）。
   const liveStore = createLiveStore({ db, now });
+  // 中间人模式（T-372）：mediationOpts.sweepMs（单测设 0 = 不开定时器，直接调 chat.mediation.sweep()）。
+  const mediationStore = createMediationStore({ db, now });
   // 多 bot（docs/18b）：主助手之外的 bot。现在只有 PM（项目会话）：它的通道只看环境变量（改了要重启），不随实例设置重建。
   // 每个 bot 一个独立的通道（各自的更新队列、长轮询、在线状态；agentStore 按 bot 标识分开存）。
   const extraBots = new Map();
@@ -53,7 +56,7 @@ export function createChatModule({ config, db, store, settings, push, imaging, l
   }
   // 助手的「处理过程」（T-070）：适配器报的工具步骤，只给会话主人看，不是消息。
   const activity = createActivity({ db, hub, now, members: (convId) => chatStore.members(convId).map((m) => m.user_id) });
-  const chat = createChat({ config, store, chatStore, settings, push, imaging, hub, ...bridges, now, log, notifyReplyHandler, channel, agentStore, sttQueue, liveStore, liveOpts, extraBots, activity });
+  const chat = createChat({ config, store, chatStore, settings, push, imaging, hub, ...bridges, now, log, notifyReplyHandler, channel, agentStore, sttQueue, liveStore, liveOpts, mediationStore, mediationOpts, extraBots, activity });
   const mod = {
     chat, chatStore, hub, chatBridges: bridges,
     get agentChannel() { return channel; },

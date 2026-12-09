@@ -252,6 +252,22 @@ export function createMemos({ db, instance, attachments, reactions, inbox, users
     };
   }
 
+  function journalMemories({ viewer, before, seed }) {
+    const col = sortCol();
+    const v = visiblePostSql(viewer);
+    const draft = draftViewSql(null);
+    // Rotate the visible history by one slot per visit. Only hydrate the six selected posts.
+    const rows = db.prepare(`WITH memories AS (
+      SELECT m.id, (ROW_NUMBER() OVER (ORDER BY m.${col} DESC, m.id DESC) - 1
+        + COUNT(*) OVER () - (? % COUNT(*) OVER ())) % COUNT(*) OVER () AS slot
+      FROM memo m
+      WHERE ${NOT_COMMENT} AND ${v.sql} AND ${draft.sql} AND m.row_status = 'NORMAL' AND m.${col} < ?
+      ORDER BY slot LIMIT 6
+    ) ${SELECT} JOIN memories ON memories.id = m.id ORDER BY memories.slot`)
+      .all(seed, ...v.args, ...draft.args, before);
+    return withAttachments(rows, col);
+  }
+
   // 按 uid 取多条（收藏页），保持 uids 的顺序；看不到的、不存在的、评论跳过。
   function listByUids(uids, viewer) {
     if (uids.length === 0) return [];
@@ -367,8 +383,8 @@ export function createMemos({ db, instance, attachments, reactions, inbox, users
     if (coedit) {
       if (draft === true) coedit.setDraftInTx(uid, true);
       // 草稿不自动加人（加了草稿就对所有人可见）；发布草稿时再加（见 update）。
-      const auto = draft === true ? [] : coedit.autoParticipantsFor(creatorId, visibility);
-      if (participants !== null || auto.length) coedit.setParticipantsInTx(uid, [...new Set([...(participants ?? []), ...auto])]);
+      const editors = participants ?? (draft ? [] : coedit.autoParticipantsFor(creatorId, visibility));
+      if (editors.length) coedit.setParticipantsInTx(uid, editors);
     }
     search.syncInTx([id]);
     const targets = mentionTargets(content, getRowById(id), null, creatorId);
@@ -672,6 +688,6 @@ export function createMemos({ db, instance, attachments, reactions, inbox, users
 
   return {
     hooks, checkContent, get, getRow, getRowById, parentRowOf, access, list, listByUids, memoryMediaRefs, tagList, create, createInTx, update, updateTextInTx, setPinned, setArchived, remove,
-    createComment, listComments, commentCounts, rowsByIds, sortCol, searchPosts, hitDetails, withAttachments, filterSql,
+    createComment, listComments, commentCounts, rowsByIds, sortCol, searchPosts, hitDetails, withAttachments, filterSql, journalMemories,
   };
 }

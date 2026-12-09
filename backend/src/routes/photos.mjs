@@ -24,6 +24,7 @@ import {
 } from '../media/http.mjs';
 import { decodeCursor, encodeCursor, relDir } from '../media/util.mjs';
 import { createPlayback, parseProgress } from '../media/playback.mjs';
+import { jpegSize } from '../media/trickplay.mjs';
 
 const PAGE = 100;
 const MAX_PAGE = 200;
@@ -39,6 +40,14 @@ const SIZES = {
   thumb: { maxWidth: 640, maxHeight: 640, quality: 85 },
   preview: { maxWidth: 2048, maxHeight: 2048, quality: 90 },
 };
+
+// T-362：照片没有宽高时的兜底比例。先用 Emby 的 PrimaryImageAspectRatio（照片转正后的比例）；连它也没有，就读一张小缩略图
+// （Emby 缩放出的图已按 EXIF 转正）量比例，按 条目+图片标签 记在进程里，下次列表直接给。只补比例，不编造像素宽高。
+const RATIO_CACHE_MAX = 20_000;
+const RATIO_PROBE = { maxWidth: 160, maxHeight: 160, quality: 60 };
+const RATIO_PROBE_CONCURRENCY = 4;
+const RATIO_PROBE_BUDGET_MS = 1500;
+const goodRatio = (x) => typeof x === 'number' && Number.isFinite(x) && x > 0.01 && x < 100;
 
 const notAvailable = () => new MediaError(404, 'photos_unavailable', '照片服务还没有设置，或者你在 Emby 里看不到这个库');
 
@@ -78,10 +87,40 @@ export function photoRoutes(deps, { anonymous = false } = {}) {
 
   const thumbUrl = (it) => `${base}/${it.id}/image?size=thumb${it.images.primary ? `&v=${it.images.primary}` : ''}`;
 
+  const ratioCache = new Map();
+  const ratioKey = (it) => `${it.id}|${it.images?.primary ?? ''}`;
+  function ratioOf(it) {
+    if (it.w > 0 && it.h > 0) return it.w / it.h;
+    if (it.kind === 'photo' && goodRatio(it.aspect)) return it.aspect;
+    return ratioCache.get(ratioKey(it)) ?? null;
+  }
+  // 只对「宽高、比例都没有、又有缩略图」的条目量一次；限并发、限总时长，量不到的本次照旧（前端按方形），不挡列表。
+  async function fillRatios(v, items) {
+    // 只量照片：视频的封面可能是海报（比例和画面无关），而且网格取视频封面的次数要和以前一样（videofix3）。
+    const queue = items.filter((it) => it.kind === 'photo' && ratioOf(it) === null && it.images?.primary);
+    if (!queue.length) return;
+    const deadline = Date.now() + RATIO_PROBE_BUDGET_MS;
+    async function worker() {
+      while (queue.length && Date.now() < deadline) {
+        const it = queue.shift();
+        try {
+          const res = await media.call(() => v.src.fetchImage(v.cred, it.id, { type: 'Primary', ...RATIO_PROBE, tag: it.images.primary }), { viewer: v });
+          const size = jpegSize(new Uint8Array(await res.arrayBuffer()));
+          const ratio = size && size.height > 0 ? size.width / size.height : null;
+          if (goodRatio(ratio)) {
+            if (ratioCache.size >= RATIO_CACHE_MAX) ratioCache.delete(ratioCache.keys().next().value);
+            ratioCache.set(ratioKey(it), ratio);
+          }
+        } catch { /* 量不到就算了，下次再试 */ }
+      }
+    }
+    await Promise.all(Array.from({ length: RATIO_PROBE_CONCURRENCY }, worker));
+  }
+
   function present(v, it, reads) {
     const u = media.userView(v, it);
     const out = {
-      id: it.id, kind: it.kind === 'video' ? 'video' : 'photo', w: it.w, h: it.h, takenAt: it.takenAt,
+      id: it.id, kind: it.kind === 'video' ? 'video' : 'photo', w: it.w, h: it.h, ratio: ratioOf(it), takenAt: it.takenAt,
       thumb: thumbUrl(it), read: reads.get(it.id) ?? false, fav: u.fav,
     };
     if (out.kind === 'video') out.duration = it.durationSec;
@@ -127,6 +166,7 @@ export function photoRoutes(deps, { anonymous = false } = {}) {
     }, cur), { viewer: v });
     const items = res.items.filter((it) => kinds.includes(it.kind));
     media.remember(v, items, lib.id);
+    await fillRatios(v, items);
     const reads = media.readsFor(v, items);
     return c.json({
       items: items.map((it) => present(v, it, reads)),
@@ -271,6 +311,7 @@ export function photoRoutes(deps, { anonymous = false } = {}) {
     }
     const items = res.items.filter((it) => kinds.includes(it.kind));
     media.remember(v, items, lib.id);
+    await fillRatios(v, items);
     const reads = media.readsFor(v, items);
     const body = {
       path, id: current, parent,
@@ -301,7 +342,7 @@ export function photoRoutes(deps, { anonymous = false } = {}) {
     // 匿名：不给原图地址；相机信息去掉 GPS（lat/lon/alt），免得把拍摄地点给全网看。
     const camera = anonymous && it.camera ? { ...it.camera, lat: null, lon: null, alt: null } : it.camera;
     const body = {
-      id, kind, name: it.name, fileName: it.fileName, path: relDir(lib, it.path, { outside: anonymous ? 'null' : 'full' }), w: it.w, h: it.h,
+      id, kind, name: it.name, fileName: it.fileName, path: relDir(lib, it.path, { outside: anonymous ? 'null' : 'full' }), w: it.w, h: it.h, ratio: ratioOf(it),
       takenAt: it.takenAt, createdAt: it.createdAt, camera, read: reads.get(id) ?? false, fav: u.fav,
       thumb: `${prefix}/image?size=thumb${tag}`, preview: `${prefix}/image?size=preview${tag}`,
       original: anonymous ? null : `${prefix}/image?size=original`,

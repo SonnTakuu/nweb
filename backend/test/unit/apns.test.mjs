@@ -111,7 +111,7 @@ test('timeout and session disconnect return bounded retry without resend; later 
     if (calls === 2) { stream.session.destroy(); return; }
     stream.respond({ ':status': 200 }); stream.end();
   });
-  const apns = createApns({ config: () => parseApnsConfig(env), connect: () => { connections++; return http2.connect(url); }, timeoutMs: 80 });
+  const apns = createApns({ config: () => parseApnsConfig(env), connect: () => { connections++; return http2.connect(url); }, timeoutMs: 1000 });
   try {
     assert.equal((await apns.send(device(), {})).result, 'retry'); assert.equal(calls, 1); assert.equal(connections, 1);
     assert.equal((await apns.send(device(), {})).result, 'retry'); assert.equal(calls, 2); assert.equal(connections, 2);

@@ -44,9 +44,7 @@ main{position:absolute;top:0;bottom:0;left:0;right:var(--rail);overflow-y:auto;-
 .edge i:nth-child(3){-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask:linear-gradient(180deg,#000 15%,transparent 50%);mask:linear-gradient(180deg,#000 15%,transparent 50%)}
 .edge i:nth-child(4){-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask:linear-gradient(180deg,#000,transparent 30%);mask:linear-gradient(180deg,#000,transparent 30%)}
 /* 底部同样的渐变模糊：只在底部有控件（标签栏在下方）时出现，上下颠倒着用同一套层。竖栏布局、或控件让位退出去时不显示 */
-.edge.bot{top:auto;bottom:0;height:calc(var(--sb) + 96px);transform:scaleY(-1);transition:opacity .18s}
 /* 矮屏（网页高度不到 850 点，控件会滚动隐藏的那种）底部不做渐变模糊 */
-html.rail .edge.bot,html.short .edge.bot{display:none}
 .title{position:absolute;z-index:6;top:calc(var(--top) + 8px);left:calc(var(--sl) + 20px);color:#000;pointer-events:none;transition:color .2s}
 /* 不在玻璃里、直接压在内容上的文字加 .tone，和玻璃里的字一样按背景明暗切换黑白 */
 .tone.on-dark{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
@@ -105,7 +103,7 @@ html.away:not(.rail) .top,html.away:not(.rail) .top *,html.away:not(.rail) .bar 
   <button class="glass cap txt press">选择</button>
 </div>
 <main><div class="grid" id="grid"></div></main>
-<div class="edge bot"><i></i><i></i><i></i><i></i></div>
+
 <div class="bar">
   <div class="glass cap tabs" role="tablist" id="tabs"><span class="pill"></span>
     <button role="tab" aria-selected="true" title="图库">{{i:images}}图库</button>
@@ -186,6 +184,10 @@ tabs.forEach(function(b,i){b.addEventListener('click',function(){tabs.forEach(fu
    /* 尽量保持白字，分界线在亮度 .05（试用值）：过 .05 换黑字，回到 .03 以下换回白。两个门槛之间不动，免得来回闪。第一次直接按 .78 判 */
    if(!g.dataset.tn){g.dataset.tn=1;g.classList.toggle("on-dark",L<=.05)}else if(L<.03&&!dark)g.classList.add("on-dark");else if(L>.05&&dark)g.classList.remove("on-dark")})}
  var q=0;function later(){if(!q)q=requestAnimationFrame(function(){q=0;run()})}
+ /* T-309（经验 e073，同 Sora T-275）：系统切明暗时底色全变了，不滚动、不改尺寸就没人重算，暗色下玻璃还是黑字。
+    跟着系统明暗重算：清掉 data-tn 按首次判定（不让滞回门槛卡住旧结果），换色过渡期间逐帧重判，过渡结束后再补一次。 */
+ function scheme(){var end=performance.now()+700;(function f(){[].forEach.call(document.querySelectorAll(".glass,.tone"),function(g){delete g.dataset.tn});run();if(performance.now()<end)requestAnimationFrame(f)})()}
+ try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",scheme)}catch(_){}
  document.addEventListener("scroll",later,{capture:true,passive:true});addEventListener("resize",later);addEventListener("load",later);later();window.dqTone=later})();
 </script>
 </body>

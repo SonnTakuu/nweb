@@ -60,9 +60,9 @@ test('空库首启：0.26.2 的 10 张表逐表逐列与 LATEST.sql 一致；写
     assert.deepEqual(nweb.filter((n) => !n.startsWith('nweb_chat_')), ['nweb_attachment_geo', 'nweb_attachment_meta',
       'nweb_backup_device', 'nweb_backup_live', 'nweb_backup_report', 'nweb_backup_upload', // v53（BI3）：照片备份
       'nweb_candidate', 'nweb_collab_card', 'nweb_collab_client_op', 'nweb_collab_event', 'nweb_collab_file', 'nweb_collab_idea', 'nweb_collab_inbox', 'nweb_collab_line', 'nweb_collab_message', 'nweb_collab_op', 'nweb_collab_project', 'nweb_collab_state', 'nweb_collab_step', 'nweb_collab_ticket', 'nweb_collab_token',
-      'nweb_emby_binding', 'nweb_family_share', 'nweb_geo_cache', 'nweb_geo_usage', 'nweb_idp_binding', 'nweb_immich_binding', 'nweb_instance_setting', 'nweb_isolated_user', 'nweb_media_state', 'nweb_media_used',
+      'nweb_emby_binding', 'nweb_family_share', 'nweb_geo_cache', 'nweb_geo_usage', 'nweb_idp_binding', 'nweb_immich_binding', 'nweb_instance_setting', 'nweb_isolated_user', 'nweb_media_state', 'nweb_media_used', 'nweb_member_profile',
       'nweb_memo_fts', 'nweb_memo_fts_config', 'nweb_memo_fts_content', 'nweb_memo_fts_data', 'nweb_memo_fts_docsize', 'nweb_memo_fts_idx', // v42 全文索引（FTS5 的影子表）
-      'nweb_memo_location', 'nweb_memos_token', 'nweb_meta', 'nweb_person', 'nweb_person_edge', 'nweb_person_face', 'nweb_person_log', 'nweb_phone_backup_token', 'nweb_phone_device', 'nweb_phone_pair', 'nweb_phone_receipt', 'nweb_phone_record', 'nweb_photo_asset_binding', 'nweb_photo_cards', 'nweb_photo_edit_alias', 'nweb_photo_edit_operation', 'nweb_photo_edit_photo', 'nweb_photo_home', 'nweb_photo_intel', 'nweb_photo_pending_refs', 'nweb_photo_post_ref', 'nweb_photo_protect', 'nweb_post_coedit', 'nweb_post_fav', 'nweb_post_media_ref', 'nweb_post_ref_bound', 'nweb_post_revisions', 'nweb_push_apns', 'nweb_push_apns_upload_slot', 'nweb_push_sub',
+      'nweb_memo_location', 'nweb_memos_token', 'nweb_meta', 'nweb_person', 'nweb_person_edge', 'nweb_person_face', 'nweb_person_log', 'nweb_phone_backup_token', 'nweb_phone_device', 'nweb_phone_pair', 'nweb_phone_receipt', 'nweb_phone_record', 'nweb_photo_asset_binding', 'nweb_photo_cards', 'nweb_photo_edit_alias', 'nweb_photo_edit_operation', 'nweb_photo_edit_photo', 'nweb_photo_home', 'nweb_photo_intel', 'nweb_photo_pending_refs', 'nweb_photo_post_ref', 'nweb_photo_protect', 'nweb_play_group', 'nweb_play_group_ep', 'nweb_play_group_member', 'nweb_play_group_own_report', 'nweb_post_coedit', 'nweb_post_fav', 'nweb_post_media_ref', 'nweb_post_ref_bound', 'nweb_post_revisions', 'nweb_push_apns', 'nweb_push_apns_upload_slot', 'nweb_push_sub',
       'nweb_reco_audit', 'nweb_reco_event', 'nweb_reco_feedback', 'nweb_reco_pick', 'nweb_reco_pref', 'nweb_reco_signal', // v49（R1）：视频推荐
       'nweb_session', 'nweb_set', 'nweb_set_item',
       'nweb_shortcut', 'nweb_shot_batch', 'nweb_shot_flag', 'nweb_shot_seen', 'nweb_sora_event', 'nweb_sora_preference_event', 'nweb_sora_write_call', 'nweb_sora_write_group', 'nweb_tag_job', 'nweb_user_setting',
@@ -71,7 +71,7 @@ test('空库首启：0.26.2 的 10 张表逐表逐列与 LATEST.sql 一致；写
       'nweb_work_card', 'nweb_work_project', 'nweb_work_snapshot', 'nweb_work_state', 'nweb_work_token']); // v52：聊天里的「项目」（docs/18b）
     // NWeb 加的索引都叫 nweb_ 开头，不和 Memos 的对象混
     const idx = t.db.prepare(`SELECT name, tbl_name FROM sqlite_master WHERE type='index' AND sql IS NOT NULL`).all();
-    assert.ok(idx.every((i) => i.name.startsWith('nweb_')), JSON.stringify(idx));
+    assert.ok(idx.every((i) => i.name.startsWith('nweb_') || i.name.startsWith('dq_wish_')), JSON.stringify(idx));
     assert.ok(idx.some((i) => i.tbl_name === 'memo'));
     // 第二次启动：不报错、什么都不变
     const before = JSON.stringify(t.db.prepare('SELECT * FROM sqlite_master ORDER BY name').all()) + JSON.stringify(t.db.prepare('SELECT * FROM system_setting').all());
@@ -153,9 +153,9 @@ test('v62→v83 全链路顺序稳定：v63 先完成旧四档归并，v69 再�
     migrate(t.db, MIGRATIONS.filter((m) => m.version <= 62));
     t.db.prepare("INSERT INTO nweb_instance_setting (key, value_json, updated_at, updated_by) VALUES ('instance.appearance', ?, 1, NULL)")
       .run(JSON.stringify({ theme: 'mint', glass: 0 }));
-    assert.equal(migrate(t.db), 97);
+    assert.equal(migrate(t.db), 105);
     assert.deepEqual(JSON.parse(t.db.prepare("SELECT value_json FROM nweb_instance_setting WHERE key = 'instance.appearance'").get().value_json), { theme: 'mint', glass: 15 });
-    assert.equal(t.db.prepare("SELECT value FROM nweb_meta WHERE key = 'schema_version'").get().value, '97');
+    assert.equal(t.db.prepare("SELECT value FROM nweb_meta WHERE key = 'schema_version'").get().value, '105');
   } finally { t.cleanup(); }
 });
 
@@ -269,7 +269,7 @@ test('v6 媒体来源的三张表：全新库按 v1…v6…v20、v21 顺序建�
   try {
     migrate(fresh.db);
     const order = fresh.db.prepare(`SELECT key FROM nweb_meta WHERE key LIKE 'migration:%'`).all().map((r) => Number(r.key.split(':')[1])).sort((a, b) => a - b);
-    assert.deepEqual(order, [1, 2, 3, 4, 5, 6, 20, 21, 22, 30, 31, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 82, 83, 90, 91, 97]);
+    assert.deepEqual(order, [1, 2, 3, 4, 5, 6, 20, 21, 22, 30, 31, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 82, 83, 90, 91, 97, 98, 99, 101, 102, 103, 104, 105]);
     assert.equal(mediaSchema(fresh.db).length, 3);
 
     // 模拟合并前的主干库：v1–v5、v20、v21 都执行过，有用户和动态，没有 v6。
@@ -313,13 +313,13 @@ const migrationKeys = (db) => db.prepare(`SELECT key FROM nweb_meta WHERE key LI
 test('0.4.0 合并：迁移数组里 v30、v31、v40、v41 按版本号排好；全新库、跑到 v31 的主干库、跑到 v41 的聊天分支库都升到同一个结构，原有数据不动', () => {
   const versions = MIGRATIONS.map((m) => m.version);
   assert.deepEqual(versions, [...versions].sort((a, b) => a - b), '数组本身按版本号递增');
-  assert.deepEqual(versions.filter((v) => v >= 30), [30, 31, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 82, 83, 90, 91, 97]);
+  assert.deepEqual(versions.filter((v) => v >= 30), [30, 31, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 82, 83, 90, 91, 97, 98, 99, 101, 102, 103, 104, 105]);
   const fresh = tempDb();
   const trunk = tempDb();
   const chat = tempDb();
   try {
     assert.equal(migrate(fresh.db), MIGRATIONS.at(-1).version); // v60 看板记账，v61 手机同步，v62 人物关系图，v63–71 本轮四路后端、fx2 与 Sora 迁移，v82/83 手记偏好与索引
-    assert.deepEqual(migrationKeys(fresh.db), [1, 2, 3, 4, 5, 6, 20, 21, 22, 30, 31, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 82, 83, 90, 91, 97]);
+    assert.deepEqual(migrationKeys(fresh.db), [1, 2, 3, 4, 5, 6, 20, 21, 22, 30, 31, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 82, 83, 90, 91, 97, 98, 99, 101, 102, 103, 104, 105]);
     const want = schemaOf(fresh.db);
     for (const t of ['nweb_set', 'nweb_set_item', 'nweb_memo_location', 'nweb_geo_cache', 'nweb_chat_conv', 'nweb_chat_msg']) {
       assert.ok(want.some((r) => r.type === 'table' && r.name === t), `全新库有 ${t}`);

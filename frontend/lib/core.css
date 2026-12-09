@@ -3,7 +3,9 @@
    对照物：Demo 2026-11-11 提供的 iPhone Duo「照片」五张真机截图（外屏竖／横、内屏竖／横、内屏横向二分）。
    布局依据：Apple HIG「Designing for iPhone Duo」Vertical controls。 */
 :root{
-  --fill:.16; --ink:#000; --ink2:rgba(60,60,67,.6); --page:#fff; --accent:#0a84ff; --sel:rgba(120,120,128,.16);
+  --fill:.16; --ink:#000; --ink2:rgba(60,60,67,.6); --page:#fff; --accent:#0a84ff;
+  /* 红绿橙文字（素材库 token.color *-ink，tokens/color.css） */
+  --red-ink:#b20900; --green-ink:#1a6630; --orange-ink:#8f4200; --sel:rgba(120,120,128,.16);
   --edge:rgba(255,255,255,.28); --shadow:0 2px 12px rgba(0,0,0,.14);
   --blur:20px; --ctl:44px; --rail:0px; --gap:2px;
   /* 安全区：状态条、灵动岛、底部横条。控件不进去，只有滚动的内容能从下面穿过。--sim-* 由外壳的 ?dqsafe= 传入 */
@@ -11,7 +13,7 @@
   /* 顶部控件的起点：有状态条就紧贴状态条下缘（对照官方模拟器，按钮中心在状态条下约 24 点），没有就离顶 14 点 */
   --top:max(var(--st),14px);
 }
-@media (prefers-color-scheme:dark){:root{--fill:.14; --ink:#fff; --ink2:rgba(235,235,245,.6); --page:#000; --accent:#3b9bff; --sel:rgba(120,120,128,.36); --edge:rgba(255,255,255,.14); --shadow:0 2px 12px rgba(0,0,0,.5)}
+@media (prefers-color-scheme:dark){:root{--red-ink:#ff6961; --green-ink:#30d158; --orange-ink:#ff9f0a; --fill:.14; --ink:#fff; --ink2:rgba(235,235,245,.6); --page:#000; --accent:#3b9bff; --sel:rgba(120,120,128,.36); --edge:rgba(255,255,255,.14); --shadow:0 2px 12px rgba(0,0,0,.5)}
   .glass{background:rgba(58,58,62,var(--fill)) !important}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
@@ -37,9 +39,7 @@ main{position:absolute;top:0;bottom:0;left:0;right:var(--rail);overflow-y:auto;-
 .edge i:nth-child(3){-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask:linear-gradient(180deg,#000 15%,transparent 50%);mask:linear-gradient(180deg,#000 15%,transparent 50%)}
 .edge i:nth-child(4){-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask:linear-gradient(180deg,#000,transparent 30%);mask:linear-gradient(180deg,#000,transparent 30%)}
 /* 底部同样的渐变模糊：只在底部有控件（标签栏在下方）时出现，上下颠倒着用同一套层。竖栏布局、或控件让位退出去时不显示 */
-.edge.bot{top:auto;bottom:0;height:calc(var(--sb) + 96px);transform:scaleY(-1);transition:opacity .18s}
 /* 矮屏（网页高度不到 850 点，控件会滚动隐藏的那种）底部不做渐变模糊 */
-html.rail .edge.bot,html.short .edge.bot{display:none}
 .title{position:absolute;z-index:6;top:calc(var(--top) + 8px);left:calc(var(--sl) + 20px);color:#000;pointer-events:none;transition:color .2s}
 /* 不在玻璃里、直接压在内容上的文字加 .tone，和玻璃里的字一样按背景明暗切换黑白 */
 .tone.on-dark{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
@@ -121,7 +121,7 @@ html.fp .menu{left:calc(var(--sl) + 16px + var(--ctl) + 10px)}
 .menu button{display:flex;width:100%;height:44px;padding:0 14px;align-items:center;justify-content:space-between;border-radius:18px;font-size:17px}
 .menu button:active{background:var(--sel)}.menu button .ic{width:20px;height:20px;visibility:hidden}.menu button[aria-checked=true] .ic{visibility:visible}
 /* ---- 上方栏 ---- */
-html.topbar .bar,html.topbar .edge.bot{display:none}
+html.topbar .bar{display:none}
 html.topbar main{padding-bottom:calc(var(--sb) + 24px)}
 html.topbar .tbar{display:flex;position:absolute;z-index:10;top:var(--top);left:50%;transform:translateX(-50%);height:var(--ctl);padding:4px;gap:2px;align-items:center;transition:opacity .2s,transform .3s cubic-bezier(.3,.9,.3,1)}
 .tbar button{height:36px;padding:0 16px;border-radius:18px;font-weight:600;white-space:nowrap}
@@ -179,7 +179,7 @@ html.sel [data-it].on i,html.sel .grid i[data-it].on{opacity:.72}
 html.sel .selbar{display:flex;position:absolute;z-index:12;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 14px);padding:4px;gap:2px}
 html.sel .bar,html.sel .tbar,html.sel #fbtn,html.sel .fab{display:none !important}
 .selbar button{width:76px;height:54px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600}
-.selbar button:disabled{opacity:.35}.selbar button.red{color:#ff3b30}
+.selbar button:disabled{opacity:.35}.selbar button.red{color:var(--red-ink)}
 .fab{position:absolute;z-index:10;right:calc(var(--sr) + 16px);bottom:calc(var(--sb) + 86px);width:52px;height:52px}
 html.topbar .fab{bottom:calc(var(--sb) + 20px)}
 .fab[hidden]{display:none}
@@ -191,7 +191,7 @@ html.topbar .fab{bottom:calc(var(--sb) + 20px)}
 .pg .ptop{position:fixed}
 .vw{position:absolute;inset:0;display:grid;place-items:center}.vw i{display:block;width:min(100%,calc((100vh - 220px)*.75));aspect-ratio:3/4;border-radius:6px}
 .pbar{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 16px);display:flex;gap:6px;padding:4px}
-.pbar button{width:52px;height:46px;border-radius:999px;display:grid;place-items:center}.pbar button[aria-pressed=true]{color:#ff375f}.pbar button[aria-pressed=true] .ic{fill:currentColor}
+.pbar button{width:52px;height:46px;border-radius:999px;display:grid;place-items:center}.pbar button[aria-pressed=true]{color:var(--red-ink)}.pbar button[aria-pressed=true] .ic{fill:currentColor}
 .navb{position:absolute;z-index:3;top:50%;margin-top:-22px}.navb.l{left:calc(var(--sl) + 12px)}.navb.r{right:calc(var(--sr) + 12px)}
 .watch{display:grid;gap:18px;padding:0 16px;max-width:1180px;margin:0 auto}
 @media (min-width:900px){.watch{grid-template-columns:minmax(0,1fr) 320px}}

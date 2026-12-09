@@ -1,0 +1,40 @@
+/* w-library people additions: reuse NWEB's glass controls, ink and spacing. */
+.wlpab{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:0}
+.wlpab>button,.wlpfe-tools>button{display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.wlpab,.wlpfe-tools{--dq-icon-size:17px}
+.wlpnote{margin:0 0 12px;color:var(--ink2);font-size:13px;line-height:1.45}
+.wlpcovergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:3px;max-height:min(52vh,480px);overflow:auto;padding:2px}
+.wlpcovercell{position:relative;display:block;aspect-ratio:1;padding:0;overflow:hidden;border-radius:8px;background:rgba(120,120,128,.16);color:var(--ink)}
+.wlpcovercell img{width:100%;height:100%;object-fit:cover;display:block;-webkit-touch-callout:none}
+.wlpcovercell:focus-visible,.wlpface-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wlpempty{padding-top:7vh}
+.wlpmerge{min-width:min(520px,calc(100vw - 36px));max-height:min(66vh,620px);overflow:auto}
+.wlpmerge-list{display:grid;gap:2px}
+.wlpmerge-row{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 8px;border-radius:12px;color:var(--ink);cursor:pointer}
+.wlpmerge-row:hover{background:rgba(120,120,128,.12)}
+.wlpmerge-row input{flex:0 0 20px;aspect-ratio:1;accent-color:var(--accent)}
+.wlpmerge-row>span{flex:0 0 38px;aspect-ratio:1}.wlpmerge-row .pplav{flex:0 0 38px;max-width:none}.wlpmerge-row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.wlpmerge .lgb{margin-top:14px}
+.wlpfe{width:min(680px,calc(100vw - 24px));max-height:min(82vh,760px);display:flex;flex-direction:column;gap:10px}
+.wlpfe-stage{position:relative;display:grid;place-items:center;min-height:180px;max-height:min(48vh,480px);overflow:hidden;border-radius:14px;background:rgba(120,120,128,.16);touch-action:none;user-select:none;-webkit-user-select:none}
+.wlpfe-stage>img{display:block;width:100%;height:100%;max-height:min(48vh,480px);object-fit:contain;-webkit-touch-callout:none;pointer-events:none}
+/* 人脸框、正在画的框是 Overlay 槽（data-slot=box 按 --bx／--by／--bw／--bh 比例铺、data-raised 叠上面）、名字标签是 data-slot=below，位置由容器给；手画时的框位置由手势函数 wlpDrawMove 写（登记的手势例外） */
+.wlpfe-box{min-width:18px;min-height:18px;--dq-slot-pad:4px;border:2px solid var(--accent);border-radius:8px;background:rgba(10,132,255,.12);padding:0;cursor:pointer}
+.wlpfe-box.selected{border-color:#ff9f0a;background:rgba(255,159,10,.18)}
+.wlpfe-box [data-slot=below]{display:block;pointer-events:auto;max-width:180px;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.wlpfe-dr .wlpfe-draft{pointer-events:none!important;border:2px dashed var(--accent);background:rgba(10,132,255,.14)}.wlpfe-dr .wlpfe-draft[hidden]{display:none!important}
+.wlpfe-tools{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.wlpfe-tools label{display:flex;flex:1 1 180px;flex-direction:column;gap:5px;color:var(--ink2);font-size:13px}
+.wlpfe-tools select{min-height:40px;padding:0 34px 0 11px;border:1px solid rgba(120,120,128,.28);border-radius:10px;background:var(--sxcard,rgba(120,120,128,.14));color:var(--ink);font:inherit}
+.wlpfe-tools button{flex:none}
+.wlpfe-list{display:flex;flex-wrap:wrap;gap:6px;max-height:116px;overflow:auto;padding:2px}
+.wlpface-row{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:4px 10px;border:0;border-radius:999px;background:rgba(120,120,128,.16);color:var(--ink);font:inherit;cursor:pointer}
+.wlpface-row.selected{background:color-mix(in srgb,var(--bac,var(--accent)) 20%,transparent);color:var(--accent)}
+.wlpface-row>span{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:12px}.wlpface-row b{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
+@media (max-width:699px){
+  .wlpmerge{min-width:0;max-height:65vh}
+  .wlpfe{width:calc(100vw - 16px);max-height:calc(var(--uh,100vh) - 28px)}
+  .wlpfe-stage,.wlpfe-stage>img{max-height:42vh}
+  .wlpfe-tools{align-items:stretch}.wlpfe-tools button{flex:1 1 140px;justify-content:center}
+}
+

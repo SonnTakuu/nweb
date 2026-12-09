@@ -4,7 +4,7 @@ import { MediaError } from '../media/service.mjs';
 import { monthOf } from './pairs.mjs';
 
 const digest = (x) => createHash('sha256').update(JSON.stringify(x)).digest('hex');
-const error = (status, code) => new MediaError(status, code, '备份设备或资源无法验证', { 'x-nweb-error':code, 'cache-control':'no-store' });
+const error = (status, code) => new MediaError(status, code, '同步设备或资源无法验证', { 'x-nweb-error':code, 'cache-control':'no-store' });
 const validId = (v) => typeof v === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(v);
 
 export function createPhoneReceipts({ db, store, media, config, pairs, now = () => Date.now() }) {

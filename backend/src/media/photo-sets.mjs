@@ -375,11 +375,13 @@ export function createPhotoSetService({ store, media, now = () => Date.now(), ra
     const openModes = c.smartAvailable ? [...OPEN_MODES, 'smart'] : OPEN_MODES;
     sets.purgeOtherLibraries(userId, c.key);
     // 某模式一套「未开始」都没有：同步补 1 套（保证书架上有东西看）；其余后台补到 STOCK。
-    await Promise.all(openModes.map(async (mode) => {
+    // T-423：Immich 的「实况」也是一行，和其它行一样自动备货；库里没有实况照片就抽不出（备货暂停 5 分钟），这一行没有套，前端据此不显示。
+    const stockModes = c.key.source === 'immich' ? [...openModes, 'live'] : openModes;
+    await Promise.all(stockModes.map(async (mode) => {
       if (sets.counts(userId, mode, c.key).new > 0) return;
       try { await ensure(c, userId, mode, 1); } catch (err) { if (!soft(err)) throw err; }
     }));
-    refillLater(c, userId, openModes);
+    refillLater(c, userId, stockModes);
     const all = sets.shelf(userId, c.key);
     rememberShelf(c, all);
     const smartQuality = await smartQualityFor(c, userId, all);
@@ -467,6 +469,47 @@ export function createPhotoSetService({ store, media, now = () => Date.now(), ra
     return out;
   }
 
+  // ---- T-423：刷完一套，删掉没收藏的 ----
+  // 只有使用者在确认框点了确认才会走到 trashSet；没有任何自动触发。服务端自己再算一遍可删的（不信前端传来的 id）：
+  // 不是自己的、收藏的（含评分 5）、发过动态的一律不删。删除 = 进来源的回收站（Immich：force:false，可在保留天数内找回）。
+  async function trashPlan(userId, setId) {
+    const c = await ctx(userId);
+    const s = sets.get(userId, setId, c.key);
+    if (!s) throw ERR.notFound();
+    if (!c.trash || !c.trash.can()) return { available: false };
+    const found = await fetchMembers(c, s.items.map((it) => it.itemId));
+    const live = [...found.values()];
+    const plan = c.trash.classify(live);
+    return {
+      available: true, total: live.length, n: plan.del.length, keep: plan.keep, state: s.state,
+      retentionDays: await c.trash.retentionDays(), _del: plan.del, _c: c, _s: s,
+    };
+  }
+  const publicPlan = ({ _del, _c, _s, ...rest }) => rest;
+
+  async function trashInfo(userId, setId) { return publicPlan(await trashPlan(userId, setId)); }
+
+  async function trashSet(userId, setId, { n } = {}) {
+    const plan = await trashPlan(userId, setId);
+    if (!plan.available) throw new AppError(409, 'trash_unavailable', '这个图库现在不能在这里删照片');
+    if (n !== undefined && n !== plan.n) throw new AppError(409, 'trash_plan_changed', '这一套的情况变了，请重新确认', undefined, { plan: publicPlan(plan) });
+    const { _del: del, _c: c, _s: s } = plan;
+    let trashed = [];
+    let skipped = [];
+    if (del.length) {
+      const r = await c.trash.run(del);
+      trashed = r.trashed; skipped = r.skipped;
+    }
+    // 进了回收站的从套里去掉（再「标记为已读完」就不会去碰它们）。
+    if (trashed.length) {
+      const fixed = sets.dropItems(s.id, trashed);
+      if (fixed && fixed.total === 0) { sets.remove(userId, s.id); refillLater(c, userId, [s.mode]); }
+    }
+    let summary = null;
+    if (sets.get(userId, s.id, c.key)) summary = await update(userId, s.id, { state: 'done' });
+    return { trashed: trashed.length, skipped, keep: plan.keep, retentionDays: plan.retentionDays, set: summary };
+  }
+
   async function create(userId, mode) {
     if (!MODES.includes(mode) && mode !== 'live') throw ERR.badMode();
     const c = await ctx(userId);
@@ -493,5 +536,5 @@ export function createPhotoSetService({ store, media, now = () => Date.now(), ra
     return { id: setId, deleted: true };
   }
 
-  return { shelf, detail, update, create, abandon, idle, ensure, ctx };
+  return { shelf, detail, update, create, abandon, trashInfo, trashSet, idle, ensure, ctx };
 }

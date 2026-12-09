@@ -4,36 +4,31 @@ import UserNotifications
 
 /// App 侧的视频发布反馈。
 ///
-/// 三个发布入口是同步的：它们只把操作放入主线程 FIFO 队列，不会阻塞上传任务。
-/// 队列会在 App 被系统重启后从 ActivityKit 找回仍在运行的活动，因此调用方不需要
-/// 保存 Activity 的系统 id。
+/// T-113 起视频发布不再自己开一个活动：它报「视频发布」那一行给 JobActivityHub，
+/// 和离线下载、照片备份共用一个活动（同一张面孔）。三个发布入口仍是同步的，不阻塞上传任务。
+/// 结束时结果写在锁屏卡上；只有系统里关了实时活动（卡显示不出来）时才退回发一条本地通知，同一件事不报两遍。
 @available(iOS 16.1, *)
 enum VideoPublishFeedback {
-    fileprivate enum Command: Sendable {
-        case start(id: String, title: String)
-        case update(id: String, title: String, progress: Double)
-        case finish(id: String, title: String, success: Bool, message: String)
-    }
-
-    /// 开始或重新接回一个发布活动。
+    /// 开始或重新接回一个发布。
     static func start(id: String, title: String) {
-        enqueue(.start(id: id, title: title))
+        DispatchQueue.main.async { MainActor.assumeIsolated { VideoPublishRows.shared.start(id: id, title: title) } }
     }
 
-    /// 更新发布进度。连续的更新会合并，实际写入 Live Activity 的频率不超过约每秒一次。
+    /// 更新发布进度（0–1，上传占到 95%，合并、封面、提交占最后 5%）。合并与节流在 JobActivityHub 里做。
     static func update(id: String, title: String, progress: Double) {
-        enqueue(.update(id: id, title: title, progress: progress))
+        DispatchQueue.main.async { MainActor.assumeIsolated { VideoPublishRows.shared.update(id: id, title: title, progress: progress) } }
     }
 
-    /// 结束发布活动，并排一条成功或失败的本地通知；不会因为通知权限未开而阻挡上传结果。
     static func finish(id: String, title: String, success: Bool, message: String) {
-        enqueue(.finish(id: id, title: title, success: success, message: message))
+        Task { await finish(id: id, title: title, success: success, message: message) }
     }
 
-    /// 后台上传回调可 await 这个重载，直到 Activity 结束且本地通知已交给系统排队。
+    /// 后台上传回调可 await 这个重载，直到结果交给活动（或退回的本地通知已交给系统排队）。
     /// 通知排队失败不会抛出，也不会改变上传结果。
     static func finish(id: String, title: String, success: Bool, message: String) async {
-        await enqueueAndWait(.finish(id: id, title: title, success: success, message: message))
+        let shown = await MainActor.run { VideoPublishRows.shared.finish(id: id, title: title, success: success, message: message) }
+        guard JobRules.publishNotice(activityShown: shown) else { return }
+        await postLocalNotification(id: id, title: title, success: success, message: message)
     }
 
     /// 仅在用户确认发布时询问一次；拒绝提醒不妨碍上传。
@@ -53,121 +48,11 @@ enum VideoPublishFeedback {
         }
     }
 
-    private static func enqueue(_ command: Command) {
-        DispatchQueue.main.async { VideoPublishFeedbackCoordinator.shared.enqueue(command) }
-    }
-
-    private static func enqueueAndWait(_ command: Command) async {
-        await withCheckedContinuation { continuation in
-            DispatchQueue.main.async {
-                VideoPublishFeedbackCoordinator.shared.enqueue(command) { continuation.resume() }
-            }
-        }
-    }
-
     private static func isNotificationAllowed(_ status: UNAuthorizationStatus) -> Bool {
         status == .authorized || status == .provisional || status == .ephemeral
     }
-}
 
-@available(iOS 16.1, *)
-@MainActor
-private final class VideoPublishFeedbackCoordinator {
-    static let shared = VideoPublishFeedbackCoordinator()
-
-    typealias Command = VideoPublishFeedback.Command
-    private struct QueueItem {
-        let command: Command
-        let completion: (() -> Void)?
-    }
-
-    private let notificationCenter = UNUserNotificationCenter.current()
-    private var lastUpdateAt: [String: Date] = [:]
-    private var pending: [QueueItem] = []
-    private var isRunning = false
-
-    func enqueue(_ command: Command, completion: (() -> Void)? = nil) {
-        if case let .update(id, _, _) = command {
-            // Keep only the latest undelivered sample for this file. A busy upload
-            // must not delay a completion notification for a different file.
-            pending.removeAll {
-                if case let .update(oldID, _, _) = $0.command { return oldID == id }
-                return false
-            }
-        }
-        pending.append(QueueItem(command: command, completion: completion))
-        guard !isRunning else { return }
-        isRunning = true
-        Task {
-            while !pending.isEmpty {
-                let item = pending.removeFirst()
-                switch item.command {
-                case let .start(id, title): startActivity(id: id, title: title)
-                case let .update(id, title, progress): await updateActivity(id: id, title: title, progress: progress)
-                case let .finish(id, title, success, message):
-                    await finishActivity(id: id, title: title, success: success, message: message)
-                }
-                item.completion?()
-            }
-            isRunning = false
-        }
-    }
-
-    // ActivityKit owns the list across launches. There is no second local registry to restore.
-    private func activity(for id: String) -> Activity<VideoPublishAttributes>? {
-        Activity<VideoPublishAttributes>.activities.first {
-            $0.attributes.id == id && ($0.activityState == .active || $0.activityState == .stale)
-        }
-    }
-
-    private func startActivity(id: String, title: String) {
-        guard !id.isEmpty else {
-            NSLog("[NWEB video publish] ignored start with empty id")
-            return
-        }
-        if activity(for: id) != nil { return }
-
-        let state = VideoPublishAttributes.ContentState(title: title, progress: 0)
-        do {
-            _ = try Activity<VideoPublishAttributes>.request(
-                attributes: VideoPublishAttributes(id: id, title: title),
-                content: ActivityContent(state: state, staleDate: nil),
-                pushType: nil
-            )
-        } catch {
-            NSLog("[NWEB video publish] activity start failed for %@: %@", id, error.localizedDescription)
-        }
-    }
-
-    private func updateActivity(id: String, title: String, progress: Double) async {
-        guard let activity = activity(for: id) else { return }
-        let now = Date()
-        if let last = lastUpdateAt[id], now.timeIntervalSince(last) < 0.9 { return }
-
-        let state = VideoPublishAttributes.ContentState(
-            title: title,
-            progress: Self.normalizedProgress(progress)
-        )
-        await activity.update(ActivityContent(state: state, staleDate: nil))
-        lastUpdateAt[id] = Date()
-    }
-
-    private func finishActivity(id: String, title: String, success: Bool, message: String) async {
-        let activity = activity(for: id)
-        let finalState = VideoPublishAttributes.ContentState(
-            title: title,
-            progress: success ? 1 : activity?.content.state.progress ?? 0,
-            phase: success ? .succeeded : .failed,
-            message: message.isEmpty ? nil : message
-        )
-        if let activity {
-            await activity.end(ActivityContent(state: finalState, staleDate: nil), dismissalPolicy: .default)
-            lastUpdateAt.removeValue(forKey: id)
-        }
-        await postLocalNotification(id: id, title: title, success: success, message: message)
-    }
-
-    private func postLocalNotification(id: String, title: String, success: Bool, message: String) async {
+    private static func postLocalNotification(id: String, title: String, success: Bool, message: String) async {
         let content = UNMutableNotificationContent()
         content.title = success ? "上传完成" : "上传失败"
         let trimmedTitle = title.isEmpty ? "视频" : title
@@ -175,27 +60,72 @@ private final class VideoPublishFeedbackCoordinator {
         content.body = trimmedMessage.isEmpty ? trimmedTitle : trimmedTitle + "：" + trimmedMessage
         content.sound = .default
         content.threadIdentifier = "video.publish"
-        content.userInfo = [
-            "kind": "video.publish",
-            "id": id,
-            "success": success
-        ]
-        let request = UNNotificationRequest(
-            identifier: "video.publish." + id,
-            content: content,
-            trigger: nil
-        )
+        content.userInfo = ["kind": "video.publish", "id": id, "success": success, "url": JobRules.publishRoute(id)]
+        let request = UNNotificationRequest(identifier: "video.publish." + id, content: content, trigger: nil)
         do {
-            try await notificationCenter.add(request)
+            try await UNUserNotificationCenter.current().add(request)
         } catch {
             // Permission may be denied or the request may be too large. The upload result
             // has already been committed and must not be changed by notification failure.
             NSLog("[NWEB video publish] local notification failed for %@: %@", id, error.localizedDescription)
         }
     }
+}
 
-    private static func normalizedProgress(_ value: Double) -> Double {
-        guard value.isFinite else { return 0 }
-        return min(max(value, 0), 1)
+/// 同时有几个发布时合成「视频发布」一行：有需处理的先报它，否则报最早开始、还没做完的那个。
+@MainActor
+final class VideoPublishRows {
+    static let shared = VideoPublishRows()
+    private struct One { var title: String; var progress: Double; var started: Date; var row: JobRow? }
+    private var items: [String: One] = [:]
+
+    func start(id: String, title: String) {
+        guard !id.isEmpty else { NSLog("[NWEB video publish] ignored start with empty id"); return }
+        // 重新发起（在发布记录里重试）后，之前那条「需处理」就不再挂在卡上。
+        items = items.filter { $0.value.row?.phase != .need }
+        if items[id] == nil { items[id] = One(title: title, progress: 0, started: Date(), row: nil) }
+        push()
+    }
+
+    func update(id: String, title: String, progress: Double) {
+        guard items[id] != nil else { return }
+        items[id]?.title = title
+        items[id]?.progress = progress.isFinite ? min(max(progress, 0), 1) : 0
+        push()
+    }
+
+    /// 返回 true＝结果已写在活动上（不用再发通知）。
+    func finish(id: String, title: String, success: Bool, message: String) -> Bool {
+        let wasShown = JobActivityHub.shows(.publish)
+        let now = Date().timeIntervalSince1970
+        // 「已发布」只在服务器确认入库后才写；服务器只是先收下时写「已上传，入库后家人可见」。
+        let confirmed = message.contains("服务器已确认发布")
+        let row = success
+            ? JobRow(kind: .publish, phase: .done, note: confirmed ? .published : .accepted, percent: 100,
+                     title: JobRules.clip(title), route: JobRules.publishRoute(id), at: now)
+            : JobRow(kind: .publish, phase: .need, note: .rejected,
+                     percent: items[id].map { JobRules.percentOf(Int($0.progress * 1000), 1000) },
+                     title: JobRules.clip(title), action: .open, route: JobRules.publishRoute(id), at: now)
+        if items[id] == nil { items[id] = One(title: title, progress: success ? 1 : 0, started: Date(), row: row) }
+        items[id]?.row = row
+        push()
+        if success { items[id] = nil }
+        return wasShown
+    }
+
+    private func push() {
+        let now = Date().timeIntervalSince1970
+        if let need = items.values.compactMap(\.row).first(where: { $0.phase == .need }) {
+            JobActivityHub.post(.publish, need); return
+        }
+        let active = items.filter { $0.value.row == nil }.sorted { $0.value.started < $1.value.started }
+        if let (id, one) = active.first {
+            JobActivityHub.post(.publish, JobRow(kind: .publish, phase: .run, note: .uploading,
+                                                 percent: JobRules.percentOf(Int(one.progress * 1000), 1000),
+                                                 title: JobRules.clip(one.title), route: JobRules.publishRoute(id), at: now))
+            return
+        }
+        if let done = items.values.compactMap(\.row).first { JobActivityHub.post(.publish, done); return }
+        JobActivityHub.post(.publish, nil)
     }
 }

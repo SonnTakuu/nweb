@@ -404,7 +404,9 @@ function t056Paint() {
       el = document.createElement('section');
       el.id = id;
       el.className = 't056-list';
-      if (id === 't056-compose')
+      if (id === 't056-compose' && editor.closest('.sheet').matches('.cpwide, :has(#cpformat)'))
+        editor.closest('.sheet').querySelector('.cpbody').prepend(el);
+      else if (id === 't056-compose')
         anchor.after(el);
       else
         anchor.prepend(el)

@@ -491,6 +491,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 8;
 				INFOPLIST_FILE = Extensions/VideoPublishActivity/Info.plist;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) NWEB_ACTIVITY_EXTENSION";
 				MARKETING_VERSION = 0.1.0;
 			};
 			name = Debug;
@@ -503,6 +504,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 8;
 				INFOPLIST_FILE = Extensions/VideoPublishActivity/Info.plist;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) NWEB_ACTIVITY_EXTENSION";
 				MARKETING_VERSION = 0.1.0;
 			};
 			name = Release;

@@ -28,7 +28,7 @@ describe('Immich：详情', () => {
     assert.equal(d.owner, null);
     assert.equal(d.can.fav, true);
     assert.equal(d.can.edit, true);
-    assert.equal(d.can.delete, false); // 第一期没有删除
+    assert.equal(d.can.delete, true); // T-386: trash delete no longer behind allowTrash
     assert.ok(typeof d.path === 'string' && d.path.length > 0);
     assert.equal(d.camera.make, 'Apple');
     assert.equal(d.camera.lat, 35.68);
@@ -316,7 +316,7 @@ describe('NWEB_IMMICH_URL', () => {
   };
   test('可选，只当管理员设置页的预填值；去掉末尾的 / 和 /api；写错了启动就报', () => {
     assert.equal(loadConfig(BASE).media.immichUrlDefault, null);
-    assert.equal(loadConfig({ ...BASE, NWEB_IMMICH_URL: 'http://10.0.0.2:2283/api/' }).media.immichUrlDefault, 'http://10.0.0.2:2283');
+    assert.equal(loadConfig({ ...BASE, NWEB_IMMICH_URL: 'http://10.0.0.1:2283/api/' }).media.immichUrlDefault, 'http://10.0.0.1:2283');
     assert.throws(() => loadConfig({ ...BASE, NWEB_IMMICH_URL: 'immich:2283' }), (e) => e instanceof ConfigError && e.message.includes('NWEB_IMMICH_URL'));
   });
 });

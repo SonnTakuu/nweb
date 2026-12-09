@@ -52,7 +52,7 @@ const FAV_KINDS = { movies: ['movie'], tvshows: ['series', 'episode'], mixed: ['
 const SHOWN = new Set(['movie', 'series', 'episode', 'video', 'folder']);
 
 export function videoRoutes(deps, { anonymous = false } = {}) {
-  const { media } = deps;
+  const { media, store } = deps;
   const r = new Hono();
   const base = anonymous ? '/api/public/videos' : '/api/videos';
   if (anonymous) {
@@ -69,6 +69,17 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
   const playback = createPlayback({ media, log: deps.log });
 
   const viewer = (c) => (anonymous ? media.publicViewer() : media.viewer(c.get('userId')));
+  // T-119 播放小组（media/play-groups.mjs）。匿名版没有。
+  const groups = anonymous ? null : deps.playGroups ?? null;
+  // 小组里的一集：已看完只增不减，进度按小组的最新那条（写各人 Emby 失败时界面也按小组显示）。
+  function withGroup(out, e) {
+    if (!e) return out;
+    const positionSec = e.done ? 0 : e.positionSec;
+    out.played = out.played || e.seen;
+    out.positionSec = positionSec;
+    out.progress = out.durationSec && positionSec ? Math.min(1, Math.round((positionSec / out.durationSec) * 1000) / 1000) : null;
+    return out;
+  }
 
   async function libs(c) {
     const v = viewer(c);
@@ -76,24 +87,22 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
   }
 
   // 条目必须属于某个激活、且该用户看得到的视频库。
-  async function checked(c, id) {
+  async function checked(c, id, { detail = false } = {}) {
     const { v, libs: list } = await libs(c);
     requireItemId(id);
+    // 即使清过缓存，Emby 仍可能返回已被 NWEB 移进回收站的条目。
+    if (store.video.files.isTrashed(id)) throw media.ERR.notFound();
     const libId = await media.libraryOf(v, id, list.map((l) => l.id));
-    if (!libId) throw new MediaError(404, 'media_not_found', '找不到这个内容，或者你看不到它');
-    return { v, lib: list.find((l) => l.id === libId), libs: list };
-  }
-
-  // 详情页专用：登录成员打不开时，分清「片在、但他的库权限不让看」和「片不存在」。
-  // 只在失败路径上用服务账号多查一次；状态码仍是 404，只是 code 不同，网页据此给不同提示。
-  async function checkedDetail(c, id) {
-    try { return await checked(c, id); } catch (e) {
-      if (anonymous || !(e instanceof MediaError) || e.code !== 'media_not_found') throw e;
-      const sv = { ...media.publicViewer(), key: 'embed', public: false };
-      const all = await media.videoLibraries(sv);
-      if (await media.libraryOf(sv, id, all.map((l) => l.id))) throw new MediaError(404, 'media_forbidden', '你没有权限看这个视频');
-      throw e;
+    if (!libId) {
+      // 详情页专用：区分「片在、但他的库权限不让看」和「片不存在」。
+      if (detail && !anonymous) {
+        const sv = { ...media.publicViewer(), key: 'embed', public: false };
+        const all = await media.videoLibraries(sv);
+        if (await media.libraryOf(sv, id, all.map((l) => l.id))) throw new MediaError(404, 'media_forbidden', '你没有权限看这个视频');
+      }
+      throw media.ERR.notFound();
     }
+    return { v, lib: list.find((l) => l.id === libId), libs: list };
   }
 
   // The upstream user token normally applies these checks already. Keep the
@@ -167,7 +176,8 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
       resume = parts.flat()
         .sort((a, b) => String(b.it.user.lastPlayedAt ?? '').localeCompare(String(a.it.user.lastPlayedAt ?? '')))
         .slice(0, RESUME_LIMIT)
-        .map(({ it, lib }) => ({ ...present(v, it), libraryId: lib.id }));
+        .map(({ it, lib }) => ({ ...present(v, it), libraryId: lib.id, _at: Date.parse(it.user.lastPlayedAt ?? '') || 0 }));
+      resume = (await groupResume(v, list, resume)).map(({ _at, ...x }) => x);
     }
     // 只有一个库：不分栏，直接给这个库的第一页（cursor 可带，和 /library/:id 一样翻页）。
     if (list.length === 1) {
@@ -185,6 +195,33 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
     }));
     return c.json({ layout: 'rows', resume, latest });
   }));
+
+  // T-119：「继续观看」里，这个人所在的每个小组一张卡，指向小组进度（看完一集就是下一集，跨季也接上）；同一部片自己的那张让位。
+  // 卡上带 group：{ members, by:{id, displayName}, at }，前端在小字前加双人图标。失败不影响原列表。
+  async function groupResume(v, list, resume) {
+    if (!groups) return resume;
+    let entries;
+    try { entries = await groups.resumeEntries(v); } catch { return resume; }
+    if (!entries.length) return resume;
+    const libIds = list.map((l) => l.id);
+    const cards = [];
+    for (const e of entries) {
+      try {
+        const libId = await media.libraryOf(v, e.target.itemId, libIds);
+        if (!libId) continue;
+        const it = await playback.detail(v, e.target.itemId);
+        const out = { ...present(v, it), libraryId: libId, played: false };
+        out.positionSec = e.target.positionSec;
+        out.progress = out.durationSec && out.positionSec ? Math.min(1, Math.round((out.positionSec / out.durationSec) * 1000) / 1000) : null;
+        out.group = { titleId: e.group.titleId, members: e.members, by: { id: e.by.id, displayName: e.by.displayName }, at: e.at, next: e.target.next === true };
+        cards.push({ card: out, at: e.at, titleId: e.group.titleId });
+      } catch {}
+    }
+    if (!cards.length) return resume;
+    const titles = new Set(cards.map((x) => x.titleId));
+    const rest = resume.filter((x) => !titles.has(x.seriesId ?? x.id));
+    return [...cards.map((x) => ({ ...x.card, _at: x.at })), ...rest].sort((a, b) => b._at - a._at).slice(0, RESUME_LIMIT);
+  }
 
   // ---- 库 ----
   r.get('/library/:libraryId', handle(async (c) => {
@@ -234,7 +271,7 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
       }
       query = { parentId, recursive: false, excludeKinds: lib.type === 'homevideos' ? ['photo'] : undefined };
     }
-    const filters = { played, favorite: fav === true ? true : undefined };
+    const filters = { played, favorite: fav === true ? true : undefined, excludeIds: store.video.files.trashedItemIds(lib.id) };
     const first = raw === null;
     let list;
     let next;
@@ -287,7 +324,8 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
       .filter((ep) => ep.series?.seasonId === seasonId)
       .sort(compareEpisodes);
     media.remember(v, visible, lib.id);
-    return c.json({ items: visible.map((ep) => present(v, ep)) });
+    const g = groups?.overlay(v, season.series.id);
+    return c.json({ items: visible.map((ep) => withGroup(present(v, ep), g?.get(ep.id))) });
   }));
 
   r.get('/series/:id', handle(async (c) => {
@@ -297,7 +335,7 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
     if (series.kind !== 'series') throw new MediaError(404, 'media_not_found', '这不是剧集');
     const [rawSeasons, rawEpisodes] = await Promise.all([
       media.call(() => v.src.seasons(v.cred, id), { viewer: v }),
-      media.call(() => v.src.episodes(v.cred, id, {}), { viewer: v }),
+      media.call(() => v.src.episodes(v.cred, id, { lastPlayed: true }), { viewer: v }),
     ]);
     const [seasons, episodes] = await Promise.all([
       visibleItems(v, rawSeasons, [lib.id]),
@@ -310,17 +348,60 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
       if (!bySeason.has(k)) bySeason.set(k, []);
       bySeason.get(k).push(ep);
     }
+    // T-119：在小组里时，每一集按小组进度显示，并给出小组的「继续播放」指向（group.target）。
+    let groupView = null;
+    if (!anonymous && groups?.enabled()) {
+      try { groupView = (await groups.view(v, id)).group; } catch {}
+    }
+    const g = groupView ? groups.overlay(v, id) : null;
+    const epOut = (ep) => withGroup({ ...present(v, ep), overview: ep.overview }, g?.get(ep.id));
     const out = seasons.map((s) => ({
       id: s.id, name: s.name, index: s.seasonNumber, poster: s.images.primary ? img(s.id, 'Primary', s.images.primary) : null,
       played: media.userView(v, s).played,
-      episodes: (bySeason.get(s.id) ?? []).map((ep) => ({ ...present(v, ep), overview: ep.overview })),
+      episodes: (bySeason.get(s.id) ?? []).map(epOut),
     }));
     // 没归到任何季的集（Emby 里季信息缺失时）单独放一组。
     const known = new Set(seasons.map((s) => s.id));
     const loose = episodes.filter((ep) => !known.has(ep.series?.seasonId ?? ''));
-    if (loose.length) out.push({ id: null, name: null, index: null, poster: null, played: false, episodes: loose.map((ep) => ({ ...present(v, ep), overview: ep.overview })) });
-    return c.json({ series: { ...present(v, series), overview: series.overview, backdrops: backdrops(series) }, seasons: out });
+    if (loose.length) out.push({ id: null, name: null, index: null, poster: null, played: false, episodes: loose.map(epOut) });
+    const body = { series: { ...present(v, series), overview: series.overview, backdrops: backdrops(series) }, seasons: out };
+    if (groupView) body.group = groupView;
+    else {
+      // 不在小组里（或开关关着）：「继续播放」和首页「继续观看」同一来源——这个人自己最近停下、没看完的那一集
+      // （Emby 的继续观看 = 有进度、没看完，按最后播放时间排）。没有就不给，前端照旧取本季第一集没看的。
+      const own = ownResume(v, episodes);
+      if (own) body.resume = own;
+    }
+    return c.json(body);
   }));
+
+  // T-119：开播位置（条目详情的 positionSec / played，前端和原生播放器都从这里起播）在小组里时取小组进度，
+  // 和剧详情「继续播放」、首页小组卡写的同一来源（groups.target / 小组每集的记录）。自己的记录可能更靠后（不到 30 秒不记进小组）。
+  // 功能关着或不在小组里：照旧按自己的。失败不影响详情。
+  async function groupStart(v, it, body) {
+    if (anonymous || !groups?.enabled()) return;
+    const t = groups.titleOf(it);
+    const group = t && groups.groupFor(v.userId, t.titleId);
+    if (!group) return;
+    try {
+      const tg = await groups.target(v, group);
+      if (tg && !tg.done && tg.itemId === it.id) { withGroup(body, { positionSec: tg.positionSec, done: false, seen: false }); body.played = false; }
+      else withGroup(body, groups.overlay(v, t.titleId)?.get(it.id));
+    } catch {}
+  }
+
+  function ownResume(v, episodes) {
+    let best = null;
+    for (const ep of episodes) {
+      const u = media.userView(v, ep);
+      const at = Date.parse(ep.user?.lastPlayedAt ?? '') || 0;
+      if (u.played || !(u.positionSec > 0) || !at) continue;
+      if (!best || at > best.at) best = { at, itemId: ep.id, season: ep.series?.season ?? null, episode: ep.series?.episode ?? null, positionSec: u.positionSec };
+    }
+    if (!best) return null;
+    const { at: _at, ...out } = best;
+    return out;
+  }
 
   function backdrops(it) {
     if (it.images.backdrops.length) return it.images.backdrops.map((t, i) => img(it.id, 'Backdrop', t, i));
@@ -361,7 +442,7 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
   // ---- 详情 ----
   r.get('/item/:id', handle(async (c) => {
     const id = c.req.param('id');
-    const { v, lib } = await checkedDetail(c, id);
+    const { v, lib } = await checked(c, id, { detail: true });
     const it = await playback.detail(v, id);
     const prefix = `${base}/item/${id}`;
     const body = {
@@ -372,7 +453,7 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
       const info = mediaInfo(it);
       body.media = {
         sourceId: info.sourceId, container: info.container, bitrate: info.bitrate, w: info.w, h: info.h,
-        videoCodec: info.videoCodec, audioCodec: info.audioCodec, audio: info.audio,
+        videoCodec: info.videoCodec, audioCodec: info.audioCodec, videoRange: info.videoRange, audio: info.audio,
         subtitles: info.subtitles.map((s) => ({ ...s, url: `${prefix}/subtitles/${s.index}`, ...(s.styled ? { assUrl: `${prefix}/subtitles/${s.index}?format=ass` } : {}) })),
         // SB1：字幕字体（MKV 附件）。只在有带样式字幕时才有用，前端选了 ASS 轨道才去取。
         fonts: info.fonts.map((f) => ({ index: f.index, name: f.name, url: `${prefix}/fonts/${f.index}` })),
@@ -387,6 +468,7 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
         await deps.video.ready();
         body.actions = deps.video.actionsFor({ userId: c.get('userId'), isAdmin: c.get('viewer')?.isAdmin === true }, it);
       }
+      await groupStart(v, it, body);
     }
     return c.json(body);
   }));
@@ -541,6 +623,10 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
     const { v } = await checked(c, id);
     if (v.guest) return c.json({ recorded: false });
     const res = await playback.report(v, id, p);
+    // T-119：在播放小组里的，把这一集记进小组并写给其他成员（不影响上报结果）。
+    if (groups?.inAnyGroup(v.userId)) {
+      try { await groups.onProgress(v, await playback.detail(v, id), p); } catch (err) { deps.log?.(`[playgroup] 记录失败：code=${err?.code ?? 'internal'}`); }
+    }
     // R1：视频推荐把进度汇总成「一次观看」（不影响上报结果）。前端可选地多报 screen: 'small'|'large'、tzOffsetMin（Date#getTimezoneOffset）
     deps.reco?.onProgress(v, id, p, { screen: raw?.screen, tzOffsetMin: raw?.tzOffsetMin, ua: c.req.header('user-agent') });
     return c.json(res);
@@ -565,6 +651,46 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
     const fav = await media.setFav(v, id, body.fav);
     media.browseCache.delete(`item|${v.key}|${id}`);
     return c.json({ id, fav });
+  }));
+
+  // ---- T-119 播放小组 ----
+  //   GET    /item/:id/group                  { enabled, titleId, kind, group: null | { id, name, members:[…], last, target } }（:id 可以是剧、集或电影）
+  //   GET    /item/:id/group/candidates       { me, items:[{ id, displayName, avatarUrl, inGroup, reason, last }] }（reason：other_group | not_bound | no_access | null）
+  //   POST   /item/:id/group {add:[userId…]}  建组或加人（不用对方同意，对方收到通知）→ 同 GET
+  //   DELETE /item/:id/group/members/:userId  移出某人；自己 = 退出。只剩一人时解散 → 同 GET（加 dissolved）
+  // 开关关着时一律 404 play_groups_off。
+  async function groupTitle(c) {
+    const id = c.req.param('id');
+    const { v } = await checked(c, id);
+    if (!groups?.enabled()) throw new MediaError(404, 'play_groups_off', '播放小组没有打开');
+    const item = await playback.detail(v, id);
+    const t = groups.titleOf(item);
+    if (!t) throw new MediaError(400, 'not_groupable', '只有剧集和电影能建播放小组');
+    // 剧集的集：小组按整部剧算，剧本身也要在这个人看得到的库里。
+    if (t.titleId !== id) await checked(c, t.titleId);
+    return { v, item, ...t };
+  }
+  r.get('/item/:id/group', handle(async (c) => {
+    const { v, titleId, kind } = await groupTitle(c);
+    return c.json({ titleId, kind, ...(await groups.view(v, titleId)) });
+  }));
+  r.get('/item/:id/group/candidates', handle(async (c) => {
+    const { v, titleId, kind } = await groupTitle(c);
+    return c.json(await groups.candidates(v, titleId, kind));
+  }));
+  r.post('/item/:id/group', handle(async (c) => {
+    const body = await c.req.json().catch(() => null);
+    const add = body?.add;
+    if (!Array.isArray(add) || !add.length || add.length > 20 || !add.every((x) => Number.isSafeInteger(x) && x > 0)) throw new MediaError(400, 'bad_request', '请选要加进来的家人');
+    const { v, item, titleId, kind } = await groupTitle(c);
+    const series = kind === 'series' && item.kind !== 'series' ? await playback.detail(v, titleId) : item;
+    return c.json({ titleId, kind, ...(await groups.add(v, series, add)) });
+  }));
+  r.delete('/item/:id/group/members/:userId', handle(async (c) => {
+    const uid = Number(c.req.param('userId'));
+    if (!Number.isSafeInteger(uid) || uid <= 0) throw new MediaError(404, 'not_in_group', '这个人不在小组里');
+    const { v, titleId, kind } = await groupTitle(c);
+    return c.json({ titleId, kind, ...(await groups.remove(v, titleId, uid)) });
   }));
 
   // ---- 收藏列表：按激活库的顺序一个库一个库翻 ----

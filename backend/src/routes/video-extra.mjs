@@ -93,6 +93,7 @@ export function videoExtraRoutes(deps) {
 
   // ---- 截取、吸附、任务 ----
   on.post('/item/:id/clips', async (c) => c.json({ job: await video.createClip(viewer(c), c.req.param('id'), await jsonBody(c)) }, 202));
+  on.get('/item/:id/cuts', async (c) => c.json(await video.cuts(viewer(c), c.req.param('id'), { from: c.req.query('from'), to: c.req.query('to') })));
   on.post('/item/:id/snap', async (c) => c.json(await video.snap(viewer(c), c.req.param('id'), await jsonBody(c))));
   on.get('/jobs', (c) => c.json({ items: video.listJobs(c.get('userId'), { active: c.req.query('active') === '1' }) }));
   on.get('/jobs/:id', (c) => c.json({ job: video.getJob(c.get('userId'), c.req.param('id')) }));

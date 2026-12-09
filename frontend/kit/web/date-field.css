@@ -1,0 +1,15 @@
+/* Digitaq Kit：ui.date-field 日期时间胶囊（Sora 日历 calendar.css .scal-df 的同一份，T-293 起 NWEB 经 kit-sync 引用）。
+   面板行尾一枚或两枚灰底胶囊：日期、时间各一枚，点开系统的日期／时间选择器（Apple 日历新建日程的开始、结束行）。
+   用法：<div class="li scal-dtr"><span class="sxt">开始</span><span class="scal-dtv"><input class="scal-df" type="date" value="2026-11-29"><input class="scal-df" type="time" value="18:15"></span></div>
+   没选的时候（筛选的「从／到」）：把胶囊包进 .scal-dfw，空值时给 .scal-dfw 加 .is-empty，胶囊里显示 .scal-dfph 的字（如「不限」），
+   不让系统在空框里画今天的日期（iOS 的空日期框会显示当天，看着像选了）。
+     <span class="scal-dfw is-empty"><input class="scal-df" type="date" value=""><span class="scal-dfph">不限</span></span> */
+.scal-dtr{gap:8px}
+.scal-dtv{display:flex;gap:8px;margin-left:auto}
+.scal-df{height:36px;padding:0 12px;border:0;border-radius:999px;background:rgba(120,120,128,.14);color:var(--ink);font:inherit;font-size:16px;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;min-width:0}
+.scal-df[type=time]{width:108px}
+.scal-df[type=date]{width:156px}
+.scal-dfw{position:relative;display:inline-flex}
+.scal-dfph{display:none;position:absolute;inset:0;align-items:center;justify-content:center;pointer-events:none;color:var(--ink2,rgba(60,60,67,.6));font-size:16px}
+.scal-dfw.is-empty>.scal-df{color:transparent;-webkit-text-fill-color:transparent}
+.scal-dfw.is-empty>.scal-dfph{display:flex}

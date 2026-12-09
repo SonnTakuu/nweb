@@ -27,6 +27,8 @@ public final class WebContainer: NSObject, WKUIDelegate {
         webView.scrollView.bounces = false                      // 下拉不回弹出白边
         webView.scrollView.alwaysBounceVertical = false
         webView.scrollView.alwaysBounceHorizontal = false
+        // 底部不加渐隐／模糊／遮罩（产品决定）：关掉 iOS 26 的底部滚动边缘效果，内容直接从底部玻璃下面穿过；顶部保持系统默认。
+        if #available(iOS 26.0, *) { webView.scrollView.bottomEdgeEffect.isHidden = true }
         webView.translatesAutoresizingMaskIntoConstraints = false
         host.view.addSubview(webView)
         NSLayoutConstraint.activate([

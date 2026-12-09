@@ -26,15 +26,15 @@ test('B1: timeline reads batch native partner checks and recount only months wit
   for(let i=0;i<180;i++)await f.bind();
   const measure=async(b,path)=>{fresh(f);const r=await b.req('GET',path);assert.equal(r.status,200);return {n:reqs(f).length,assetGets:reqs(f).filter(q=>/^\/assets\/[^/]+$/.test(q.path)).length,body:r.body};};
   const key=(await f.b.req('GET','/api/photos/timeline')).body.buckets[0].key;
-  // Summaries need one request. A month with foreign photos also reads the viewer's current partners once.
-  assert.deepEqual([(await measure(f.b,'/api/photos/timeline')).n,(await measure(f.b,`/api/photos/timeline/${key}`)).n,(await measure(mom,'/api/photos/timeline')).n],[1,2,1]);
+  // Summaries need one request. Native partner sharing is only read when a month holds foreign photos; these months hold the viewer's own photos only.
+  assert.deepEqual([(await measure(f.b,'/api/photos/timeline')).n,(await measure(f.b,`/api/photos/timeline/${key}`)).n,(await measure(mom,'/api/photos/timeline')).n],[1,1,1]);
   const before=(await f.b.req('GET','/api/photos/timeline')).body.total;
   const pairs=[];for(let i=0;i<20;i++)pairs.push(await pair(f));
-  // 200 phone-backed photos incl. 20 pairs: one summary, one month recount and one partner check.
+  // 200 phone-backed photos incl. 20 pairs: one summary and one month recount; no partner check (only own photos).
   const summary=await measure(f.b,'/api/photos/timeline');
-  assert.equal(summary.n,3);assert.equal(f.t.im.count('/partners'),1);assert.equal(summary.assetGets,0);assert.equal(summary.body.total,before+20);
+  assert.equal(summary.n,2);assert.equal(f.t.im.count('/partners'),0);assert.equal(summary.assetGets,0);assert.equal(summary.body.total,before+20);
   fresh(f);await f.b.req('GET','/api/photos/timeline');f.t.im.resetRequests();
-  const bucket=await f.b.req('GET',`/api/photos/timeline/${key}`);assert.deepEqual(reqs(f).map(q=>q.path),['/partners'],'reuse the cached month and recheck native sharing');
+  const bucket=await f.b.req('GET',`/api/photos/timeline/${key}`);assert.deepEqual(reqs(f).map(q=>q.path),[],'reuse the cached month; own photos need no native sharing recheck');
   const ids=new Set(bucket.body.items.map(x=>x.id));
   for(const p of pairs){assert.ok(ids.has(p.c.asset.id));assert.ok(!ids.has(p.o.asset.id));}
   const momSummary=await measure(mom,'/api/photos/timeline');assert.equal(momSummary.n,3);assert.equal(f.t.im.count('/partners'),1);assert.equal(momSummary.assetGets,0);

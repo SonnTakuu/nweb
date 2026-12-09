@@ -117,7 +117,7 @@ NWEB does not terminate TLS. Put it behind an HTTPS reverse proxy and set \`NWEB
 
 ## 升级 · Upgrade
 
-版本号（例如 \`0.6.49\`）固定一次发布，\`stable\` 跟随已验证版本，\`canary\` 跟随预发布版本。备份数据库、附件、品牌目录及 \`.env\`，在服务目录按需更新 \`NWEB_IMAGE\` 标签，保留项目名、卷名和密钥。对于镜像仓库中的镜像，运行以下命令。
+版本号（例如 \`0.6.51\`）固定一次发布，\`stable\` 跟随已验证版本，\`canary\` 跟随预发布版本。备份数据库、附件、品牌目录及 \`.env\`，在服务目录按需更新 \`NWEB_IMAGE\` 标签，保留项目名、卷名和密钥。对于镜像仓库中的镜像，运行以下命令。
 
 Pin a version tag for a reproducible release, or track stable or canary. Keep the project, data volume and encryption key when changing the image tag. For registry-backed deployments run:
 

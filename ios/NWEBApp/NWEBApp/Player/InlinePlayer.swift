@@ -43,6 +43,8 @@ import VideoToolbox
 ///                 形态（页面内 / 迷你窗 / 全屏）、画中画、后台播放、音量、静音都不变；mpv 播放面一直用 mpv（它也能放 AVPlayer 能放的），
 ///                 只有 AVPlayer 播放面遇到必须用 mpv 的文件时才不得不重建（回执 surface:"rebuilt"）。→ {id, url, mode, engine, surface:"kept"|"rebuilt"}
 ///                 旧的一集先报 video.state replaced（已报过 ended 的不再报）。
+///   player.subtitles {id, tracks:[{index,title}], selected:序号或 -1}  字幕按钮：页面告诉外壳这一集有哪些字幕（页面内播放器的「字幕」按钮被原生画面盖住了，所以原生控制条自己放一个）。
+///                 点选后发 player.intent {id, action:"subtitle", value:序号或 -1, by:"user"}，由网页换字幕（再发 video.subtitle），选中项以网页下一次 player.subtitles 为准。
 ///   player.episodes {id, canSelect, canPlayNext}  NP3：这一集有没有选集 / 下一集；全屏控制条据此显示「选集」「下一集」，
 ///                 点了发 player.intent {id, action:"episodes"|"next", by:"user"}，换哪一集由网页决定（再发 player.replace）。
 ///   player.status {}                             → 当前状态快照
@@ -74,7 +76,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
             (payload[key] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         }
         // NP1: the page's subtitle choice (b111 shape {index,styled,assUrl,…}); styled ASS needs mpv to draw it into the picture
-        let styledChoice = (payload["subtitle"] as? [String: Any])?["styled"] as? Bool == true
+        let styledChoice = Self.subtitleNeedsMpv(payload["subtitle"])
         if payload["avPlayerCompatible"] as? Bool == false || payload["styledSubtitles"] as? Bool == true || styledChoice ||
             ["ass", "ssa", "s_text/ass", "s_text/ssa"].contains(hint("subtitleCodec")) { return "mpv" }
 
@@ -101,13 +103,12 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
     enum Defaults {
         /// 问题 4「用手机流量时不设画质上限」＝是 → 0（不限）。否 → 约 1080p 的码率，例如 8_000_000。
         static let cellularPeakBitRate: Double = 0
-        /// 十条原则之一：永远和别的 App 的声音混在一起（会话在启动时设好；这里只是开播时检查并记日志）
-        static let requireMixWithOthers = true
+        /// 原「十条原则之一：永远混音」已由 T-332 改为可选：默认同时播放（混音），可切独占（AudioSessionExperiment.mode）
         /// 十条原则之一：不做 AirPlay
         static let allowsExternalPlayback = false
     }
 
-    static var capability: Any { ShellConfig.inlinePlayer ? ["inline": true, "v": 1, "engines": ["avplayer", "mpv"], "replace": true, "episodeControls": true] as [String: Any] : false }
+    static var capability: Any { ShellConfig.inlinePlayer ? ["inline": true, "v": 1, "engines": ["avplayer", "mpv"], "replace": true, "episodeControls": true, "subtitleControls": true] as [String: Any] : false }
 
     var onState: (([String: Any]) -> Void)?
     var onEvent: ((String, [String: Any]) -> Void)?
@@ -127,6 +128,8 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
     private var replaceSeq = 0
     /// NP3: what the page said about the item now playing (player.episodes {id, canSelect, canPlayNext})
     private var episodeInfo: (id: String, next: Bool, select: Bool)?
+    /// player.subtitles {id, tracks, selected}: the page's subtitle list for the item now playing
+    private var subtitleInfo: (id: String, tracks: [(index: Int, title: String)], selected: Int)?
     private var nextWaitTask: UIBackgroundTaskIdentifier = .invalid
     private var generation = 0
     private var currentID: Any = NSNull()
@@ -188,6 +191,10 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
             episodeInfo = (id, payload["canPlayNext"] as? Bool ?? false, payload["canSelect"] as? Bool ?? false)
             refreshUI()
             reply([:] as [String: Any])
+        case "player.subtitles":
+            applySubtitleList(payload, tracksKey: "tracks", selectedKey: "selected")
+            refreshUI()
+            reply([:] as [String: Any])
         case "player.rect":
             setRect(payload)
             reply([:] as [String: Any])
@@ -241,15 +248,16 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
     /// `legacy`：旧的 `video.play`（网页不知道有页面内播放器、没给矩形）→ 直接全屏形态。
     func open(payload: [String: Any], baseURL: URL?, host: WebViewController, legacy: Bool = false) throws -> [String: Any] {
         guard let raw = payload["url"] as? String, !raw.isEmpty,
-              let url = URL(string: raw, relativeTo: baseURL)?.absoluteURL else { throw OpenError.bad_url }
-        guard Self.urlAllowed(url) else { throw OpenError.not_allowed }
+              let url0 = URL(string: raw, relativeTo: baseURL)?.absoluteURL else { throw OpenError.bad_url }
+        guard Self.urlAllowed(url0) else { throw OpenError.not_allowed }
         var payload = payload
         if let r = QualitySwitch.resume(active: isActive, ended: ended, currentID: currentID, payloadID: payload["id"],
                                         position: position, paused: paused, autoplay: payload["autoplay"]) {
             payload["startAt"] = r.startAt
             payload["autoplay"] = r.autoplay
         }
-        let engine = Self.engine(for: url, payload: payload)
+        let engine = Self.engine(for: url0, payload: payload)
+        let url = Self.mpvSource(engine: engine, url: url0, payload: payload, baseURL: baseURL)
         stop(reason: "replaced")
         let gen = generation
         self.host = host
@@ -292,12 +300,13 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
     func replace(payload: [String: Any], baseURL: URL?, host: WebViewController) throws -> [String: Any] {
         guard isActive, surface != nil else { throw OpenError.not_active }
         guard let raw = payload["url"] as? String, !raw.isEmpty,
-              let url = URL(string: raw, relativeTo: baseURL)?.absoluteURL else { throw OpenError.bad_url }
-        guard Self.urlAllowed(url) else { throw OpenError.not_allowed }
+              let url0 = URL(string: raw, relativeTo: baseURL)?.absoluteURL else { throw OpenError.bad_url }
+        guard Self.urlAllowed(url0) else { throw OpenError.not_allowed }
         // An mpv surface stays on mpv: it plays everything AVPlayer would, and switching engines would mean a new
         // display layer (and a new picture-in-picture controller). AVPlayer → AVPlayer swaps the item.
-        let wanted = Self.engine(for: url, payload: payload)
+        let wanted = Self.engine(for: url0, payload: payload)
         let engine = mpv != nil ? "mpv" : wanted
+        let url = Self.mpvSource(engine: engine, url: url0, payload: payload, baseURL: baseURL)
         var p = payload
         p["mode"] = mode.rawValue
         if let r = Self.rect(payload["rect"] as? [String: Any]) {
@@ -313,9 +322,10 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         if engine == "mpv" && mpv == nil {
             // AVPlayer surface, file that needs mpv: the only case that rebuilds the surface
             log.log("inline player replace REBUILD avplayer → mpv id=\(old) → \(payload["id"] ?? "?")")
-            let keep = episodeInfo
+            let keep = episodeInfo, keepSubs = subtitleInfo
             var r = try open(payload: p, baseURL: baseURL, host: host, legacy: legacyOpen)
             episodeInfo = keep
+            if subtitleInfo == nil { subtitleInfo = keepSubs }
             r["surface"] = "rebuilt"
             return r
         }
@@ -341,6 +351,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         let from = currentID
         configurePreview(payload: payload, mediaURL: url)
         currentID = payload["id"] ?? NSNull()
+        applySubtitleList(payload)
         currentURL = url.absoluteString
         ended = false
         failure = nil
@@ -406,6 +417,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
 
     private func start(url: URL, payload: [String: Any], host: WebViewController, cookies: [HTTPCookie], engine: String) {
         currentID = payload["id"] ?? NSNull()
+        applySubtitleList(payload)
         currentURL = url.absoluteString
         ended = false
         failure = nil
@@ -442,11 +454,11 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
             })
         }
 
-        // 会话在 App 启动时已设成 .playback + .mixWithOthers；这里确认是激活的，并把实际状态记进日志
+        // 会话在 App 启动时已按声音模式设好（同时播放＝.mixWithOthers；独占＝不混音，启动时不激活）；这里激活——独占时这一下让别的 App 停下
         let session = AVAudioSession.sharedInstance()
         try? session.setActive(true)
         let mix = session.categoryOptions.contains(.mixWithOthers)
-        log.log("inline player start renderer=\(renderer.kind) mode=\(mode.rawValue) mixOK=\(mix || !Defaults.requireMixWithOthers) \(log.describe()) pipSupported=\(AVPictureInPictureController.isPictureInPictureSupported())")
+        log.log("inline player start renderer=\(renderer.kind) mode=\(mode.rawValue) audioMode=\(log.mode.rawValue) mixOK=\(mix == (log.mode == .mix)) \(log.describe()) pipSupported=\(AVPictureInPictureController.isPictureInPictureSupported())")
 
         layout(animated: false)
         refreshUI()
@@ -653,14 +665,29 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         return .stream(i, url: url, fonts: fonts)
     }
 
+    /// T-387: mpv always reads the original file (Range) when the page sent `directUrl`; Emby's mid-file fMP4 HLS restarts ffmpeg per segment with timestamps at 0.
+    static func mpvSource(engine: String, url: URL, payload: [String: Any], baseURL: URL?) -> URL {
+        guard engine == "mpv", let d = payload["directUrl"] as? String, !d.isEmpty,
+              let u = URL(string: d, relativeTo: baseURL)?.absoluteURL, urlAllowed(u) else { return url }
+        return u
+    }
+
+    /// T-387: AVPlayer only shows subtitles that are inside the HLS/MP4. A track the page serves by URL (external SRT → vttUrl, ASS → assUrl) is drawn by mpv only,
+    /// so picking one — at open or mid-play — moves the item to mpv. Before, an external SRT on an AVPlayer item showed nothing.
+    static func subtitleNeedsMpv(_ value: Any?) -> Bool {
+        guard let d = value as? [String: Any] else { return false }
+        if d["styled"] as? Bool == true { return true }
+        return [d["assUrl"], d["vttUrl"]].contains { ($0 as? String)?.isEmpty == false }
+    }
+
     /// `video.subtitle {id, subtitle}`（b111：网页里换了字幕）→ 正在放的页面内播放器。AVPlayer 那条路没有这种轨道，答 false。
     func setWebSubtitle(_ payload: [String: Any], done: @escaping (Bool) -> Void) {
         if let id = payload["id"], String(describing: id) != String(describing: currentID) { return done(false) }
         guard let choice = Self.subtitleChoice(payload["subtitle"], base: URL(string: currentURL)) else { return done(false) }
         if let mpv { return mpv.select(choice: choice, done: done) }
         // AVPlayer cannot draw styled ASS: the page picked one mid-play (external ASS on an mp4), so move this item to mpv at the same spot.
-        guard let sub = payload["subtitle"] as? [String: Any], sub["styled"] as? Bool == true else { return done(false) }
-        done(fallbackToMpv(reason: "styled subtitle picked during playback", subtitle: sub))
+        guard Self.subtitleNeedsMpv(payload["subtitle"]), let sub = payload["subtitle"] as? [String: Any] else { return done(false) }
+        done(fallbackToMpv(reason: "page-drawn subtitle picked during playback", subtitle: sub))
     }
 
     /// NP2: AVFoundation plays the sound of a video track it cannot decode and shows nothing (iPad mini, 11-19:
@@ -695,6 +722,9 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         avFallbackTried = true
         log.log("inline player avplayer → mpv: \(reason)")
         p["engine"] = "mpv"
+        // T-387: Emby's fMP4 HLS (video copy) restarts ffmpeg on every segment after a mid-file start and every segment's
+        // timestamps begin at 0, so mpv stalls or jumps after a seek. mpv reads the original file by byte range instead.
+        if let direct = p["directUrl"] as? String, !direct.isEmpty { p["url"] = direct }
         if let subtitle { p["subtitle"] = subtitle }
         let pos = position
         if pos.isFinite, pos > 0 { p["startAt"] = pos }
@@ -702,8 +732,8 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         p["autoplay"] = !paused
         if let r = rect { p["rect"] = ["x": r.minX, "y": r.minY, "w": r.width, "h": r.height] } else { p.removeValue(forKey: "rect") }
         p["radius"] = radius
-        let keep = episodeInfo
-        do { _ = try open(payload: p, baseURL: host.webView.url, host: host, legacy: legacyOpen); episodeInfo = keep; return true }
+        let keep = episodeInfo, keepSubs = subtitleInfo
+        do { _ = try open(payload: p, baseURL: host.webView.url, host: host, legacy: legacyOpen); episodeInfo = keep; if subtitleInfo == nil { subtitleInfo = keepSubs }; return true }
         catch { log.log("inline player mpv fallback failed: \(error)"); return false }
     }
 
@@ -837,6 +867,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         itemObservers.forEach { $0.invalidate() }
         itemObservers = []
         episodeInfo = nil
+        subtitleInfo = nil
         endNextWait()
         if let e = endObserver { NotificationCenter.default.removeObserver(e) }
         endObserver = nil
@@ -866,6 +897,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         surface = nil
         pipActive = false
         rect = nil
+        NowPlaying.shared.clear()
         log.log("inline player stop reason=\(reason)")
     }
 
@@ -1040,6 +1072,10 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
             emitClock()
         case .nextEpisode:
             onEvent?("player.intent", ["id": currentID, "action": "next", "by": "user"])
+        case .subtitle(let index):
+            onEvent?("player.intent", ["id": currentID, "action": "subtitle", "value": index, "by": "user"])
+        case .audioMode(let m):
+            applyAudioMode(m)
         case .episodes:
             // The page's episode panel lives in the page: leave full screen so it can be seen (the page hides
             // the picture while its panel covers the player box), then hand the tap to the page.
@@ -1047,6 +1083,17 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
             onEvent?("player.intent", ["id": currentID, "action": "episodes", "by": "user"])
         }
         refreshUI()
+    }
+
+    /// player.subtitles {id, tracks, selected}; player.open / player.replace carry the same list as `subtitles` + `subtitleSelected`.
+    private func applySubtitleList(_ payload: [String: Any], tracksKey: String = "subtitles", selectedKey: String = "subtitleSelected") {
+        guard let list = payload[tracksKey] as? [[String: Any]] else { return }
+        let id = payload["id"].map { "\($0)" } ?? "\(currentID)"
+        let rows = list.compactMap { r -> (index: Int, title: String)? in
+            guard let i = Self.number(r["index"]).flatMap({ Int(exactly: $0) }) else { return nil }
+            return (i, r["title"] as? String ?? "#\(i)")
+        }
+        subtitleInfo = (id, rows, Self.number(payload[selectedKey]).flatMap { Int(exactly: $0) } ?? -1)
     }
 
     private func command(_ payload: [String: Any]) {
@@ -1316,6 +1363,10 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
             st.canPlayNext = e.next
             st.canSelect = e.select
         }
+        if let e = subtitleInfo, e.id == "\(currentID)" {
+            st.subtitles = e.tracks
+            st.subtitleSelected = e.selected
+        }
         s.update(st)
     }
 
@@ -1341,6 +1392,38 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         if state == "ended" { DispatchQueue.main.async { [weak self] in self?.beginNextWait() } }
         log.log("video.state \(state) pos=\(payload["position"] ?? 0) mode=\(mode.rawValue) pip=\(pipActive)" + (extra["error"].map { " error=\($0)" } ?? ""))
         onState?(payload)
+        syncNowPlaying()
+    }
+
+    // MARK: 声音模式与锁屏（T-332）
+
+    /// 播放器「更多」菜单或网页设置切了声音模式：重设会话；正在放的接着放（重设时可能短暂停一下），并更新锁屏信息。
+    func applyAudioMode(_ m: AudioMode) {
+        let wasPlaying = isActive && !paused && !ended
+        AudioSessionExperiment.shared.setMode(m, playing: wasPlaying)
+        mpv?.setAudioExclusive(m == .exclusive)   // mpv 自己也设会话（见 MpvEngine 的 audio-exclusive），跟着切
+        if wasPlaying { setPlaying(true) }
+        syncNowPlaying()
+        refreshUI()
+    }
+
+    /// 独占：把片名、海报、进度交给锁屏／控制中心，远程控制按钮落到这个播放器；同时播放：清掉（系统本来也不显示混音的 App）。
+    private func syncNowPlaying() {
+        guard isActive, AudioSessionExperiment.shared.mode == .exclusive else { NowPlaying.shared.clear(); return }
+        let p = openPayload ?? [:]
+        let pos = position
+        NowPlaying.shared.update(
+            title: p["title"] as? String ?? "",
+            poster: p["poster"] as? String ?? "",
+            position: pos.isFinite ? pos : 0,
+            duration: duration,
+            rate: paused || ended ? 0 : 1,
+            handlers: .init(
+                play: { [weak self] in self?.setPlaying(true) },
+                pause: { [weak self] in self?.setPlaying(false) },
+                toggle: { [weak self] in guard let self else { return }; self.setPlaying(self.ended || self.paused) },
+                skip: { [weak self] d in guard let self else { return }; self.seek(to: self.position + d, precise: true) },
+                seek: { [weak self] t in self?.seek(to: t, precise: true) }))
     }
 
     /// 诊断用：当前状态（`player.status`、「写出诊断数据」）。
