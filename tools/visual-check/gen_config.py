@@ -46,6 +46,10 @@ W = {"wait": 700}
 # 视频播放状态：先暂停，让画面静止。工具为判断“控件下的字能不能看清”会连截两张图做差，视频还在播时两张图本身就不同，会误报。
 PAUSE = {"eval": "document.querySelectorAll('video').forEach(v=>v.pause())"}
 OPT = {"optional": True}
+# 冒烟固定数据（t_86943f17）：视频首页的「继续观看」和「最新」随测试号观看记录变，别的卡放片子就让冒烟跟上一版比出「新增」。
+# 跑这些状态前把 /api/videos/home 的回应换成 fixtures/videos-home-<目标>.json（run.sh 设 VC_HOME_FIXTURE），两次跑同一份代码结果才一样。
+# 换片子库或要刷新固定内容：登录该目标测试号 GET /api/videos/home 存成同名文件。自定义网址目标没有固定文件，照常取真实数据。
+FREEZE = {"route": "**/api/videos/home*", "fixture": "${VC_HOME_FIXTURE:-}"}
 RAIL = {"click": ".imrx", "if_visible": ".imrx", "wait": 600}
 
 # T-083 聊天压力样例：开跑前在明确指定的测试会话里发一次：28 秒语音、超长文件名附件、
@@ -133,7 +137,7 @@ CHECK_XL_AVATAR = """() => {
 
 # 「最新 · 电影」行的第一部（该行海报是不带 vb4p 的 .po；推荐行、混合内容行带 vb4p）。验收 A/B 的测试 Emby 里最新的电影是
 # 浏览器能解的 H.264 小片「H264 Test Clip」（60 秒、8 个章节），夹具测的是正常播放态，不是 4K HEVC 解不了的横幅。
-MOVIE_PLAYER = [G("/videos/home"), C(".po:not(.vb4p)[data-kind=video]", force=True), {"wait_for": "#watch:not([hidden]) #vid", "state": "attached"}]
+MOVIE_PLAYER = [FREEZE, G("/videos/home"), C(".po:not(.vb4p)[data-kind=video]", force=True), {"wait_for": "#watch:not([hidden]) #vid", "state": "attached"}]
 
 states = [
     S("login", [G("/")], login=False),
@@ -169,19 +173,19 @@ states = [
     S("photos-search", [G("/photos/timeline"), C("#fbtn", **OPT)]),  # B（Emby 照片库）没有搜索入口，按钮不显示，此时只查时间线,
     S("photos-search-filters", [G("/photos/timeline"), C("#fbtn", **OPT), {"eval": "(()=>{const e=[...document.querySelectorAll('button')].find(e=>/^(筛选|Filter)/.test(e.getAttribute('aria-label')||'')&&e.offsetParent);if(e)e.click()})()"}, W]),
     # 视频
-    S("videos-home", [G("/videos/home")]),
+    S("videos-home", [FREEZE, G("/videos/home")]),
     S("videos-filter", [G("/videos/filter")]),   # T-314：影片库横向选项条 ui.scope-chips ＋ 紧随的「已看／未看」
-    S("videos-title-menu", [G("/videos/home"), C("#ttl")]),
-    S("videos-card-more", [G("/videos/home"), C(".rcm", **OPT)]),
-    S("videos-select", [G("/videos/home"), C("#selbtn", **OPT)]),
+    S("videos-title-menu", [FREEZE, G("/videos/home"), C("#ttl")]),
+    S("videos-card-more", [FREEZE, G("/videos/home"), C(".rcm", **OPT)]),
+    S("videos-select", [FREEZE, G("/videos/home"), C("#selbtn", **OPT)]),
     # 播放器：按类型点第一部电影（不是第一张海报，那可能是剧集），点不到或播放器没打开就是「未到达」（退出码 2），不记通过
     # 片子真在播时，控件 2.8 秒没操作就收起（暂停也一样）；原来暂停后只等 0.7 秒，检查做到一半控件正在淡出，前后两张截图不一样，
     # 被当成「字从控件下面透出来」。这里等控件收起（#watch.q）再查：本状态看播放页本身（画面、章节、相似行），控件由 -quality 状态查（菜单开着控件不收）。
     S("videos-player", MOVIE_PLAYER + [{"sleep": 2000}, PAUSE, {"wait_for": "#watch.q", "state": "attached"}, {"wait": 500}]),
     S("videos-player-quality", MOVIE_PLAYER + [{"sleep": 1500}, C("#vqual"), PAUSE, W]),
     # T-094：超长无空格名字（文件名）压力样例：把页面里的名字改写成 130+ 字符、点和下划线连着的长串，整页不许出现横向滚动、名字不许冲出屏幕
-    S("videos-series-longname", [G("/videos/home"), C(".po[data-kind=series]", force=True, **OPT), {"sleep": 1500}, {"eval": LONG_REWRITE}, {"sleep": 400}]),
-    S("videos-home-longname", [G("/videos/home"), {"eval": LONG_REWRITE}, {"sleep": 400}]),
+    S("videos-series-longname", [FREEZE, G("/videos/home"), C(".po[data-kind=series]", force=True, **OPT), {"sleep": 1500}, {"eval": LONG_REWRITE}, {"sleep": 400}]),
+    S("videos-home-longname", [FREEZE, G("/videos/home"), {"eval": LONG_REWRITE}, {"sleep": 400}]),
     # 聊天
     S("chat-list", [G("/chat/list")]),
     # 窄栏模式（如 Duo 内屏 951 宽：会话列表收成头像栏）先点栏上的按钮展开列表，标题菜单、编辑、搜索才在

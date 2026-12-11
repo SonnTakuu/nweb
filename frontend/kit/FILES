@@ -23,7 +23,6 @@ components/view-switch/view-switch.css
 components/view-switch/view-switch.js
 components/date-field/date-field.css
 # 原生端读的设计数值（素材库生成，kit_pin.py sync 取入；不要手改）
-swift/KitTokens.swift ios/Packages/DigitaqShellKit/Sources/DigitaqShellKit/KitTokens.swift
 components/md-editor/dist/nwedit.min.js frontend/editor/dist/nwedit.min.js
 components/md-editor/dist/LICENSES.txt frontend/editor/dist/LICENSES.txt
 components/md-editor/dist/LICENSES.txt frontend/vendor/nwedit-LICENSES.txt

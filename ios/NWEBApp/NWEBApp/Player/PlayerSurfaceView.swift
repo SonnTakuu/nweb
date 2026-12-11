@@ -1,7 +1,8 @@
+import DigitaqChatKit
 import AVFoundation
 import AVKit
 import UIKit
-import DigitaqShellKit
+import DigitaqNativeKit
 
 /// 页面内播放器的画面＋画在画面上的按钮（T-037 第一步原型）。
 /// 同一个视图在三种形态里用：页面内（inline）、迷你窗（mini）、全屏（full）。
@@ -73,6 +74,8 @@ final class PlayerSurfaceView: UIView, UIGestureRecognizerDelegate {
     private(set) var chrome = Chrome()
     private(set) var state = State()
     private(set) var osdVisible = false
+    /// 控件层（含玻璃）是否挂在画面上：收起的淡出结束后整层隐藏，玻璃不再每帧重新模糊。
+    private var osdShown = false
     private(set) var columnActive = false
     private(set) var volumePanelOpen = false
     /// 测试用：按钮一直显示，不自动隐藏
@@ -264,7 +267,7 @@ final class PlayerSurfaceView: UIView, UIGestureRecognizerDelegate {
         } else {
             note.isHidden = true
         }
-        osd.isHidden = s.pipActive && chrome.mode != .mini
+        osd.isHidden = (s.pipActive && chrome.mode != .mini) || !osdShown
         if !s.playing { if !osdVisible { setOSD(true, animated: true) } } else if osdVisible && hideTimer == nil { scheduleHide() }
     }
 
@@ -295,10 +298,16 @@ final class PlayerSurfaceView: UIView, UIGestureRecognizerDelegate {
         hideTimer = nil
         if !on && pinned { return }
         osdVisible = on
+        if on { osdShown = true; osd.isHidden = state.pipActive && chrome.mode != .mini }
         setNeedsLayout()
         if !on { closeVolumePanel() }
         let apply = { self.osd.alpha = on ? 1 : 0 }
-        if animated { UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction], animations: apply) } else { apply() }
+        let settle: (Bool) -> Void = { [weak self] _ in
+            guard let self, !self.osdVisible else { return }
+            self.osdShown = false
+            self.osd.isHidden = true
+        }
+        if animated { UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction], animations: apply, completion: settle) } else { apply(); settle(true) }
         if on { scheduleHide() }
     }
 

@@ -1,8 +1,8 @@
 import Foundation
 import WebKit
-import DigitaqShellKit
+import DigitaqNativeKit
 
-/// 离线兜底（M3-1）：通用的 `web/` 静态资源服务在 DigitaqShellKit.BundledWebHandler；
+/// 离线兜底（M3-1）：通用的 `web/` 静态资源服务在 DigitaqNativeKit.BundledWebHandler；
 /// 这里只保留 NWEB 额外的 scheme 路由（套图 / 视频封面 / 相册多选文件 / 原生控件调试页）。
 /// 没有网络时用 `nweb-offline://app/` 打开前端；`/api/*` 一律回 503 `{"error":"offline"}`。
 final class OfflineBundle: BundledWebHandler {

@@ -222,7 +222,7 @@ enum JobRules {
 }
 
 /// 点灵动岛、锁屏卡或「去处理」时用的地址：nweb-job://open?path=<站内路径>。
-/// App 收到后交给点通知的同一条入口（PushCenter.handleOpen），回到那件事所在的原页面。
+/// App 收到后交给点通知的同一条入口（NWEBPushCenter.handleOpen），回到那件事所在的原页面。
 enum JobLink {
     static let scheme = "nweb-job"
 

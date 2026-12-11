@@ -15,7 +15,10 @@
    11. 全屏层 data-zoomable：捏合（两指）、双击放大（2.5×）、放大后单指／鼠标拖动；写 Media 上的 --dq-z／--dq-px／--dq-py，放大着时全屏层写 data-zoomed（分页、下滑关停）；Ctrl＋滚轮（触控板捏合）也能放大。
    12. 呈现栈：DQLayout.present(层, {source}) 打开、DQLayout.dismiss(层?) 只关最上一层；每层 pushState 一条历史，系统返回、Esc、[data-dq-close]（竖轴上的关闭键）都只关最上一层；层上写 data-source-id＝缩略图上的同名 data-source-id，打开、关闭时用 View Transitions 从原图放大、缩回。
        「全屏」键 [data-dock-toggle]：切 data-dock-full。Inspector data-resizable：自动加拖柄 [data-c=InspectorResizer]，拖宽、方向键调宽，夹在 data-width-min／max 和「主内容至少留 data-min-content」之间，派发 dqresize。
-   13. 哨兵 [data-c=Sentinel]（无限滚动，T-409）：放在滚动区的头或尾；IntersectionObserver 看它进了「视野外 data-margin px（默认 500）」就在它身上派发 dqnear（冒泡，detail:{edge,sentinel}，edge＝data-edge，默认 bottom）。\n       页面只听这个事件；加载中写 data-busy、没有更多了写 data-done（都不再派发）；滚动区里内容一变就自动重新判一次（还在范围内会再派发）。\n   14. 锚定 data-anchor-to（Popover .dq-po、Menu .menu 共用）：pointer＝指针最近一次按下／右键的位置｜selection＝文字选区（Range）｜CSS 选择器＝某个元素。浮层一打开（去掉 hidden）就按它摆好（固定定位、夹在屏内、放不下翻到另一侧、popover 箭头对准），\n       页面不量坐标、不写 1px 锚点。selection 模式由本脚本自己开合：选区非空（且在 data-anchor-in 选择器里，默认不限）就显示并派发 dqselect（detail:{text,range}），选区没了就收。DQLayout.anchor(浮层, 目标, {placement}) 可手动摆，目标可以是元素、Range、Selection、事件、{x,y}。\n   15. textarea[data-autogrow] 自动长高：CSS 用 field-sizing:content；不支持的浏览器由这里按内容高写 height（输入时、页面改了值调 DQLayout.grow(textarea)）。\n   16. AvatarStack data-max＋data-total：只留前 max 个头像，其余收起，末尾补「+N」（N＝total－max；不写 data-total 就按子项数）。\n   17. LazyGrid（T-411）：DQLazyGrid.mount(el,{sections:[{id,title,count}],cell,release})——按段虚拟化网格（视野附近的段变了派发 dqlazyrange，页面据此取数据；顶栏下面最靠上的那一段变了派发 dqlazytop，detail:{id,index}，页面据此写地址／标题）：容器宽量一次定列数（--dq-lg-cols）、只画视野上下各 --dq-lg-overscan 屏的格，段元素高度由 CSS 固定，段头吸顶（Section[data-sticky]）；页面只给每段条数和一格怎么画。\n   18. ScrubBar（T-411）：[data-c=ScrubBar] 竖向滑块：拖动／点轨道／键盘把滚动区滚到对应比例，写 --dq-sb-p 摆滑块、气泡写最靠顶那一项的 data-label，派发 dqscrub；DQScrubBar.set(bar,ticks) 按数据画刻度。\n   19. 近底加载（T-411）：ScrollView data-load-more[=提前量]——滚动区尾自动放一个 Sentinel（data-auto），到了就在滚动区上派发 dqnearend；data-busy／data-done 写在滚动区上。\n   20. ViewThatFits[data-fit=content]（按内容宽选候选，不看固定台阶）：候选从大到小，容器里逐个试，第一个放得下（候选自己没溢出、里面带省略号的文字没被截断）的写 data-fit-on 显示，最后一个兜底；容器宽窄、文字、字体变了自动重判（派发 dqfit，detail:{index}），页面不读 scrollWidth。\n   21. 夹取 data-avoid="选择器,选择器"（Popover／Menu，和 data-anchor-to 一起写）：浮层最大高度夹在这些兄弟控件之间——中线在屏幕上半的控件取底边、下半的取顶边（各留 data-avoid-gap px，默认 8），放不下的在浮层里滚动；控件显示／隐藏、尺寸变了自动重夹，页面不量。\n   页面不用调用别的：新出现的容器由 MutationObserver 自动接上，DQLayout.bind(根) 可手动再接一次。 */
+   13. 哨兵 [data-c=Sentinel]（无限滚动，T-409）：放在滚动区的头或尾；IntersectionObserver 看它进了「视野外 data-margin px（默认 500）」就在它身上派发 dqnear（冒泡，detail:{edge,sentinel}，edge＝data-edge，默认 bottom）。\n       页面只听这个事件；加载中写 data-busy、没有更多了写 data-done（都不再派发）；滚动区里内容一变就自动重新判一次（还在范围内会再派发）。\n   14. 锚定 data-anchor-to（Popover .dq-po、Menu .menu 共用）：pointer＝指针最近一次按下／右键的位置｜selection＝文字选区（Range）｜CSS 选择器＝某个元素。浮层一打开（去掉 hidden）就按它摆好（固定定位、夹在屏内、放不下翻到另一侧、popover 箭头对准），\n       页面不量坐标、不写 1px 锚点。selection 模式由本脚本自己开合：选区非空（且在 data-anchor-in 选择器里，默认不限）就显示并派发 dqselect（detail:{text,range}），选区没了就收。DQLayout.anchor(浮层, 目标, {placement}) 可手动摆，目标可以是元素、Range、Selection、事件、{x,y}。\n   15. textarea[data-autogrow] 自动长高：CSS 用 field-sizing:content；不支持的浏览器由这里按内容高写 height（输入时、页面改了值调 DQLayout.grow(textarea)）。\n   16. AvatarStack data-max＋data-total：只留前 max 个头像，其余收起，末尾补「+N」（N＝total－max；不写 data-total 就按子项数）。\n   17. LazyGrid（T-411）：DQLazyGrid.mount(el,{sections:[{id,title,count}],cell,release})——按段虚拟化网格（视野附近的段变了派发 dqlazyrange，页面据此取数据；顶栏下面最靠上的那一段变了派发 dqlazytop，detail:{id,index}，页面据此写地址／标题）：容器宽量一次定列数（--dq-lg-cols）、只画视野上下各 --dq-lg-overscan 屏的格，段元素高度由 CSS 固定，段头吸顶（Section[data-sticky]）；页面只给每段条数和一格怎么画。\n   18. ScrubBar（T-411）：[data-c=ScrubBar] 竖向滑块：拖动／点轨道／键盘把滚动区滚到对应比例，写 --dq-sb-p 摆滑块、气泡写最靠顶那一项的 data-label，派发 dqscrub；DQScrubBar.set(bar,ticks) 按数据画刻度。\n   19. 近底加载（T-411）：ScrollView data-load-more[=提前量]——滚动区尾自动放一个 Sentinel（data-auto），到了就在滚动区上派发 dqnearend；data-busy／data-done 写在滚动区上。\n   20. ViewThatFits[data-fit=content]（按内容宽选候选，不看固定台阶）：候选从大到小，容器里逐个试，第一个放得下（候选自己没溢出、里面带省略号的文字没被截断）的写 data-fit-on 显示，最后一个兜底；容器宽窄、文字、字体变了自动重判（派发 dqfit，detail:{index}），页面不读 scrollWidth。\n   21. 夹取 data-avoid="选择器,选择器"（Popover／Menu，和 data-anchor-to 一起写）：浮层最大高度夹在这些兄弟控件之间——中线在屏幕上半的控件取底边、下半的取顶边（各留 data-avoid-gap px，默认 8），放不下的在浮层里滚动；控件显示／隐藏、尺寸变了自动重夹，页面不量。\n   22. 当前段回报（T-409）：竖向 ScrollView data-scroll-report=top＋data-scroll-offset=<px>——第一项底边减 offset 仍在（滚动区上沿＋scroll-padding-top）线下的 [data-scroll-id]，变了派发 dqscrollposition（detail:{id,report:"top"}），写 data-scroll-position。
+   23. 压线淡出（T-409）：ScrollView[data-under="选择器"][data-under-class]，线＝上沿＋scroll-padding-top＋2px，过线的后代带类（缺省 dq-under），线上一屏内也判，只观察那一带；首帧同步定初值（data-under-init 存在两帧）。
+   24. DQLayout.reveal(滚动区,项,{block:"start"|"nearest"|"end"|"center",smooth}) 认 scroll-padding／scroll-margin（第三参数是布尔＝老用法不变）；DQLayout.mark(滚动区)→{id,d}｜null、DQLayout.restore(滚动区,记录)＝5 的记锚／复位公开。
+   页面不用调用别的：新出现的容器由 MutationObserver 自动接上，DQLayout.bind(根) 可手动再接一次。 */
 (function(){
 "use strict";
 var D=document,R=D.documentElement;
@@ -26,6 +29,7 @@ function minOn(){return!!D.querySelector("[data-c=TabAccessory],[data-minimize=o
 var RZ=0;   /* 转屏／改窗口大小后这一刻之前引起的滚动，不是用户滚的（见 5） */
 D.addEventListener("scroll",function(e){var sc=e.target;if(!sc||sc.nodeType!==1||sc.getAttribute("data-c")!=="ScrollView"||sc.getAttribute("data-axis")==="horizontal")return;
  var y=sc.scrollTop,d=y-(sc._dqy||0);sc._dqy=y;if(Date.now()<RZ)return;
+ var sz=innerWidth+"x"+innerHeight;if(sc.getAttribute("data-anchor")==="keep"&&(sc._dqsz===undefined||sc._dqsz===sz)&&Date.now()-(sc._dqn||0)>80){sc._dqn=Date.now();note(sc)}sc._dqsz=sz;   /* data-anchor=keep：滚动中每 80ms 记一次锚（窗口尺寸没变才记＝不是转屏挪的），哨兵在头部插入内容时按「最新」锚点复位，不会跳回滚动开始前的位置 */
  sc._dqsc=Date.now(); clearTimeout(sc._dqf);sc._dqf=setTimeout(function(){sc._dqf=0;note(sc)},120);   /* 滚停 120ms 再记锚：转屏头一下系统自己挪的滚动不记 */
  if(!minOn()||Date.now()-(sc._dqp||0)<400)return;   /* scrollTo 自己滚的不算用户滚动 */
  if(d>6&&y>40)R.classList.add("dq-tab-min");else if(d<-6||y<=40)R.classList.remove("dq-tab-min")},true);
@@ -45,15 +49,20 @@ window.DQLayout={bind:bind,page:function(c,dir){if(!c)return;c._dqp=Date.now();v
 if(window.visualViewport&&!window.NWEB_NATIVE){var vv=window.visualViewport,upd=function(){R.style.setProperty("--kb",Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop))+"px")};vv.addEventListener("resize",upd);vv.addEventListener("scroll",upd)}
 /* 5 转屏／改窗口：记锚、复位 */
 function vtop(sc){return sc.getBoundingClientRect().top+inset(sc)}
-function note(sc){if(sc.querySelector("[data-c=Grid][data-flow=masonry]")){sc._dqa=null;return}   /* 瀑布流自己按「比例」记阅读位置（24），这里按像素记会和它打架 */
- var t=vtop(sc),el=null;qa("[data-scroll-id]",sc).forEach(function(e){var r=e.getBoundingClientRect();if(r.top<=t+.5&&r.bottom>t+.5)el=e});sc._dqa=el?{id:el.getAttribute("data-scroll-id"),d:t-el.getBoundingClientRect().top}:null}
-function put(sc){var a=sc._dqa,el=a&&(sc.querySelector('[data-scroll-id="'+a.id+'"]')||sc.querySelector('[data-scroll-id^="'+a.id+'-"]'));if(el){var d=el.getBoundingClientRect().top-vtop(sc)+a.d;if(Math.abs(d)>.5){sc._dqp=Date.now();sc.scrollTop+=d}}sc._dqy=sc.scrollTop}
-function putAll(){qa("[data-c=ScrollView]:not([data-axis=horizontal])").forEach(put)}
+function rec(sc){if(sc.querySelector("[data-c=Grid][data-flow=masonry]"))return null;   /* 瀑布流自己按「比例」记阅读位置（24），这里按像素记会和它打架 */
+ var t=vtop(sc),el=null;var all=qa("[data-scroll-id]",sc);all.forEach(function(e){var r=e.getBoundingClientRect();if(r.top<=t+.5&&r.bottom>t+.5)el=e});if(!el&&all.length)el=all[0];   /* 滚在最顶（条下面还有空隙、没有项压线）：记第一项（离线的距离为负），头部插入内容时才保得住 */
+ return el?{id:el.getAttribute("data-scroll-id"),d:t-el.getBoundingClientRect().top}:null}
+function note(sc){sc._dqa=rec(sc)}
+function put(sc,a){if(arguments.length<2)a=sc._dqa;var el=a&&(sc.querySelector('[data-scroll-id="'+a.id+'"]')||sc.querySelector('[data-scroll-id^="'+a.id+'-"]'));if(el){var d=el.getBoundingClientRect().top-vtop(sc)+a.d;if(Math.abs(d)>.5){sc._dqp=Date.now();sc.scrollTop+=d}}sc._dqy=sc.scrollTop}
+function putAll(){qa("[data-c=ScrollView]:not([data-axis=horizontal])").forEach(function(s){put(s)})}
 var rzt=[];
 var RQ=0;addEventListener("resize",function(){qa("[data-c=ScrollView]").forEach(function(s){clearTimeout(s._dqf);s._dqf=0});RZ=Date.now()+1000;rzt.forEach(clearTimeout);rzt=[80,300,700,1000].map(function(ms){return setTimeout(putAll,ms)});if(!RQ){RQ=requestAnimationFrame(function(){RQ=0;document.dispatchEvent(new CustomEvent("dqresize",{detail:{w:innerWidth,h:innerHeight}}))})}});
 /* 5b DQLayout.atEnd(滚动区, 容差)：是不是滚在底（页面不读 scrollHeight）；DQLayout.keep(滚动区, fn)：fn 改内容（往前面插旧消息、整块重画），改完把原来顶上那一项（data-scroll-id）放回原位 */
 DQLayout.atEnd=function(sc,tol){return!sc||sc.scrollHeight-sc.scrollTop-sc.clientHeight<=(tol==null?24:tol)};
 DQLayout.keep=function(sc,fn){if(!sc){fn();return}note(sc);try{fn()}finally{put(sc)}};
+/* 5c DQLayout.mark(滚动区)→{id,d}｜null：记下现在压线的那一项（data-scroll-id）和离线的距离（就是 5 的记锚）；DQLayout.restore(滚动区, 记录)：把记录里那一项放回原位（换了新滚动区、整页重画后、离开再回来都能用；记录是纯对象，可存起来）。不改 data-anchor 的自动记锚，也不是 DQLayout.anchor（那是浮层摆位，14）。 */
+DQLayout.mark=function(sc){return sc?rec(sc):null};
+DQLayout.restore=function(sc,a){if(!sc||!a||a.id==null)return false;var ok=!!(sc.querySelector('[data-scroll-id="'+a.id+'"]')||sc.querySelector('[data-scroll-id^="'+a.id+'-"]'));put(sc,a);return ok};
 /* 6 横向分页的 scrollPosition 回报 */
 function bindPaging(sc){if(sc._dqpg||!window.IntersectionObserver)return;var best={};sc._dqpg=new IntersectionObserver(function(es){es.forEach(function(en){best[en.target.getAttribute("data-scroll-id")]=en.intersectionRatio});
  var id=null,m=0;for(var k in best)if(best[k]>m){m=best[k];id=k}
@@ -62,7 +71,7 @@ function bindPaging(sc){if(sc._dqpg||!window.IntersectionObserver)return;var bes
 /* 7 大标题跟着当前看得见的竖向滚动区 */
 function followTitle(sc){var st=sc.closest("[data-c=NavigationStack][data-title-follow=visible]");if(st)st.classList.toggle("dq-title-inline",sc.scrollTop>8)}
 D.addEventListener("scroll",function(e){var sc=e.target;if(sc&&sc.nodeType===1&&sc.getAttribute("data-c")==="ScrollView"&&sc.getAttribute("data-axis")!=="horizontal")followTitle(sc)},true);
-D.addEventListener("dqscrollposition",function(e){var st=e.target.closest&&e.target.closest("[data-c=NavigationStack][data-title-follow=visible]");if(!st)return;var it=e.target.querySelector('[data-scroll-id="'+e.detail.id+'"]'),sc=it&&(it.matches("[data-c=ScrollView]")?it:it.querySelector("[data-c=ScrollView]"));st.classList.toggle("dq-title-inline",!!sc&&sc.scrollTop>8)});
+D.addEventListener("dqscrollposition",function(e){if(e.detail&&e.detail.report)return;var st=e.target.closest&&e.target.closest("[data-c=NavigationStack][data-title-follow=visible]");if(!st)return;var it=e.target.querySelector('[data-scroll-id="'+e.detail.id+'"]'),sc=it&&(it.matches("[data-c=ScrollView]")?it:it.querySelector("[data-c=ScrollView]"));st.classList.toggle("dq-title-inline",!!sc&&sc.scrollTop>8)});
 /* 8 保锚点：重画、图片撑高 */
 function atEnd(sc){return sc.scrollHeight-sc.scrollTop-sc.clientHeight<=24}
 function stick(sc){var m=sc.getAttribute("data-anchor");if(m==="bottom-if-at-end"){if(sc._dqend){sc._dqp=Date.now();sc.scrollTop=sc.scrollHeight;sc._dqy=sc.scrollTop}}else if(m==="keep"){if(Date.now()-(sc._dqsc||0)<220)note(sc);else{put(sc);note(sc)}}   /* 正在滚的时候内容事件（图片加载、段里换格）只更新锚点，不往回拉 */}
@@ -406,11 +415,54 @@ function bindOv(o){if(o._dqov||!window.ResizeObserver)return;o._dqov=1;var last=
  var go=function(){var p=o.parentElement;if(!p)return;var w=o.offsetWidth,ht=o.offsetHeight,k=w+"x"+ht;if(k===last)return;last=k;p.style.setProperty("--dq-ov-w",w+"px");p.style.setProperty("--dq-ov-h",ht+"px")};
  new ResizeObserver(go).observe(o);go()}
 function bindOvs(){qa("[data-c=Overlay][data-align=trailing]").forEach(bindOv)}
+/* 28 K1 竖向 ScrollView 回报「当前段」：data-scroll-report=top＋data-scroll-offset=<px>（缺省 0）。找第一项 [data-scroll-id]（data-scroll-items 可改选择器）：底边减 offset 仍在条下沿（滚动区上沿＋scroll-padding-top）以下的那一项，变了就在滚动区写 data-scroll-position＝id 并派发 dqscrollposition（冒泡，detail:{id,report:"top"}）。绑定时、滚动、窗口变了、内容变了都重判。 */
+function repEval(sc){sc._dqrq=0;if(!sc.isConnected)return;var off=parseFloat(sc.getAttribute("data-scroll-offset"))||0,line=sc.getBoundingClientRect().top+inset(sc),its=qa(sc.getAttribute("data-scroll-items")||"[data-scroll-id]",sc),id=null;
+ for(var i=0;i<its.length;i++){if(its[i].getBoundingClientRect().bottom-off>line+.5){id=its[i].getAttribute("data-scroll-id");break}}
+ if(id==null&&its.length)id=its[its.length-1].getAttribute("data-scroll-id");
+ if(id!=null&&sc.getAttribute("data-scroll-position")!==id){sc.setAttribute("data-scroll-position",id);sc.dispatchEvent(new CustomEvent("dqscrollposition",{bubbles:true,detail:{id:id,report:"top"}}))}}
+function repAsk(sc){if(!sc._dqrq)sc._dqrq=requestAnimationFrame(function(){repEval(sc)})}
+function bindReport(sc){if(sc._dqrp)return;sc._dqrp=1;sc.addEventListener("scroll",function(){repAsk(sc)},{passive:true});new MutationObserver(function(){repAsk(sc)}).observe(sc,{childList:true,subtree:true});if(window.ResizeObserver)new ResizeObserver(function(){repAsk(sc)}).observe(sc);repAsk(sc)}
+function bindReports(){qa("[data-c=ScrollView][data-scroll-report=top]:not([data-axis=horizontal])").forEach(bindReport)}
+/* 29 K2 压线淡出：ScrollView[data-under="<选择器>"]（data-under-class 改类名，缺省 dq-under）。线＝滚动区上沿＋scroll-padding-top＋2px：匹配的后代上沿已过线（压在条下面）就带这个类；往上多看一屏（线以上 clientHeight 内的也判，快速往回滚时从上面进来的已经是对的）。
+   只观察与「线上一屏」到线这一带相交的元素（IntersectionObserver，一带之外的不量、保持原样）；进出带和滚动时只量带里的，先量完再一起改。
+   首帧同步定初值：绑定那一刻同步把类算好，并在滚动区上写 data-under-init 到下两帧之后——样式里 [data-under-init] *{transition:none} 即可让初值不走过渡（淡出的 transition 由页面写）。 */
+function underLine(sc){return sc.getBoundingClientRect().top+inset(sc)+2}
+function underCls(sc){return sc.getAttribute("data-under-class")||"dq-under"}
+function underFlush(sc){sc._dqur=0;if(!sc.isConnected)return;var ln=underLine(sc),cls=underCls(sc),a=[];sc._dqus.forEach(function(e){if(!e.isConnected){sc._dqus.delete(e);return}a.push(e)});
+ var m=a.map(function(e){return e.getBoundingClientRect().top<ln});a.forEach(function(e,i){if(e.classList.contains(cls)!==m[i])e.classList.toggle(cls,m[i])})}
+function underAsk(sc){if(!sc._dqur)sc._dqur=requestAnimationFrame(function(){underFlush(sc)})}
+function underObs(sc){if(!window.IntersectionObserver)return;if(sc._dqio)sc._dqio.disconnect();var h=sc.clientHeight||innerHeight,below=Math.max(0,h-inset(sc)-2);
+ sc._dqio=new IntersectionObserver(function(es){var ln=underLine(sc),cls=underCls(sc);es.forEach(function(en){var e=en.target;if(en.isIntersecting)sc._dqus.add(e);else{sc._dqus.delete(e);e.classList.toggle(cls,e.getBoundingClientRect().top<ln)}});underAsk(sc)},{root:sc,rootMargin:h+"px 0px -"+below+"px 0px"});
+ sc._dqun2.forEach(function(e){sc._dqio.observe(e)})}
+function underScan(sc){var sel=sc.getAttribute("data-under");if(!sel)return;qa(sel,sc).forEach(function(e){if(!sc._dqun2.has(e)){sc._dqun2.add(e);if(sc._dqio)sc._dqio.observe(e)}});sc._dqun2.forEach(function(e){if(!e.isConnected){sc._dqun2.delete(e);sc._dqus.delete(e);if(sc._dqio)sc._dqio.unobserve(e)}})}
+function bindUnder(sc){if(sc._dqun)return;sc._dqun=1;sc._dqun2=new Set;sc._dqus=new Set;
+ sc.setAttribute("data-under-init","");underScan(sc);
+ var ln=underLine(sc),cls=underCls(sc),a=[];sc._dqun2.forEach(function(e){a.push(e)});var m=a.map(function(e){return e.getBoundingClientRect().top<ln});a.forEach(function(e,i){e.classList.toggle(cls,m[i])});   /* 首帧：全量同步量一次，不走过渡 */
+ underObs(sc);
+ requestAnimationFrame(function(){requestAnimationFrame(function(){sc.removeAttribute("data-under-init")})});
+ sc.addEventListener("scroll",function(){underAsk(sc)},{passive:true});
+ new MutationObserver(function(){underScan(sc);underAsk(sc)}).observe(sc,{childList:true,subtree:true});
+ if(window.ResizeObserver){var lh=sc.clientHeight;new ResizeObserver(function(){if(sc.clientHeight!==lh){lh=sc.clientHeight;underObs(sc)}underAsk(sc)}).observe(sc)}}
+function bindUnders(){qa("[data-c=ScrollView][data-under]:not([data-axis=horizontal])").forEach(bindUnder)}
 /* 新容器自动接上 */
-var raf=0;new MutationObserver(function(){if(!raf)raf=requestAnimationFrame(function(){raf=0;bind(D);bindAnchors();bindResizers();bindSentinels();bindGrow();bindStacks();bindFits();bindScrubs();bindMores();bindMaps();bindMeasures();bindSnaps();bindMasonries();bindOvs();qa("[data-c=ScrollView][data-paging]").forEach(bindPaging)})}).observe(R,{childList:true,subtree:true});
-qa("[data-c=ScrollView][data-paging]").forEach(bindPaging);bind(D);bindAnchors();bindResizers();bindSentinels();bindGrow();bindStacks();bindFits();bindScrubs();bindMores();bindMaps();bindMeasures();bindSnaps();bindMasonries();bindOvs();
+/* 27 条高并入滚动留白 */
+function barSync(sc){var t=0,b=0;[].forEach.call(sc.children,function(c){if(c.getAttribute("data-c")!=="SafeAreaInset")return;var h=c.getBoundingClientRect().height;if(c.getAttribute("data-edge")==="bottom")b+=h;else if(c.getAttribute("data-edge")==="top")t+=h});
+ t=Math.round(t*100)/100;b=Math.round(b*100)/100;if(sc._dqbt===t&&sc._dqbb===b)return;var first=sc._dqbt===undefined;sc._dqbt=t;sc._dqbb=b;sc.style.setProperty("--dq-bar-top",t+"px");sc.style.setProperty("--dq-bar-bottom",b+"px");
+ if(!first&&sc.getAttribute("data-anchor")==="keep")put(sc)}   /* 条变高：留白变了，按记着的锚点复位 */
+function bindBars(sc){if(sc._dqbr||!window.ResizeObserver)return;var go=function(){barSync(sc)};
+ var ro=new ResizeObserver(go),seen=[];sc._dqbr=ro;
+ var sub=function(){[].forEach.call(sc.children,function(c){if(c.getAttribute("data-c")==="SafeAreaInset"&&seen.indexOf(c)<0){seen.push(c);ro.observe(c)}});go()};
+ new MutationObserver(sub).observe(sc,{childList:true});sub()}
+function bindAllBars(){qa("[data-c=ScrollView]:not([data-axis=horizontal])").forEach(bindBars)}
+var raf=0;new MutationObserver(function(){if(!raf)raf=requestAnimationFrame(function(){raf=0;bind(D);bindAnchors();bindResizers();bindSentinels();bindGrow();bindStacks();bindAllBars();bindFits();bindScrubs();bindMores();bindMaps();bindMeasures();bindSnaps();bindMasonries();bindOvs();bindReports();bindUnders();qa("[data-c=ScrollView][data-paging]").forEach(bindPaging)})}).observe(R,{childList:true,subtree:true});
+qa("[data-c=ScrollView][data-paging]").forEach(bindPaging);bind(D);bindAnchors();bindResizers();bindSentinels();bindGrow();bindStacks();bindAllBars();bindFits();bindScrubs();bindMores();bindMaps();bindMeasures();bindSnaps();bindMasonries();bindOvs();bindReports();bindUnders();
 })();
 /* 24 ProgressBar：DQLayout.fill(条, 0～1) 写 --dq-fill（已播比例）；条的画法在 layout.css 25，页面不写 width／left */
 DQLayout.fill=function(el,f){if(!el)return false;f=Math.max(0,Math.min(1,+f||0));el.style.setProperty("--dq-fill",String(f));return true};
-/* 25 DQLayout.reveal(滚动区, 项, smooth)：只滚这一个滚动区（不连带外层），让项的上沿对齐滚动区上沿；竖向列表「滚到当前行」用，页面不量 offsetTop */
-DQLayout.reveal=function(sc,el,smooth){if(!sc||!el)return false;var d=el.getBoundingClientRect().top-sc.getBoundingClientRect().top-(parseFloat(getComputedStyle(sc).borderTopWidth)||0);sc.scrollTo({top:sc.scrollTop+d,behavior:smooth?"smooth":"auto"});return true};
+/* 25 DQLayout.reveal(滚动区, 项, smooth｜{block,smooth})：只滚这一个滚动区（不连带外层）。第三个参数是布尔＝老用法（项上沿对齐滚动区上沿，不认留白）；是对象＝认滚动区的 scroll-padding-top／bottom 和项的 scroll-margin-top／bottom：block "start"（缺省）上沿到留白线｜"nearest" 已完整在视野内就不动，否则滚最短一段｜"end"｜"center"。页面不量 offsetTop */
+DQLayout.reveal=function(sc,el,o){if(!sc||!el)return false;var cs0=getComputedStyle(sc),bt=parseFloat(cs0.borderTopWidth)||0,sr=sc.getBoundingClientRect(),er=el.getBoundingClientRect();
+ if(!o||typeof o!=="object"){var d0=er.top-sr.top-bt;sc.scrollTo({top:sc.scrollTop+d0,behavior:o?"smooth":"auto"});return true}
+ var ec=getComputedStyle(el),pt=parseFloat(cs0.scrollPaddingTop)||0,pb=parseFloat(cs0.scrollPaddingBottom)||0,mt=parseFloat(ec.scrollMarginTop)||0,mb=parseFloat(ec.scrollMarginBottom)||0,
+  vt=sr.top+bt+pt,vb=sr.top+bt+sc.clientHeight-pb,et=er.top-mt,eb=er.bottom+mb,b=o.block||"start",d;
+ if(b==="nearest"){d=et<vt?et-vt:eb>vb?Math.min(eb-vb,et-vt):0}else if(b==="end")d=eb-vb;else if(b==="center")d=(et+eb)/2-(vt+vb)/2;else d=et-vt;
+ sc._dqp=Date.now();sc.scrollTo({top:sc.scrollTop+d,behavior:o.smooth&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)?"smooth":"auto"});return true};

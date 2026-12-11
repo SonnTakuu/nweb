@@ -23,6 +23,7 @@ if [[ ${1:-} == input-font ]]; then
 fi
 tool=${VC_TOOL:?未设置 VC_TOOL（见 tools/visual-check/local.env.example）}
 grep -q controlSpec "$tool/checks.js" && grep -q control_registry "$tool/visual_check.py" || { echo "VC_TOOL 太旧：缺少圆角规则（radiusSpec，T-147）或标准件规则（controlSpec / controls，T-148）；请换成 Digitaq Developer 仓库当前的 tools/visual-check" >&2; exit 2; }
+grep -q '"route" in st' "$tool/visual_check.py" || { echo "VC_TOOL 太旧：缺少 route 步骤（t_86943f17，视频首页固定数据）；请换成含该提交的 Digitaq Developer tools/visual-check，不然冒烟会跟着测试号的观看记录变" >&2; exit 2; }
 py=${VC_PYTHON:?未设置 VC_PYTHON}
 vault=${VC_VAULT_DIR:?未设置 VC_VAULT_DIR}
 target=${1:-}; [[ -n $target ]] || { sed -n 2,6p "$0" >&2; exit 2; }; shift
@@ -49,6 +50,7 @@ assert len(m) == 1, 'not unique'
 json.dump({'username': m[0]['username'], 'password': v.resolve_password_internal(m[0]['id'])}, open(sys.argv[2], 'w'))
 PY
 export VC_BASE_URL=$url VC_CREDENTIALS=$credf VC_CHROMIUM
+[[ $target == a || $target == b || $target == canary ]] && { VC_HOME_FIXTURE=$here/fixtures/videos-home-$target.json; [[ -f $VC_HOME_FIXTURE ]] || { echo "缺固定数据 $VC_HOME_FIXTURE" >&2; exit 2; }; export VC_HOME_FIXTURE; }
 cfgf=$here/nweb.json
 if [[ $target != a && $target != b ]]; then   # 状态上写了 skip_targets:{目标:理由} 的，对该目标跳过（理由打印出来）
   cfgf=$here/.nweb-$target.$$.json; trap 'rm -f "$credf" "$cfgf"' EXIT

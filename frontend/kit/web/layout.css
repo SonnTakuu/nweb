@@ -66,9 +66,9 @@ html.tier-n [data-tiers]:not([data-tiers~=n]),html.tier-m [data-tiers]:not([data
 
 /* ===== 4 ScrollView（＋ scrollPosition：data-scroll-id） ===== */
 [data-c=ScrollView]{flex:1 1 0;min-width:0;min-height:0;align-self:stretch;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;overflow-anchor:auto;
-  scroll-padding:var(--dq-inset-top) 0 var(--dq-inset-bottom) 0;
-  -webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--dq-inset-top) - 14px),#000 calc(var(--dq-inset-top) - 2px),#000 calc(100% - var(--dq-inset-bottom) - 6px),transparent calc(100% - var(--dq-inset-bottom) + 2px));
-  mask-image:linear-gradient(to bottom,transparent calc(var(--dq-inset-top) - 14px),#000 calc(var(--dq-inset-top) - 2px),#000 calc(100% - var(--dq-inset-bottom) - 6px),transparent calc(100% - var(--dq-inset-bottom) + 2px))}   /* 边缘渐隐（ui.edge-fade 的遮罩写法），起止位置取 inset：栏下不露字 */
+  scroll-padding:calc(var(--dq-inset-top) + var(--dq-bar-top,0px)) 0 calc(var(--dq-inset-bottom) + var(--dq-bar-bottom,0px)) 0;   /* --dq-bar-top／--dq-bar-bottom：本滚动区里 SafeAreaInset 条的实际高度，layout.js 27 量了写在这里（条变高自动跟）；scrollTo、记锚、吸顶都认 */
+  -webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--dq-inset-top) - 14px),#000 calc(var(--dq-inset-top) - 2px));
+  mask-image:linear-gradient(to bottom,transparent calc(var(--dq-inset-top) - 14px),#000 calc(var(--dq-inset-top) - 2px))}   /* 顶部边缘渐隐（ui.edge-fade 的遮罩写法），起止位置取 inset-top。底部不渐隐（规范 §4，12-07）：内容从底部玻璃下面原样穿过 */
 [data-c=ScrollView]:not([data-bare]){padding:0 var(--dq-inset-trailing) 0 var(--dq-inset-leading)}
 /* 上缘的 inset 用一块占位而不是 padding：WebKit 里 sticky 的 top 从滚动区内容盒量起（padding 计入），用 padding 的话 SafeAreaInset 会停在 2×inset 处 */
 [data-c=ScrollView]::before{content:"";flex:none;height:var(--dq-inset-top);margin-bottom:-12px}
@@ -102,14 +102,15 @@ html.tier-n [data-tiers]:not([data-tiers~=n]),html.tier-m [data-tiers]:not([data
 /* ===== 5 SafeAreaInset（edge: top｜bottom） ===== */
 [data-c=SafeAreaInset]{position:sticky;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none}
 [data-c=SafeAreaInset]>*{pointer-events:auto}
-/* 滚动边缘效果（SwiftUI 的 scroll edge effect 近似，规范 ui.edge-fade.hard 的「页面底色渐变」写法）：条后面垫一层页面底色，到条下沿渐隐；从它下面穿过的内容在到条之前就看不见，不透出叠字（玻璃条本身的填充可能很透，实测只糊不上色挡不住） */
+.glass[data-c=SafeAreaInset]{position:sticky}   /* T-409 K6：glass.css 的 .glass{position:relative} 与上面同权重，谁后加载谁赢；这条权重高一级，条加了 .glass 也吸边 */
+/* 滚动边缘效果（只上缘条；SwiftUI 的 scroll edge effect 近似，规范 ui.edge-fade.hard 的「页面底色渐变」写法）：条后面垫一层页面底色，到条下沿渐隐；从它下面穿过的内容在到条之前就看不见，不透出叠字（玻璃条本身的填充可能很透，实测只糊不上色挡不住） */
 [data-c=SafeAreaInset]::before{content:"";position:absolute;z-index:-1;left:calc(var(--dq-inset-leading) * -1);right:calc(var(--dq-inset-trailing) * -1);top:-10px;bottom:-16px;background:linear-gradient(to bottom,color-mix(in srgb,var(--page,#fff) 94%,transparent) calc(100% - 20px),transparent);pointer-events:none}
 [data-c=SafeAreaInset][data-edge=top]{top:var(--dq-inset-top)}   /* 占自己的高度，后面的内容排在它下面；滚上去时停在 inset-top、内容从它下面穿过。sticky 的基准在 WebKit 里按滚动区边缘算（padding 不计入），所以 top 写 inset-top */
 /* edge: bottom（照 safeAreaInset(edge: .bottom)）：贴底、占自己的高度，键盘出来时跟着上移（--kb ＋ 8，外壳或 layout.js 给）。两种放法：
    ① 写在 ScrollView 里（最后一个子项）：和上缘条一样 sticky，内容排在它上面，滚到底时它停在 inset-bottom 处，内容从它后面穿过；
    ② 写成 ScrollView 的下一个兄弟（同在 NavigationStack／FullScreenCover 这类竖排容器里）：自己占一条，前面的滚动区自动变矮让出，不再重复留 inset-bottom */
 [data-c=SafeAreaInset][data-edge=bottom]{order:9999;flex:none;align-items:flex-end}
-[data-c=SafeAreaInset][data-edge=bottom]::before{top:-16px;bottom:-10px;background:linear-gradient(to top,color-mix(in srgb,var(--page,#fff) 94%,transparent) calc(100% - 20px),transparent)}
+[data-c=SafeAreaInset][data-edge=bottom]::before{content:none}   /* 底边条后面不垫底色、不渐隐（规范 §4，12-07）：玻璃直接压在内容上 */
 [data-c=ScrollView]>[data-c=SafeAreaInset][data-edge=bottom]{bottom:max(var(--dq-inset-bottom),calc(var(--kb,0px) + 8px));margin-top:auto}
 :not([data-c=ScrollView]):not([data-c=FullScreenCover])>[data-c=SafeAreaInset][data-edge=bottom]{position:relative;align-self:stretch;margin-top:auto;margin-bottom:max(var(--dq-inset-bottom),calc(var(--kb,0px) + 8px));padding:0 var(--dq-inset-trailing) 0 var(--dq-inset-leading);box-sizing:border-box;transition:margin-bottom .25s cubic-bezier(.3,.9,.3,1)}
 [data-c=ScrollView]:has(~[data-c=SafeAreaInset][data-edge=bottom]){--dq-inset-bottom:0px}
@@ -194,6 +195,12 @@ html.tier-m:is(.rail,.fp):not(.wide-watch) [data-c=InspectorResizer]{display:non
  left:calc(var(--x,0px) + var(--lane,0) * (var(--lw) + var(--lane-gap,0px)));width:var(--w,var(--lw))}
 [data-c=ZStack][data-coords=y]>[data-at=fill]{top:0;bottom:0;height:auto}
 [data-c=ZStack][data-coords=y]>[data-at=to-end]{bottom:0;height:auto}
+/* 铺满父级的坐标层（data-fill，T-406）：ZStack 自己贴父级左／右／顶、不拦点击，给「叠在整块上、只借同一套数据坐标」的线、标签用（如时间格上的现在线）。
+   父级自己要是定位父级（position:relative）；高度照 data-coords 的 --end／--origin／--unit 算，与下面的格同一套坐标；不带 data-coords 时四边铺满（inset:0）。
+   子项缺省也不拦点击；要点的子项写 data-hit。 */
+[data-c=ZStack][data-fill]{position:absolute;left:0;right:0;top:0;pointer-events:none}
+[data-c=ZStack][data-fill]:not([data-coords]){bottom:0}
+[data-c=ZStack][data-fill]>[data-hit]{pointer-events:auto}
 [data-c=Spacer]{flex:1 1 0;min-width:8px;min-height:8px;align-self:stretch}
 
 /* ===== 10 List ＋ Section（分组标题 ltitle，行用 ui.list-row 的 .grp > .li） ===== */
@@ -361,9 +368,9 @@ html.tier-m:is(.rail,.fp):not(.wide-watch) [data-c=FullScreenCover][data-dock=tr
 
 /* ===== 17 通用参数七项（T-409；只给现有容器、组件加参数，不为哪个页面做专用件；样张 samples/params.html） =====
    ① ScrollView 分段吸顶：Section[data-sticky]，段标题（子项 data-c=SectionHeader，或沿用 ltitle）滚到顶就顶住（停在 --dq-inset-top 下面），被下一段顶走；
-      顶上还有 SafeAreaInset 之类的条时，容器上写 --dq-sticky-top（条的高度）让出来；背景默认取页面底色（--dq-sticky-bg 可改） */
+      顶上有 SafeAreaInset[data-edge=top] 条时自动让出（--dq-bar-top，layout.js 27 量）；--dq-sticky-top 只用来再多让别的量；背景默认取页面底色（--dq-sticky-bg 可改） */
 [data-c=Section][data-sticky]{display:flex;flex-direction:column;min-width:0;align-self:stretch}
-[data-c=Section][data-sticky]>:is([data-c=SectionHeader],[data-c=ltitle]){position:sticky;z-index:2;top:calc(var(--dq-inset-top) + var(--dq-sticky-top,0px));margin:0;padding:6px 0;box-sizing:border-box;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2);background:var(--dq-sticky-bg,color-mix(in srgb,var(--page,#fff) 94%,transparent))}
+[data-c=Section][data-sticky]>:is([data-c=SectionHeader],[data-c=ltitle]){position:sticky;z-index:2;top:calc(var(--dq-inset-top) + var(--dq-bar-top,0px) + var(--dq-sticky-top,0px));margin:0;padding:6px 0;box-sizing:border-box;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2);background:var(--dq-sticky-bg,color-mix(in srgb,var(--page,#fff) 94%,transparent))}
 /* ② Sentinel 哨兵：不占位的一条线，放在滚动区的头或尾；到视野外 data-margin px（默认 500）就派发 dqnear（layout.js 13） */
 [data-c=Sentinel]{display:block;flex:none;align-self:stretch;height:0;margin:-6px 0;padding:0;border:0;pointer-events:none;visibility:hidden}
 [data-c=ScrollView][data-axis=horizontal]>[data-c=Sentinel]{width:0;height:auto;margin:0 -4px}

@@ -453,7 +453,7 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
       const info = mediaInfo(it);
       body.media = {
         sourceId: info.sourceId, container: info.container, bitrate: info.bitrate, w: info.w, h: info.h,
-        videoCodec: info.videoCodec, audioCodec: info.audioCodec, videoRange: info.videoRange, audio: info.audio,
+        videoCodec: info.videoCodec, audioCodec: info.audioCodec, videoRange: info.videoRange, videoTag: info.videoTag, audio: info.audio,
         subtitles: info.subtitles.map((s) => ({ ...s, url: `${prefix}/subtitles/${s.index}`, ...(s.styled ? { assUrl: `${prefix}/subtitles/${s.index}?format=ass` } : {}) })),
         // SB1：字幕字体（MKV 附件）。只在有带样式字幕时才有用，前端选了 ASS 轨道才去取。
         fonts: info.fonts.map((f) => ({ index: f.index, name: f.name, url: `${prefix}/fonts/${f.index}` })),
@@ -577,9 +577,9 @@ export function videoRoutes(deps, { anonymous = false } = {}) {
     const index = Number(c.req.param('index').replace(/\.vtt$/, ''));
     if (!Number.isInteger(index) || index < 0 || index > 999) throw new MediaError(404, 'media_not_found', '没有这条字幕');
     const fmt = c.req.query('format') ?? 'vtt';
-    if (fmt !== 'vtt' && fmt !== 'ass') throw new MediaError(400, 'bad_request', '字幕格式只能是 vtt 或 ass');
+    if (fmt !== 'vtt' && fmt !== 'ass' && fmt !== 'hls') throw new MediaError(400, 'bad_request', '字幕格式只能是 vtt、ass 或 hls');
     const { v } = await checked(c, id);
-    return playback.subtitle(c, v, id, index, fmt);
+    return playback.subtitle(c, v, id, index, fmt, { tsmap: /^\d{1,10}$/.test(c.req.query('tsmap') ?? '') ? Number(c.req.query('tsmap')) : null, start: Number(c.req.query('start')) || 0 });
   }));
 
   // SB1：字幕字体（MKV 附件）。权限检查和视频本身一样（checked：条目在这个人看得到的已启用库里）。

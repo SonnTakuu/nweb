@@ -140,8 +140,27 @@ export function rewritePlaylist(text, { id, prefix, subPath = 'master.m3u8', pla
 
 const MAX_PLAYLIST_BYTES = 2 * 1024 * 1024;
 
+// T-475：把一条 WebVTT 字幕轨放进 HLS 主播放列表（EXT-X-MEDIA TYPE=SUBTITLES），AVPlayer 就能自己画外挂的文字字幕。
+// 只处理主播放列表（有 EXT-X-STREAM-INF）；其余原样返回。
+export function addSubtitleRendition(text, { uri, name, lang }) {
+  const lines = String(text).split(/\r?\n/);
+  if (!lines.some((l) => l.startsWith('#EXT-X-STREAM-INF:')) || lines.some((l) => l.startsWith('#EXT-X-MEDIA:') && /TYPE=SUBTITLES/.test(l))) return String(text);
+  const q = (s) => String(s ?? '').replace(/["\r\n]/g, ' ').slice(0, 80);
+  const lg = /^[A-Za-z]{2,3}(-[A-Za-z0-9]+)*$/.test(lang ?? '') ? `,LANGUAGE="${lang}"` : '';
+  const media = `#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="nwsub",NAME="${q(name) || 'Subtitles'}"${lg},DEFAULT=YES,AUTOSELECT=YES,FORCED=NO,URI="${uri}"`;
+  const out = [];
+  let put = false;
+  for (const l of lines) {
+    if (l.startsWith('#EXT-X-STREAM-INF:')) {
+      if (!put) { out.push(media); put = true; }
+      out.push(/SUBTITLES=/.test(l) ? l : `${l},SUBTITLES="nwsub"`);
+    } else out.push(l);
+  }
+  return out.join('\n');
+}
+
 // HLS 代理：播放列表读进来改写（很小，上限 2 MiB），分片原样流式转发。
-export async function proxyHls(res, { id, prefix, subPath, playSessionId, relocate }) {
+export async function proxyHls(res, { id, prefix, subPath, playSessionId, relocate, subtitleTrack }) {
   const type = (res.headers.get('content-type') || '').toLowerCase();
   if (subPath.endsWith('.m3u8') || type.includes('mpegurl')) {
     const reader = res.body?.getReader();
@@ -156,7 +175,8 @@ export async function proxyHls(res, { id, prefix, subPath, playSessionId, reloca
         chunks.push(value);
       }
     }
-    const text = rewritePlaylist(Buffer.concat(chunks).toString('utf8'), { id, prefix, subPath, playSessionId, relocate });
+    let text = rewritePlaylist(Buffer.concat(chunks).toString('utf8'), { id, prefix, subPath, playSessionId, relocate });
+    if (subtitleTrack) text = addSubtitleRendition(text, subtitleTrack);
     return new Response(text, {
       status: 200,
       headers: {

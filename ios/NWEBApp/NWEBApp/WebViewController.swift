@@ -1,4 +1,5 @@
-import DigitaqShellKit
+import DigitaqNativeKit
+import SwiftUI
 import UIKit
 import WebKit
 import Network
@@ -45,7 +46,7 @@ final class WebViewController: UIViewController {
         NotificationCenter.default.addObserver(forName: PhoneSyncEngine.capsChanged, object: nil, queue: .main) { [weak self] _ in self?.pushNativeInfo() }
         // 原生推送（PNA）：事件 → 网页；点通知 → 打开那一页（页面还没开始加载、或正显示内置离线界面时返回 false，先存着）
         HealthStore.shared.onCandidatesChanged = { [weak self] in self?.emit("candidates.changed", [:]) }
-        PushCenter.shared.onEvent = { [weak self] t, p in
+        NWEBPushCenter.shared.onEvent = { [weak self] t, p in
             self?.emit(t, p)
             if t == "push.token" { self?.syncUploadReminderSettings() }
         }
@@ -59,9 +60,17 @@ final class WebViewController: UIViewController {
             guard let self, self.webView != nil else { return }
             IntentInbox.shared.installWebConsumer(on: self)
         }
-        PushCenter.shared.onOpen = { [weak self] path in
+        NWEBPushCenter.shared.onOpen = { [weak self] path, id in
             guard let self, self.started, !self.showingOffline, self.webView != nil else { return false }
-            return PushOpen.open(path: path, webView: self.webView, base: ShellConfig.serverOrigin, isAllowed: { ShellConfig.isAllowed($0) })
+            let core = NWEBPushCenter.shared.core
+            return PushOpen.open(path: path, webView: self.webView, base: ShellConfig.serverOrigin, isAllowed: { ShellConfig.isAllowed($0) },
+                                 isCurrent: { core.isCurrentOpen(id) }) { result in
+                guard core.isCurrentOpen(id) else { return }
+                core.finishOpen(id, accepted: result == .accepted)
+                if result == .waiting {   // 还在加载或登录：不算被拒，1 秒后再交一次
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) { if core.isCurrentOpen(id) { core.deliverPendingOpen() } }
+                }
+            }
         }
         cfg.userContentController.add(bridge, name: NativeBridge.handlerName)
 
@@ -167,6 +176,10 @@ final class WebViewController: UIViewController {
         if ShellConfig.debugMenuAtLaunch {
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.showDebugMenu() }
         }
+        // 原生页面（T-432）：Debug `-NWEBNativeOpen <页>` 启动后直接盖上那一页（PM 验图、截图用）。不传＝什么都不做。
+        if let page = NativePages.shared.openAtLaunch() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.presentNative(page, route: ShellConfig.launchArgument("NWEBNativePath")) }
+        }
     }
 
     // MARK: 加载
@@ -176,7 +189,8 @@ final class WebViewController: UIViewController {
         offlineBanner.isHidden = true
         var url = channel.map { ShellConfig.url(for: $0, path: path) } ?? ShellConfig.startURL
         // 原生推送（PNA）：点通知把 App 冷启动、或页面没准备好时点的通知 → 这次加载直接去那一页（只认当前服务器下的站内路径）
-        if channel == nil, path == nil, let p = PushCenter.shared.takePendingOpen() {
+        if channel == nil, path == nil, let p = NWEBPushCenter.shared.takePendingOpen() {
+            NWEBPushCenter.shared.core.finishOpen(NWEBPushCenter.shared.core.openID, accepted: true)   // 冷启动直接去那一页：和以前一样取走就算交付
             if let t = PushRules.target(path: p, base: ShellConfig.serverOrigin), ShellConfig.isAllowed(t) { url = t }
             else { NSLog("[NWEB push] refused pending url %@", p) }
         }
@@ -256,7 +270,7 @@ final class WebViewController: UIViewController {
         let win = view.window
         let screen = win?.windowScene?.screen.bounds ?? view.bounds
         let safe = win?.safeAreaInsets ?? view.safeAreaInsets
-        var caps: [String: Any] = ["offline": true, "videoOffline": VideoOfflineBridge.capability, "health": HealthBridge.capability, "push": PushBridge.capability, "player": InlinePlayer.capability]
+        var caps: [String: Any] = ["offline": true, "videoOffline": VideoOfflineBridge.capability, "health": HealthBridge.capability, "push": NWEBPushBridge.capability, "player": InlinePlayer.capability]
         caps["places"] = ApplePlaceSearch.capability
         if PhotoModules.enabled {     // 照片模块关闭的品牌 / Debug 参数：caps 里没有，网页看不到入口
             caps["backup"] = BackupBridge.capability
@@ -332,6 +346,73 @@ final class WebViewController: UIViewController {
         ucc.addUserScript(WKUserScript(source: BackupSettingsPage.freeUpScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         ucc.addUserScript(WKUserScript(source: UploadReminderSettingsPage.script, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         ucc.addUserScript(WKUserScript(source: VideoPublishBridge.script, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        // 原生页面（T-432）：有页开着才注入地址监听（只报告路径，不改网页行为）；全关时不注入，网页与以前完全一样。
+        if NativePages.shared.anyOn {
+            ucc.addUserScript(WKUserScript(source: NativeRoute.watchScript(), injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        }
+    }
+
+    // MARK: 原生页面（T-432）
+
+    /// 网页报来的路径（native.route）：开着的页认领了这个地址 → 盖上原生页。
+    func nativeRouteChanged(path: String) {
+        guard NativePages.shared.anyOn else { return }
+        Task { @MainActor [weak self] in
+            if NWEBNative.brand.config == nil { await NWEBNative.brand.refresh() }   // 服务路径名来自实例设置
+            guard let (page, _) = NativePageRegistry.match(path: path, slugs: NWEBNative.brand.slugs) else { return }
+            self?.presentNative(page, route: path)
+        }
+    }
+
+    /// 全屏盖上一页原生页；关掉露出原来的网页。已有别的弹出层（调试菜单、系统播放器等）时不盖。
+    func presentNative(_ page: NativePageID, route: String? = nil) {
+        if let host = presentedViewController as? NativePageHostController<NativePageScreen>, host.pageID == page { return }
+        guard presentedViewController == nil else { return }
+        var actions = NativeShellActions()
+        // 由网页叠层地址（…/~p/<id>）认领来的页：网页那边的叠层还开着，关原生页时网页也退回一步，露出的是叠层下面那一页
+        let overlay = route?.contains("/~") == true
+        actions.close = { [weak self] in
+            self?.dismiss(animated: true) { if overlay { self?.webView.evaluateJavaScript("history.back()", completionHandler: nil) } }
+        }
+        actions.openWeb = { [weak self] path in
+            self?.dismiss(animated: true) {
+                guard let self, let u = URL(string: path, relativeTo: ShellConfig.serverOrigin)?.absoluteURL, ShellConfig.isAllowed(u) else { return }
+                self.webView.load(URLRequest(url: u))
+            }
+        }
+        actions.playVideo = { [weak self] payload in
+            // 交给现有的系统全屏播放器（NativePlayer），从原生页上弹出；Cookie、离线文件、进度上报与网页 video.play 同一条路
+            guard let self, let top = self.presentedViewController else { return }
+            _ = try? self.bridge.player.play(payload: payload, baseURL: self.webView.url ?? ShellConfig.serverOrigin, from: top)
+        }
+        if page.rawValue == "videoDetail" {
+            // 网页自己的播放页这时已经在底下起播了：先停掉，免得两边同时出声（关掉原生页后网页停在暂停的播放页）
+            bridge.player.stop(reason: "replaced")
+            webView.evaluateJavaScript("document.querySelectorAll('video').forEach(function(v){try{v.pause()}catch(e){}})", completionHandler: nil)
+        }
+        let screen = NativePageScreen(initial: page) { [weak self] id, params in
+            NativePageContext(id: id, params: params, api: NWEBNative.api, session: NWEBNative.session,
+                              close: actions.close, openWeb: actions.openWeb,
+                              openPage: { [weak self] next, _, fallback in
+                                  self?.dismiss(animated: true) {
+                                      if NativePages.shared.isOn(next) { self?.presentNative(next) } else if let fallback { actions.openWeb(fallback) }
+                                  }
+                              },
+                              routePath: route, playVideo: actions.playVideo)
+        }
+        present(NativePageHostController(page: page, rootView: screen, routePath: route), animated: true)
+    }
+
+    /// 调试菜单 ›「原生页面」：逐页开关＋立即打开。
+    func showNativePageSettings() {
+        guard presentedViewController == nil else { return }
+        let vc = UIHostingController(rootView: NativePageSettingsView(
+            open: { [weak self] page in self?.dismiss(animated: true) { self?.presentNative(page) } },
+            done: { [weak self] in
+                self?.refreshUserScript()                      // 开关变了：下次加载按新开关注入／不注入地址监听
+                self?.dismiss(animated: true)
+            }))
+        present(vc, animated: true)
     }
 
     /// 旋转 / 折叠 / 安全区 / 网络变化时：更新下次加载用的注入脚本，并通知当前页面。
@@ -355,10 +436,10 @@ final class WebViewController: UIViewController {
     /// 给页面发事件：`window.addEventListener('nwebnative', e => e.detail.type / e.detail.payload)`
     // Use the current page's signed-in session, like cfPushReg. Never use a cached login cookie here.
     func syncUploadReminderSettings() {
-        guard let webView, let url = webView.url, let token = PushCenter.shared.tokenHex,
+        guard let webView, let url = webView.url, let token = NWEBPushCenter.shared.tokenHex,
               ShellConfig.isAppOrigin(scheme: url.scheme ?? "", host: url.host ?? "", port: url.port) else { return }
         let settings = UploadReminderRules.settings(.standard)
-        var body = PushCenter.shared.tokenPayload(token)
+        var body = NWEBPushCenter.shared.tokenPayload(token)
         body["uploadReminder"] = ["enabled": settings.upload, "startMinute": settings.startMinute,
                                   "endMinute": settings.endMinute, "timeZone": TimeZone.current.identifier] as [String: Any]
         body["soraEnabled"] = settings.sora
@@ -407,6 +488,9 @@ final class WebViewController: UIViewController {
         if NativeChrome.enabled {
             a.addAction(UIAlertAction(title: "原生控件演示页", style: .default) { [weak self] _ in self?.loadChromeDemo() })
         }
+        a.addAction(UIAlertAction(title: "原生页面（逐页开关）：" + (NativePages.shared.anyOn ? "有页开着" : "全是网页版"), style: .default) { [weak self] _ in
+            DispatchQueue.main.async { self?.showNativePageSettings() }
+        })
         a.addAction(UIAlertAction(title: "写出诊断数据", style: .default) { [weak self] _ in self?.dumpDiag(reason: "menu") })
         a.addAction(UIAlertAction(title: "套图离线：现在同步一次", style: .default) { [weak self] _ in
             // 和系统后台唤起时跑的是同一段代码（不经过网页，直接问服务器要书架）
@@ -449,7 +533,7 @@ final class WebViewController: UIViewController {
         })
         a.addAction(UIAlertAction(title: "推送：状态", style: .default) { [weak self] _ in   // PNA：权限、令牌（只显示前后 4 位）、环境、最近错误
             Task { @MainActor in
-                let d = await PushCenter.shared.debugInfo()
+                let d = await NWEBPushCenter.shared.debugInfo()
                 let st = d["status"] as? [String: Any] ?? [:]
                 let msg = ["权限 \(d["authorization"] ?? "?") · 状态 \(st["state"] ?? "?")",
                            "令牌 \(d["token"] ?? "")",
@@ -531,7 +615,7 @@ final class WebViewController: UIViewController {
                   PhotoAIEngine.shared.diag { photoAI in           // 照片智能（I7）：进度、耗时、后台任务、最近日志
                     DispatchQueue.main.async {
                       Task { @MainActor in
-                        let push = await PushCenter.shared.debugInfo()   // 原生推送（PNA）：令牌已打码
+                        let push = await NWEBPushCenter.shared.debugInfo()   // 原生推送（PNA）：令牌已打码
                         var o = offline; o["_backup"] = backup; o["_video"] = video; o["_photoAI"] = photoAI; o["_push"] = push
                         self?.dumpDiag(reason: reason, offline: o, completion: completion)
                       }

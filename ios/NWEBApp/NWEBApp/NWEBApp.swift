@@ -7,6 +7,7 @@ struct NWEBApp: App {
 
     init() {
         AudioSessionExperiment.shared.start()
+        MainActor.assumeIsolated { NWEBNativePages.configure() }
     }
 
     var body: some Scene {
@@ -16,7 +17,7 @@ struct NWEBApp: App {
                 // T-113：点灵动岛、锁屏卡或「去处理」→ 回到那件事所在的原页面（和点通知走同一条入口）。
                 .onOpenURL { url in
                     guard let path = JobLink.path(from: url) else { return }
-                    PushCenter.shared.handleOpen(["kind": "job.activity", "url": path], via: "activity")
+                    NWEBPushCenter.shared.handleOpen(["kind": "job.activity", "url": path], via: "activity")
                 }
         }
     }

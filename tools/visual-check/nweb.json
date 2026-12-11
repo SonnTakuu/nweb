@@ -991,6 +991,10 @@
    "name": "videos-home",
    "steps": [
     {
+     "route": "**/api/videos/home*",
+     "fixture": "${VC_HOME_FIXTURE:-}"
+    },
+    {
      "goto": "/videos/home"
     }
    ]
@@ -1011,6 +1015,10 @@
    "name": "videos-title-menu",
    "steps": [
     {
+     "route": "**/api/videos/home*",
+     "fixture": "${VC_HOME_FIXTURE:-}"
+    },
+    {
      "goto": "/videos/home"
     },
     {
@@ -1026,6 +1034,10 @@
    "name": "videos-card-more",
    "steps": [
     {
+     "route": "**/api/videos/home*",
+     "fixture": "${VC_HOME_FIXTURE:-}"
+    },
+    {
      "goto": "/videos/home"
     },
     {
@@ -1037,6 +1049,10 @@
   {
    "name": "videos-select",
    "steps": [
+    {
+     "route": "**/api/videos/home*",
+     "fixture": "${VC_HOME_FIXTURE:-}"
+    },
     {
      "goto": "/videos/home"
     },
@@ -1053,6 +1069,10 @@
   {
    "name": "videos-player",
    "steps": [
+    {
+     "route": "**/api/videos/home*",
+     "fixture": "${VC_HOME_FIXTURE:-}"
+    },
     {
      "goto": "/videos/home"
     },
@@ -1087,6 +1107,10 @@
    "name": "videos-player-quality",
    "steps": [
     {
+     "route": "**/api/videos/home*",
+     "fixture": "${VC_HOME_FIXTURE:-}"
+    },
+    {
      "goto": "/videos/home"
     },
     {
@@ -1119,6 +1143,10 @@
    "name": "videos-series-longname",
    "steps": [
     {
+     "route": "**/api/videos/home*",
+     "fixture": "${VC_HOME_FIXTURE:-}"
+    },
+    {
      "goto": "/videos/home"
     },
     {
@@ -1140,6 +1168,10 @@
   {
    "name": "videos-home-longname",
    "steps": [
+    {
+     "route": "**/api/videos/home*",
+     "fixture": "${VC_HOME_FIXTURE:-}"
+    },
     {
      "goto": "/videos/home"
     },

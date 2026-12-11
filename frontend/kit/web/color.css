@@ -31,3 +31,11 @@ html.th-d{--accent-ink:#3b9bff;--accent-fill:#0062cc}
 @media (prefers-color-scheme:dark){:root{--ink2-ink:rgba(235,235,245,.6)}}
 html.th-d{--ink2-ink:rgba(235,235,245,.6)}
 @media (prefers-color-scheme:dark){html.th-l{--ink2-ink:rgba(60,60,67,.8)}}
+
+/* 日历色（SDGs 原生日程块，AUD 12-07，产品决定「每个日历有自己的饱和度较高的颜色，日程块不许纯白纯黑底」）：
+   --cal1…--cal8 与系统日历同一组（蓝、橙、绿、靛、粉、青、棕、灰；浅深两套取 Apple 系统色），服务端 CAL_COLORS 的八色按顺序对到这里。
+   --calN-ink 是块上标题字色（浅色＝本色压暗 45%，深色＝本色提亮 35%）。块的画法（照系统日历实测，ipad-ref/calendar 笔记）：底＝本色 15%（深色 29%）叠在页面底上，
+   左缘 4 点本色竖条（上下各缩 2 点、圆头），标题用 -ink，时间地点用 -ink 的 80%，无边框无阴影；选中／拖＝本色实心白字、上下缘各一个圆点句柄；
+   重叠的块后一块向右缩进约 11 点叠上去；块圆角按第 0 节第 2 条当子块：--r-sub（12），块矮时不超过自身高度一半。数值只在这里改，原生由 kit_swift.py 生成 KitColor.calN／calNInk。 */
+:root{--cal1:#007aff;--cal1-ink:#00438c;--cal2:#ff9500;--cal2-ink:#8c5200;--cal3:#34c759;--cal3-ink:#1d6d31;--cal4:#5856d6;--cal4-ink:#302f76;--cal5:#ff2d55;--cal5-ink:#8c192f;--cal6:#32ade6;--cal6-ink:#1c5f7f;--cal7:#a2845e;--cal7-ink:#594934;--cal8:#8e8e93;--cal8-ink:#4e4e51}
+@media (prefers-color-scheme:dark){:root{--cal1:#0a84ff;--cal1-ink:#60afff;--cal2:#ff9f0a;--cal2-ink:#ffc160;--cal3:#30d158;--cal3-ink:#78e192;--cal4:#5e5ce6;--cal4-ink:#9695ef;--cal5:#ff375f;--cal5-ink:#ff7d97;--cal6:#64d2ff;--cal6-ink:#9ae2ff;--cal7:#ac8e68;--cal7-ink:#c9b69d;--cal8:#98989d;--cal8-ink:#bcbcbf}}

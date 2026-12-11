@@ -2,6 +2,15 @@
   "about": "ui.glass 允许的固定变体（素材库正本）。tools/glass_material_check.py 对每个看得见的 .glass 控件按顺序找第一条 match 的登记；都不匹配就按基本材质（--glass-fill／--glass-blur／--glass-sat）核。fill/blur/sat 写变量名（取页面根上的值）或数值；null 表示不核这一项；不写表示同基本材质。新增变体须写明 why，且只能是固定的（不随底下内容变）。 min_fill：阅读材质的下限（面板、确认框、菜单这类要读字的，不透明度不得低于它；产品决定：按钮宁可透，阅读面不跟着变透）。",
   "variants": [
     {
+      "name": "实底阅读面（锚定弹层缺省、data-surface=solid）",
+      "match": ".glass[data-surface=solid], .glass[data-anchor-to]:not([data-surface=glass])",
+      "fill": 1,
+      "blur": "18px",
+      "sat": 1.8,
+      "why": "浮在内容上逐行读的弹层：.86 在不画背景模糊的渲染器（Safari／WKWebView 实测）上透字，和弹层里的字叠在一起（T-406 后续，Developer 额度弹层）；--glass-solid-fill 定为不透明，同 T-183 斜杠命令列表。要透的写 data-surface=glass 退回下面的菜单材质。整块不加 mask-image（0.14.28）：滚动渐隐遮罩会连底色一起渐隐、边缘又透字",
+      "min_fill": 1
+    },
+    {
       "name": "菜单与回复面（阅读厚底）",
       "match": ".glass.menu, .glass.cbF1",
       "fill": 0.86,

@@ -1,4 +1,4 @@
-import DigitaqShellKit
+import DigitaqNativeKit
 import UIKit
 import WebKit
 
@@ -29,6 +29,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
             var p = payload
             if VideoStore.shared.observePlayer(payload) { p["local"] = true }
             host?.emit("video.state", p)
+            NotificationCenter.default.post(name: .nwebNativePlayerState, object: p)   // 原生页（T-432）回报进度用
         }
         inline.onState = player.onState
         inline.onEvent = { [weak host] type, payload in host?.emit(type, payload) }
@@ -81,6 +82,10 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
         case "chrome.clear":
             guard NativeChrome.enabled else { return fail("unknown_type") }
             reply(host.chrome.clear())
+        case "native.route" where NativePages.shared.anyOn:
+            // 原生页面（T-432）：只在有页开着时认（那时外壳才注入地址监听）；全关时这条消息照旧回 unknown_type
+            reply([:] as [String: Any])
+            if let path = payload["path"] as? String { host.nativeRouteChanged(path: path) }
         case "diag.dump":
             host.dumpDiag(reason: "bridge") { reply($0) }
         case "video.publish.open":
@@ -196,7 +201,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
             // 原生推送（PNA）：push.*
             if CandidateNotifications.handle(type: type, payload: payload, reply: { reply($0) }, fail: { fail($0) }) { return }
             if type == "push.status" { host.syncUploadReminderSettings() }
-            if PushBridge.handle(type: type, payload: payload, reply: { reply($0) }, fail: { fail($0) }) { return }
+            if NWEBPushBridge.handle(type: type, payload: payload, reply: { reply($0) }, fail: { fail($0) }) { return }
             // 原生相册多选（I6）：photos.pick / read / release / list
             if PhotoPicker.shared.handleBridge(type: type, payload: payload, host: host, reply: { reply($0) }, fail: { fail($0) }) { return }
             // 视频离线（I5）：video.offline.*

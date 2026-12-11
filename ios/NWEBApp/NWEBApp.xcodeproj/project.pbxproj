@@ -7,7 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		C70000000000000000000003 /* DigitaqShellKit in Frameworks */ = {isa = PBXBuildFile; productRef = C70000000000000000000002 /* DigitaqShellKit */; };
+		C70000000000000000000003 /* DigitaqNativeKit in Frameworks */ = {isa = PBXBuildFile; productRef = C70000000000000000000002 /* DigitaqNativeKit */; };
+		C70000000000000000000013 /* DigitaqChatKit in Frameworks */ = {isa = PBXBuildFile; productRef = C70000000000000000000012 /* DigitaqChatKit */; };
 
 		B10000000000000000000003 /* MPVKit in Frameworks */ = {isa = PBXBuildFile; productRef = B10000000000000000000002 /* MPVKit */; };
 		E10000000000000000000005 /* VideoPublishActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000004 /* VideoPublishActivity.swift */; };
@@ -106,7 +107,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C70000000000000000000003 /* DigitaqShellKit in Frameworks */,
+				C70000000000000000000003 /* DigitaqNativeKit in Frameworks */,
+				C70000000000000000000013 /* DigitaqChatKit in Frameworks */,
 				B10000000000000000000003 /* MPVKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -207,7 +209,8 @@
 			);
 			name = NWEBApp;
 			packageProductDependencies = (
-				C70000000000000000000002 /* DigitaqShellKit */,
+				C70000000000000000000002 /* DigitaqNativeKit */,
+				C70000000000000000000012 /* DigitaqChatKit */,
 				B10000000000000000000002 /* MPVKit */,
 			);
 			productName = NWEBApp;
@@ -286,7 +289,7 @@
 			mainGroup = AA0000000000000000000030;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				C70000000000000000000001 /* DigitaqShellKit */,
+				C70000000000000000000001 /* DigitaqNativeKit */,
 				B10000000000000000000001 /* XCRemoteSwiftPackageReference "MPVKit" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -615,10 +618,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-        C70000000000000000000002 /* DigitaqShellKit */ = {
+        C70000000000000000000002 /* DigitaqNativeKit */ = {
             isa = XCSwiftPackageProductDependency;
-            package = C70000000000000000000001 /* DigitaqShellKit */;
-            productName = DigitaqShellKit;
+            package = C70000000000000000000001 /* DigitaqNativeKit */;
+            productName = DigitaqNativeKit;
         };
 
 		B10000000000000000000002 /* MPVKit */ = {
@@ -626,11 +629,16 @@
 			package = B10000000000000000000001 /* XCRemoteSwiftPackageReference "MPVKit" */;
 			productName = MPVKit;
 		};
+		C70000000000000000000012 /* DigitaqChatKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C70000000000000000000001 /* DigitaqNativeKit */;
+			productName = DigitaqChatKit;
+		};
 /* End XCSwiftPackageProductDependency section */
 /* Begin XCLocalSwiftPackageReference section */
-        C70000000000000000000001 /* DigitaqShellKit */ = {
+        C70000000000000000000001 /* DigitaqNativeKit */ = {
             isa = XCLocalSwiftPackageReference;
-            relativePath = "../Packages/DigitaqShellKit";
+            relativePath = "../.kit-native/swift";
         };
 /* End XCLocalSwiftPackageReference section */
 

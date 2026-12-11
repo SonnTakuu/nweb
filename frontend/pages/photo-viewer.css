@@ -135,3 +135,13 @@ html.rail .b110strip{--dq-lift:2px}.b110strip>span{font-size:12px;font-weight:65
 /*@@seg:t28*/
 html[data-thc] #pv.b88select .b88ocr span{box-shadow:0 0 0 1px color-mix(in srgb,var(--bac,var(--accent)) 55%,transparent)}
 /*@@seg:t29*/
+
+/* T-475 step 4 (same rule T-440 gives #watch): while a video plays in the viewer, glass elsewhere on the page behind it draws no backdrop blur
+   (a blurred layer under a moving video is re-composited every frame); when the controls are folded away (.q) their glass has no blur either */
+html:has(#pv.vplay) :is(.glass,.edge i,.rcm,.vdur):not(#pv,#pv *){-webkit-backdrop-filter:none;backdrop-filter:none}
+#pv.q :is(.pvctl,.pvctl *,.pvplay,.pvplay *){-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* T-475 返修 3：竖轴（Duo 外屏／内屏）里的竖排操作条要在 Toolbar 里按底座的 data-rail=column 靠右列（trailing 侧）排。
+   旧的 .pbar{position:absolute;left:50%;transform:translateX(-50%)}（lib/core.css，横排居中用）没被取消，条一直脱流飘在屏中，
+   压住视频封面的播放键、下端盖在缩略条下面；竖轴里让它回到 Toolbar 的流里。 */
+html.rail .pv .pbarw .pbar{position:static;transform:none}

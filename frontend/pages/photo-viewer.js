@@ -1221,3 +1221,85 @@ document.addEventListener('click', function(e) {
 
 /* The live editor always starts from the current Immich asset at the revision shown
    in the dialog. The synthetic demo, its recipes and its thumbnails stay separate. */
+
+/* ---- T-475 step 4: a video in the photo viewer goes to the shell's native player (same path as the video page).
+   The page keeps showing the poster + play button, so swiping, zooming and closing the viewer behave as before; a tap
+   on play opens the shell player full screen (AVPlayer, mpv only where AVPlayer cannot play). No <video>, no web glass
+   control bar over the picture. Autoplay is off here: a native surface over the page would swallow the paging swipe.
+   Without the shell capability (browser, old shell) everything below is skipped and the web <video> path above runs. ---- */
+var PVN = {id: null, it: null, src: null, at: 0, bound: false, seq: 0};
+/* which address the shell gets: Immich's prepared file when there is one (no live transcode), else what the web player would pick */
+function pvnSrc(pb, video) {
+  if (!pb) return null;
+  if (video && video.source === 'immich' && pb.auto) return {u: pb.auto, hls: false};
+  return lvpick(pb, video);
+}
+function pvnOn() { return typeof natVideoOn === 'function' && natVideoOn() && API.live && !PV.src; }
+function pvnLeave(src, it) {   /* the backend stops the HLS session it started for this item */
+  if (!src || !src.hls || !it || !it.id) return;
+  try {
+    if (src.closePhotoSession) fetch(src.closePhotoSession, {method: 'DELETE', credentials: 'same-origin', keepalive: true}).catch(noop);
+    else fetch('/api/photos/' + encodeURIComponent(it.id) + '/hls', {method: 'DELETE', keepalive: true, credentials: 'same-origin'}).catch(noop);
+  } catch (_) {}
+}
+function pvnEnd(toast_) {
+  var it = PVN.it, src = PVN.src;
+  if (!PVN.id) return;
+  PVN.id = null; PVN.it = null; PVN.src = null;
+  pvnLeave(src, it);
+  var p = $('pv'); if (p) p.classList.remove('vplay', 'q');
+  var pl = $('pvplay'); if (pl && p && p.classList.contains('isv')) pl.hidden = false;
+  if (toast_) toast(t('video.err.play'));
+}
+function pvnBind() {
+  if (PVN.bound) return; PVN.bound = true;
+  /* the viewer has no mini window: collapsing the full-screen player (down swipe, collapse button) closes it and returns to the viewer */
+  NWPL.on('mode', function(p) {
+    if (PVN.id && p && String(p.id) === PVN.id && p.mode === 'mini' && p.by === 'user') { NWPL.close(); pvnEnd(false) }
+  });
+  natOn('video.state', function(p) {
+    var id = p && p.id != null ? String(p.id) : '';
+    if (id.indexOf('pv-') !== 0 || id !== PVN.id) return;
+    var st = p.state, it = PVN.it, pos = +p.position || 0, dur = +p.duration || 0;
+    if (st === 'ready') return;
+    if (st === 'failed') { pvnEnd(true); return; }
+    var fin = st === 'ended', gone = st === 'closed' || st === 'stopped' || st === 'replaced';
+    if (st === 'playing' || st === 'paused' || fin || gone) {
+      var now = Date.now();
+      if (st === 'playing' && now - (PVN.rt || 0) < 9000) return;
+      PVN.rt = now;
+      pvprog(it, {ended: fin || gone, close: gone, paused: st === 'paused',
+        v: {currentTime: pos, duration: dur, _src: PVN.src}});
+    }
+    if (fin || gone) pvnEnd(false);
+  });
+}
+function pvnPlay(it) {
+  pvnBind();
+  var seq = ++PVN.seq;
+  lpdet(it.id).then(function(d) {
+    if (seq !== PVN.seq || !d.video || !PV.lv || PV.lv.items[PV.n] !== it) return;
+    var src = pvnSrc(d.video.playback, d.video);
+    if (!src) { toast(t('video.err.play')); return; }
+    var m = d.video, ct = String(m.container || '').toLowerCase().split(',')[0].trim();
+    var pl = {id: 'pv-' + it.id, url: natAbs(src.u), title: it.title || d.title || '', poster: natAbs(it.thumb || ''),
+      startAt: 0, headers: {}, container: /\.m3u8(\?|$)/.test(src.u) ? 'hls' : ct};
+    if (m.videoCodec) pl.videoCodec = String(m.videoCodec);
+    if (m.audioCodec) pl.audioCodec = String(m.audioCodec);
+    PVN.id = pl.id; PVN.it = it; PVN.src = src;
+    NWPL.open(null, pl, {mode: 'full', gone: function() { return true }});
+    var p = $('pv'); if (p) p.classList.add('vplay');
+    $('pvplay').hidden = true;
+  }, function(e) { toast(errText(e)) });
+}
+var pvnPlay0 = pvvplay;
+pvvplay = function(muted) {
+  var it = PV.lv && PV.lv.items[PV.n];
+  if (it && it.kind === 'video' && !it.localOnly && !it._c && !PE.ed[it.id] && pvnOn()) { pvnPlay(it); return; }
+  return pvnPlay0.apply(this, arguments);
+};
+var pvnOff0 = pvvoff;
+pvvoff = function() {
+  if (PVN.id) { PVN.seq++; if (NWPL.st.on) NWPL.close(); pvnEnd(false); }
+  return pvnOff0.apply(this, arguments);
+};

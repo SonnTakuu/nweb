@@ -17,17 +17,17 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         VideoStore.shared.start()               // 视频离线（I5）：接回两个后台下载会话
         VideoPublishUpload.shared.start()
         if PhotoModules.enabled { PhotoAIEngine.shared.start() }   // 照片智能（I7）：登记自己的后台任务、观察相册变化、回到前台就分析新照片
-        PushCenter.shared.start()               // 原生推送（PNA）：通知处理对象必须在启动结束前设好，否则漏掉「点通知冷启动」
+        NWEBPushCenter.shared.start()               // 原生推送（PNA）：通知处理对象必须在启动结束前设好，否则漏掉「点通知冷启动」
         return true
     }
 
     // 原生推送（PNA）：系统登记 APNs 的结果。没有 aps-environment 权限时走失败回调（NSCocoaErrorDomain 3000）。
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-        PushCenter.shared.didRegister(deviceToken: deviceToken)
+        NWEBPushCenter.shared.didRegister(deviceToken: deviceToken)
     }
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
-        PushCenter.shared.didFailToRegister(error: error)
+        NWEBPushCenter.shared.didFailToRegister(error: error)
     }
 
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any],

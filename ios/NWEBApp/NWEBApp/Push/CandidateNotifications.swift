@@ -1,3 +1,4 @@
+import DigitaqNativeKit
 import UIKit
 import UserNotifications
 

@@ -20,7 +20,9 @@ export function planPlayback(item, body) {
     !Array.isArray(caps.audio) || caps.audio.length > 32 || caps.audio.some((a) => typeof a !== 'string' || !/^[a-z0-9._-]{1,32}$/i.test(a))) {
     throw new MediaError(400, 'bad_request', 'Invalid playback capabilities');
   }
-  const { audio, subtitle, quality = 'orig', startSec = 0 } = body;
+  const { audio, subtitle, quality = 'orig', startSec = 0, embedSubtitle, retag } = body;
+  if (retag !== undefined && typeof retag !== 'boolean') throw new MediaError(400, 'bad_request', 'retag 只能是 true 或 false');
+  if (embedSubtitle !== undefined && typeof embedSubtitle !== 'boolean') throw new MediaError(400, 'bad_request', 'embedSubtitle 只能是 true 或 false');
   if (typeof quality !== 'string' || !Object.hasOwn(QUALITIES, quality) || !Number.isFinite(startSec) || startSec < 0 || startSec > 1e6) {
     throw new MediaError(400, 'bad_request', 'Invalid playback quality or startSec');
   }
@@ -51,18 +53,23 @@ export function planPlayback(item, body) {
   const copyAudio = audioSupported && (!info.audio.length || HLS_AUDIO.includes(originalAudio));
   // MP4 里的 HEVC 样本标成 hev1/dvhe 时，AVPlayer 有声无画（外壳会退到 mpv，颜色就不对）；走 HLS 复制视频流，Emby 会改标成 hvc1。
   const inBandTag = supportedVideo === 'hevc' && ['hev1', 'dvhe'].includes(info.videoTag?.toLowerCase());
-  const direct = copyVideo && audioSupported && directContainer && !switchAudio && !inBandTag;
+  // T-475：选了纯文字字幕且要交系统播放器时，字幕要作为 WebVTT 轨放进 HLS（AVPlayer 只认流里的字幕），所以这次一律走 HLS，不直通。
+  const embed = embedSubtitle === true && !!selectedSubtitle && !burn && !selectedSubtitle.styled;
+  // T-475：原生外壳（retag=true）要的 hev1 MP4 不走 Emby 的 HLS（它的分片系统播放器不认），仍直通，由 NWeb 在转发时把 hev1 改标成 hvc1。
+  const retagDirect = retag === true && inBandTag && copyVideo && audioSupported && directContainer && !switchAudio && !embed;
+  const direct = copyVideo && audioSupported && directContainer && !switchAudio && (!inBandTag || retagDirect) && !embed;
   const mode = direct ? 'direct' : copyVideo && copyAudio ? 'remux' : 'transcode';
   const reason = direct ? 'compatible' : burn ? 'subtitle-burn' : lowerQuality ? 'quality-limit'
     : !copyVideo ? 'video-codec' : !copyAudio ? 'audio-codec' : switchAudio ? 'audio-track' : 'container';
   const videoOut = copyVideo ? supportedVideo : 'h264';
   const audioOut = copyAudio && originalAudio || 'aac';
   return {
-    playbackInfo: { mode, reason }, startSec, sourceId: info.sourceId ?? undefined,
+    // 字幕放进 HLS 时从头转（字幕片的时间对照按「从 0 开始」写，见 playback.mjs hlsTsmap）；客户端自己 seek 到续播位置。
+    playbackInfo: { mode, reason }, startSec: embed ? 0 : startSec, sourceId: info.sourceId ?? undefined,
     maxBitrate: QUALITIES[quality].bitrate, maxHeight: QUALITIES[quality].height,
     audioIndex: selectedAudio?.index, subtitleIndex: burn ? selectedSubtitle.index : -1,
-    externalSubtitle: selectedSubtitle && !burn ? selectedSubtitle : null,
-    copyVideo, copyAudio, videoCodec: videoOut, audioCodec: audioOut,
+    externalSubtitle: selectedSubtitle && !burn ? selectedSubtitle : null, embedSubtitle: embed,
+    copyVideo, copyAudio, retag: retagDirect, videoCodec: videoOut, audioCodec: audioOut,
     segmentContainer: videoOut === 'h264' && TS_AUDIO.includes(audioOut) ? 'ts' : 'mp4',
   };
 }

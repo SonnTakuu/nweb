@@ -6,6 +6,6 @@ export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
-cp "$ROOT/../Packages/DigitaqShellKit/Sources/DigitaqShellKit/PushRules.swift" "$OUT/ShellPushRules.swift"
-xcrun swiftc -parse-as-library "$OUT/ShellPushRules.swift" "$ROOT/NWEBApp/Push/PushRules.swift" "$ROOT/scripts/push-rules-test.swift" -o "$OUT/push-rules"
+cp "$ROOT/../.kit-native/swift/DigitaqNativeKit/Shell/PushRules.swift" "$OUT/ShellPushRules.swift"
+xcrun swiftc -parse-as-library "$OUT/ShellPushRules.swift" "$ROOT/NWEBApp/Push/NWEBPushRules.swift" "$ROOT/scripts/push-rules-test.swift" -o "$OUT/push-rules"
 "$OUT/push-rules"

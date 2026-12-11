@@ -1,17 +1,17 @@
 # kit_pin.py sync 生成，不要手改；改去素材库，升版后重跑
-# kit-v0.2.45 d02a9b47834fbf1f167feadc2ae34dc2ab58ccca
-68eb5bc1c157a045f42565564d504dc63506b5755b338097acd43d15b9d48b97  web/glass.css  web/glass.css
-2a3f1ba5dcdf3a0fcdd2d3e7aec3de9083200781254428303ac8074ab8a186e7  web/glass-variants.json  web/glass-variants.json
-c390b5cc2fbab911fcc3a8ef4e8dafd5c6318a1d83f8fafa6e361b488a589a22  web/color.css  tokens/color.css
-d200d4fc8c53bbf596220ecd88befc36b84d275c6eb61b19da7d520676a29183  web/shape.css  tokens/shape.css
+# kit-v0.2.63 52817834770575d47f289015a314a9b01b842bf3
+0097b5378af3eb273617d498f3cd6974efa21f34eca9169c2e657dc38b85d86b  web/glass.css  web/glass.css
+7bbd35b47e5ba7c95cc65fa723948422f2bf7aa17a6c99d2a46b1f9ad8c008fd  web/glass-variants.json  web/glass-variants.json
+476aa977ed3ad6be901768e69dd290127b588e969a28a528b8cc44842d184ed8  web/color.css  tokens/color.css
+ef33da9d737c623cced059c2f0543757a80e5a43b333c96017fe262bf970d321  web/shape.css  tokens/shape.css
 f10e2d500b74473145e2a0e75b112a191d4ae3e6018600bcae1515fffa6fdaad  web/attachment-composer.js  shared/attachment-composer.js
 eeeebdb8450898574911fa3fbf76b66bcd69d4caa1685340f159d4726860e846  web/attachment-composer.css  shared/attachment-composer.css
 cf66c7eef79f59bb7f21556506935bfed53249c0ec8ccedba0a2dcaad0c4ca4d  web/dynamic-button.js  components/dynamic-button/dynamic-button.js
 6cbcfcb49e5efc6374a34ee235358bfba87d4769371e525995f40a22d8476214  web/dynamic-button.css  components/dynamic-button/dynamic-button.css
 c550e3def27a50d8cbbf252af81a8177f263030ca4ef79f5aa5b9d9efbe45b49  web/md-editor.css  components/md-editor/md-editor.css
 89fa4c52c3ddb10cce7e8400663e8103c81b5c2801c9a0117b99c0a2e74e2bb1  web/segment.css  web/segment.css
-a8353b73e5d37ff428fd8511737736d1f29ea6324e2a6075757adc5eb4ccdf81  web/layout.css  web/layout.css
-ec0807dca36e51252ae3c10013a9608c30bff0a583ac4f7207aaf87cc1574892  web/layout.js  web/layout.js
+a4c2d813f89280a09c199371e025d4428628514f827efe8328601f15e76dec11  web/layout.css  web/layout.css
+85a126aea90ff6d7dea35624fe5648039b491f040133076d5c8d628037b87c1a  web/layout.js  web/layout.js
 0c2ae9a5379a04d948b0d6ba5977ba1c1369d0f44f5fa74af889f8023de0b980  web/tier.js  web/tier.js
 a0969b6c91b6734d8114a0d1937695549bb7b414207c329a51f7299f5c6c75f2  web/menu-row.js  web/menu-row.js
 f77570268b695ab822ba1164f73b3a709b4046c375abaa57741267ee14807c81  web/avatar.css  web/avatar.css
@@ -21,7 +21,6 @@ f77570268b695ab822ba1164f73b3a709b4046c375abaa57741267ee14807c81  web/avatar.css
 ecb1b71092c955eb4fee47e8b4555dc53ab88cfa97419cf62db0846b99b3d85e  web/view-switch.css  components/view-switch/view-switch.css
 24129a6ff78e92788d5b5dd184b098e42fc6f29cc5881c7fbb2bff56f81d9378  web/view-switch.js  components/view-switch/view-switch.js
 792b8acaaf565f17407f62b4e7c4336badf1b92fd8f5dad00573266d701fde8c  web/date-field.css  components/date-field/date-field.css
-6d2b6f19dfde28c105d7b1988496b047e75888e3f042bb4231a7cedca4c0fe34  ios/Packages/DigitaqShellKit/Sources/DigitaqShellKit/KitTokens.swift  swift/KitTokens.swift
 ec029cde51eaa9ecdaf4ae041fcb458815ff8b35aff814ae781ccaecdf7c3b19  frontend/editor/dist/nwedit.min.js  components/md-editor/dist/nwedit.min.js
 dad2383f960d053385abe05e5399a47cd1b4c15c863c62628251bb130b12d2d3  frontend/editor/dist/LICENSES.txt  components/md-editor/dist/LICENSES.txt
 dad2383f960d053385abe05e5399a47cd1b4c15c863c62628251bb130b12d2d3  frontend/vendor/nwedit-LICENSES.txt  components/md-editor/dist/LICENSES.txt

@@ -3,6 +3,7 @@ import CryptoKit
 import CoreVideo
 import Foundation
 import Libmpv
+import QuartzCore
 import Security
 
 /// One core per open. The control queue owns the client API, the render queue
@@ -101,8 +102,18 @@ final class MpvEngine {
     private var renderSum = 0.0
     private var renderMax = 0.0
     private var lastAlpha = -1
+    private let pictureLock = NSLock()
+    private var pictureOff = false                   // any queue; see setPictureSuspended
 
-    init() {
+    /// T-475 步 5: with a layer, mpv draws on the GPU itself (vo=gpu-next → MoltenVK → this CAMetalLayer). nil = the old
+    /// software path (frames copied into pixel buffers, `onFrame`).
+    private let gpuLayer: CAMetalLayer?
+    var isGPU: Bool { gpuLayer != nil }
+    /// GPU path: the picture's display size (dwidth/dheight), main queue.
+    var onPictureSize: ((CGSize) -> Void)?
+
+    init(layer: CAMetalLayer? = nil) {
+        gpuLayer = layer
         events = DispatchSource.makeUserDataAddSource(queue: control)
         frames = DispatchSource.makeUserDataAddSource(queue: render)
         events.setEventHandler { [weak self] in self?.drainEvents() }
@@ -154,9 +165,16 @@ final class MpvEngine {
                 #if DEBUG
                 if let forced = ShellConfig.launchArgument("NWEBMpvHwdec") { decoder = forced }   // simulator experiments only
                 #endif
-                var options = [
+                var voOptions = [("vo", "libmpv"), ("hwdec", decoder)]
+                if self.gpuLayer != nil {
+                    // T-475 step 5: hardware decode straight to the GPU (no copy back), libplacebo scales / converts / tone-maps.
+                    // `hwdec=videotoolbox` (not -copy) keeps frames as IOSurface-backed CVPixelBuffers; the simulator has no VideoToolbox decode.
+                    voOptions = [("vo", "gpu-next"), ("gpu-api", "vulkan"), ("gpu-context", "moltenvk"),
+                                 ("hwdec", decoder == "videotoolbox-copy" ? "videotoolbox" : decoder), ("video-rotate", "no")]
+                }
+                var options = voOptions + [
                     ("config", "no"), ("terminal", "no"),
-                    ("vo", "libmpv"), ("hwdec", decoder), ("ao", "audiounit"),
+                    ("ao", "audiounit"),
                     // T-332: mpv's audiounit output sets the app's AVAudioSession itself when it opens, adding
                     // mixWithOthers unless audio-exclusive is on — follow the sound mode or it undoes 独占 (seen on the simulator).
                     ("audio-exclusive", AudioSessionExperiment.shared.mode == .exclusive ? "yes" : "no"),
@@ -190,6 +208,11 @@ final class MpvEngine {
                 for (name, value) in options {
                     try Self.check(mpv_set_option_string(handle, name, value), name)
                 }
+                if let layer = self.gpuLayer {
+                    // mpv takes the layer's address as `wid` (MPVKit demo passes the reference itself the same way).
+                    var wid = Int64(Int(bitPattern: Unmanaged.passUnretained(layer).toOpaque()))
+                    try Self.check(mpv_set_option(handle, "wid", MPV_FORMAT_INT64, &wid), "wid")
+                }
                 try Self.check(mpv_initialize(handle), "mpv_initialize")
                 let userdata = Unmanaged.passUnretained(self).toOpaque()
                 mpv_set_wakeup_callback(handle, { ptr in
@@ -211,7 +234,7 @@ final class MpvEngine {
                 for (key, format) in properties {
                     try Self.check(mpv_observe_property(handle, 0, key, format), key)
                 }
-                try self.render.sync {
+                if self.gpuLayer == nil { try self.render.sync {
                     try MPV_RENDER_API_TYPE_SW.withCString { api in
                         var params = [mpv_render_param(type: MPV_RENDER_PARAM_API_TYPE, data: .init(mutating: api)), mpv_render_param()]
                         try Self.check(mpv_render_context_create(&self.context, handle, &params), "software render context")
@@ -219,7 +242,7 @@ final class MpvEngine {
                     mpv_render_context_set_update_callback(self.context, { ptr in
                         if let ptr { Unmanaged<MpvEngine>.fromOpaque(ptr).takeUnretainedValue().frames.add(data: 1) }
                     }, userdata)
-                }
+                } }
                 try self.loadFile(handle, url: url)
             } catch {
                 self.failed(error.localizedDescription)
@@ -342,6 +365,23 @@ final class MpvEngine {
         }
     }
 
+    /// T-475: the app is in the background (or the picture is otherwise not on any screen): stop decoding and drawing
+    /// video, keep the sound. mpv `vid=no` drops the video track from the playback chain; `vid=auto` brings it back and
+    /// mpv re-seeks to the current position. Without this the software draw path kept running (28 % of a core for
+    /// 1080p60, 72 % for 4K HEVC) while another app was in front.
+    func setPictureSuspended(_ value: Bool) {
+        pictureLock.lock()
+        let changed = pictureOff != value
+        pictureOff = value
+        pictureLock.unlock()
+        guard changed else { return }
+        set("vid", value ? "no" : "auto")
+        if !value { render.asyncAfter(deadline: .now() + 0.4) { self.draw(redraw: true) } }
+    }
+    private var isPictureOff: Bool { pictureLock.lock(); defer { pictureLock.unlock() }; return pictureOff }
+
+    /// GPU path: mpv panscan 1 = crop to fill (mini window), 0 = whole picture.
+    func setFill(_ value: Bool) { set("panscan", value ? "1" : "0") }
     func setPaused(_ value: Bool) { set("pause", value ? "yes" : "no") }
     func setRate(_ value: Double) { set("speed", String(value)) }
     func setVolume(_ value: Float) { set("volume", String(Double(value) * 100)) }
@@ -619,6 +659,11 @@ final class MpvEngine {
         guard mpv_get_property(handle, "dwidth", MPV_FORMAT_INT64, &width) >= 0,
               mpv_get_property(handle, "dheight", MPV_FORMAT_INT64, &height) >= 0,
               width > 0, height > 0 else { return }
+        if gpuLayer != nil {
+            let size = CGSize(width: Double(width), height: Double(height))
+            DispatchQueue.main.async { if !self.closed { self.onPictureSize?(size) } }
+            return
+        }
         // Display dimensions include pixel aspect and rotation. Bound CPU work
         // and pool memory to a 1080p landscape or portrait surface.
         let w = Double(width), h = Double(height)
@@ -636,6 +681,7 @@ final class MpvEngine {
         guard let ctx = context, let h = handle else { return }
         let flags = mpv_render_context_update(ctx)
         guard redraw || flags & UInt64(MPV_RENDER_UPDATE_FRAME.rawValue) != 0 else { return }
+        if isPictureOff { return }   // T-475: background, no picture wanted
         guard let buffer = nextBuffer() else {
             skippedNoBuffer += 1
             var skip: Int32 = 1

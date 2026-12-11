@@ -3454,7 +3454,7 @@ function ncFirst(sel,root,last){var L=[].filter.call((root||document).querySelec
 /* 当前界面 → 声明（约定 §3.1 的字段照抄） */
 function ncScan(){NC.acts={};var R0=document.documentElement,C=R0.classList,ov=document.getElementById("ov"),els={},tabs={},nav=null,items=[],tb=null,hidden=false,page="main",root=document,modal=false,sheet=false,
   top=ov?[].filter.call(ov.children,function(e){return!e.matches(".toast,.menu,.b110menu")&&ncVis(e)}).pop():null,w=document.getElementById("watch"),cw=document.getElementById("cbW");
- if(top){root=top;modal=true;sheet=top.matches(".sheetwrap");page=top.classList.contains("pv")?"photos.viewer":top.id?"ov."+top.id:"ov."+(top.className.split(" ")[0]||"layer");hidden=top.matches(".pv.q,.pv.th,.pv.info")}
+ if(top){root=top;modal=true;sheet=top.matches(".sheetwrap");page=top.classList.contains("pv")?"photos.viewer":top.id?"ov."+top.id:"ov."+(top.className.split(" ")[0]||"layer");hidden=top.matches(".pv.q,.pv.th,.pv.info,.pv.vplay")}   /* T-475 返修 3：看图页的视频进了原生全屏播放器（.vplay）时，和视频详情页一样把外壳的返回钮收起（同一个 hidden 通道），不然它压在播放器右列的画中画钮上 */
  else if(C.contains("watching")&&!C.contains("mini")&&!C.contains("dock")&&w&&!w.hidden){root=w;modal=true;page="videos.watch";hidden=w.classList.contains("th")||w.classList.contains("q")}
  else if(cw&&ncVis(cw)){root=cw;modal=true;page="board.card"}
  else if(C.contains("sidecap")&&C.contains("side-open")&&!C.contains("pin")){root=document.getElementById("side");modal=true;page="sidebar"}
@@ -10271,7 +10271,7 @@ function lvinfo(it){var fill=function(d){if(!PV.lv||PV.lv.items[PV.n]!==it||!$("
   F=phxInfo(F,d);$("pvib").innerHTML='<div class="grp">'+F.map(function(x){return'<div class="li">'+x[0]+"<small>"+x[1]+"</small></div>"}).join("")+"</div>";$("pvi").setAttribute("aria-label",v?t("photos.infoV"):t("photos.info"))};
  $("pvib").innerHTML='<div class="pmore">'+SPIN+"</div>";lpdet(it.id).then(fill,function(e){if($("pvib")&&PV.lv&&PV.lv.items[PV.n]===it)$("pvib").innerHTML='<div class="gn">'+errText(e)+"</div>"})}
 function lvvset(it){pvvoff();var v=it.kind==="video"&&!it.localOnly,p=$("pv");if(!p)return;p.classList.toggle("isv",v);$("pvplay").hidden=!v;$("pvctl").hidden=true;
- if(v){$("pvt1").textContent="0:00";$("pvt2").textContent=fmt(it.duration||0);DQLayout.fill($("pvseek"),0);if(b100vauto())pvvplay(true)}}
+ if(v){$("pvt1").textContent="0:00";$("pvt2").textContent=fmt(it.duration||0);DQLayout.fill($("pvseek"),0);if(b100vauto()&&!natVideoOn())pvvplay(true)}}
 function lvvsrc(v,it){if(PE.ed[it.id]){var s=PE.ed[it.id],start=s.r&&Number(s.r.tin)>0?Number(s.r.tin):0;v.src=asset("sample.mp4");var seek=function(){if(start>0&&v.currentTime<start-.2){try{v.currentTime=start}catch(_){}}};["loadedmetadata","loadeddata","canplay","playing","timeupdate"].forEach(function(ev){v.addEventListener(ev,seek)});var seekTimer=setInterval(function(){seek();if(start<=0||v.currentTime>=start-.2)clearInterval(seekTimer)},50);setTimeout(function(){clearInterval(seekTimer)},10000);var p1=v.play();p1&&p1.catch(noop);return}if(it._c){v.src=asset("sample.mp4");var p0=v.play();p0&&p0.catch(noop);return}lpdet(it.id).then(function(d){if(PVV.el!==v||!d.video)return;var vb4s0=lvpick(d.video.playback,d.video);vattach(v,vb4s0);vb4hlsfb(v,d,vb4s0);var p=v.play();p&&p.catch(function(){})},function(e){toast(errText(e))})}
 function lvdbl(){var it=PV.lv.items[PV.n],im=$("pvs").firstChild;if(!it||!im)return;if(!phxCanFav(it))return;if(mrog()){if(meU())toast(t("media.needBind"));return}
  var p=lpfav(it.id);var hp=document.createElement("span");hp.className="hpop"+(it.fav?"":" off");hp.innerHTML=IC.heart;im.appendChild(hp);setTimeout(function(){hp.remove()},720);p&&p.then(null,noop)}
@@ -10365,9 +10365,19 @@ var NWPL=(function(){
   var cs=getComputedStyle(el);if(cs.display==="none")return null;
   return{x:rd(r.left),y:rd(r.top),w:rd(r.width),h:rd(r.height),radius:parseFloat(cs.borderTopLeftRadius)||0,hidden:cs.visibility==="hidden"||!!(P.cover&&P.cover())}}
  function key(b){return b?b.x+","+b.y+","+b.w+","+b.h+","+b.radius+","+b.hidden:"gone"}
- /* 每一帧量一次（只量一个元素，很便宜），变了才发：滚动、旋转、折叠、页面动画都跟得上，不用知道是哪个容器在滚 */
- function tick(){P.raf=0;if(!P.on)return;var b=box(),k=key(b);if(k!==P.last){P.last=k;P.sent++;call("player.rect",b||{gone:true})}P.raf=requestAnimationFrame(tick)}
- function run(){if(!P.raf&&P.on)P.raf=requestAnimationFrame(tick)}
+ /* 不再整段播放每帧量：只在可能挪位置的时候量——滚动、尺寸变化、元素/祖先的 class·style 变化、过渡与动画开始，
+    之后接着逐帧量到静止 SETTLE 毫秒（跟上页面动画），静止后停下，不占网页进程。另有 1 秒一次的兜底。变了才发。 */
+ var SETTLE=700,until=0,obs=null,mo=null;
+ function measure(){var b=box(),k=key(b);if(k!==P.last){P.last=k;P.sent++;call("player.rect",b||{gone:true})}P.meas=(P.meas||0)+1}
+ function tick(){P.raf=0;if(!P.on)return;measure();if(performance.now()<until)P.raf=requestAnimationFrame(tick)}
+ function poke(){if(!P.on)return;until=performance.now()+SETTLE;if(!P.raf)P.raf=requestAnimationFrame(tick)}
+ function watch(){if(obs){obs.disconnect();obs=null}if(mo){mo.disconnect();mo=null}var el=P.el;if(!el||!el.isConnected)return;
+  if(window.ResizeObserver){obs=new ResizeObserver(poke);obs.observe(el);obs.observe(document.documentElement)}
+  if(window.MutationObserver){mo=new MutationObserver(poke);var n=el;while(n&&n.nodeType===1){mo.observe(n,{attributes:true,attributeFilter:["class","style","hidden"]});n=n.parentElement}var ov=document.getElementById("ov");if(ov)mo.observe(ov,{childList:true})}}
+ function run(){if(P.on){watch();poke()}}
+ ["scroll","transitionrun","transitionstart","animationstart"].forEach(function(t){document.addEventListener(t,poke,true)});
+ addEventListener("resize",poke);addEventListener("orientationchange",poke);if(window.visualViewport){visualViewport.addEventListener("resize",poke);visualViewport.addEventListener("scroll",poke)}
+ setInterval(function(){if(P.on&&!document.hidden)measure()},1000);
  function emit(n,a){(P.fn[n]||[]).forEach(function(f){try{f(a)}catch(_){}})}
  addEventListener("nwebnative",function(e){var d=e&&e.detail||{},p=d.payload||{};
   if(d.type==="video.state"&&p.inline){if(P.id!=null&&p.id!=null&&String(p.id)!==String(P.id))return;
@@ -10411,7 +10421,7 @@ function b109hint(pl,audio=V.aud){if(!API.live||!b109mpv())return;var d=LVD[pl.i
  var ct=String(m.container||"").toLowerCase().split(",")[0].trim(),sub=pl.subtitle,styled=!!(sub&&sub.styled),q=V.qual||"auto";
  var avc=/^(mp4|m4v|mov)$/.test(ct),
   /* T-146：HDR / 杜比视界的片子 mpv 只会软件渲染成 8 位 SDR，颜色发灰发暗。服务端已经谈好了「复制视频流的 HLS」（plan=…）、也没有 ASS / 图片字幕要 mpv 画时，交给 AVPlayer 走原生 HDR。 */
-  hdrNat=!!m.videoRange&&m.videoRange!=="SDR"&&/[?&]plan=/.test(pl.url||"")&&!styled&&!pb112bitmap(asbTrack(d,sub&&sub.index)),
+  hdrNat=/[?&]plan=/.test(pl.url||"")&&!styled&&!pb112bitmap(asbTrack(d,sub&&sub.index)),   /* T-475：服务器已谈好只换封装的 HLS（plan=…）就一直交系统播放器 */
   direct=pb&&pb.direct&&(q==="auto"||q==="orig")&&audio==null&&(styled||(ct&&!avc&&!hdrNat));
  if(direct){pl.url=natAbs(pb.direct);if(ct)pl.container=ct;if(m.videoCodec)pl.videoCodec=String(m.videoCodec);if(m.audioCodec)pl.audioCodec=String(m.audioCodec)}
  else pl.container=/\.m3u8(\?|$)/.test(pl.url)?"hls":ct;
@@ -10516,12 +10526,14 @@ function natOffline(){var d=document.getElementById("natoff");if(!d){d=document.
 function natRetry(){if(natRetry.t&&Date.now()-natRetry.t<1500)return;natRetry.t=Date.now();location.reload()}
 function natAbs(u){try{return u?new URL(u,location.href).href:""}catch(_){return u||""}}
 /* 视频交给原生播放器：网页里的 <video> 不加载、不播；进度由原生回传（video.state） */
+/* 字幕已作为 WebVTT 轨放进 HLS：外壳不必再把片子换进 mpv 去画，只在 AVPlayer 里选中那条轨（embedded） */
+function natSubFor(id,src){var sb=asbNat(id);if(sb&&src&&src.embSub){sb.embedded=true;sb.vttUrl=null}return sb}
 function natPlay(id,src,at,meta){NAT.vid=String(id);vattach(vid,null);
  if(episodeNativeRequest&&episodeNativeRequest.id===id)return episodeNativeRequest;
- var pl={id:String(id),url:natAbs(src.u),title:meta.title||"",poster:natAbs(meta.poster||""),startAt:Math.max(0,Math.round((+at||0)*10)/10),headers:{},subtitle:asbNat(id),subtitles:asbNatList(id),subtitleSelected:V.sub==null?-1:V.sub};
+ var pl={id:String(id),url:natAbs(src.u),title:meta.title||"",poster:natAbs(meta.poster||""),startAt:Math.max(0,Math.round((+at||0)*10)/10),headers:{},subtitle:natSubFor(id,src),subtitles:asbNatList(id),subtitleSelected:V.sub==null?-1:V.sub};NAT.sys=!!src.sys;
  var dd=src.hls&&LVD[id]&&LVD[id].playback&&LVD[id].playback.direct;if(dd)pl.directUrl=natAbs(dd);   /* T-387: AVPlayer 开不了的 HLS 片源退到 mpv 时，mpv 读原片（HLS 从中间起转码后拖动会停住或跳走） */
  NAT.last=pl;b109open(pl);return pl}
-natOn("video.state",function(p){var id=p&&p.id!=null?String(p.id):NAT.vid;if(!id||!p)return;var st=p.state,pos=+p.position||0,ended=st==="ended",closed=st==="closed"||st==="replaced",paused=st==="paused";
+natOn("video.state",function(p){var id=p&&p.id!=null?String(p.id):NAT.vid;if(!id||!p)return;if(id.indexOf("pv-")===0)return;   /* T-475：照片查看页里的视频（photo-viewer.js 的 PVN 自己收） */var st=p.state,pos=+p.position||0,ended=st==="ended",closed=st==="closed"||st==="replaced",paused=st==="paused";
  if(st==="failed"){toast(t("video.err.play"));return}if(st==="ready")return;
  if(!API.live){if(ended){V.pos[id]=0;V.seen[id]=1}else V.pos[id]=pos;return}
  var D0=LVD[id],dur=+p.duration||(D0&&D0.durationSec)||0;if(D0)D0.positionSec=pos;var x=LMI[id];if(x){x.positionSec=pos;if(dur)x.progress=Math.min(1,pos/dur);if(ended){x.played=true;if(D0)D0.played=true}}
@@ -10662,9 +10674,16 @@ function b77try(fn,live){var D=[1500,3000,6000,10000];return new Promise(functio
  function fail(e){if(done)return;done=true;clearTimeout(tm);if(!live()||!(e.status===0||e.status===408||e.status>=500)||n>=D.length){no(e);return}b77hint(t("video.pb.retrying"));setTimeout(go,D[n++])}})()})}
 /* T-146：原生播放器用 lvpick 直接给地址，不走服务端谈判。HDR / 杜比视界的片子直接给 AVPlayer 时，MP4 里标 hev1 的会没画面、被外壳退到 mpv（mpv 把 HDR 画成发灰的 8 位 SDR）；
    MKV 则整个交给 mpv。所以 HDR 片、没有带样式 / 图片字幕要 mpv 画、清晰度是自动 / 原画时，改用服务端谈出来的结果（能直通就直通，不能就复制视频流的 HLS，AVPlayer 原生出 HDR）。谈判失败就照旧。 */
-function natNegotiate(id,d,old,at,aud,sub){var m=d&&d.media||{},q=V.qual||"auto",tr=asbTrack(d,sub);
- if(!API.live||!m.videoRange||m.videoRange==="SDR"||!(q==="auto"||q==="orig")||pb112bitmap(tr)||(tr&&tr.styled))return Promise.resolve(old);
- return Promise.resolve(API.videos.playback(id,pb112body(vid,"native",at,"orig",aud,sub))).then(function(r){return pb112valid(r)||old},function(){return old})}
+/* T-475 第 2 步：原生外壳里能交系统播放器（AVPlayer 硬解）的都交系统播放器——MKV 等非 mp4/mov 容器、HEVC 标成 hev1/dvhe 的 MP4、HDR、选了纯文字（SRT/WebVTT 等）字幕——
+   一律让服务器只换封装（复制视频流的 HLS，必要时字幕作为 WebVTT 字幕轨放进 HLS）。只有带样式的 ASS/SSA、图片字幕、服务器谈不下来（含无转码权限）才留给自带的 mpv。 */
+function natSysNeed(d,tr){var m=d&&d.media||{},ct=String(m.container||"").toLowerCase().split(",")[0].trim(),tag=String(m.videoTag||"").toLowerCase();
+ return (!!m.videoRange&&m.videoRange!=="SDR")||(!!ct&&!/^(mp4|m4v|mov)$/.test(ct))||tag==="hev1"||tag==="dvhe"||!!tr}
+function natNegotiate(id,d,old,at,aud,sub){var m=d&&d.media||{},q=V.qual||"auto",tr=asbTrack(d,sub),txt=tr&&!tr.styled&&!pb112bitmap(tr)?tr:null;
+ if(!API.live||!(q==="auto"||q==="orig")||pb112bitmap(tr)||(tr&&tr.styled)||!natSysNeed(d,txt))return Promise.resolve(old);
+ var body=pb112body(vid,"native",at,"orig",aud,sub);body.retag=true;if(txt)body.embedSubtitle=true;   /* retag：hev1 的 MP4 仍直通，由服务器转发时改标 hvc1（见 hev1-retag.mjs） */
+ return Promise.resolve(API.videos.playback(id,body)).then(function(r){var v=pb112valid(r);if(!v)return old;
+  if(r.videoCopy===false&&!(m.videoRange&&m.videoRange!=="SDR"))return old;   /* 视频要重编码的（罕见编码）不交系统播放器：服务器转码比 mpv 直读原片更重 */
+  v.sys=true;v.embSub=!!txt;return v},function(){return old})}
 function lvsrc(d,at,first,autoplay){
  var keepSurface=episodeChangingSource;
  var forcedQuality=arguments[4],autoQuality=forcedQuality||pb112autoQuality(d),adaptiveStart=autoQuality&&autoQuality!=="orig";
@@ -10742,7 +10761,11 @@ function lvtracks(){var st=!!ASB.J&&ASB.ready&&ASB.key&&ASB.key.indexOf("fail|")
  [].forEach.call(vid.textTracks||[],function(tr){if(own.indexOf(tr)<0&&tr.mode==="showing")tr.mode="disabled"})}
 function lvsubs(){
  /* 原生外壳在放（natvideo）：网页的 <video> 是空的，不在这里画；把新的选择告诉外壳（video.subtitle，载荷同 video.play 的 subtitle；null＝关） */
- if(typeof natVideoOn==="function"&&natVideoOn()&&NAT.vid){asbOff();natCall("video.subtitle",{id:NAT.vid,subtitle:asbNat(NAT.vid)}).then(noop,noop);asbBtn();return}
+ if(typeof natVideoOn==="function"&&natVideoOn()&&NAT.vid){asbOff();
+  /* T-475：在系统播放器上换字幕：字幕在 HLS 里，换一条要重新谈一次（同一位置接着播）；换成带样式的才交给外壳退到 mpv */
+  var d0=LVD[NAT.vid],t0=V.sub==null?null:asbTrack(d0,V.sub);
+  if(NAT.sys&&d0&&!(t0&&t0.styled)){lvsrc(d0,NWPL.now()!=null?NWPL.now():d0.positionSec||0,false,true);asbBtn();return}
+  natCall("video.subtitle",{id:NAT.vid,subtitle:asbNat(NAT.vid)}).then(noop,noop);asbBtn();return}
  var s=asbWant();if(s)asbOn(s);else asbOff();lvtracks();asbBtn()}
 /* 字幕按钮：有字幕的片子才出现；开着时高亮（aria-pressed） */
 function asbBtn(){var b=$("vsubb");if(!b)return;var n=API.live?asbSubs(LVD[V.cur]).length:0;b.hidden=!n;b.setAttribute("aria-pressed",String(n>0&&V.sub!=null));asbNatPush()}

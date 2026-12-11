@@ -126,6 +126,14 @@ enum ShellConfig {
         let s = launchArgument("NWEBPlayerRenderer") ?? UserDefaults.standard.string(forKey: "NWEBPlayerRenderer") ?? "layer"
         return s == "sample" ? "sample" : "layer"
     }
+    /// T-475 步 5：自带播放器（mpv）怎么出画。`gpu`（T-475 返修1 起不再默认：真机 720p 小片比老路多约 120 MB、后台 6%）= 硬解直出显卡（vo=gpu-next + Metal 层，不拷回内存、不用处理器缩放换格式；
+    /// HDR 由显卡端色调映射，不再发灰；代价：这条路没有画中画——画中画要 AVSampleBufferDisplayLayer 的逐帧画面）。
+    /// `sw`（现默认）= 老路（软件出画，逐帧进 AVSampleBufferDisplayLayer，有画中画）。`-NWEBMpvVO gpu|sw` 优先，其次 UserDefaults「NWEBMpvVO」。
+    /// T-475 返修1：`-NWEBMpvBgSound 1` = 自带播放器进后台（没画中画／外接屏）继续出声（步 1 的 vid=no）；默认 = 照改前，进后台就暂停。
+    static var mpvBackgroundSound: Bool { launchArgument("NWEBMpvBgSound") == "1" }
+    static var mpvGPU: Bool {
+        (launchArgument("NWEBMpvVO") ?? UserDefaults.standard.string(forKey: "NWEBMpvVO") ?? "sw") == "gpu"
+    }
     /// 有线外接显示器上全屏出画面（默认开：只在正在播放时占用外接屏，不播时系统照旧镜像；见 Player/ExternalDisplay.swift）。
     /// `-NWEBExternalDisplay 1|0` 优先，其次调试菜单存的 UserDefaults。
     static let externalDisplayKey = "NWEBExternalDisplay"

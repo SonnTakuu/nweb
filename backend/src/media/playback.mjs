@@ -15,6 +15,7 @@ import { stripApiKey } from './emby.mjs';
 import { onStreamDone, createCoalescer } from './util.mjs';
 import { planPlayback, isBitmapSubtitle } from './negotiation.mjs';
 import { cleanWebVtt } from './webvtt.mjs';
+import { findTagOffset, retagStream, contentRangeStart } from './hev1-retag.mjs';
 
 const ITEM_TTL = 10 * 60_000;
 const SUBTITLE_MAX_CHARS = 8_000_000;
@@ -135,7 +136,7 @@ export function createPlayback({ media, log = () => {} }) {
     }
     const adaptive = body?.adaptive === true;
     let playbackInfo = plan.playbackInfo;
-    let url = `${prefix}/stream?mode=direct`;
+    let url = `${prefix}/stream?mode=direct${plan.retag ? '&retag=1' : ''}`;
     if (adaptive || plan.playbackInfo.mode !== 'direct') {
       const key = randomBytes(16).toString('hex');
       const entry = {
@@ -160,7 +161,8 @@ export function createPlayback({ media, log = () => {} }) {
     const s = plan.externalSubtitle;
     const subtitleUrl = s ? `${prefix}/subtitles/${s.index}${s.styled ? '?format=ass' : ''}` : null;
     c.header('Cache-Control', 'private, no-store');
-    return c.json({ playbackInfo, url, startSec: plan.startSec, subtitleUrl, stateUrl: `${prefix}/playback/state` });
+    // T-475：videoCopy／audioCopy 让客户端知道「视频是不是只换封装」——视频要重编码的（罕见编码）不交系统播放器，留给自带播放器直读原片。
+    return c.json({ playbackInfo, url, startSec: plan.startSec, subtitleUrl, stateUrl: `${prefix}/playback/state`, videoCopy: plan.copyVideo, audioCopy: plan.copyAudio });
   }
 
   // GET …/playback/state（0.6.37）：这次播放实际走的路。直通是 NWeb 自己转发原文件，即为实情；
@@ -386,6 +388,22 @@ export function createPlayback({ media, log = () => {} }) {
     throw new MediaError(502, 'emby_error', 'Emby 返回了过深的嵌套播放列表');
   }
 
+  // hev1 标签在文件里的位置：每个「访问者 + 条目 + 版本」只找一次（读文件头几个盒头和整个 moov），记 10 分钟。
+  const retagOffsets = new Map();
+  async function retagOffset(v, id, info, req) {
+    const key = `${v.key}|${id}|${info.sourceId}`;
+    const hit = retagOffsets.get(key);
+    if (hit && Date.now() - hit.at < ITEM_TTL) return hit.tag;
+    const read = async (start, length) => {
+      const res = await media.call(() => v.src.fetchVideo(v.cred, id, { mediaSourceId: info.sourceId ?? undefined, playSessionId: directSessionId(v, id) },
+        { signal: req.signal, headers: { range: `bytes=${start}-${start + length - 1}` } }), { viewer: v });
+      return Buffer.from(await res.arrayBuffer());
+    };
+    const tag = await findTagOffset(read);
+    boundedSet(retagOffsets, key, { tag, at: Date.now() });
+    return tag;
+  }
+
   // GET …/stream?mode=auto|direct
   async function stream(c, v, id, prefix) {
     const mode = c.req.query('mode') ?? 'auto';
@@ -405,7 +423,13 @@ export function createPlayback({ media, log = () => {} }) {
       slot.done();
       throw err;
     }
-    const body = onStreamDone(res.body, slot.done);
+    let source = res.body;
+    // T-475：hev1/dvhe 的 MP4 直通时把样本描述改标成 hvc1/dvh1（见 hev1-retag.mjs），系统播放器才有画面。只在客户端明说 retag=1、且确实是这类文件时做。
+    if (mode === 'direct' && c.req.query('retag') === '1' && ['hev1', 'dvhe'].includes(String(info.videoTag).toLowerCase()) && source) {
+      const tag = await retagOffset(v, id, info, req).catch(() => null);
+      if (tag) source = retagStream(source, contentRangeStart(res), tag);
+    }
+    const body = onStreamDone(source, slot.done);
     return proxyResponse(new Response(body, { status: res.status, headers: res.headers }), { cache: 'private, max-age=3600', contentType: videoType(res.headers.get('content-type'), info.container) });
   }
 
@@ -453,7 +477,10 @@ export function createPlayback({ media, log = () => {} }) {
         const sreq = { ...req, signal };
         const { pb, target } = await startHls(v, id, sourceId, plan, maxBitrate, audio, subtitle, sreq, q?.height);
         const res = await media.call(() => v.src.fetchHls(v.cred, id, target.sub, target.search, sreq), { viewer: v });
-        return proxyHls(res, { id, prefix: `${prefix}/hls`, subPath: target.sub, playSessionId: plan ? pb.playSessionId : null, relocate: true });
+        // T-475：纯文字字幕放进 HLS 当 WebVTT 轨（地址是 …/subtitles/<序号>?format=hls，同一份清理过的 vtt）。
+        const st = plan?.embedSubtitle ? plan.externalSubtitle : null;
+        const subtitleTrack = st ? { uri: `${prefix}/subtitles/${st.index}?format=hls&start=${plan.startSec}`, name: st.name || st.title || st.lang, lang: st.lang } : undefined;
+        return proxyHls(res, { id, prefix: `${prefix}/hls`, subPath: target.sub, playSessionId: plan ? pb.playSessionId : null, relocate: true, subtitleTrack });
       });
     }
     const search = new URL(c.req.url).searchParams;
@@ -472,20 +499,30 @@ export function createPlayback({ media, log = () => {} }) {
   }
 
   // GET …/subtitles/:index（.vtt）；?format=ass（SB1）：带样式的字幕原样给（只对 ASS / SSA 轨道），网页用 libass 画
-  async function subtitle(c, v, id, index, format = 'vtt') {
-    if (format !== 'vtt' && format !== 'ass') throw new MediaError(400, 'bad_request', '字幕格式只能是 vtt 或 ass');
+  async function subtitle(c, v, id, index, format = 'vtt', { tsmap = null, start = 0 } = {}) {
+    if (format !== 'vtt' && format !== 'ass' && format !== 'hls') throw new MediaError(400, 'bad_request', '字幕格式只能是 vtt、ass 或 hls');
     const item = await detail(v, id);
     const info = mediaInfo(item);
     const s = info.subtitles.find((x) => x.index === index);
     if (!s || isBitmapSubtitle(s.codec?.toLowerCase())) throw new MediaError(404, 'media_not_found', '没有可外挂的字幕');
     if (format === 'ass' && !s.styled) throw new MediaError(404, 'media_not_found', '这条字幕没有样式版');
+    // T-475：HLS 字幕轨的「播放列表」：整条字幕当一个分片（WebVTT 字幕很小），时长取片长。分片地址就是同序号的 vtt（相对地址，同样走登录）。
+    if (format === 'hls') {
+      if (s.styled) throw new MediaError(404, 'media_not_found', '带样式的字幕不放进 HLS');
+      const dur = Math.max(1, Math.ceil(Number(info.durationSec) || 0) || 36000);
+      const body = ['#EXTM3U', '#EXT-X-VERSION:3', `#EXT-X-TARGETDURATION:${dur}`, '#EXT-X-MEDIA-SEQUENCE:0', '#EXT-X-PLAYLIST-TYPE:VOD',
+        `#EXTINF:${dur}.000,`, `${index}?tsmap=${hlsTsmap(start)}`, '#EXT-X-ENDLIST', ''].join('\n');
+      return new Response(body, { status: 200, headers: { 'content-type': 'application/vnd.apple.mpegurl', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' } });
+    }
     // WebVTT：Emby 转出来的文本可能带空行截断的字幕（见 webvtt.mjs），外壳 mpv 读到就整份丢掉；所以读进内存、清理好再给（字幕文件很小，上限 8 MB），不转 Range。
     if (format === 'vtt') {
       const req = { ...requestInfo(c), headers: {} };
       const res = await media.call(() => v.src.fetchSubtitle(v.cred, id, { mediaSourceId: info.sourceId ?? id, index, format }, req), { viewer: v });
       const raw = await res.text();
       if (raw.length > SUBTITLE_MAX_CHARS) throw new MediaError(502, 'emby_error', '字幕太大');
-      return new Response(cleanWebVtt(raw), { status: 200, headers: { 'content-type': 'text/vtt', 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" } });
+      // T-475：放进 HLS 的字幕片要带时间对照头（本地 0 秒＝媒体时间 0），否则 AVPlayer 把字幕整体错开 10 秒。
+      const vtt = tsmap !== null ? cleanWebVtt(raw).replace(/^WEBVTT[^\n]*/, (h) => `${h}\nX-TIMESTAMP-MAP=MPEGTS:${tsmap},LOCAL:00:00:00.000`) : cleanWebVtt(raw);
+      return new Response(vtt, { status: 200, headers: { 'content-type': 'text/vtt', 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" } });
     }
     const res = await media.call(() => v.src.fetchSubtitle(v.cred, id, { mediaSourceId: info.sourceId ?? id, index, format }, requestInfo(c)), { viewer: v });
     return proxyResponse(res, { cache: 'private, max-age=3600', contentType: 'text/x-ssa; charset=utf-8' });
@@ -584,6 +621,13 @@ export function createPlayback({ media, log = () => {} }) {
   }
 
   return { detail, playbackUrls, negotiate, state, stream, hls, subtitle, font, report, leave };
+}
+
+// T-475：Emby 的 fMP4 HLS 把媒体时间轴放在「10 秒」起（实测：字幕本地 0 秒要对到 MPEGTS 900000），从 startSec 处开始转的话整体前移 startSec。
+// 字幕片的 X-TIMESTAMP-MAP 写这个值（90 kHz，33 位回绕），AVPlayer 才能把字幕对准画面。
+export function hlsTsmap(startSec) {
+  const s = Number.isFinite(Number(startSec)) ? Number(startSec) : 0;
+  return ((Math.round((10 - s) * 90000) % 2 ** 33) + 2 ** 33) % 2 ** 33;
 }
 
 // 直通流的 Content-Type（0.6.29 videofix）：Emby 给的是 video/* 就照用；没给或给了 application/octet-stream 时按容器补上。

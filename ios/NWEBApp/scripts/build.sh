@@ -13,6 +13,7 @@
 set -e
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname "$0")" && pwd -P)"
 SAFE_ROOT="$(python3 "$SCRIPT_DIR/check-build-root.py" "${1}-${2}-${3:-sim}")"
+sh "$(dirname "$0")/kit-native.sh" >/dev/null   # 共用原生包取到 ios/.kit-native（按 ios/KIT_NATIVE_PIN）
 sh "$(dirname "$0")/private-overlay.sh"   # copies private team/brand/icons when NWEB_PRIVATE_DIR is set
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 BRAND="$1"; CH="$2"; KIND="${3:-sim}"; CONF="${4:-Debug}"

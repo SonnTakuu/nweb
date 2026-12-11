@@ -61,3 +61,4 @@ ios/NWEBApp/NWEBApp/Brands/developer.xcassets/
 # Local tool settings
 tools/visual-check/local.env
 /instances.json
+ios/.kit-native/

@@ -76,6 +76,24 @@ html.th-d .glass.on-dark:not(.on-photo) { --glass-base: 0,0,0; --glass-min-fill:
 @media (prefers-color-scheme:dark) { html:not(.th-l) .glass.over-text.on-dark:not(.on-photo) { --glass-min-fill: max(var(--glass-dark-fill),var(--glass-text-fill)); } }
 html.th-d .glass.over-text.on-dark:not(.on-photo) { --glass-min-fill: max(var(--glass-dark-fill),var(--glass-text-fill)); }
 
+/* 实底阅读面 data-surface（T-406 后续，12-07）：浮在内容上、要逐行读的弹层（锚定弹层／Popover／Menu），.86＋模糊在不画背景模糊的
+   渲染器、或底下是密集正文时，下层的字会以 14% 浓度透上来、和弹层里的字叠在一起（Developer 额度弹层，Duo 内外屏都有）。
+   data-surface="solid"：任何 .glass 用中性阅读底 --glass-solid-fill（1＝不透明，同 T-183 斜杠命令列表的做法；Safari/WKWebView 实测 .86 时透字差 36 级、.97 仍有 8 级），模糊同面板；
+   锚定弹层（写了 data-anchor-to 的 .glass）缺省就是实底，确实要透的写 data-surface="glass" 退回原材质。
+   只动不透明度，底色仍是阅读面的中性 246,246,248／40,40,44，不碰各系列主题色；定位（data-anchor-to／data-avoid）不变。 */
+:root { --glass-solid-fill: 1; }
+:root .glass:is([data-surface=solid],[data-anchor-to]:not([data-surface=glass])) {
+  background: rgba(246,246,248,var(--glass-solid-fill)) !important; color: #000;
+  --glass-optics: blur(18px) saturate(1.8);
+}
+@media (prefers-color-scheme:dark) { :root:not(.th-l) .glass:is([data-surface=solid],[data-anchor-to]:not([data-surface=glass])) { background: rgba(40,40,44,var(--glass-solid-fill)) !important; color: #fff; } }
+:root.th-d .glass:is([data-surface=solid],[data-anchor-to]:not([data-surface=glass])) { background: rgba(40,40,44,var(--glass-solid-fill)) !important; color: #fff; }
+/* 实底面整块不加遮罩（0.14.28，t_06ac1925）：mask-image 作用在整个元素上，会连底色一起渐隐，实底的边缘又透出底下的字
+   （Developer 的滚动渐隐 [data-sfm=m][data-sf] 把 #chm 最底 36px 连底色渐隐到透明）。实底面可滚动时，提示靠边缘被圆角裁到一半的那一行，
+   同 iOS 菜单；要渐隐的只能在内容层上画面色渐变（不透出底下），不对实底面本身用遮罩。 */
+:root .glass:is([data-surface=solid],[data-anchor-to]:not([data-surface=glass])),
+:root .dq-po:is([data-surface=solid],[data-anchor-to]:not([data-surface=glass])) { -webkit-mask-image: none !important; mask-image: none !important; }
+
 /* 玻璃面上、内容层里的控件（规范 3.1 第 2、3 条，12-01）：不再各自套玻璃——边栏、面板、菜单、对话面板里的按钮，
    随内容滚走的搜索框、选项条和内容里的按钮，用填充底（.ctl-fill，iOS tertiarySystemFill）或无底（.ctl-bare）。 */
 .ctl-fill { background: rgba(118,118,128,.12); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }

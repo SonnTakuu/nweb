@@ -146,6 +146,12 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
     private var clockHz: Double = 0                 // 网页订阅的时钟频率；0 = 没订阅
     private var clockTimer: Timer?
     private var seeksInFlight = 0
+    /// 追赶式跳转（Apple QA1820）：同一时间只放一个跳转在飞，拖动中新的目标只记最新一个，上一个落定后再跳过去。
+    private var chasePending: (time: Double, precise: Bool)?
+    private var chaseBusy = false
+    private var chaseGen = 0
+    private var chaseIssued = 0, chaseRequested = 0     // 诊断：要求了几次、真正发出几次
+    private var chaseLast: Double?                  // 最近一次要去的位置；连点前进/后退以它为基准，不被「还没跳到」的当前位置拖后
     private var lastMpvUI = 0.0
     private var lastMpvReport = 0.0
     // NP1 second round: "sound but no picture" watchdog (mpv only)
@@ -171,7 +177,70 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
     /// 字幕渲染层的挂载点（见 PlayerSurfaceView.overlayHost）；没在播放时是 nil。
     var overlayHost: UIView? { surface?.overlayHost }
 
-    deinit { mpv?.stop {} }
+    deinit {
+        mpv?.stop {}
+        lifecycleObservers.forEach { NotificationCenter.default.removeObserver($0) }
+    }
+
+    // MARK: T-475 后台不出画面（mpv）
+    // AVPlayer 的画面解码系统自己在后台停（量到 1.4 % 一核）；mpv 是自己逐帧画的，不管就一直画（28 %～72 %）。
+    // 规则：App 进了后台，且没有画中画、画面也没移到外接显示器 → 关掉 mpv 的视频轨只留声音；回前台（或画中画起来）再开。
+    private var lifecycleObservers: [NSObjectProtocol] = []
+    private var appInBackground = false
+    private(set) var pictureSuspended = false
+    private var pausedForBackground = false
+
+    private func observeLifecycle() {
+        guard lifecycleObservers.isEmpty else { return }
+        let nc = NotificationCenter.default
+        appInBackground = UIApplication.shared.applicationState == .background
+        lifecycleObservers = [
+            nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+                guard let self else { return }
+                self.appInBackground = true
+                // 自动画中画在进后台后才起来（will start 回调稍晚）；先等 1 秒再定，免得先停画面再恢复闪一下
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.updatePictureGate() }
+            },
+            nc.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+                self?.appInBackground = false
+                self?.updatePictureGate()
+            },
+        ]
+    }
+
+    // 播放面被藏起来（inline 网页报 hidden／还没报位置；面板盖着）超过 1 秒也关视频轨；滚动时一闪不算。
+    private var hiddenSince: Double?
+
+    private func updatePictureGate() {
+        let external = surface?.pictureDetached == true
+        let now = ProcessInfo.processInfo.systemUptime
+        let hiddenNow = mpv != nil && surface?.isHidden == true && !pipActive && !external
+        if hiddenNow {
+            if hiddenSince == nil {
+                hiddenSince = now
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.05) { [weak self] in self?.updatePictureGate() }
+            }
+        } else { hiddenSince = nil }
+        let hiddenLong = hiddenNow && hiddenSince.map { now - $0 >= 1 } == true
+        // T-475 返修1：改前 mpv 进后台就整个停住（真机读数 0、27 MB）；步 1 的 vid=no 让它在后台继续出声，真机后台还占 6.4 %／143 MB。
+        // 照改前：没画中画／外接屏时进后台就暂停，回前台接着播（只恢复我们自己停的）。-NWEBMpvBgSound 1 = 后台继续出声（步 1 原样）。
+        let backgroundIdle = mpv != nil && appInBackground && !pipActive && !external
+        if backgroundIdle, !pausedForBackground, !paused, !ShellConfig.mpvBackgroundSound {
+            pausedForBackground = true
+            setPlaying(false)
+            log.log("inline player paused in background (no pip / external display)")
+        } else if !backgroundIdle, pausedForBackground {
+            pausedForBackground = false
+            if mpv != nil, paused { setPlaying(true); log.log("inline player resumed from background pause") }
+        }
+        let want = mpv != nil && ((appInBackground && !pipActive && !external) || hiddenLong)
+        guard want != pictureSuspended else { return }
+        pictureSuspended = want
+        mpv?.setPictureSuspended(want)
+        lastEnqueued = -1
+        noVideoAnchor = nil
+        log.log("inline player picture \(want ? "suspended (\(hiddenLong && !appInBackground ? "surface hidden" : "background"), sound only)" : "resumed")")
+    }
 
     // MARK: 桥
 
@@ -376,6 +445,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         } else if let p = player {
             let item = Self.makeItem(url: url, payload: payload, cookies: cookies)
             seeksInFlight = 0
+            resetChase()
             p.replaceCurrentItem(with: item)
             surface?.renderer.replaceItem(item)
             observeItem(item)
@@ -431,9 +501,15 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         let autoplay = payload["autoplay"] as? Bool ?? true
         let renderer: PlayerRenderer
         if engine == "mpv" {
-            let sample = SampleBufferRenderer()
-            renderer = sample
-            startMpv(url: url, payload: payload, cookies: cookies, renderer: sample, volume: volume, muted: muted, autoplay: autoplay)
+            if ShellConfig.mpvGPU {
+                let metal = MetalRenderer()
+                renderer = metal
+                startMpv(url: url, payload: payload, cookies: cookies, renderer: metal, volume: volume, muted: muted, autoplay: autoplay)
+            } else {
+                let sample = SampleBufferRenderer()
+                renderer = sample
+                startMpv(url: url, payload: payload, cookies: cookies, renderer: sample, volume: volume, muted: muted, autoplay: autoplay)
+            }
         } else {
             renderer = startAVPlayer(url: url, payload: payload, cookies: cookies, volume: volume, muted: muted)
         }
@@ -496,11 +572,31 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
     }
     #endif
 
-    private func startMpv(url: URL, payload: [String: Any], cookies: [HTTPCookie], renderer: SampleBufferRenderer,
+    private func startMpv(url: URL, payload: [String: Any], cookies: [HTTPCookie], renderer: PlayerRenderer,
                           volume: Float, muted: Bool, autoplay: Bool) {
-        let engine = MpvEngine()
+        let metal = renderer as? MetalRenderer
+        let sample = renderer as? SampleBufferRenderer
+        let engine = MpvEngine(layer: metal?.layer)
         mpv = engine
-        renderer.attach(mpvPlayer: self)
+        pictureSuspended = false
+        observeLifecycle()
+        sample?.attach(mpvPlayer: self)
+        if let metal {
+            metal.onFill = { [weak engine] fill in engine?.setFill(fill) }
+            if metal.fill { engine.setFill(true) }
+            engine.onPictureSize = { [weak self, weak engine, weak metal] size in
+                guard let self, let engine, self.mpv === engine, size.width > 0, size.height > 0 else { return }
+                metal?.pictureSize = size
+                if self.mpvPictureSize != size {
+                    self.mpvPictureSize = size
+                    self.videoAspect = size.width / size.height
+                    if self.mode == .mini { self.layout(animated: true) }
+                    self.surface?.setNeedsLayout()
+                    ExternalDisplayCenter.shared.controller?.view.setNeedsLayout()
+                    self.emitClock()
+                }
+            }
+        }
         lastMpvUI = 0
         lastMpvReport = 0
         noVideoAnchor = nil
@@ -509,7 +605,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         lastEnqueued = -1
         diagLabel?.removeFromSuperview()
         diagLabel = nil
-        engine.onState = { [weak self, weak engine, weak renderer] previous, next in
+        engine.onState = { [weak self, weak engine, weak renderer = sample] previous, next in
             guard let self, let engine, self.mpv === engine else { return }
             let transition = next.loaded != previous.loaded || next.effectiveRate != previous.effectiveRate ||
                 next.paused != previous.paused || next.seeking != previous.seeking || next.buffering != previous.buffering ||
@@ -538,7 +634,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
                 self.lastMpvUI = now
             }
         }
-        engine.onFrame = { [weak self, weak engine, weak renderer] pb, hostDeadline in
+        if metal == nil { engine.onFrame = { [weak self, weak engine, weak renderer = sample] pb, hostDeadline in
             guard let self, let engine, self.mpv === engine, self.failure == nil else { return }
             #if DEBUG
             // exercises the no-picture diagnostic: "1" = never show a frame, "stall" = stop after 150 frames
@@ -559,18 +655,21 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
             }
             let state = engine.state
             renderer?.displayMpvFrame(pb, deadline: hostDeadline, position: state.position(), rate: state.effectiveRate)
-        }
+        } }
         engine.open(url: url, headers: payload["headers"] as? [String: String] ?? [:], cookies: cookies,
                     startAt: Self.number(payload["startAt"]), autoplay: autoplay, volume: volume, muted: muted,
                     subtitle: payload.keys.contains("subtitle") ? Self.subtitleChoice(payload["subtitle"], base: url) : nil)
+        updatePictureGate()                       // 后台里开播的新片（自动接下一集）、或开播时播放面是藏着的：马上按现状定
     }
 
     /// 开播后媒体时间走了 5 秒（声音在走）而屏幕上实际没有画面 → 在画面上显示一行诊断，并经事件通道告诉网页（player.diag）。
     /// NP2：不再只看「显示层收帧数为 0」——也看收帧停住、显示层报错、帧是透明的、播放面不在窗口里 / 在屏幕外 / 太小 / 被藏起来
     /// （页面自己要求藏起来、画中画、外接显示器时不算）。每 2 秒复查；画面恢复后诊断行自动收起，同一次播放只报一次。
     private func checkNoVideo(_ st: MpvEngine.State, at now: Double) {
-        guard st.loaded, !st.paused, !st.seeking, !st.buffering, st.error == nil, let mpv else {
-            lastEnqueued = -1                                // a pause between two checks is not a stall
+        // GPU path: mpv presents by itself, there is no per-frame count to watch (the checks below read the sample layer's counters).
+        guard st.loaded, !st.paused, !st.seeking, !st.buffering, st.error == nil, !pictureSuspended, let mpv, !mpv.isGPU else {
+            lastEnqueued = -1
+            if pictureSuspended { noVideoAnchor = nil }                                // a pause between two checks is not a stall
             return
         }
         let pos = st.position(at: now)
@@ -677,6 +776,8 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
     static func subtitleNeedsMpv(_ value: Any?) -> Bool {
         guard let d = value as? [String: Any] else { return false }
         if d["styled"] as? Bool == true { return true }
+        // T-475: a plain-text track the server already put into the HLS (WebVTT rendition) is drawn by the system player; the page sends embedded=true and no vttUrl.
+        if d["embedded"] as? Bool == true { return false }
         return [d["assUrl"], d["vttUrl"]].contains { ($0 as? String)?.isEmpty == false }
     }
 
@@ -758,7 +859,9 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
                     let lang = choice["lang"] as? String
                     let match = group.options.first { $0.displayName == name }
                         ?? group.options.first { lang?.isEmpty == false && $0.extendedLanguageTag?.lowercased() == lang?.lowercased() }
-                    if let match { item.select(match, in: group) }
+                    // T-475: the only subtitle in an HLS the server built for this choice is the choice itself.
+                    let only = choice["embedded"] as? Bool == true ? group.options.first : nil
+                    if let match = match ?? only { item.select(match, in: group) }
                 }
             }
         }
@@ -874,6 +977,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         clockTimer?.invalidate()
         clockTimer = nil
         seeksInFlight = 0
+        resetChase()
         if surface?.pictureDetached == true { surface?.reclaimPicture() }
         ExternalDisplayCenter.shared.setWanted(false, host: host)
         if pip?.isPictureInPictureActive == true { pip?.stopPictureInPicture() }
@@ -998,15 +1102,20 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         let apply = {
             s.frame = frame
             s.layer.cornerRadius = corner
+            if corner > 0 { s.clipsToBounds = true }
             s.layoutIfNeeded()
         }
+        // 全屏（圆角 0）不裁切：系统才可能把视频层走不合成的显示路径。动画结束后再放开裁切。
+        let settle: (Bool) -> Void = { _ in s.clipsToBounds = s.layer.cornerRadius > 0 }
         let wasHidden = s.isHidden
         s.isHidden = hidden
+        updatePictureGate()
         if animated, !wasHidden, !hidden {
             UIView.animate(withDuration: 0.36, delay: 0, usingSpringWithDamping: 0.9, initialSpringVelocity: 0,
-                           options: [.beginFromCurrentState, .allowUserInteraction], animations: apply)
+                           options: [.beginFromCurrentState, .allowUserInteraction], animations: apply, completion: settle)
         } else {
             apply()
+            settle(true)
         }
     }
 
@@ -1040,7 +1149,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         switch a {
         case .togglePlay:
             setPlaying(ended || paused)
-        case .seekBy(let d): seek(to: position + d, precise: true)
+        case .seekBy(let d): seek(to: seekBase + d, precise: true)
         case .scrubChanged(let f): seek(to: Double(f) * duration, precise: false)
         case .scrubEnded(let f): seek(to: Double(f) * duration, precise: true)
         case .pip: togglePiP()
@@ -1104,7 +1213,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         case "pause": setPlaying(false)
         case "toggle": handle(.togglePlay)
         case "seek": if let v { seek(to: v, precise: true) }
-        case "seekBy": if let v { seek(to: position + v, precise: true) }
+        case "seekBy": if let v { seek(to: seekBase + v, precise: true) }
         case "volume": if let v { setVolume(Float(v)) }
         case "mute": setMuted(payload["value"] as? Bool ?? !muted)
         case "rate":
@@ -1187,6 +1296,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
             pip?.canStartPictureInPictureAutomaticallyFromInline = true
             log.log("inline player: picture back on the phone")
         }
+        updatePictureGate()
     }
 
     private var currentState: String {
@@ -1238,12 +1348,47 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
         guard seconds.isFinite else { return }
         let target = max(0, duration > 0 ? min(seconds, duration) : seconds)
         ended = false
+        chaseLast = target
+        chasePending = (target, precise)
+        chaseRequested += 1
+        runChase()
+    }
+
+    private func resetChase() {
+        chasePending = nil
+        chaseBusy = false
+        chaseLast = nil
+        chaseGen += 1
+    }
+
+    /// 取出最新的待跳目标发出去；上一个还没落定就只更新目标，落定后自己再来一轮。
+    private func runChase() {
+        guard !chaseBusy, let next = chasePending else { return }
+        chasePending = nil
+        chaseBusy = true
+        chaseGen += 1
+        let gen = chaseGen
+        chaseIssued += 1
+        log.log("seek issued #\(chaseIssued) -> \(next.time) precise=\(next.precise) requested=\(chaseRequested)")
+        let finish: () -> Void = { [weak self] in
+            DispatchQueue.main.async {
+                guard let self, self.chaseGen == gen else { return }
+                self.chaseBusy = false
+                if self.chasePending != nil { self.runChase() } else { self.chaseLast = nil }
+            }
+        }
+        // 保险：落定回调万一没来，3 秒后放行，不让后面的跳转永远排着
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+            guard let self, self.chaseGen == gen, self.chaseBusy else { return }
+            self.chaseBusy = false
+            if self.chasePending != nil { self.runChase() } else { self.chaseLast = nil }
+        }
         if let mpv {
-            mpv.seek(to: target, precise: precise)
+            mpv.seek(to: next.time, precise: next.precise, completion: finish)
             return
         }
-        guard let p = player else { return }
-        let t = CMTime(seconds: target, preferredTimescale: 600)
+        guard let p = player else { chaseBusy = false; return }
+        let t = CMTime(seconds: next.time, preferredTimescale: 600)
         // 拖动 / 跳转期间时钟带 seeking=true（字幕层这时不该外推），落定后立刻再推一次新的锚点
         seeksInFlight += 1
         emitClock()
@@ -1253,9 +1398,13 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
                 self.seeksInFlight = max(0, self.seeksInFlight - 1)
                 self.emitClock()
             }
+            finish()
         }
-        if precise { p.seek(to: t, toleranceBefore: .zero, toleranceAfter: .zero, completionHandler: done) } else { p.seek(to: t, completionHandler: done) }
+        if next.precise { p.seek(to: t, toleranceBefore: .zero, toleranceAfter: .zero, completionHandler: done) } else { p.seek(to: t, completionHandler: done) }
     }
+
+    /// 相对跳转的起点：有还没落定的目标就从目标起算。
+    private var seekBase: Double { chaseLast ?? position }
 
     // MARK: 播放时钟
 
@@ -1422,7 +1571,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
                 play: { [weak self] in self?.setPlaying(true) },
                 pause: { [weak self] in self?.setPlaying(false) },
                 toggle: { [weak self] in guard let self else { return }; self.setPlaying(self.ended || self.paused) },
-                skip: { [weak self] d in guard let self else { return }; self.seek(to: self.position + d, precise: true) },
+                skip: { [weak self] d in guard let self else { return }; self.seek(to: self.seekBase + d, precise: true) },
                 seek: { [weak self] t in self?.seek(to: t, precise: true) }))
     }
 
@@ -1508,6 +1657,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
 
     func pictureInPictureControllerWillStartPictureInPicture(_ c: AVPictureInPictureController) {
         pipActive = true
+        updatePictureGate()
         log.log("inline pip will start")
         refreshUI()
         report(currentState, force: true)
@@ -1519,6 +1669,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
 
     func pictureInPictureController(_ c: AVPictureInPictureController, failedToStartPictureInPictureWithError error: Error) {
         pipActive = false
+        updatePictureGate()
         log.log("inline pip failed to start: \(error.localizedDescription)")
         refreshUI()
     }
@@ -1529,6 +1680,7 @@ final class InlinePlayer: NSObject, AVPictureInPictureControllerDelegate {
 
     func pictureInPictureControllerDidStopPictureInPicture(_ c: AVPictureInPictureController) {
         pipActive = false
+        updatePictureGate()
         log.log("inline pip did stop")
         refreshUI()
         report(currentState, force: true)
